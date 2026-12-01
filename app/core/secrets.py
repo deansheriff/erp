@@ -45,5 +45,18 @@ def decrypt(ciphertext: str) -> str:
         raise DecryptionFailed from exc
 
 
+def encryption_key_is_valid(value: str) -> bool:
+    """True if a KX_ENCRYPTION_KEY value holds at least one key and each is a Fernet key."""
+    keys = [k.strip() for k in value.split(",") if k.strip()]
+    if not keys:
+        return False
+    try:
+        for k in keys:
+            Fernet(k)
+    except ValueError:
+        return False
+    return True
+
+
 def generate_encryption_key() -> str:
     return Fernet.generate_key().decode("ascii")
