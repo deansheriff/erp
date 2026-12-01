@@ -37,7 +37,8 @@ You also need [uv](https://docs.astral.sh/uv/) and Node.js 20 or later.
 ```bash
 uv sync                       # creates .venv with Python 3.12 and every dependency
 npm ci && npm run build       # builds CSS, vendored JS and fonts into app/web/static
-docker compose up -d db redis minio minio-init clamav mailpit
+docker compose up -d db redis minio clamav mailpit   # uses docker-compose.dev.yml via .env
+uv run kx ensure-storage      # creates the two private buckets
 uv run alembic upgrade head   # as kx_migrator (KX_MIGRATOR_DATABASE_URL)
 uv run uvicorn app.main:app --reload
 ```
