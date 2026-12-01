@@ -57,6 +57,17 @@ screens:
     approved_by: Dean Sheriff (2026-11-17)
 
   # ------------------------------------------------------------------ Phase 2: identity
+  - id: core.settings
+    phase: 13
+    module: core
+    title: Settings hub
+    route: GET /settings
+    template: app/web/templates/settings.html
+    stitch_pending: true  # built from the design system; request a Stitch design
+    permission: signed in (lists only the pages the person may open)
+    actions: {}
+    field_classes: []
+
   - id: core.home
     phase: 2
     module: core

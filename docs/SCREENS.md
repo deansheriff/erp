@@ -201,6 +201,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 
 | Screen | Route | Permission | Field classes | Approved by |
 |---|---|---|---|---|
+| **Settings hub** (`core.settings`) | `GET /settings` | signed in (lists only the pages the person may open) | — | pending |
 | **Ask about policies (checked quotes)** (`assistant.home`) | `GET /assistant` | assistant.policy.ask | — | Dean Sheriff (2026-11-27) |
 | **Job description and interview question drafts** (`assistant.hiring`) | `GET /assistant/hiring` | assistant.hiring.draft | — | Dean Sheriff (2026-11-27) |
 | **Appraisal evidence summary (never a rating)** (`assistant.evidence`) | `GET /assistant/evidence` | assistant.evidence.summarise | — | Dean Sheriff (2026-11-27) |

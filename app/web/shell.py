@@ -64,3 +64,24 @@ def build_shell(
         breadcrumbs=tuple(Breadcrumb(c) for c in crumbs),
         csrf_token=actor.csrf_token,
     )
+
+
+def settings_links(db: Session, actor: Actor) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The settings pages this person may open, grouped as on the sidebar: their own
+    account, Administration, then each module's own settings page."""
+    grants = engine.load_grants(db, actor.user_id)
+    groups: list[tuple[str, list[tuple[str, str]]]] = [
+        ("Your account", [("My profile", "/me"), ("Password, devices and keys", "/me/security")]),
+    ]
+    admin = [(s.label, s.href) for s in ADMIN_MODULE.sections if _visible(s, grants)]
+    if admin:
+        groups.append(("Administration", admin))
+    modules = [
+        (m.label, s.href)
+        for m in MODULES
+        for s in m.sections
+        if s.label == "Settings" and _visible(s, grants)
+    ]
+    if modules:
+        groups.append(("Module settings", modules))
+    return groups

@@ -12,7 +12,7 @@ from app.core.db import get_db
 from app.identity.schemas import Actor
 from app.mail import service as mail
 from app.web.access import require_actor
-from app.web.shell import build_shell
+from app.web.shell import build_shell, settings_links
 from app.web.templating import templates
 
 router = APIRouter(include_in_schema=False)
@@ -36,5 +36,25 @@ def home(
             "mail_ready": mail.is_configured(db),
             "mfa_enabled": actor.mfa_enabled,
             "page_title": "Home",
+        },
+    )
+
+
+@router.get("/settings", response_class=HTMLResponse)
+@requires_login
+@screen("core.settings")
+def settings_hub(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    actor: Annotated[Actor, Depends(require_actor)],
+) -> HTMLResponse:
+    """Every settings page the person may open, in one place (the sidebar's Settings)."""
+    return templates.TemplateResponse(
+        request,
+        "settings.html",
+        {
+            "shell": build_shell(db, actor, active_module="home", crumbs=["Settings"]),
+            "groups": settings_links(db, actor),
+            "page_title": "Settings",
         },
     )

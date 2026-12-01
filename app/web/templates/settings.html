@@ -1,0 +1,21 @@
+{# Settings hub: every settings page the person may open, grouped as on the sidebar.
+   Built from the design system; Stitch design pending (screens.yaml core.settings). #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Settings", "Your own account, and the settings you look after.") %}{% endcall %}
+
+<div class="mt-6 space-y-6">
+  {% for title, links in groups %}
+  <section class="kx-card overflow-hidden" aria-labelledby="g-{{ loop.index }}">
+    <h2 id="g-{{ loop.index }}" class="border-b border-line px-5 py-4 font-h3 text-h3">{{ title }}</h2>
+    <ul class="divide-y divide-line">
+      {% for label, href in links %}
+      <li><a href="{{ href }}" class="flex min-h-[52px] items-center justify-between gap-3 px-5 py-3 text-body-sm hover:bg-surface-sunken"><span class="font-medium text-ink">{{ label }}</span>{{ ui.icon("chevron-right", "sm", "text-ink-3") }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
