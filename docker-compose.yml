@@ -7,9 +7,9 @@
 # by hand: it has to be a Fernet key (`kx generate-key --fernet`). Back it up: without
 # it, secrets stored in the database (such as the SMTP password) can't be read.
 #
-# KX_BASE_URL must be exactly the address people open, scheme included (for example
-# https://erp.example.com, no port, no trailing slash): forms from any other origin are
-# refused. It comes from SERVICE_URL_APP_8000; edit that variable in Coolify if needed.
+# KX_BASE_URL must be exactly the address people open, scheme included (no port, no
+# trailing slash): forms from any other origin are refused. It defaults to
+# https://erp.sherpackage.com; set KX_BASE_URL in Coolify to use another address.
 #
 # Nothing but the app is exposed; Coolify's proxy routes the domain to app:8000.
 # Mail is configured in the app (Administration → Mail), not here.
@@ -21,7 +21,7 @@ x-app-env: &app-env
   KX_DATABASE_URL: postgresql+psycopg://kx_app:${SERVICE_PASSWORD_KXAPP}@db:5432/kxerp
   KX_REDIS_URL: redis://redis:6379/0
   KX_REALTIME_BACKEND: redis
-  KX_BASE_URL: ${SERVICE_URL_APP_8000}
+  KX_BASE_URL: ${KX_BASE_URL:-https://erp.sherpackage.com}
   KX_TIMEZONE: ${KX_TIMEZONE:-Africa/Lagos}
   KX_S3_ENDPOINT_URL: http://minio:9000
   KX_S3_ACCESS_KEY: ${SERVICE_USER_MINIO}
@@ -105,6 +105,8 @@ services:
       # Only Coolify's proxy can reach the app, so trust its X-Forwarded-* headers:
       # without this every visitor shares the proxy's IP (and its sign-in rate limit).
       FORWARDED_ALLOW_IPS: "*"
+      # Not read by the app: referencing it tells Coolify to route the domain to port 8000.
+      COOLIFY_ROUTE: ${SERVICE_URL_APP_8000}
     expose: ["8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
