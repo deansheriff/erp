@@ -77,9 +77,10 @@ If the resource was created earlier with another location, set it back to
 - **Set `KX_ENCRYPTION_KEY` yourself.** It must be a Fernet key: run
   `uv run kx generate-key --fernet`. Keep a copy somewhere safe; without it, secrets
   stored in the database (such as the SMTP password) can't be read.
-- **Domain.** `KX_BASE_URL` must be exactly the address people open (scheme, host, no
-  port); it defaults to `https://erp.sherpackage.com` and can be overridden with a
-  `KX_BASE_URL` variable. Coolify routes the `app` service's domain to port 8000. Only `app` is exposed; the database, Redis,
+- **Domain.** Set the `app` service's Domains in Coolify to
+  `https://erp.sherpackage.com:8000`: the `:8000` tells Coolify which container port to
+  route to. `KX_BASE_URL` is an ordinary, editable variable that must be exactly the
+  address people open (`https://erp.sherpackage.com`, no port, no trailing slash). Only `app` is exposed; the database, Redis,
   MinIO and ClamAV stay on the internal network.
 - **Mail** is set in the app (Administration → Mail) after setup. Mailpit isn't deployed.
 - **First start.** ClamAV downloads its signatures on first start (a few minutes);

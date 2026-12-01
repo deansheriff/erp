@@ -8,8 +8,12 @@
 # it, secrets stored in the database (such as the SMTP password) can't be read.
 #
 # KX_BASE_URL must be exactly the address people open, scheme included (no port, no
-# trailing slash): forms from any other origin are refused. It defaults to
-# https://erp.sherpackage.com; set KX_BASE_URL in Coolify to use another address.
+# trailing slash): forms from any other origin are refused. It's an ordinary variable,
+# editable in Coolify, defaulting to https://erp.sherpackage.com.
+#
+# Domain: in Coolify, set the app service's Domains to https://erp.sherpackage.com:8000
+# (the ":8000" only tells Coolify which container port to route to; people still open
+# https://erp.sherpackage.com).
 #
 # Nothing but the app is exposed; Coolify's proxy routes the domain to app:8000.
 # Mail is configured in the app (Administration → Mail), not here.
@@ -105,8 +109,6 @@ services:
       # Only Coolify's proxy can reach the app, so trust its X-Forwarded-* headers:
       # without this every visitor shares the proxy's IP (and its sign-in rate limit).
       FORWARDED_ALLOW_IPS: "*"
-      # Not read by the app: referencing it tells Coolify to route the domain to port 8000.
-      COOLIFY_ROUTE: ${SERVICE_URL_APP_8000}
     expose: ["8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
