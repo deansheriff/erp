@@ -23,6 +23,7 @@ from app.modules.hr import service as people
 from app.modules.projects import common
 from app.modules.projects.common import ZERO
 from app.modules.projects.models import Member, Project, Task, TimeEntry, Timesheet
+from app.notifications import service as notifications
 from app.org import service as org
 
 STATUS_LABELS = {
@@ -193,6 +194,18 @@ def submit(db: Session, actor: Actor, project_id: uuid.UUID, week: date) -> str:
     sheet.status, sheet.submitted_at, sheet.note = "submitted", clock.now(), None
     db.flush()
     record_by(db, actor, "projects.time.submit", entity_type="timesheet", entity_id=str(sheet.id))
+    who = notifications.deciders(db, lambda a: may_decide(db, a, sheet), exclude=actor.user_id)
+    name = people.names(db, {employee}).get(employee, "Someone")
+    notifications.notify(
+        db,
+        who,
+        "approval",
+        f"Timesheet from {name}",
+        context=f"{project.name} · week of {sheet.week_start.day} {sheet.week_start:%b}",
+        link="/projects/approvals",
+        entity_type="timesheet",
+        entity_id=str(sheet.id),
+    )
     if sheet.approver_employee_id is None:
         return "someone who can step in"
     return people.names(db, {sheet.approver_employee_id}).get(sheet.approver_employee_id, "")
@@ -256,6 +269,19 @@ def decide(db: Session, actor: Actor, sheet_id: uuid.UUID, *, approve: bool, not
         entity_type="timesheet",
         entity_id=str(sheet.id),
     )
+    owner = _owner_user(db, sheet)
+    if owner is not None:
+        project = common.project_of(db, sheet.project_id)
+        notifications.notify(
+            db,
+            [owner],
+            "decision",
+            f"Your timesheet was {sheet.status}",
+            context=f"{project.name} · week of {sheet.week_start.day} {sheet.week_start:%b}",
+            link="/projects/timesheet",
+            entity_type="timesheet",
+            entity_id=str(sheet.id),
+        )
 
 
 # ------------------------------------------------------------------ views

@@ -224,6 +224,7 @@ from app.modules.support.models import (
     TicketCategory,
     TicketComment,
 )
+from app.notifications.models import Notification, NotificationPreference
 from app.org.models import (
     Branch,
     CostCentre,
@@ -334,6 +335,8 @@ __all__ = [
     "Member",
     "MfaRecoveryCode",
     "Milestone",
+    "Notification",
+    "NotificationPreference",
     "NumberSequence",
     "OrgState",
     "Organization",

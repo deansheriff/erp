@@ -112,7 +112,7 @@ include_external_packages = true
 name = "Core, audit and modules never import the web layer"
 # A module's routes_api.py / routes_web.py will need an ignore entry here when it lands.
 type = "forbidden"
-source_modules = ["app.core", "app.audit", "app.authz", "app.modules", "app.identity", "app.mail", "app.org", "app.files"]
+source_modules = ["app.core", "app.audit", "app.authz", "app.modules", "app.identity", "app.mail", "app.org", "app.files", "app.notifications"]
 forbidden_modules = ["fastapi", "starlette", "app.web"]
 ignore_imports = [
   "app.identity.routes_web -> fastapi",
@@ -162,6 +162,8 @@ ignore_imports = [
   "app.modules.support.routes_web -> app.web.*",
   "app.modules.fleet.routes_web -> fastapi",
   "app.modules.fleet.routes_web -> app.web.*",
+  "app.modules.inbox.routes_web -> fastapi",
+  "app.modules.inbox.routes_web -> app.web.*",
   "app.modules.chat.routes_web -> fastapi",
   "app.modules.chat.routes_web -> app.web.*",
   "app.modules.chat.routes_socket -> fastapi",

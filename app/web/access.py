@@ -63,6 +63,17 @@ def _bearer(request: Request) -> str | None:
     return header[7:].strip() if header.lower().startswith("bearer ") else None
 
 
+def _resolve_actor(request: Request, db: Session, path: str) -> Actor | None:
+    """API requests may use a bearer token: the phone app's device token (kxd_) or an
+    API key (kx_). Everything else uses the browser's session cookie."""
+    token = _bearer(request) if path.startswith("/api/") else None
+    if token and token.startswith(identity.DEVICE_PREFIX):
+        return identity.resolve_device_session(db, token)
+    if token:
+        return identity.resolve_api_key(db, token)
+    return identity.resolve_session(db, request.cookies.get(SESSION_COOKIE))
+
+
 def access_guard(request: Request, db: Session = Depends(get_db)) -> None:  # noqa: B008
     engine.begin_request_cache()
     path = request.url.path
@@ -72,10 +83,7 @@ def access_guard(request: Request, db: Session = Depends(get_db)) -> None:  # no
     elif path.startswith("/setup"):
         raise RedirectRequired("/", code="already_installed")
 
-    if path.startswith("/api/") and _bearer(request):
-        actor = identity.resolve_api_key(db, _bearer(request))
-    else:
-        actor = identity.resolve_session(db, request.cookies.get(SESSION_COOKIE))
+    actor = _resolve_actor(request, db, path)
     request.state.actor = actor
 
     endpoint = request.scope.get("endpoint")
@@ -114,8 +122,8 @@ async def csrf_guard(request: Request) -> None:
     if request.method in SAFE_METHODS:
         return
     actor = current_actor(request)
-    if actor is not None and actor.via == "api_key":
-        return  # bearer keys carry no ambient cookie, so CSRF doesn't apply
+    if actor is not None and actor.via in ("api_key", "device"):
+        return  # bearer tokens carry no ambient cookie, so CSRF doesn't apply
     expected_origin = urlsplit(get_settings().base_url)
     origin = request.headers.get("origin") or request.headers.get("referer")
     if origin:

@@ -3,6 +3,7 @@ keys (docs/IDENTITY.md). Routes call these functions; nothing here knows about H
 
 import uuid
 from datetime import timedelta
+from typing import Literal
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -11,7 +12,7 @@ from app.audit.service import AuditEvent, record, record_by, record_independent
 from app.authz import service as authz
 from app.core import clock
 from app.core.config import get_settings
-from app.core.errors import Conflict, NotFound, ValidationFailed
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.core.formatting import format_datetime
 from app.core.secrets import DecryptionFailed, decrypt, encrypt, hash_token, new_token
 from app.identity import mfa, passwords
@@ -82,7 +83,7 @@ def _actor_for(
     db: Session,
     user: User,
     *,
-    via: str,
+    via: Literal["session", "api_key", "device"],
     session: UserSession | None = None,
     api_key: ApiKey | None = None,
 ) -> Actor:
@@ -93,9 +94,10 @@ def _actor_for(
         mfa_enabled=user.mfa_enabled,
         mfa_required=authz.requires_mfa(db, user.id),
         mfa_satisfied=True if api_key else bool(session and session.mfa_satisfied),
-        via="api_key" if api_key else "session",
+        via=via,
         session_id=session.id if session else None,
-        csrf_token=session.csrf_token if session else None,
+        # Bearer requests (API keys, the phone app) carry no cookie, so no CSRF token.
+        csrf_token=session.csrf_token if session and via == "session" else None,
         api_key_id=api_key.id if api_key else None,
     )
 
@@ -424,7 +426,9 @@ def resolve_session(db: Session, raw: str | None, *, touch: bool = True) -> Acto
     if not raw:
         return None
     session = db.scalars(
-        select(UserSession).where(UserSession.token_hash == hash_token(raw))
+        select(UserSession).where(
+            UserSession.token_hash == hash_token(raw), UserSession.kind == "browser"
+        )
     ).one_or_none()
     if session is None or session.revoked_at is not None:
         return None
@@ -440,6 +444,84 @@ def resolve_session(db: Session, raw: str | None, *, touch: bool = True) -> Acto
     if touch and (now - session.last_seen_at).total_seconds() >= SESSION_TOUCH_SECONDS:
         session.last_seen_at = now
     return _actor_for(db, user, via="session", session=session)
+
+
+DEVICE_PREFIX = "kxd_"
+
+
+def create_device_session(
+    db: Session,
+    user_id: uuid.UUID,
+    *,
+    device_name: str,
+    mfa_satisfied: bool,
+    ip: str | None,
+    user_agent: str | None,
+) -> str:
+    """Sign the phone app in (ADR 0036). Returns the raw bearer token, which the app keeps
+    in the phone's secure storage; only its hash is stored. Device sessions don't time
+    out when idle: they last device_session_days unless revoked."""
+    raw = DEVICE_PREFIX + new_token(32)
+    db.add(
+        UserSession(
+            user_id=user_id,
+            kind="device",
+            device_name=(device_name.strip() or "Phone")[:100],
+            token_hash=hash_token(raw),
+            csrf_token=new_token(32),
+            mfa_satisfied=mfa_satisfied,
+            ip=ip,
+            user_agent=(user_agent or "")[:400] or None,
+            expires_at=clock.now() + timedelta(days=_settings(db).device_session_days),
+        )
+    )
+    return raw
+
+
+def resolve_device_session(db: Session, raw: str | None, *, touch: bool = True) -> Actor | None:
+    """The signed-in actor for the phone app's bearer token."""
+    if not raw or not raw.startswith(DEVICE_PREFIX):
+        return None
+    session = db.scalars(
+        select(UserSession).where(
+            UserSession.token_hash == hash_token(raw), UserSession.kind == "device"
+        )
+    ).one_or_none()
+    if session is None or session.revoked_at is not None:
+        return None
+    now = clock.now()
+    if session.expires_at <= now:
+        session.revoked_at = now
+        session.revoked_reason = "expired"
+        return None
+    user = db.get(User, session.user_id)
+    if user is None or user.status != "active":
+        return None
+    if touch and (now - session.last_seen_at).total_seconds() >= SESSION_TOUCH_SECONDS:
+        session.last_seen_at = now
+    return _actor_for(db, user, via="device", session=session)
+
+
+def set_push_token(db: Session, actor: Actor, token: str | None) -> None:
+    """Remember (or forget) the Expo push token of the phone this session is on."""
+    if actor.via != "device" or actor.session_id is None:
+        raise PermissionDenied()
+    session = db.get(UserSession, actor.session_id)
+    if session is None:
+        raise NotFound()
+    value = (token or "").strip()[:200] or None
+    if value is not None and not value.startswith(("ExponentPushToken[", "ExpoPushToken[")):
+        raise ValidationFailed(field_errors={"token": "That isn't an Expo push token."})
+    session.push_token = value
+
+
+def actor_for_user(db: Session, user_id: uuid.UUID) -> Actor | None:
+    """An actor for an active user, for checks made on someone's behalf (such as who may
+    decide a request, to notify them). Never used to act."""
+    user = db.get(User, user_id)
+    if user is None or user.status != "active":
+        return None
+    return _actor_for(db, user, via="session")
 
 
 def logout(db: Session, actor: Actor) -> None:
@@ -612,6 +694,8 @@ def security_overview(db: Session, actor: Actor) -> SecurityOverview:
         .order_by(UserSession.last_seen_at.desc())
     ):
         browser, device = _describe_agent(s.user_agent)
+        if s.kind == "device":
+            browser, device = f"{s.device_name or 'Phone'} (Kxmeleon app)", "mobile"
         sessions.append(
             SessionView(
                 id=s.id,

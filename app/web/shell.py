@@ -8,6 +8,7 @@ from app.authz import engine
 from app.authz.permissions import Scope
 from app.files import service as files
 from app.identity.schemas import Actor
+from app.notifications import service as notifications
 from app.org import service as org
 from app.web.navigation import (
     ADMIN_MODULE,
@@ -63,6 +64,7 @@ def build_shell(
         active_section=active_section,
         breadcrumbs=tuple(Breadcrumb(c) for c in crumbs),
         csrf_token=actor.csrf_token,
+        has_unread=notifications.unread_count(db, actor.user_id) > 0,
     )
 
 

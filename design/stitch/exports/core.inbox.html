@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed": "#321300", "canvas": "#F6F6FA", "surface-container-lowest": "#ffffff", "surface-variant": "#e2e2e6", "inverse-primary": "#c5c0ff", "on-error-container": "#93000a", "on-primary-fixed-variant": "#3d28be", "lime-ink": "#4D7A0A", "ink-2": "#4B4B66", "surface-sunken": "#EFEFF6", "surface-container-high": "#e8e8ec", "destructive": "#C42836", "outline-variant": "#c8c4d7", "danger-text": "#B4232F", "on-tertiary-container": "#ffd7c1", "surface": "#FFFFFF", "on-primary": "#ffffff", "primary-fixed-dim": "#c5c0ff", "iris-tint": "#EEECFD", "success-text": "#0F6B3E", "surface-container-low": "#f3f3f7", "on-iris": "#FFFFFF", "on-secondary-container": "#536b00", "info-bg": "#DFEBFF", "on-secondary-fixed-variant": "#3b4d00", "primary-fixed": "#e4dfff", "surface-tint": "#5646d7", "warning-bg": "#FFF1D6", "ink": "#16162A", "error": "#ba1a1a", "line": "#E4E4EE", "lime": "#C5F04A", "iris": "#5A4BDB", "warning-text": "#8A4B00", "on-secondary": "#ffffff", "danger-bg": "#FFE4E6", "surface-bright": "#f9f9fd", "secondary-fixed-dim": "#acd530", "background": "#f9f9fd", "surface-container": "#ededf1", "outline": "#787586", "line-strong": "#8B8BA6", "primary": "#412ec2", "tertiary-fixed-dim": "#ffb68b", "on-surface": "#1a1c1f", "on-secondary-fixed": "#161f00", "on-primary-fixed": "#140067", "inverse-on-surface": "#f0f0f4", "iris-hover": "#4A3CC4", "on-background": "#1a1c1f", "on-tertiary": "#ffffff", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#743400", "on-error": "#ffffff", "secondary-fixed": "#c7f24c", "inverse-surface": "#2e3034", "on-primary-container": "#e0dbff", "surface-raised": "#FFFFFF", "surface-container-highest": "#e2e2e6", "tertiary-fixed": "#ffdbc8", "tertiary": "#7a3700", "on-surface-variant": "#474554", "surface-dim": "#d9dade", "tertiary-container": "#9f4a00", "info-text": "#1D55B8", "success-bg": "#DDF7E8", "ink-3": "#626280", "primary-container": "#5a4bdb", "secondary": "#4f6600", "secondary-container": "#c4ef49" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-xl": "2rem", "space-2xl": "3rem", "space-3xl": "4rem", "space-xs": "0.25rem", "gutter": "1.5rem", "space-lg": "1.5rem", "margin": "2rem", "space-sm": "0.5rem" }, "fontFamily": { "h2": [ "Plus Jakarta Sans" ], "body-sm": [ "Inter" ], "overline": [ "Inter" ], "label": [ "Inter" ], "h1": [ "Plus Jakarta Sans" ], "display": [ "Plus Jakarta Sans" ], "body": [ "Inter" ], "h3": [ "Plus Jakarta Sans" ], "stat": [ "Plus Jakarta Sans" ] }, "fontSize": { "h2": [ "18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "body-sm": [ "14px", { "lineHeight": "20px", "fontWeight": "400" } ], "overline": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" } ], "label": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "h1": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "display": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" } ], "body": [ "16px", { "lineHeight": "24px", "fontWeight": "400" } ], "h3": [ "16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "stat": [ "30px", { "lineHeight": "36px", "fontWeight": "700" } ] } } } }</script></head><body class="bg-canvas font-body text-body text-ink antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(22,22,42,0.05)]"><div class="flex flex-col flex-1 min-h-0"><div class="h-16 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-iris flex items-center justify-center text-on-iris font-h3 text-h3 shadow-sm">A</div><div class="flex flex-col"><span class="font-h3 text-h3 text-ink leading-tight tracking-tight">Adeyemi Holdings</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Enterprise Hub</span></div></div></div><div class="px-space-md py-space-xs"><button class="w-full flex items-center justify-between px-space-sm py-2 rounded-lg bg-surface-sunken text-ink-2 hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="flex items-center gap-space-xs font-body-sm text-body-sm"><span class="material-symbols-outlined text-[18px] text-ink-3">search</span>Quick Jump</span><kbd class="px-1.5 py-0.5 rounded bg-surface text-ink-3 font-label text-overline shadow-sm">Ctrl K</kbd></button></div><nav class="flex-1 px-space-sm py-space-xs overflow-y-auto space-y-0.5" data-active-classes="bg-primary-container text-on-primary font-label rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 transition-colors bg-primary-container text-on-primary font-label rounded-lg" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span>Procurement</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">folder_managed</span><span>Projects</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="support" href="#"><span class="material-symbols-outlined text-[20px]">headset_mic</span><span>Support</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav></div><div class="p-space-sm space-y-space-xs"><div class="space-y-0.5"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors font-body-sm text-body-sm" data-path="help" href="#"><span class="material-symbols-outlined text-[20px]">help_outline</span><span>Help &amp; Documentation</span></a></div><div class="pt-space-xs"><div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-sunken hover:bg-surface-container transition-colors"><div class="flex items-center gap-space-sm min-w-0"><div class="w-9 h-9 rounded-full bg-iris flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col truncate"><span class="font-label text-label text-ink truncate leading-snug">Fatima Bello</span><span class="font-body-sm text-body-sm text-ink-3 truncate text-[12px] leading-tight">Amaka Okafor (Assoc.)</span></div></div><button aria-label="Profile Options" class="text-ink-3 hover:text-ink transition-colors p-1" type="button"><span class="material-symbols-outlined text-[20px]">unfold_more</span></button></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between px-gutter shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-body-sm text-body-sm"><span class="text-ink-3">Workspace</span><span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span><span class="font-label text-ink">Inbox</span></div></div><div class="flex-1 max-w-lg mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-[20px] text-ink-3 pointer-events-none">search</span><input class="w-full h-10 pl-10 pr-16 bg-surface-sunken rounded-lg font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-iris" placeholder="Search people, claims, invoices..." type="text"/><kbd class="absolute right-3 px-1.5 py-0.5 rounded bg-surface text-ink-3 font-label text-overline shadow-sm">Ctrl K</kbd></div></div><div class="flex items-center gap-space-sm"><button class="flex items-center gap-1.5 h-10 px-3 rounded-lg bg-surface-sunken text-ink hover:bg-surface-container hover:text-on-surface transition-colors font-label text-body-sm" type="button"><span class="material-symbols-outlined text-[18px] text-iris">task_alt</span><span>Approvals</span><span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-lime text-lime-ink font-label text-[11px] font-semibold leading-none">7</span></button><button aria-label="Notifications" class="relative w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-sunken text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive ring-2 ring-surface"></span></button><button aria-label="Toggle theme" class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-surface-sunken text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 ml-1"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full">
+<!-- Top View Banner & Master Action Header -->
+<section class="w-full px-gutter pt-space-lg pb-space-md">
+<div class="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-space-xs font-overline text-overline text-ink-3 uppercase tracking-wider">
+<span>Home</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-iris font-semibold">Inbox</span>
+</div>
+<div class="flex items-baseline gap-space-sm pt-1">
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Inbox</h1>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-lime text-lime-ink font-label text-[12px] font-semibold">
+            5 Unread items
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+          What’s waiting for you and what’s happened to your requests across Adeyemi Holdings.
+        </p>
+</div>
+<!-- Action Group -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="h-11 px-space-md rounded-lg bg-surface text-ink-2 hover:bg-surface-sunken hover:text-ink shadow-sm transition-all duration-150 flex items-center gap-space-xs font-label text-body-sm active:scale-95" id="btn-mark-all" onclick="markAllAsRead()" type="button">
+<span class="material-symbols-outlined text-[18px] text-iris">check_circle</span>
+<span>Mark all as read</span>
+</button>
+<div class="relative">
+<button aria-label="Filter configuration" class="h-11 w-11 rounded-lg bg-surface text-ink-2 hover:bg-surface-sunken hover:text-ink shadow-sm flex items-center justify-center transition-colors" title="Notification Display Rules" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Filter Ribbon and Controls (Glass Bar) -->
+<section class="sticky top-16 z-30 w-full bg-surface/90 backdrop-blur-md shadow-sm">
+<div class="max-w-[1440px] mx-auto px-gutter py-2.5 flex flex-wrap items-center justify-between gap-space-md">
+<!-- Tabs -->
+<nav class="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none" id="inbox-filter-nav">
+<button class="filter-tab active-tab h-9 px-3.5 rounded-full font-label text-body-sm transition-all flex items-center gap-2 bg-primary text-on-primary shadow-sm" data-filter="all" type="button">
+<span>All</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface/20 text-on-primary text-[11px] font-semibold">14</span>
+</button>
+<button class="filter-tab h-9 px-3.5 rounded-full font-label text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink transition-all flex items-center gap-2" data-filter="unread" type="button">
+<span>Unread</span>
+<span class="px-1.5 py-0.2 rounded-full bg-lime text-lime-ink text-[11px] font-bold">5</span>
+</button>
+<button class="filter-tab h-9 px-3.5 rounded-full font-label text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink transition-all flex items-center gap-2" data-filter="approvals" type="button">
+<span>Approvals</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-3 text-[11px] font-medium">4</span>
+</button>
+<button class="filter-tab h-9 px-3.5 rounded-full font-label text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink transition-all flex items-center gap-2" data-filter="messages" type="button">
+<span>Messages</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-3 text-[11px] font-medium">3</span>
+</button>
+<button class="filter-tab h-9 px-3.5 rounded-full font-label text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink transition-all flex items-center gap-2" data-filter="announcements" type="button">
+<span>Announcements</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-3 text-[11px] font-medium">2</span>
+</button>
+<button class="filter-tab h-9 px-3.5 rounded-full font-label text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink transition-all flex items-center gap-2" data-filter="payroll" type="button">
+<span>System &amp; Payroll</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-3 text-[11px] font-medium">5</span>
+</button>
+</nav>
+<!-- Search & Date Filter Tools -->
+<div class="flex items-center gap-space-sm w-full lg:w-auto">
+<div class="relative flex-1 sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-ink-3 pointer-events-none">filter_list</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-iris transition-all" id="notification-search" onkeyup="searchNotifications(this.value)" placeholder="Filter notifications..." type="text"/>
+</div>
+<div class="h-9 p-1 rounded-lg bg-surface-sunken flex items-center shrink-0">
+<button class="px-2.5 h-7 rounded-md bg-surface text-ink font-label text-[12px] shadow-sm" type="button">All Time</button>
+<button class="px-2.5 h-7 rounded-md text-ink-3 hover:text-ink font-label text-[12px] transition-colors" type="button">Today</button>
+<button class="px-2.5 h-7 rounded-md text-ink-3 hover:text-ink font-label text-[12px] transition-colors" type="button">This Week</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Content Grid: Notification Stream (68%) & Action Rail (32%) -->
+<div class="w-full px-gutter py-space-xl">
+<div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- Primary Feed (approx 68% -> lg:col-span-8) -->
+<main class="lg:col-span-8 space-y-space-xl" id="notification-feed">
+<!-- ================= GROUP 1: TODAY ================= -->
+<section class="notification-group space-y-space-sm">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-space-xs">
+<span class="font-overline text-overline uppercase tracking-widest text-ink font-bold">Today</span>
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+<span class="font-label text-overline text-iris font-semibold tracking-wider">3 New</span>
+</div>
+<span class="font-body-sm text-[12px] text-ink-3">West Africa Time (WAT · GMT+1)</span>
+</div>
+<!-- Notification 1: Leave Approval -->
+<article class="notification-card group relative bg-surface p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="approvals" data-status="unread">
+<!-- Unread Pulse Indicator -->
+<div class="absolute left-2.5 top-5 w-2 h-2 rounded-full bg-iris shadow-sm"></div>
+<div class="w-12 h-12 rounded-xl bg-iris-tint text-iris flex items-center justify-center shrink-0 ml-2 md:ml-0">
+<span class="material-symbols-outlined text-[24px]">event_available</span>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    Leave request from Tunde Bakare
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-label text-[11px] font-semibold shrink-0">
+                    Approval required
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">09:12 WAT</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed">
+                Annual leave · <span class="font-medium text-ink">8–12 Dec 2026</span> (5 working days) · Handover delegated to Seyi
+              </p>
+<!-- Quick Action Row -->
+<div class="pt-2 flex flex-wrap items-center gap-space-xs">
+<button class="h-9 px-4 rounded-lg bg-primary text-on-primary hover:bg-iris-hover transition-colors font-label text-body-sm flex items-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Review</span>
+</button>
+<button class="h-9 px-3.5 rounded-lg bg-surface-sunken text-ink hover:bg-surface-container font-label text-body-sm transition-colors flex items-center gap-1.5 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px] text-success-text">done_all</span>
+<span>Quick approve</span>
+</button>
+<button class="h-9 px-3 rounded-lg text-destructive hover:bg-danger-bg font-label text-body-sm transition-colors active:scale-95" type="button">
+                  Reject
+                </button>
+</div>
+</div>
+</article>
+<!-- Notification 2: Message from Chinedu -->
+<article class="notification-card group relative bg-surface p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="messages" data-status="unread">
+<div class="absolute left-2.5 top-5 w-2 h-2 rounded-full bg-iris shadow-sm"></div>
+<div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 ml-2 md:ml-0" style="background-color: #F8EEFD; color: #8F20AA;">
+<span class="material-symbols-outlined text-[24px]">chat_bubble_outline</span>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    New message from Chinedu Eze
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-label text-[11px] font-medium">
+                    Month-end close group
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">08:50 WAT</time>
+</div>
+<blockquote class="font-body-sm text-body-sm text-ink-2 bg-surface-sunken/60 p-2.5 rounded-lg border-l-2 border-iris italic">
+                “Here is the signed bank statement download from the NIBSS feed for reference: <strong class="font-medium not-italic text-iris">October bank statement.pdf</strong>”
+              </blockquote>
+<div class="pt-1 flex items-center gap-space-xs">
+<button class="h-9 px-3.5 rounded-lg bg-surface-sunken text-ink hover:bg-surface-container font-label text-body-sm transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">reply</span>
+<span>Open chat</span>
+</button>
+<button class="h-9 px-3 rounded-lg text-ink-3 hover:text-ink font-label text-body-sm transition-colors" type="button">
+                  Dismiss
+                </button>
+</div>
+</div>
+</article>
+<!-- Notification 3: Clock-In Reminder -->
+<article class="notification-card group relative bg-surface p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="payroll" data-status="unread">
+<div class="absolute left-2.5 top-5 w-2 h-2 rounded-full bg-lime-ink shadow-sm"></div>
+<div class="w-12 h-12 rounded-xl bg-info-bg text-info-text flex items-center justify-center shrink-0 ml-2 md:ml-0">
+<span class="material-symbols-outlined text-[24px]">alarm</span>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    Clock-in reminder
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-info-bg text-info-text font-label text-[11px] font-medium">
+                    Attendance Geo-lock
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">07:45 WAT</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                Your shift starts at <strong class="font-semibold text-ink">08:00 WAT</strong> · Lagos HQ (Victoria Island) · Turnstile geofence active
+              </p>
+<div class="pt-1 flex items-center gap-space-xs">
+<button class="h-9 px-4 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-colors font-label text-body-sm flex items-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+<span>Clock in now</span>
+</button>
+</div>
+</div>
+</article>
+</section>
+<!-- ================= GROUP 2: YESTERDAY ================= -->
+<section class="notification-group space-y-space-sm">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-space-xs">
+<span class="font-overline text-overline uppercase tracking-widest text-ink-3 font-semibold">Yesterday</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="font-label text-overline text-ink-3">2 Notifications</span>
+</div>
+</div>
+<!-- Notification 4: Executive Announcement -->
+<article class="notification-card group relative bg-surface p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="announcements" data-status="unread">
+<div class="absolute left-2.5 top-5 w-2 h-2 rounded-full bg-iris shadow-sm"></div>
+<div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 ml-2 md:ml-0" style="background-color: #FFF6E5; color: #B45309;">
+<span class="material-symbols-outlined text-[24px]">campaign</span>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    Announcement: Year-end closing schedule — please acknowledge
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-label text-[11px] font-semibold">
+                    Mandatory read · 42 of 58 confirmed
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">Yesterday, 16:30 WAT</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                Executive memo from <span class="font-medium text-ink">Fatima Bello (HR &amp; Finance)</span>. All expense claims and sub-ledger cut-offs due by 18 Dec.
+              </p>
+<div class="pt-1 flex items-center gap-space-xs">
+<button class="h-9 px-4 rounded-lg bg-primary text-on-primary hover:bg-iris-hover transition-colors font-label text-body-sm flex items-center gap-1.5 shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[16px]">assignment_turned_in</span>
+<span>Review &amp; Acknowledge</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Notification 5: Expense Approved -->
+<article class="notification-card group bg-surface/75 p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="approvals" data-status="read">
+<div class="w-12 h-12 rounded-xl bg-success-bg text-success-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">receipt_long</span>
+</div>
+<div class="flex-1 min-w-0 space-y-1.5">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    Your expense claim EXP-00031 was approved
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-[11px] font-semibold">
+                    Approved
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">Yesterday, 11:15 WAT</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                Taxi to client meeting, Ikeja · <span class="font-semibold text-ink tabular-nums">₦14,500.00</span> · Approved by Tunde Bakare · Queued for Friday payment batch
+              </p>
+<div class="pt-1">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:underline" href="#">
+<span>View disbursement details</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+</section>
+<!-- ================= GROUP 3: EARLIER THIS MONTH ================= -->
+<section class="notification-group space-y-space-sm">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-space-xs">
+<span class="font-overline text-overline uppercase tracking-widest text-ink-3 font-semibold">Earlier this month</span>
+</div>
+</div>
+<!-- Notification 6: Payroll Payslip -->
+<article class="notification-card group bg-surface/75 p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="payroll" data-status="read">
+<div class="w-12 h-12 rounded-xl bg-success-bg text-success-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    November 2026 payslip available
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 font-label text-[11px] font-medium">
+                    Financial Record
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">28 Nov 2026</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                Net salary <span class="font-semibold text-ink tabular-nums">₦412,350.00</span> disbursed to Zenith Bank PLC (••••3892) · Advice ref: PAY-2026-11
+              </p>
+<div class="pt-1 flex items-center gap-space-xs">
+<button class="h-9 px-3.5 rounded-lg bg-surface-sunken text-ink hover:bg-surface-container font-label text-body-sm transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-iris">download</span>
+<span>Download PDF</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Notification 7: Material Request Ready -->
+<article class="notification-card group bg-surface/75 p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="approvals" data-status="read">
+<div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0" style="background-color: #FFF6E5; color: #B45309;">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+<div class="flex-1 min-w-0 space-y-1.5">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    Material request MR-00008 ready for collection
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 font-label text-[11px] font-medium">
+                    Store Order
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">27 Nov 2026</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                Store voucher <strong class="text-ink font-medium">SI-00012</strong> ready at Lagos Main Store (LOS-01) · 4x Double A Paper, 1x Ergonomic Chair
+              </p>
+</div>
+</article>
+<!-- Notification 8: Security Sign-in -->
+<article class="notification-card group bg-surface/75 p-space-md sm:p-space-lg rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex flex-col md:flex-row items-start gap-space-md" data-category="payroll" data-status="read">
+<div class="w-12 h-12 rounded-xl bg-iris-tint text-iris flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">security</span>
+</div>
+<div class="flex-1 min-w-0 space-y-1.5">
+<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+<div class="flex items-center gap-2">
+<h3 class="font-h3 text-h3 text-ink font-semibold tracking-tight">
+                    New sign-in detected on Chrome for Windows
+                  </h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 font-label text-[11px] font-medium">
+                    Auth Audit
+                  </span>
+</div>
+<time class="font-body-sm text-[12px] text-ink-3 tabular-nums whitespace-nowrap">26 Nov 2026</time>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2">
+                IP: <span class="font-mono text-ink">102.89.4.17</span> · Lagos, Nigeria · If this wasn’t you, review active sessions immediately
+              </p>
+</div>
+</article>
+</section>
+</main>
+<!-- Right Rail / Decision Sidebar (approx 32% -> lg:col-span-4) -->
+<aside class="lg:col-span-4 space-y-space-lg sticky top-32">
+<!-- Action Card: Decisions Queue -->
+<div class="bg-surface p-space-lg rounded-xl shadow-sm space-y-space-md relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-28 h-28 bg-iris/5 rounded-full pointer-events-none"></div>
+<div class="space-y-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-iris text-[22px]">assignment_turned_in</span>
+<h2 class="font-h2 text-h2 text-ink">Waiting for your decision</h2>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-lime text-lime-ink font-label text-[11px] font-bold">
+                4 pending
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 leading-snug">
+              Approvals requiring your statutory review or line management sign-off.
+            </p>
+</div>
+<!-- Pending Items Matrix -->
+<div class="space-y-2">
+<!-- Row 1: Leave -->
+<a class="p-3 rounded-lg bg-surface-sunken hover:bg-surface-container flex items-center justify-between transition-colors group" href="#">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-iris">flight_takeoff</span>
+<span class="font-label text-body-sm text-ink group-hover:text-primary transition-colors">Leave requests</span>
+</div>
+<p class="font-body-sm text-[12px] text-ink-3 truncate mt-0.5">Amaka Okafor (5d), Chinedu Eze (2d)</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-warning-bg text-warning-text font-label text-[11px] font-semibold shrink-0">
+                2 pending
+              </span>
+</a>
+<!-- Row 2: Expenses -->
+<a class="p-3 rounded-lg bg-surface-sunken hover:bg-surface-container flex items-center justify-between transition-colors group" href="#">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-success-text">receipt</span>
+<span class="font-label text-body-sm text-ink group-hover:text-primary transition-colors">Expense claims</span>
+</div>
+<p class="font-body-sm text-[12px] text-ink-3 truncate mt-0.5">Tunde Bakare ₦12,000.00 Taxi</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-warning-bg text-warning-text font-label text-[11px] font-semibold shrink-0">
+                1 pending
+              </span>
+</a>
+<!-- Row 3: Timesheets -->
+<a class="p-3 rounded-lg bg-surface-sunken hover:bg-surface-container flex items-center justify-between transition-colors group" href="#">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-info-text">timer</span>
+<span class="font-label text-body-sm text-ink group-hover:text-primary transition-colors">Timesheet logs</span>
+</div>
+<p class="font-body-sm text-[12px] text-ink-3 truncate mt-0.5">Ibrahim Musa 40.0h (Sprint 44)</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-warning-bg text-warning-text font-label text-[11px] font-semibold shrink-0">
+                1 pending
+              </span>
+</a>
+<!-- Row 4: Attendance -->
+<div class="p-3 rounded-lg bg-surface-sunken/60 flex items-center justify-between opacity-80">
+<div class="min-w-0 pr-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-ink-3">fingerprint</span>
+<span class="font-label text-body-sm text-ink">Attendance corrections</span>
+</div>
+<p class="font-body-sm text-[12px] text-ink-3 truncate mt-0.5">No unresolved turnstile breaches</p>
+</div>
+<span class="px-2 py-0.5 rounded bg-success-bg text-success-text font-label text-[11px] font-semibold shrink-0">
+                Up to date
+              </span>
+</div>
+</div>
+<!-- Master Action -->
+<button class="w-full h-11 px-space-md rounded-lg bg-surface-sunken hover:bg-surface-container text-ink hover:text-primary font-label text-body-sm flex items-center justify-center gap-2 transition-colors group" type="button">
+<span>Open full Approvals queue</span>
+<span class="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</div>
+<!-- Notification Preferences Card -->
+<div class="bg-surface p-space-lg rounded-xl shadow-sm space-y-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-ink-2 text-[20px]">notifications_paused</span>
+<h3 class="font-h3 text-h3 text-ink">Alert Rules &amp; Schedule</h3>
+</div>
+<div class="space-y-3">
+<div class="flex items-start gap-space-sm p-2.5 rounded-lg bg-surface-sunken">
+<span class="material-symbols-outlined text-[18px] text-iris mt-0.5">bedtime</span>
+<div>
+<p class="font-label text-body-sm text-ink">Quiet hours active tonight</p>
+<p class="font-body-sm text-[12px] text-ink-3">21:00 – 07:00 WAT · High-priority statutory alerts will still push</p>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-2.5 rounded-lg bg-surface-sunken">
+<span class="material-symbols-outlined text-[18px] text-success-text mt-0.5">mail</span>
+<div>
+<p class="font-label text-body-sm text-ink">Daily Digest Dispatch</p>
+<p class="font-body-sm text-[12px] text-ink-3">Consolidated digest delivered at 17:30 WAT daily</p>
+</div>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:underline pt-1" href="#">
+<span>Manage alert settings</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<!-- Privacy & NDPR Compliance Card -->
+<div class="bg-surface-sunken p-space-md rounded-xl space-y-2">
+<div class="flex items-center gap-1.5 text-ink-3">
+<span class="material-symbols-outlined text-[16px] text-success-text">verified_user</span>
+<span class="font-overline text-[11px] uppercase tracking-wider font-semibold">NDPR &amp; ISO 27001 Protected</span>
+</div>
+<p class="font-body-sm text-[12px] text-ink-3 leading-relaxed">
+            Audit log recorded. Sensitive monetary amounts and private memos are masked on OS lock-screen push notifications to preserve executive discretion.
+          </p>
+</div>
+</aside>
+</div>
+</div>
+</div>
+<script>
+  function markAllAsRead() {
+    const unreadDots = document.querySelectorAll('.notification-card [class*="bg-iris shadow-sm"], .notification-card [class*="bg-lime-ink shadow-sm"]');
+    unreadDots.forEach(dot => {
+      dot.style.display = 'none';
+    });
+
+    const cards = document.querySelectorAll('.notification-card[data-status="unread"]');
+    cards.forEach(card => {
+      card.setAttribute('data-status', 'read');
+      card.classList.remove('bg-surface');
+      card.classList.add('bg-surface/75');
+    });
+
+    const unreadBadge = document.querySelector('span.bg-lime.text-lime-ink');
+    if (unreadBadge) {
+      unreadBadge.textContent = '0 Unread items';
+      unreadBadge.classList.remove('bg-lime', 'text-lime-ink');
+      unreadBadge.classList.add('bg-surface-sunken', 'text-ink-3');
+    }
+
+    const tabBadge = document.querySelector('[data-filter="unread"] span');
+    if (tabBadge) {
+      tabBadge.textContent = '0';
+      tabBadge.classList.remove('bg-lime', 'text-lime-ink');
+      tabBadge.classList.add('bg-surface-sunken', 'text-ink-3');
+    }
+  }
+
+  // Filter Tabs logic
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const cards = document.querySelectorAll('.notification-card');
+  const groups = document.querySelectorAll('.notification-group');
+
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach(t => {
+        t.classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
+        t.classList.add('text-ink-2');
+      });
+
+      tab.classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
+      tab.classList.remove('text-ink-2');
+
+      const filterValue = tab.getAttribute('data-filter');
+
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const status = card.getAttribute('data-status');
+
+        if (filterValue === 'all') {
+          card.style.display = 'flex';
+        } else if (filterValue === 'unread') {
+          card.style.display = status === 'unread' ? 'flex' : 'none';
+        } else if (filterValue === 'approvals') {
+          card.style.display = cat === 'approvals' ? 'flex' : 'none';
+        } else if (filterValue === 'messages') {
+          card.style.display = cat === 'messages' ? 'flex' : 'none';
+        } else if (filterValue === 'announcements') {
+          card.style.display = cat === 'announcements' ? 'flex' : 'none';
+        } else if (filterValue === 'payroll') {
+          card.style.display = cat === 'payroll' ? 'flex' : 'none';
+        }
+      });
+
+      // Hide group headers if all items are filtered out
+      groups.forEach(group => {
+        const visibleCards = group.querySelectorAll('.notification-card:not([style*="display: none"])');
+        group.style.display = visibleCards.length > 0 ? 'block' : 'none';
+      });
+    });
+  });
+
+  // Client-side quick filter
+  function searchNotifications(keyword) {
+    const term = keyword.toLowerCase();
+    cards.forEach(card => {
+      const text = card.innerText.toLowerCase();
+      if (text.includes(term)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    groups.forEach(group => {
+      const visibleCards = group.querySelectorAll('.notification-card:not([style*="display: none"])');
+      group.style.display = visibleCards.length > 0 ? 'block' : 'none';
+    });
+  }
+</script></main></div></body></html>

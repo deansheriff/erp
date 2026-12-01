@@ -208,3 +208,10 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Policy library** (`assistant.policies`) | `GET /assistant/policies` | assistant.policy.ask | — | Dean Sheriff (2026-11-27) |
 | **Your assistant history** (`assistant.history`) | `GET /assistant/history` | assistant.policy.ask | — | Dean Sheriff (2026-11-27) |
 | **AI assistant settings, opt-in and usage** (`assistant.settings`) | `GET /assistant/settings` | system.ai.manage | — | Dean Sheriff (2026-11-27) |
+
+## Phase 14
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Inbox (notifications)** (`core.inbox`) | `GET /notifications` | signed in (own notifications only) | — | Dean Sheriff (2026-12-01) |
+| **Approvals inbox** (`core.approvals`) | `GET /approvals` | signed in (lists only what the person may decide) | — | Dean Sheriff (2026-12-01) |

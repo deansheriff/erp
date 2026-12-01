@@ -1,0 +1,34 @@
+{# Approvals inbox (brief section 9.15): everything waiting for this person's decision,
+   listed live from each module. Built from the design system; Stitch design pending. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Approvals", "Requests waiting for your decision. Open one to approve or reject it.") %}{% endcall %}
+
+<nav class="kx-segment mt-6 flex-wrap" aria-label="Kinds">
+  <a href="/approvals" class="flex min-h-[32px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if not kind else 'text-ink-2 hover:text-ink' }}" {% if not kind %}aria-current="page"{% endif %}>All <span class="tnum">({{ total }})</span></a>
+  {% for key, label in labels.items() %}
+  <a href="/approvals?kind={{ key }}" class="flex min-h-[32px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if kind == key else 'text-ink-2 hover:text-ink' }}" {% if kind == key %}aria-current="page"{% endif %}>{{ label }} <span class="tnum">({{ counts[key] }})</span></a>
+  {% endfor %}
+</nav>
+
+<section class="kx-card mt-4 overflow-hidden" aria-label="Waiting for you">
+  {% if items %}
+  <ul class="divide-y divide-line">
+    {% for i in items %}
+    <li><a href="{{ i.link }}" class="flex min-h-[64px] items-center gap-3 px-5 py-3 hover:bg-surface-sunken">
+      <span class="min-w-0 flex-1">
+        <span class="flex items-center gap-2"><span class="font-semibold text-ink">{{ i.person }}</span>{{ ui.badge("info", labels[i.kind]) }}</span>
+        <span class="mt-0.5 block truncate text-body-sm text-ink-2">{{ i.summary }}</span>
+      </span>
+      {% if i.since %}<span class="shrink-0 text-xs text-ink-3">{{ i.since | date }}</span>{% endif %}
+      {{ ui.icon("chevron-right", "sm", "text-ink-3") }}
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  {% call ui.empty_state("clipboard-check", "Nothing waiting", "Requests that need your decision appear here.") %}{% endcall %}
+  {% endif %}
+</section>
+{% endblock %}

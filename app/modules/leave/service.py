@@ -14,7 +14,7 @@ from app.authz import catalogue, engine, sod
 from app.authz.engine import Resource
 from app.core import clock
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
-from app.core.formatting import format_days
+from app.core.formatting import format_day_span, format_days
 from app.files import service as files
 from app.identity.models import User
 from app.identity.schemas import Actor
@@ -23,6 +23,7 @@ from app.modules.leave import balances, days, evidence
 from app.modules.leave.files import LEAVE_CERTIFICATE
 from app.modules.leave.models import LeaveDecision, LeaveRequest, LeaveType
 from app.modules.leave.schemas import CalendarRow, DecisionView, RequestView
+from app.notifications import service as notifications
 from app.org import resolver as org_resolver
 from app.org import service as org
 
@@ -171,7 +172,51 @@ def request_leave(
             },
         ),
     )
+    _tell_deciders(db, request, leave_type.name, exclude=actor.user_id)
     return request.id
+
+
+def _tell_deciders(
+    db: Session, request: LeaveRequest, type_name: str, *, exclude: uuid.UUID | None
+) -> None:
+    """Notify everyone who may decide the request's current step (ADR 0036)."""
+    who = notifications.deciders(db, lambda a: may_decide(db, a, request), exclude=exclude)
+    name = people.names(db, {request.employee_id}).get(request.employee_id, "Someone")
+    notifications.notify(
+        db,
+        who,
+        "approval",
+        f"Leave request from {name}",
+        context=f"{type_name} · {format_day_span(request.start_date, request.end_date)}",
+        link=f"/leave/approvals?selected={request.id}",
+        entity_type="leave_request",
+        entity_id=str(request.id),
+    )
+
+
+def _tell_next(db: Session, request: LeaveRequest, type_name: str, decider: uuid.UUID) -> None:
+    """After a decision: the next step's deciders, or the requester once it's settled."""
+    if request.status == "pending":
+        _tell_deciders(db, request, type_name, exclude=decider)
+    else:
+        _tell_requester(db, request, type_name)
+
+
+def _tell_requester(db: Session, request: LeaveRequest, type_name: str) -> None:
+    owner = _owner_user(db, request)
+    if owner is None:
+        return
+    outcome = "approved" if request.status == "approved" else "rejected"
+    notifications.notify(
+        db,
+        [owner],
+        "decision",
+        f"Your leave request was {outcome}",
+        context=f"{type_name} · {format_day_span(request.start_date, request.end_date)}",
+        link="/leave",
+        entity_type="leave_request",
+        entity_id=str(request.id),
+    )
 
 
 def attach_certificate(
@@ -286,6 +331,7 @@ def decide(
         request.status = "approved"
     if request.status != "pending":
         request.decided_at = clock.now()
+    _tell_next(db, request, leave_type.name, actor.user_id)
     record_by(
         db,
         actor,

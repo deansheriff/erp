@@ -57,6 +57,33 @@ screens:
     approved_by: Dean Sheriff (2026-11-17)
 
   # ------------------------------------------------------------------ Phase 2: identity
+  - id: core.inbox
+    phase: 14
+    module: core
+    title: Inbox (notifications)
+    route: GET /notifications
+    template: app/modules/inbox/templates/inbox/notifications.html
+    stitch_screens:
+      desktop: 02880500f1bb4fabb88d8513219479d6
+    exports:
+      - design/stitch/exports/core.inbox.html
+    permission: signed in (own notifications only)
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-01)
+
+  - id: core.approvals
+    phase: 14
+    module: core
+    title: Approvals inbox
+    route: GET /approvals
+    template: app/modules/inbox/templates/inbox/approvals.html
+    stitch_pending: true  # built from the design system; request a Stitch design
+    permission: signed in (lists only what the person may decide)
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-01)
+
   - id: core.settings
     phase: 13
     module: core

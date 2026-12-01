@@ -1,5 +1,6 @@
 """What other modules may use from projects (ADR 0031): the link finance names projects
-through, and facts for the assistant's appraisal evidence (ADR 0035). `app/wiring.py`
+through, and facts for the assistant's appraisal evidence (ADR 0035), and the timesheets waiting
+for someone's decision (ADR 0036). `app/wiring.py`
 hands `LINK` to finance at start-up."""
 
 import uuid
@@ -7,7 +8,8 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from app.modules.projects import evidence
+from app.identity.schemas import Actor
+from app.modules.projects import evidence, timesheets
 from app.modules.projects.projects import Link
 
 LINK = Link()
@@ -20,4 +22,9 @@ def evidence_facts(
     return evidence.facts(db, employee_id, start, end)
 
 
-__all__ = ["LINK", "evidence_facts"]
+def timesheets_waiting(db: Session, actor: Actor) -> list[timesheets.Pending]:
+    """Submitted timesheets the actor may decide, for the approvals inbox (ADR 0036)."""
+    return timesheets.pending(db, actor)
+
+
+__all__ = ["LINK", "evidence_facts", "timesheets_waiting"]

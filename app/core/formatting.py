@@ -64,3 +64,11 @@ def format_minutes(minutes: int | None) -> str:
     if not hours:
         return f"{rest} m"
     return f"{hours} h" if not rest else f"{hours} h {rest} m"
+
+
+def format_day_span(start: date, end: date) -> str:
+    """A short date range for notifications: "8 Dec", or "8 Dec" to "12 Dec"."""
+    first = f"{start.day} {start.strftime('%b')}"
+    if start == end:
+        return first
+    return f"{first} – {end.day} {end.strftime('%b')}"  # noqa: RUF001

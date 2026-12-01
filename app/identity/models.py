@@ -54,6 +54,8 @@ class SecuritySettings(IdMixin, Base):
     ip_attempt_window_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="15")
     # Longest a delegation may last (confirmed 2026-11-18).
     delegation_max_days: Mapped[int] = mapped_column(SmallInteger, server_default="90")
+    # How long the phone app stays signed in without signing in again (confirm).
+    device_session_days: Mapped[int] = mapped_column(SmallInteger, server_default="365")
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
@@ -89,7 +91,10 @@ class User(IdMixin, Base):
 
 class UserSession(IdMixin, Base):
     __tablename__ = "user_sessions"
-    __table_args__ = (Index("ix_user_sessions_user_id", "user_id"),)
+    __table_args__ = (
+        Index("ix_user_sessions_user_id", "user_id"),
+        CheckConstraint("kind IN ('browser', 'device')", name="kind"),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
@@ -102,6 +107,12 @@ class UserSession(IdMixin, Base):
     user_agent: Mapped[str | None] = mapped_column(String(400))
     revoked_at: Mapped[datetime | None]
     revoked_reason: Mapped[str | None] = mapped_column(String(40))
+    # "browser" (cookie) or "device" (the phone app's bearer token, ADR 0036). Device
+    # sessions don't time out when idle; they end at expires_at or when revoked.
+    kind: Mapped[str] = mapped_column(String(8), server_default="browser")
+    device_name: Mapped[str | None] = mapped_column(String(100))
+    # Expo push token for this phone, when the person allowed notifications.
+    push_token: Mapped[str | None] = mapped_column(String(200))
 
 
 class UserToken(IdMixin, Base):

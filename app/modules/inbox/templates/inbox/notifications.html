@@ -1,0 +1,62 @@
+{# Inbox (brief section 9.15, ADR 0036): notifications newest first, and what's waiting
+   for your decision. Design: design/stitch/exports/core.inbox.html #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Inbox", "What's waiting for you and what's happened to your requests.") %}
+  {% if rows %}
+  <form method="post" action="/notifications/read-all">
+    <input type="hidden" name="csrf_token" value="{{ shell.csrf_token }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <button type="submit" class="kx-btn-secondary">{{ ui.icon("check-check", "sm") }} Mark all read</button>
+  </form>
+  {% endif %}
+{% endcall %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+  <div>
+    <nav class="kx-segment flex-wrap" aria-label="Kinds">
+      {% for key, label in tabs %}
+      {% set n = unread.values() | sum if not key else unread.get(key, 0) %}
+      <a href="/notifications{{ '?kind=' ~ key if key }}" class="flex min-h-[32px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if kind == key else 'text-ink-2 hover:text-ink' }}" {% if kind == key %}aria-current="page"{% endif %}>{{ label }}{% if n %}<span class="tnum">({{ n }})</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+
+    <section class="kx-card mt-4 overflow-hidden" aria-label="Notifications">
+      {% if rows %}
+      <ul class="divide-y divide-line">
+        {% for n in rows %}
+        <li>
+          <form method="post" action="/notifications/{{ n.id }}/open">
+            <input type="hidden" name="csrf_token" value="{{ shell.csrf_token }}">
+            <button type="submit" class="flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-surface-sunken">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ 'bg-iris' if not n.read else 'bg-transparent' }}" aria-hidden="true"></span>
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-iris-tint text-iris">{{ ui.icon({"message": "message-circle", "approval": "clipboard-check", "decision": "circle-check", "announcement": "megaphone", "reminder": "alarm-clock"}[n.kind], "sm") }}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-body-sm {{ 'font-semibold text-ink' if not n.read else 'text-ink-2' }}">{{ n.title }}{% if not n.read %}<span class="sr-only"> (unread)</span>{% endif %}</span>
+                {% if n.context %}<span class="block truncate text-xs text-ink-3">{{ n.context }}</span>{% endif %}
+              </span>
+              <span class="shrink-0 text-xs text-ink-3 tnum">{{ n.created_at | datetime }}</span>
+            </button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% call ui.empty_state("inbox", "Nothing here", "Messages, approvals and decisions on your requests appear here.") %}{% endcall %}
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="kx-card h-fit p-5" aria-labelledby="waiting-h">
+    <h2 id="waiting-h" class="font-h3 text-h3">Waiting for your decision</h2>
+    <ul class="mt-3 space-y-1">
+      {% for key, label in waiting_labels.items() %}
+      <li><a href="/approvals?kind={{ key }}" class="flex min-h-[44px] items-center justify-between rounded-lg px-2 text-body-sm hover:bg-surface-sunken"><span>{{ label }}</span><span class="tnum {{ 'font-semibold text-ink' if waiting[key] else 'text-ink-3' }}">{{ waiting[key] }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <a href="/approvals" class="kx-btn-secondary mt-4 w-full justify-center">Open approvals</a>
+  </aside>
+</div>
+{% endblock %}

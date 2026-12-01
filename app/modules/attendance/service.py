@@ -37,6 +37,7 @@ from app.modules.attendance.schemas import (
 )
 from app.modules.hr import service as people
 from app.modules.leave import service as leave
+from app.notifications import service as notifications
 from app.org import service as org
 
 # A clock-in with no clock-out is flagged this long after the shift ends (confirm).
@@ -658,6 +659,20 @@ def request_correction(
             "clock_out": {"from": None, "to": out_at.isoformat()},
         },
     )
+    who = notifications.deciders(
+        db, lambda a: may_decide(db, a, employee_id), exclude=actor.user_id
+    )
+    name = people.names(db, {employee_id}).get(employee_id, "Someone")
+    notifications.notify(
+        db,
+        who,
+        "approval",
+        f"Attendance correction from {name}",
+        context=f"{day:%a} {day.day} {day:%b}",
+        link="/attendance/team",
+        entity_type="attendance_correction",
+        entity_id=str(row.id),
+    )
     return row.id
 
 
@@ -745,6 +760,19 @@ def decide_correction(
         reason=note or None,
         changes=changes,
     )
+    owner = _owner_user(db, row.employee_id)
+    if owner is not None:
+        day = row.work_date
+        notifications.notify(
+            db,
+            [owner],
+            "decision",
+            f"Your attendance correction was {row.status}",
+            context=f"{day:%a} {day.day} {day:%b}",
+            link="/attendance/timesheet",
+            entity_type="attendance_correction",
+            entity_id=str(row.id),
+        )
 
 
 def _deciders(db: Session, ids: set[uuid.UUID | None]) -> dict[uuid.UUID, str]:

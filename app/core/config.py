@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     clamd_host: str = "localhost"
     clamd_port: int = 3310
 
+    # Phone notifications through Expo's push service (ADR 0036). The access token is
+    # optional (needed only if push security is turned on in the Expo account).
+    expo_push_url: str = "https://exp.host/--/api/v2/push/send"
+    expo_access_token: SecretStr = SecretStr("")
+
     @property
     def is_production(self) -> bool:
         return self.env == "production"

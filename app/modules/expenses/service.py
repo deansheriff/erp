@@ -36,6 +36,7 @@ from app.modules.expenses.models import (
 from app.modules.expenses.schemas import DocumentView, JournalView, LineView, StepView
 from app.modules.finance import service as finance
 from app.modules.hr import service as people
+from app.notifications import service as notifications
 from app.org import service as org
 
 CREATE = "expenses.claim.create"
@@ -400,6 +401,7 @@ def submit(db: Session, actor: Actor, document_id: uuid.UUID) -> None:
             "total": {"from": None, "to": str(doc.total)},
         },
     )
+    _tell_deciders(db, doc, exclude=actor.user_id)
 
 
 def cancel(db: Session, actor: Actor, document_id: uuid.UUID) -> None:
@@ -577,6 +579,48 @@ def decide(
         entity_id=str(doc.id),
         reason=note or None,
         changes=changes,
+    )
+    if doc.status == "submitted":
+        _tell_deciders(db, doc, exclude=actor.user_id)
+    else:
+        _tell_requester(db, doc)
+
+
+def _what(doc: ExpenseDocument) -> str:
+    return "cash advance" if doc.kind == "advance" else "expense claim"
+
+
+def _tell_deciders(db: Session, doc: ExpenseDocument, *, exclude: uuid.UUID | None) -> None:
+    """Notify everyone who may decide the document's current step (ADR 0036)."""
+    who = notifications.deciders(
+        db, lambda a: _decider_for(db, a, doc) is not None, exclude=exclude
+    )
+    name = people.names(db, {doc.employee_id}).get(doc.employee_id, "Someone")
+    notifications.notify(
+        db,
+        who,
+        "approval",
+        f"{_what(doc).capitalize()} from {name}",
+        context=f"{doc.number} · {format_money(doc.total)}",
+        link=f"/expenses/approvals?selected={doc.id}",
+        entity_type="expense_document",
+        entity_id=str(doc.id),
+    )
+
+
+def _tell_requester(db: Session, doc: ExpenseDocument) -> None:
+    owner = _owner_user(db, doc)
+    if owner is None:
+        return
+    notifications.notify(
+        db,
+        [owner],
+        "decision",
+        f"Your {_what(doc)} {doc.number} was {doc.status}",
+        context=format_money(doc.total),
+        link=f"/expenses/{doc.id}",
+        entity_type="expense_document",
+        entity_id=str(doc.id),
     )
 
 

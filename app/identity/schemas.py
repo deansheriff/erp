@@ -16,7 +16,7 @@ class Actor:
     mfa_enabled: bool
     mfa_required: bool  # one of the person's roles requires two-step verification
     mfa_satisfied: bool
-    via: Literal["session", "api_key"]
+    via: Literal["session", "api_key", "device"]
     session_id: uuid.UUID | None = None
     csrf_token: str | None = None
     api_key_id: uuid.UUID | None = None

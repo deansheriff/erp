@@ -26,6 +26,7 @@ from app.modules.chat.models import (
     Pin,
     Reaction,
 )
+from app.notifications import service as notifications
 
 PAGE = 50
 
@@ -92,10 +93,44 @@ def _member_names(db: Session, conversation_id: uuid.UUID) -> dict[uuid.UUID, st
     return common.user_names(db, set(common.member_ids(db, conversation_id)))
 
 
-def _save_mentions(db: Session, message: Message, names: dict[uuid.UUID, str]) -> None:
+def _save_mentions(db: Session, message: Message, names: dict[uuid.UUID, str]) -> set[uuid.UUID]:
+    """Record new mentions and return who was newly mentioned."""
     found = find_mentions(message.body, names) - {message.sender_id}
     existing = set(db.scalars(select(Mention.user_id).where(Mention.message_id == message.id)))
     db.add_all(Mention(message_id=message.id, user_id=u) for u in found - existing)
+    return found - existing
+
+
+def _tell_recipients(
+    db: Session, found: common.Access, actor: Actor, mentioned: set[uuid.UUID]
+) -> None:
+    """Direct messages notify the other person; in groups and channels only mentions do
+    (ADR 0036). Who and where only, never the message's text."""
+    conversation = found.conversation
+    link = f"/chat/{conversation.id}"
+    if conversation.kind == "direct":
+        others = set(common.member_ids(db, conversation.id)) - {actor.user_id}
+        notifications.notify(
+            db,
+            others,
+            "message",
+            f"New message from {actor.full_name}",
+            link=link,
+            entity_type="chat_conversation",
+            entity_id=str(conversation.id),
+        )
+        return
+    for user_id in mentioned:
+        notifications.notify(
+            db,
+            [user_id],
+            "message",
+            f"{actor.full_name} mentioned you",
+            context=common.title(db, conversation, user_id),
+            link=link,
+            entity_type="chat_conversation",
+            entity_id=str(conversation.id),
+        )
 
 
 # ------------------------------------------------------------------ sending and changing
@@ -147,7 +182,8 @@ def send(
                 size_bytes=len(upload.data),
             )
         )
-    _save_mentions(db, message, _member_names(db, conversation_id))
+    mentioned = _save_mentions(db, message, _member_names(db, conversation_id))
+    _tell_recipients(db, found, actor, mentioned)
     found.conversation.last_message_at = clock.now()
     found.member.last_read_message_id = message.id  # your own message is read
     db.flush()
