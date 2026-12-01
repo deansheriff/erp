@@ -2,8 +2,9 @@
 # docker-compose.dev.yml.
 #
 # Every setting is an ordinary variable you can edit in Coolify's Environment Variables.
-# Nothing secret lives in the repository: the required ones (marked ":?") must be set
-# there before deploying. Use letters and digits only for the passwords, as they go
+# Nothing secret lives in the repository: set them there before deploying (they're
+# runtime variables; they don't need to be available at build time). If one is blank,
+# Postgres or the app stops at start-up and names it. Use letters and digits only for the passwords, as they go
 # into connection URLs. KX_ENCRYPTION_KEY must be a Fernet key
 # (`kx generate-key --fernet`); back it up, or secrets stored in the database (such as
 # the SMTP password) can't be read. Postgres only reads its passwords when its volume is
@@ -22,16 +23,16 @@
 
 x-app-env: &app-env
   KX_ENV: production
-  KX_SECRET_KEY: ${KX_SECRET_KEY:?set KX_SECRET_KEY}
-  KX_ENCRYPTION_KEY: ${KX_ENCRYPTION_KEY:?set a Fernet key from `kx generate-key --fernet`}
-  KX_DATABASE_URL: postgresql+psycopg://kx_app:${KX_APP_DB_PASSWORD:?set KX_APP_DB_PASSWORD}@db:5432/kxerp
+  KX_SECRET_KEY: ${KX_SECRET_KEY}
+  KX_ENCRYPTION_KEY: ${KX_ENCRYPTION_KEY}
+  KX_DATABASE_URL: postgresql+psycopg://kx_app:${KX_APP_DB_PASSWORD}@db:5432/kxerp
   KX_REDIS_URL: redis://redis:6379/0
   KX_REALTIME_BACKEND: redis
   KX_BASE_URL: ${KX_BASE_URL:-https://erp.sherpackage.com}
   KX_TIMEZONE: ${KX_TIMEZONE:-Africa/Lagos}
   KX_S3_ENDPOINT_URL: http://minio:9000
-  KX_S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
-  KX_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+  KX_S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+  KX_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
   KX_SCANNER: clamd
   KX_CLAMD_HOST: clamav
   KX_CLAMD_PORT: "3310"
@@ -47,9 +48,9 @@ services:
     image: kxerp-postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      KX_APP_DB_PASSWORD: ${KX_APP_DB_PASSWORD:?set KX_APP_DB_PASSWORD}
-      KX_MIGRATOR_DB_PASSWORD: ${KX_MIGRATOR_DB_PASSWORD:?set KX_MIGRATOR_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KX_APP_DB_PASSWORD: ${KX_APP_DB_PASSWORD}
+      KX_MIGRATOR_DB_PASSWORD: ${KX_MIGRATOR_DB_PASSWORD}
     volumes: ["pgdata:/var/lib/postgresql/data"]
     # Over TCP and against kxerp: on first boot Postgres runs a socket-only server while
     # the init scripts run, then restarts. A socket check passes too early.
@@ -81,8 +82,8 @@ services:
     command: ["server", "/data"]
     restart: unless-stopped
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes: ["minio:/data"]
     depends_on:
       minio-perms: { condition: service_completed_successfully }
@@ -99,7 +100,7 @@ services:
     command: ["sh", "-c", "for i in 1 2 3 4 5 6 7 8 9 10; do alembic upgrade head && break; [ $$i = 10 ] && exit 1; sleep 3; done && kx ensure-storage --wait 120"]
     environment:
       <<: *app-env
-      KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${KX_MIGRATOR_DB_PASSWORD:?set KX_MIGRATOR_DB_PASSWORD}@db:5432/kxerp
+      KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${KX_MIGRATOR_DB_PASSWORD}@db:5432/kxerp
     depends_on:
       db: { condition: service_healthy }
       minio: { condition: service_started }

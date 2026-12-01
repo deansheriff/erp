@@ -2,6 +2,9 @@
 # Runs once when the Postgres container's data directory is first created.
 set -euo pipefail
 
+: "${KX_APP_DB_PASSWORD:?KX_APP_DB_PASSWORD is not set}"
+: "${KX_MIGRATOR_DB_PASSWORD:?KX_MIGRATOR_DB_PASSWORD is not set}"
+
 psql_admin() {
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres "$@"
 }

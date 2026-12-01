@@ -65,6 +65,25 @@ def _announce_setup_code() -> None:
     )
 
 
+def _check_production_secrets(settings: Settings) -> None:
+    """In production, never start with a blank secret or object storage's default login."""
+    if not settings.is_production:
+        return
+    blank = [
+        name
+        for name, value in (
+            ("KX_ENCRYPTION_KEY", settings.encryption_key),
+            ("KX_S3_ACCESS_KEY", settings.s3_access_key),
+            ("KX_S3_SECRET_KEY", settings.s3_secret_key),
+        )
+        if not value.get_secret_value().strip()
+    ]
+    if blank:
+        raise RuntimeError("Set these variables before starting: " + ", ".join(blank))
+    if settings.s3_access_key.get_secret_value() == "minioadmin":
+        raise RuntimeError("KX_S3_ACCESS_KEY is MinIO's default; set a real one")
+
+
 def _verify_permission_catalogue() -> None:
     """Refuse to start if a policies.py declares permissions no migration has added
     (or the reverse): grants would silently refer to nothing (ADR 0013)."""
@@ -78,6 +97,7 @@ def _verify_permission_catalogue() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     anyio.to_thread.current_default_thread_limiter().total_tokens = settings.web_threads
+    _check_production_secrets(settings)
     await anyio.to_thread.run_sync(verify_database_role, get_engine())
     await anyio.to_thread.run_sync(_verify_permission_catalogue)
     scanner.check_configuration()
