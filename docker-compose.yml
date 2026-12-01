@@ -41,10 +41,13 @@ services:
       KX_APP_DB_PASSWORD: ${SERVICE_PASSWORD_KXAPP}
       KX_MIGRATOR_DB_PASSWORD: ${SERVICE_PASSWORD_KXMIGRATOR}
     volumes: ["pgdata:/var/lib/postgresql/data"]
+    # Over TCP and against kxerp: on first boot Postgres runs a socket-only server while
+    # the init scripts run, then restarts. A socket check passes too early.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d kxerp"]
       interval: 5s
-      retries: 20
+      start_period: 30s
+      retries: 30
 
   redis:
     image: redis:7-alpine
@@ -83,7 +86,7 @@ services:
   migrate:
     <<: *app-image
     restart: "no"
-    command: ["sh", "-c", "alembic upgrade head && kx ensure-storage --wait 120"]
+    command: ["sh", "-c", "for i in 1 2 3 4 5 6 7 8 9 10; do alembic upgrade head && break; [ $$i = 10 ] && exit 1; sleep 3; done && kx ensure-storage --wait 120"]
     environment:
       <<: *app-env
       KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${SERVICE_PASSWORD_KXMIGRATOR}@db:5432/kxerp

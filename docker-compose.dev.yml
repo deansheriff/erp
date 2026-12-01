@@ -30,10 +30,13 @@ services:
       - ./docker/postgres/roles.sql:/docker-entrypoint-initdb.d/sql/roles.sql:ro
       - ./docker/postgres/database.sql:/docker-entrypoint-initdb.d/sql/database.sql:ro
     ports: ["5432:5432"]
+    # Over TCP and against kxerp: on first boot Postgres runs a socket-only server while
+    # the init scripts run, then restarts. A socket check passes too early.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d kxerp"]
       interval: 5s
-      retries: 20
+      start_period: 30s
+      retries: 30
 
   redis:
     image: redis:7-alpine
@@ -72,7 +75,7 @@ services:
   # Schema migrations as kx_migrator, then the two private buckets.
   migrate:
     build: .
-    command: ["sh", "-c", "alembic upgrade head && kx ensure-storage"]
+    command: ["sh", "-c", "for i in 1 2 3 4 5 6 7 8 9 10; do alembic upgrade head && break; [ $$i = 10 ] && exit 1; sleep 3; done && kx ensure-storage"]
     environment:
       <<: *app-env
       KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${KX_MIGRATOR_DB_PASSWORD}@db:5432/kxerp
