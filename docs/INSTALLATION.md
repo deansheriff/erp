@@ -77,8 +77,8 @@ If the resource was created earlier with another location, set it back to
   `KX_MIGRATOR_DB_PASSWORD`, `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` (letters and
   digits only), and optionally `KX_BASE_URL` and `KX_TIMEZONE`. The deploy stops with a
   clear message if a required one is missing. Nothing secret is in the repository.
-- **Postgres reads its passwords once**, when its volume is first created. To change
-  them afterwards, change them in Postgres as well, or start again with an empty volume.
+- **Changing a database password** in Coolify takes effect on the next deploy: the
+  Postgres image re-applies the three role passwords from the variables on every start.
 - **Domain.** Set the `app` service's Domains in Coolify to
   `https://erp.sherpackage.com:8000`: the `:8000` tells Coolify which container port to
   route to. `KX_BASE_URL` is an ordinary, editable variable that must be exactly the
