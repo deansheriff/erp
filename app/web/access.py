@@ -9,6 +9,7 @@ Runs as app-wide dependencies, in this order:
    CSRF token (ADR 0009).
 """
 
+import logging
 from urllib.parse import quote, urlsplit
 
 from fastapi import Depends, Request
@@ -24,6 +25,8 @@ from app.core.errors import PermissionDenied, RedirectRequired
 from app.core.secrets import tokens_equal
 from app.identity import service as identity
 from app.identity.schemas import Actor
+
+log = logging.getLogger("app.web")
 
 SESSION_COOKIE = "kx_session"
 SETUP_COOKIE = "kx_setup"
@@ -118,6 +121,15 @@ async def csrf_guard(request: Request) -> None:
     if origin:
         parsed = urlsplit(origin)
         if (parsed.scheme, parsed.netloc) != (expected_origin.scheme, expected_origin.netloc):
+            # Usually KX_BASE_URL doesn't match the address in the browser (scheme, host
+            # or port). Log both so an operator can see which.
+            log.warning(
+                "origin_mismatch",
+                extra={
+                    "origin": f"{parsed.scheme}://{parsed.netloc}"[:200],
+                    "expected": f"{expected_origin.scheme}://{expected_origin.netloc}",
+                },
+            )
             raise PermissionDenied("This request came from another site, so it was blocked.")
     if actor is None or actor.csrf_token is None:
         return  # anonymous forms (sign-in, reset) rely on the Origin check and SameSite

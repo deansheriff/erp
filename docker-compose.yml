@@ -7,6 +7,10 @@
 # by hand: it has to be a Fernet key (`kx generate-key --fernet`). Back it up: without
 # it, secrets stored in the database (such as the SMTP password) can't be read.
 #
+# KX_BASE_URL must be exactly the address people open, scheme included (for example
+# https://erp.example.com, no port, no trailing slash): forms from any other origin are
+# refused. It comes from SERVICE_URL_APP_8000; edit that variable in Coolify if needed.
+#
 # Nothing but the app is exposed; Coolify's proxy routes the domain to app:8000.
 # Mail is configured in the app (Administration → Mail), not here.
 
@@ -96,7 +100,11 @@ services:
 
   app:
     <<: *app-image
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Only Coolify's proxy can reach the app, so trust its X-Forwarded-* headers:
+      # without this every visitor shares the proxy's IP (and its sign-in rate limit).
+      FORWARDED_ALLOW_IPS: "*"
     expose: ["8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
