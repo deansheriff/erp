@@ -2,12 +2,13 @@
 held, periods and the year end, recurring journals, and the reports (ADR 0023)."""
 
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import select
 
+from app.core import clock
 from app.core.errors import Conflict, PermissionDenied, ValidationFailed
 from app.modules.finance import accounts, journals, periods, recurring, reports
 from app.modules.finance.accounts import AccountInput
@@ -251,7 +252,16 @@ def test_closing_the_year_moves_profit_to_retained_earnings(finance: Finance) ->
 # ------------------------------------------------------------------ recurring
 
 
-def test_recurring_journals_are_drafted_for_someone_else_to_post(finance: Finance) -> None:
+@pytest.fixture
+def mid_november(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin "now" before the people and roles are set up, so their dates agree."""
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 11, 15, 12, tzinfo=UTC))
+
+
+def test_recurring_journals_are_drafted_for_someone_else_to_post(
+    mid_november: None, finance: Finance
+) -> None:
+    # The template starts in November 2026, which must not yet be in the past.
     db, a = finance.db, finance.hr.actor
     with pytest.raises(ValidationFailed):
         recurring.save_template(

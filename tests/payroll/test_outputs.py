@@ -3,12 +3,13 @@ files and year-end tax certificates (ADR 0022)."""
 
 import csv
 import io
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import select
 
+from app.core import clock
 from app.core.errors import Conflict, PermissionDenied, ValidationFailed
 from app.core.secrets import encrypt
 from app.modules.hr.models import Employee
@@ -19,6 +20,12 @@ from tests.payroll.conftest import Payroll
 pytestmark = pytest.mark.db
 
 NOV, DEC = date(2026, 11, 1), date(2026, 12, 1)
+
+
+@pytest.fixture(autouse=True)
+def _mid_november(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests run payroll for November 2026, so "this month" must be November."""
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 11, 15, 12, tzinfo=UTC))
 
 
 def _loan(
