@@ -1,5 +1,6 @@
 # Local development: `cp .env.example .env && docker compose up --build`
 # Secrets are read from .env (git-ignored). See docs/INSTALLATION.md.
+# Production / Coolify uses docker-compose.prod.yml instead.
 
 x-app-env: &app-env
   KX_ENV: ${KX_ENV:-development}
@@ -42,26 +43,23 @@ services:
       interval: 5s
       retries: 20
 
+  # The MinIO image on Docker Hub was withdrawn; Chainguard publishes a free build. It runs
+  # as a non-root user (65532), so the volume is handed to that user first.
+  minio-perms:
+    image: busybox:1.37
+    command: ["chown", "-R", "65532:65532", "/data"]
+    volumes: ["minio:/data"]
+
   minio:
-    image: minio/minio
-    command: server /data --console-address ":9001"
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes: ["minio:/data"]
     ports: ["9000:9000", "9001:9001"]
-
-  minio-init:
-    image: minio/mc
-    depends_on: [minio]
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD}; do sleep 1; done;
-      mc mb --ignore-existing local/kx-quarantine local/kx-clean;
-      mc anonymous set none local/kx-quarantine local/kx-clean"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    depends_on:
+      minio-perms: { condition: service_completed_successfully }
 
   clamav:
     image: clamav/clamav:1.4
@@ -71,13 +69,16 @@ services:
     image: axllent/mailpit
     ports: ["1025:1025", "8025:8025"]
 
+  # Schema migrations as kx_migrator, then the two private buckets.
   migrate:
     build: .
-    command: ["alembic", "upgrade", "head"]
+    command: ["sh", "-c", "alembic upgrade head && kx ensure-storage"]
     environment:
+      <<: *app-env
       KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${KX_MIGRATOR_DB_PASSWORD}@db:5432/kxerp
     depends_on:
       db: { condition: service_healthy }
+      minio: { condition: service_started }
 
   app:
     build: .
@@ -89,7 +90,8 @@ services:
 
   worker:
     build: .
-    command: ["celery", "-A", "app.worker", "worker", "--loglevel=INFO", "--concurrency=2"]
+    command: ["celery", "-A", "app.worker", "worker", "--beat", "--schedule", "/tmp/celerybeat-schedule",
+              "--loglevel=INFO", "--concurrency=2"]
     environment: *app-env
     depends_on:
       migrate: { condition: service_completed_successfully }

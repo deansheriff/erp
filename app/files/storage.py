@@ -1,14 +1,18 @@
 """Object storage. The only module that talks to S3 (ADR 0016, import-linter)."""
 
+import logging
+import time
 from collections.abc import Iterator
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from app.core.config import get_settings
+
+log = logging.getLogger("app.files")
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
@@ -38,14 +42,29 @@ def clean_bucket() -> str:
 
 
 def ensure_buckets() -> None:
-    """Create the buckets if missing (development and tests; production creates them in
-    infrastructure)."""
+    """Create the buckets if missing. New buckets are private: S3 and MinIO create them with
+    no public policy, and nothing here adds one."""
     c = client()
     for bucket in (quarantine_bucket(), clean_bucket()):
         try:
             c.head_bucket(Bucket=bucket)
         except ClientError:
             c.create_bucket(Bucket=bucket)
+
+
+def wait_for_buckets(seconds: int) -> bool:
+    """Create the buckets, retrying while the store starts. False if it never became ready."""
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            ensure_buckets()
+        except (BotoCoreError, ClientError):
+            if time.monotonic() >= deadline:
+                log.warning("object_storage_not_ready", exc_info=True)
+                return False
+            time.sleep(2)
+        else:
+            return True
 
 
 def put(bucket: str, key: str, data: bytes, content_type: str) -> None:

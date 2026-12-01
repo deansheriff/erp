@@ -1,0 +1,118 @@
+# Production / Coolify: point Coolify's "Docker Compose Location" at this file.
+#
+# Passwords use Coolify's generated variables (SERVICE_PASSWORD_*, SERVICE_USER_*), so
+# nothing secret lives in the repository. Coolify creates them on the first deploy and
+# keeps them in the resource's Environment Variables. Only KX_ENCRYPTION_KEY must be set
+# by hand: it has to be a Fernet key (`kx generate-key --fernet`). Back it up: without
+# it, secrets stored in the database (such as the SMTP password) can't be read.
+#
+# Nothing but the app is exposed; Coolify's proxy routes the domain to app:8000.
+# Mail is configured in the app (Administration → Mail), not here.
+
+x-app-env: &app-env
+  KX_ENV: production
+  KX_SECRET_KEY: ${SERVICE_PASSWORD_64_SECRETKEY}
+  KX_ENCRYPTION_KEY: ${KX_ENCRYPTION_KEY:?set a Fernet key from `kx generate-key --fernet`}
+  KX_DATABASE_URL: postgresql+psycopg://kx_app:${SERVICE_PASSWORD_KXAPP}@db:5432/kxerp
+  KX_REDIS_URL: redis://redis:6379/0
+  KX_REALTIME_BACKEND: redis
+  KX_BASE_URL: ${SERVICE_URL_APP_8000}
+  KX_TIMEZONE: ${KX_TIMEZONE:-Africa/Lagos}
+  KX_S3_ENDPOINT_URL: http://minio:9000
+  KX_S3_ACCESS_KEY: ${SERVICE_USER_MINIO}
+  KX_S3_SECRET_KEY: ${SERVICE_PASSWORD_MINIO}
+  KX_SCANNER: clamd
+  KX_CLAMD_HOST: clamav
+  KX_CLAMD_PORT: "3310"
+
+x-app-image: &app-image
+  build: .
+  image: kxerp-app:latest
+  restart: unless-stopped
+
+services:
+  db:
+    build: ./docker/postgres
+    image: kxerp-postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      KX_APP_DB_PASSWORD: ${SERVICE_PASSWORD_KXAPP}
+      KX_MIGRATOR_DB_PASSWORD: ${SERVICE_PASSWORD_KXMIGRATOR}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  # The MinIO image on Docker Hub was withdrawn; Chainguard publishes a free build.
+  # It runs as a non-root user (65532), so the volume is handed to that user first.
+  minio-perms:
+    image: busybox:1.37
+    command: ["chown", "-R", "65532:65532", "/data"]
+    volumes: ["minio:/data"]
+    restart: "no"
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data"]
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${SERVICE_USER_MINIO}
+      MINIO_ROOT_PASSWORD: ${SERVICE_PASSWORD_MINIO}
+    volumes: ["minio:/data"]
+    depends_on:
+      minio-perms: { condition: service_completed_successfully }
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes: ["clamdb:/var/lib/clamav"]
+
+  # Schema migrations as kx_migrator, then the two private buckets.
+  migrate:
+    <<: *app-image
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && kx ensure-storage --wait 120"]
+    environment:
+      <<: *app-env
+      KX_MIGRATOR_DATABASE_URL: postgresql+psycopg://kx_migrator:${SERVICE_PASSWORD_KXMIGRATOR}@db:5432/kxerp
+    depends_on:
+      db: { condition: service_healthy }
+      minio: { condition: service_started }
+
+  app:
+    <<: *app-image
+    environment: *app-env
+    expose: ["8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      clamav: { condition: service_started }
+
+  # One worker that also runs the beat scheduler (scan sweeps, alerts, retention).
+  worker:
+    <<: *app-image
+    command: ["celery", "-A", "app.worker", "worker", "--beat", "--schedule", "/tmp/celerybeat-schedule",
+              "--loglevel=INFO", "--concurrency=2"]
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  minio:
+  clamdb:

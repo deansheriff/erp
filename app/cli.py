@@ -3,6 +3,7 @@
 uv run kx generate-key [--fernet]   print a new random secret (KX_SECRET_KEY / KX_ENCRYPTION_KEY)
 uv run kx check-db                  verify the database is reachable and the role is safe
 uv run kx setup-token               print a fresh one-time code for the setup wizard
+uv run kx ensure-storage            create the two private buckets if they're missing
 """
 
 import argparse
@@ -49,6 +50,19 @@ def _setup_token(_: argparse.Namespace) -> int:
     return 0
 
 
+def _ensure_storage(args: argparse.Namespace) -> int:
+    from app.files import storage
+
+    if not storage.wait_for_buckets(args.wait):
+        print(
+            "Object storage isn't reachable. Check KX_S3_* and that the store is running.",
+            file=sys.stderr,
+        )
+        return 1
+    print("Buckets ready.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="kx", description="Kxmeleon ERP operator commands")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -61,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("setup-token", help="issue a one-time setup code").set_defaults(
         func=_setup_token
     )
+    store = sub.add_parser("ensure-storage", help="create the private buckets if missing")
+    store.add_argument("--wait", type=int, default=60, help="seconds to wait for the store")
+    store.set_defaults(func=_ensure_storage)
     args = parser.parse_args(argv)
     result: int = args.func(args)
     return result
