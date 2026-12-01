@@ -228,7 +228,8 @@ def summarise(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Respo
 def _library_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
     return {
         "shell": _shell(db, actor, "Policy library"),
-        "rows": library.library(db, actor),
+        "rows": (rows := library.library(db, actor)),
+        "tiles": library.summary(rows),
         "can_manage": common.can(db, actor.user_id, common.MANAGE_POLICIES),
         "values": {},
         "errors": {},

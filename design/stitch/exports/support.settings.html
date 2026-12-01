@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-fixed":"#161f00","on-surface-variant":"#474554","error":"#ba1a1a","on-primary-container":"#e0dbff","inverse-on-surface":"#f0f0f4","on-primary-fixed-variant":"#3d28be","success-bg":"#DDF7E8","on-secondary":"#ffffff","iris":"#5A4BDB","surface-sunken":"#EFEFF6","surface-dim":"#d9dade","surface-variant":"#e2e2e6","lime":"#C5F04A","surface-container-low":"#f3f3f7","on-secondary-fixed-variant":"#3b4d00","on-tertiary-fixed":"#321300","secondary-fixed-dim":"#acd530","surface-tint":"#5646d7","danger-bg":"#FFE4E6","on-secondary-container":"#536b00","surface-container-high":"#e8e8ec","primary-fixed":"#e4dfff","lime-ink":"#4D7A0A","canvas":"#F6F6FA","surface-bright":"#f9f9fd","surface-container-highest":"#e2e2e6","iris-hover":"#4A3CC4","on-error":"#ffffff","surface-container":"#ededf1","line":"#E4E4EE","surface-raised":"#FFFFFF","success-text":"#0F6B3E","ink":"#16162A","surface":"#FFFFFF","on-surface":"#1a1c1f","tertiary-fixed":"#ffdbc8","danger-text":"#B4232F","on-error-container":"#93000a","iris-tint":"#EEECFD","secondary-fixed":"#c7f24c","inverse-primary":"#c5c0ff","surface-container-lowest":"#ffffff","info-text":"#1D55B8","on-tertiary-container":"#ffd7c1","secondary-container":"#c4ef49","error-container":"#ffdad6","outline-variant":"#c8c4d7","background":"#f9f9fd","outline":"#787586","on-primary-fixed":"#140067","on-primary":"#ffffff","secondary":"#4f6600","line-strong":"#8B8BA6","warning-text":"#8A4B00","ink-2":"#4B4B66","inverse-surface":"#2e3034","destructive":"#C42836","primary":"#412ec2","on-iris":"#FFFFFF","on-background":"#1a1c1f","ink-3":"#626280","primary-container":"#5a4bdb","tertiary-container":"#9f4a00","on-tertiary-fixed-variant":"#743400","warning-bg":"#FFF1D6","tertiary":"#7a3700","info-bg":"#DFEBFF","primary-fixed-dim":"#c5c0ff","on-tertiary":"#ffffff","tertiary-fixed-dim":"#ffb68b"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-2xl":"3rem","space-xs":"0.25rem","space-lg":"1.5rem","space-md":"1rem","space-3xl":"4rem","gutter":"1.5rem","margin":"2rem","space-xl":"2rem","space-sm":"0.5rem"},fontFamily:{stat:["Plus Jakarta Sans"],overline:["Inter"],h2:["Plus Jakarta Sans"],h1:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],h3:["Plus Jakarta Sans"],body:["Inter"],"body-sm":["Inter"],label:["Inter"]},fontSize:{stat:["30px",{lineHeight:"36px",fontWeight:"700"}],overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}]}}}}</script></head><body class="bg-canvas font-body text-body text-ink min-h-screen"><header class="fixed top-0 left-0 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-50 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md min-w-[260px]"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">shield</span></div><div class="flex flex-col"><span class="font-h3 text-h3 text-ink leading-tight">Adeyemi Holdings Ltd</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Enterprise Hub</span></div></div><div class="flex-1 max-w-xl mx-space-xl"><div class="relative flex items-center w-full bg-surface-sunken rounded-lg px-space-md py-space-xs transition-all focus-within:bg-surface focus-within:shadow-[0_0_0_2px_#5A4BDB]"><span class="material-symbols-outlined text-ink-3 text-[20px] mr-space-sm">search</span><input class="w-full bg-transparent border-0 outline-none text-ink text-body-sm font-body-sm placeholder:text-ink-3" placeholder="Search tickets, employees, clients... (Ctrl+K)" type="text"/><kbd class="hidden sm:inline-flex items-center font-overline text-overline text-ink-3 bg-surface px-1.5 py-0.5 rounded shadow-[0_1px_2px_rgba(22,22,42,0.08)]">Ctrl K</kbd></div></div><div class="flex items-center gap-space-md"><a class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning-bg text-warning-text font-label text-label hover:opacity-90 transition-opacity" data-path="approvals" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span>Approvals</span><span class="ml-1 px-1.5 py-0.2 bg-white rounded-full text-[11px] font-bold shadow-sm">3</span></a><button aria-label="Notifications" class="relative w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Toggle Theme" class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">light_mode</span></button><div class="h-6 w-px bg-line mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label text-label text-ink leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3 leading-tight">Sr. Controller</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-72 bg-surface shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-40 flex flex-col justify-between overflow-y-auto"><div class="p-space-md"><div class="px-space-sm mb-space-sm"><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Core Modules</span></div><nav class="flex flex-col gap-1" data-active-classes="bg-[#BE185D]/10 text-[#BE185D] font-bold rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard / Home</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_cart</span><span>Procurement</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">rocket_launch</span><span>Projects</span></a><div class="mt-1 pt-1"><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-[#BE185D]/10 text-[#BE185D] font-label text-label transition-colors" data-path="support" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-[#BE185D]">contact_support</span><span class="font-bold">Support</span></div><span class="material-symbols-outlined text-[18px]">expand_more</span></a><div class="pl-8 pr-space-xs py-1 flex flex-col gap-0.5"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="support-tickets" href="#"><span>Tickets</span></a><a class="flex items-center px-space-sm py-1.5 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface-sunken hover:text-ink transition-colors" data-path="sla-report" href="#"><span>SLA report</span></a><a class="flex items-center px-space-sm py-1.5 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface-sunken hover:text-ink transition-colors" data-path="support-settings" href="#"><span>Settings</span></a></div></div></nav></div><div class="p-space-md bg-surface-sunken"><div class="flex flex-col gap-1 mb-space-md"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface hover:text-ink transition-colors" data-path="help-documentation" href="#"><span class="material-symbols-outlined text-[18px]">help</span><span>Help &amp; Documentation</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface hover:text-ink transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>System Settings</span></a></div><div class="bg-surface p-space-sm rounded-xl shadow-[0_1px_2px_rgba(22,22,42,0.04)] flex items-center gap-space-sm"><div class="w-10 h-10 rounded-full bg-primary flex-shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">person</span></div><div class="flex flex-col overflow-hidden"><span class="font-label text-body-sm text-ink font-semibold truncate">Fatima Bello</span><span class="font-overline text-[11px] text-ink-3 truncate">Ops Lead / Sr Controller</span></div></div></div></aside><div class="pl-72"><main class="w-full min-h-screen pt-16 px-gutter py-space-xl bg-canvas"><div class="flex flex-col w-full">
+<!-- Sub-header / Breadcrumbs & Context Header -->
+<div class="flex flex-col gap-space-lg mb-space-2xl">
+<!-- Top Meta Row -->
+<div class="flex items-center justify-between">
+<!-- Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-overline text-overline text-ink-3 uppercase tracking-wider">
+<a class="hover:text-ink transition-colors" href="#">Support</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-[#BE185D] font-bold">Settings</span>
+</nav>
+<!-- Quick Actions / Meta links -->
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-sunken text-ink-2 font-label text-label shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>Audit Log</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-sunken text-ink-2 font-label text-label shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+<span>Reset Defaults</span>
+</button>
+</div>
+</div>
+<!-- Title and Description Bar -->
+<div class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg relative overflow-hidden">
+<!-- Ambient Module Accent Glow (Support Hue: Raspberry #BE185D) -->
+<div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-[#BE185D]/10 blur-3xl pointer-events-none"></div>
+<div class="flex flex-col gap-space-xs max-w-3xl z-10">
+<div class="flex items-center gap-space-md flex-wrap">
+<h1 class="font-display text-display text-ink tracking-tight">Support settings</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-overline text-overline tracking-normal">
+<span class="w-1.5 h-1.5 rounded-full bg-[#0F6B3E] animate-pulse"></span>
+            Active configuration
+          </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#BE185D]/10 text-[#BE185D] font-overline text-[11px] font-bold uppercase">
+            ITIL 4 Verified
+          </span>
+</div>
+<p class="font-body text-body text-ink-2">
+          Manage support desk teams, ticket categorization routing, statutory SLA target thresholds, and automated lifecycle closure rules.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm z-10 shrink-0">
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-iris text-on-iris font-label text-label shadow-sm hover:bg-iris-hover active:scale-[0.99] transition-all" id="save-all-btn-top" type="button">
+<span class="material-symbols-outlined text-[20px]">check</span>
+<span>Save changes</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Grid Content -->
+<div class="flex flex-col gap-space-2xl">
+<!-- Section 1: Teams Management -->
+<section class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg relative">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pb-space-md bg-gradient-to-r from-transparent via-transparent to-[#BE185D]/5 rounded-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-[#BE185D]/10 text-[#BE185D] flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">groups_3</span>
+</div>
+<div>
+<div class="flex items-center gap-space-sm">
+<h2 class="font-h2 text-h2 text-ink">Support Desk Teams</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken font-overline text-[11px] text-ink-2 font-bold">4 active</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Routing assignment pools and queue capacity management across departments</p>
+</div>
+</div>
+<button class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-iris-tint text-primary font-label text-label hover:bg-iris/20 transition-colors self-start sm:self-auto" id="toggle-add-team-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">group_add</span>
+<span>+ Add team</span>
+</button>
+</div>
+<!-- Teams Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Team Card 1 -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-[10px] text-ink-3 uppercase tracking-wider block">Pool 01</span>
+<h3 class="font-h3 text-h3 text-ink leading-tight">IT &amp; Infrastructure</h3>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</div>
+<!-- Team Lead -->
+<div class="bg-surface rounded-lg p-2.5 flex items-center gap-space-sm shadow-sm mt-1">
+<div class="w-8 h-8 rounded-full bg-[#BE185D]/10 text-[#BE185D] font-bold flex items-center justify-center text-xs shrink-0">
+                CE
+              </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-body-sm text-ink font-semibold truncate">Chinedu Eze</span>
+<span class="font-overline text-[10px] text-ink-3">EMP-00109</span>
+</div>
+<span class="font-overline text-[10px] text-ink-3 uppercase">Systems Lead</span>
+</div>
+</div>
+<!-- Agents Stack -->
+<div class="flex flex-col gap-1 mt-1">
+<span class="font-overline text-[11px] text-ink-3">Assigned agents (4)</span>
+<div class="flex items-center -space-x-2 overflow-hidden py-1">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Amaka Okafor">AO</div>
+<div class="w-7 h-7 rounded-full bg-lime text-lime-ink text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Ibrahim Musa">IM</div>
+<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary-container text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Kelechi Obi">KO</div>
+<div class="w-7 h-7 rounded-full bg-[#BE185D] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Segun Afolabi">SA</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-line/50">
+<div class="flex items-center gap-1.5 text-warning-text font-body-sm text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#8A4B00]"></span>
+<span>12 open tickets</span>
+</div>
+<button class="text-ink-3 hover:text-ink font-label text-body-sm p-1 rounded hover:bg-surface transition-colors" title="Configure pool settings" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Team Card 2 -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-[10px] text-ink-3 uppercase tracking-wider block">Pool 02</span>
+<h3 class="font-h3 text-h3 text-ink leading-tight">Human Resources &amp; Payroll</h3>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</div>
+<!-- Team Lead -->
+<div class="bg-surface rounded-lg p-2.5 flex items-center gap-space-sm shadow-sm mt-1">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs shrink-0">
+                AM
+              </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-body-sm text-ink font-semibold truncate">Aisha Mohammed</span>
+<span class="font-overline text-[10px] text-ink-3">EMP-00215</span>
+</div>
+<span class="font-overline text-[10px] text-ink-3 uppercase">HR Specialist</span>
+</div>
+</div>
+<!-- Agents Stack -->
+<div class="flex flex-col gap-1 mt-1">
+<span class="font-overline text-[11px] text-ink-3">Assigned agents (3)</span>
+<div class="flex items-center -space-x-2 overflow-hidden py-1">
+<div class="w-7 h-7 rounded-full bg-[#BE185D] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Fatima Bello">FB</div>
+<div class="w-7 h-7 rounded-full bg-iris text-on-iris text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Ngozi Adeyemi">NA</div>
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Amaka Okafor">AO</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-line/50">
+<div class="flex items-center gap-1.5 text-success-text font-body-sm text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#0F6B3E]"></span>
+<span>8 open tickets</span>
+</div>
+<button class="text-ink-3 hover:text-ink font-label text-body-sm p-1 rounded hover:bg-surface transition-colors" title="Configure pool settings" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Team Card 3 -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-[10px] text-ink-3 uppercase tracking-wider block">Pool 03</span>
+<h3 class="font-h3 text-h3 text-ink leading-tight">Facilities &amp; Fleet</h3>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</div>
+<!-- Team Lead -->
+<div class="bg-surface rounded-lg p-2.5 flex items-center gap-space-sm shadow-sm mt-1">
+<div class="w-8 h-8 rounded-full bg-lime text-lime-ink font-bold flex items-center justify-center text-xs shrink-0">
+                SA
+              </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-body-sm text-ink font-semibold truncate">Segun Afolabi</span>
+<span class="font-overline text-[10px] text-ink-3">EMP-00088</span>
+</div>
+<span class="font-overline text-[10px] text-ink-3 uppercase">Fleet Supervisor</span>
+</div>
+</div>
+<!-- Agents Stack -->
+<div class="flex flex-col gap-1 mt-1">
+<span class="font-overline text-[11px] text-ink-3">Assigned agents (2)</span>
+<div class="flex items-center -space-x-2 overflow-hidden py-1">
+<div class="w-7 h-7 rounded-full bg-lime text-lime-ink text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Ibrahim Musa">IM</div>
+<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary-container text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Babatunde Adeyemi">BA</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-line/50">
+<div class="flex items-center gap-1.5 text-success-text font-body-sm text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#0F6B3E]"></span>
+<span>5 open tickets</span>
+</div>
+<button class="text-ink-3 hover:text-ink font-label text-body-sm p-1 rounded hover:bg-surface transition-colors" title="Configure pool settings" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Team Card 4 -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col justify-between gap-space-md hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-[10px] text-ink-3 uppercase tracking-wider block">Pool 04</span>
+<h3 class="font-h3 text-h3 text-ink leading-tight">Customer Service &amp; Billing</h3>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</div>
+<!-- Team Lead -->
+<div class="bg-surface rounded-lg p-2.5 flex items-center gap-space-sm shadow-sm mt-1">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center text-xs shrink-0">
+                FB
+              </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-body-sm text-ink font-semibold truncate">Fatima Bello</span>
+<span class="font-overline text-[10px] text-ink-3">EMP-00008</span>
+</div>
+<span class="font-overline text-[10px] text-ink-3 uppercase">Finance &amp; Ops Lead</span>
+</div>
+</div>
+<!-- Agents Stack -->
+<div class="flex flex-col gap-1 mt-1">
+<span class="font-overline text-[11px] text-ink-3">Assigned agents (3)</span>
+<div class="flex items-center -space-x-2 overflow-hidden py-1">
+<div class="w-7 h-7 rounded-full bg-iris text-on-iris text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Chinedu Eze">CE</div>
+<div class="w-7 h-7 rounded-full bg-lime text-lime-ink text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Halima Sani">HS</div>
+<div class="w-7 h-7 rounded-full bg-[#BE185D] text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-surface shadow-xs" title="Kelechi Obi">KO</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-line/50">
+<div class="flex items-center gap-1.5 text-success-text font-body-sm text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#0F6B3E]"></span>
+<span>3 open tickets</span>
+</div>
+<button class="text-ink-3 hover:text-ink font-label text-body-sm p-1 rounded hover:bg-surface transition-colors" title="Configure pool settings" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Expandable Add Team Form Card -->
+<div class="hidden bg-surface-sunken rounded-xl p-space-lg transition-all animate-fadeIn" id="add-team-panel">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">add_circle</span>
+<span class="font-h3 text-h3 text-ink">Register New Support Team</span>
+</div>
+<button class="text-ink-3 hover:text-ink" id="close-add-team-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md items-end">
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink">Team Name</label>
+<input class="h-11 px-3 bg-surface rounded-lg text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs placeholder:text-ink-3" placeholder="e.g. Vendor Procurement Desk" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink">Team Lead (Designate)</label>
+<select class="h-11 px-3 bg-surface rounded-lg text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs">
+<option value="">Select verified staff...</option>
+<option>Chinedu Eze (EMP-00109 - Systems)</option>
+<option>Aisha Mohammed (EMP-00215 - HR)</option>
+<option>Segun Afolabi (EMP-00088 - Fleet)</option>
+<option>Halima Sani (EMP-00342 - Finance)</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink">Department Linkage</label>
+<select class="h-11 px-3 bg-surface rounded-lg text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs">
+<option>Operations &amp; Supply Chain</option>
+<option>Financial Services</option>
+<option>Enterprise Tech &amp; Telecom</option>
+<option>People Operations</option>
+</select>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="h-11 px-6 rounded-lg bg-iris text-on-iris font-label text-label hover:bg-iris-hover transition-colors shadow-sm flex items-center justify-center gap-2" id="save-team-action" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save team</span>
+</button>
+<button class="h-11 px-4 rounded-lg bg-surface hover:bg-surface-container text-ink-2 font-label text-label transition-colors" id="cancel-team-action" type="button">
+              Cancel
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Ticket Categorization & Auto-Routing -->
+<section class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-iris/10 text-iris flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">category</span>
+</div>
+<div>
+<div class="flex items-center gap-space-sm">
+<h2 class="font-h2 text-h2 text-ink">Ticket Categories &amp; Routing</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken font-overline text-[11px] text-ink-2 font-bold">10 configured</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Default team dispatch, queue prioritization, and statutory escalation tiers</p>
+</div>
+</div>
+<!-- Quick Search/Filter for categories -->
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center w-64 bg-surface-sunken rounded-lg px-3 py-1.5 focus-within:bg-surface shadow-xs">
+<span class="material-symbols-outlined text-ink-3 text-[18px] mr-2">filter_alt</span>
+<input class="w-full bg-transparent border-0 outline-none text-ink text-body-sm font-body-sm placeholder:text-ink-3" placeholder="Filter categories..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Categories Data Table -->
+<div class="overflow-x-auto rounded-lg shadow-xs">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-space-md">Category Name</th>
+<th class="py-3 px-space-md">Default Team</th>
+<th class="py-3 px-space-md">Escalation SLA</th>
+<th class="py-3 px-space-md text-center">Status</th>
+<th class="py-3 px-space-md text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line text-body-sm font-body-sm text-ink bg-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#BE185D]"></span>
+<span>Network &amp; VPN Access</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-iris-tint text-primary font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">lan</span>
+                  IT &amp; Infrastructure
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 1 — High (2h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#BE185D]"></span>
+<span>Hardware &amp; Peripherals</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-iris-tint text-primary font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">devices</span>
+                  IT &amp; Infrastructure
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 2 — Normal (8h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Payroll, Tax &amp; Relief Inquiries</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary-fixed text-on-primary-fixed-variant font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>
+                  Human Resources &amp; Payroll
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 1 — High (2h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span>Leave &amp; Attendance Disputes</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary-fixed text-on-primary-fixed-variant font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">event_busy</span>
+                  Human Resources &amp; Payroll
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 2 — Normal (8h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span>Facility Repairs &amp; Maintenance</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary-container/30 text-ink font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">handyman</span>
+                  Facilities &amp; Fleet
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 2 — Normal (8h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span>Fleet Vehicle &amp; Fuel Vouchers</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary-container/30 text-ink font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">local_shipping</span>
+                  Facilities &amp; Fleet
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 3 — Low (24h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span>Client Invoicing &amp; Payment Discrepancies</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">receipt</span>
+                  Customer Service &amp; Billing
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 1 — High (2h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 8 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3 px-space-md font-medium">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span>Vendor Portal &amp; RFQ Support</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant font-label text-[13px]">
+<span class="material-symbols-outlined text-[14px]">storefront</span>
+                  Customer Service &amp; Billing
+                </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-ink-2">Tier 2 — Normal (8h response)</span>
+</td>
+<td class="py-3 px-space-md text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Quick Add Category Inline Row -->
+<div class="bg-surface-sunken rounded-lg p-space-md flex flex-col md:flex-row items-center gap-space-md">
+<div class="flex-1 w-full">
+<input class="w-full h-11 px-3 bg-surface rounded-lg text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs placeholder:text-ink-3" placeholder="Add new category (e.g. ERP System Access Permissions)..." type="text"/>
+</div>
+<div class="w-full md:w-64">
+<select class="w-full h-11 px-3 bg-surface rounded-lg text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs">
+<option>Default: IT &amp; Infrastructure</option>
+<option>Human Resources &amp; Payroll</option>
+<option>Facilities &amp; Fleet</option>
+<option>Customer Service &amp; Billing</option>
+</select>
+</div>
+<div class="flex items-center gap-space-sm w-full md:w-auto shrink-0 justify-end">
+<span class="font-label text-body-sm text-ink-2">Active</span>
+<label class="relative inline-flex items-center cursor-pointer mr-2">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-8 h-4.5 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-iris"></div>
+</label>
+<button class="h-11 px-4 rounded-lg bg-primary text-on-primary font-label text-label hover:opacity-90 transition-opacity flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 3: SLA Targets & Clock Matrix -->
+<section class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-lime/30 text-lime-ink flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">timer</span>
+</div>
+<div>
+<div class="flex items-center gap-space-sm">
+<h2 class="font-h2 text-h2 text-ink">SLA Targets (Business Hours)</h2>
+<span class="px-2 py-0.5 rounded-full bg-[#BE185D]/10 text-[#BE185D] font-overline text-[11px] font-bold">Nigeria WAT / ITIL Sync</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Ticket timer automatically suspends during official weekends and statutory Nigerian public holidays</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 text-[12px] font-medium text-ink-3 bg-surface-sunken px-2.5 py-1 rounded-md">
+<span class="material-symbols-outlined text-[15px] text-success-text">verified</span>
+            SLA Clock: 08:00 – 17:00 WAT
+          </span>
+</div>
+</div>
+<!-- SLA Priorities Configuration Table -->
+<div class="overflow-x-auto rounded-lg shadow-xs">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-space-md">Priority Tier</th>
+<th class="py-3 px-space-md">First Response Target</th>
+<th class="py-3 px-space-md">Resolution Target</th>
+<th class="py-3 px-space-md">Escalation Rule Trigger</th>
+<th class="py-3 px-space-md text-right">Validation</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line text-body-sm font-body-sm text-ink bg-surface">
+<!-- Urgent -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-destructive"></span>
+<span class="font-h3 text-h3 text-danger-text font-bold">Urgent (P1)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="0.5"/>
+<span class="font-mono text-ink-3 text-body-sm">h (30 min)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="4.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5 text-ink-2">
+<span class="material-symbols-outlined text-[16px] text-destructive">notification_important</span>
+<span>Notify Head of Dept after 2.0h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2.5 py-1 rounded bg-warning-bg text-warning-text font-label text-[12px] font-semibold hover:bg-warning-bg/80 transition-colors" type="button">
+                  (confirm)
+                </button>
+</td>
+</tr>
+<!-- High -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#BE185D]"></span>
+<span class="font-h3 text-h3 text-ink font-bold">High (P2)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="2.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="12.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h (1.5 days)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5 text-ink-2">
+<span class="material-symbols-outlined text-[16px] text-[#BE185D]">repartition</span>
+<span>Reassign to team lead after 8.0h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2.5 py-1 rounded bg-warning-bg text-warning-text font-label text-[12px] font-semibold hover:bg-warning-bg/80 transition-colors" type="button">
+                  (confirm)
+                </button>
+</td>
+</tr>
+<!-- Normal -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-iris"></span>
+<span class="font-h3 text-h3 text-ink font-bold">Normal (P3)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="8.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h (1 business day)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="24.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h (3 business days)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5 text-ink-2">
+<span class="material-symbols-outlined text-[16px] text-iris">mail</span>
+<span>Daily digest reminder &amp; SLA warning flag</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2.5 py-1 rounded bg-surface-sunken text-ink-2 font-label text-[12px] font-semibold hover:bg-surface-container transition-colors" type="button">
+                  (confirm)
+                </button>
+</td>
+</tr>
+<!-- Low -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-ink-3"></span>
+<span class="font-h3 text-h3 text-ink font-bold">Low (P4)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="24.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<input class="w-16 h-9 px-2 text-center rounded bg-surface-sunken font-mono font-bold text-ink focus:bg-surface focus:ring-2 focus:ring-iris outline-none" type="text" value="72.0"/>
+<span class="font-mono text-ink-3 text-body-sm">h (9 business days)</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5 text-ink-2">
+<span class="material-symbols-outlined text-[16px] text-ink-3">event_repeat</span>
+<span>Weekly queue health audit review</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2.5 py-1 rounded bg-surface-sunken text-ink-2 font-label text-[12px] font-semibold hover:bg-surface-container transition-colors" type="button">
+                  (confirm)
+                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- SLA Timeline Comparative Visualization Bar -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-overline text-overline text-ink uppercase tracking-wider">Comparative Resolution Timeline (Cumulative Business Hours)</span>
+<span class="font-mono text-body-sm text-ink-3 font-semibold">Max Spectrum: 72.0h</span>
+</div>
+<div class="space-y-2 pt-1">
+<!-- Urgent Bar -->
+<div class="flex items-center gap-3">
+<span class="w-16 font-label text-body-sm text-ink-2 font-medium">Urgent</span>
+<div class="flex-1 bg-surface rounded-full h-3 overflow-hidden flex shadow-inner">
+<div class="bg-destructive h-full rounded-full transition-all duration-500" style="width: 5.5%;"></div>
+</div>
+<span class="font-mono text-body-sm text-ink font-semibold w-12 text-right">4.0h</span>
+</div>
+<!-- High Bar -->
+<div class="flex items-center gap-3">
+<span class="w-16 font-label text-body-sm text-ink-2 font-medium">High</span>
+<div class="flex-1 bg-surface rounded-full h-3 overflow-hidden flex shadow-inner">
+<div class="bg-[#BE185D] h-full rounded-full transition-all duration-500" style="width: 16.6%;"></div>
+</div>
+<span class="font-mono text-body-sm text-ink font-semibold w-12 text-right">12.0h</span>
+</div>
+<!-- Normal Bar -->
+<div class="flex items-center gap-3">
+<span class="w-16 font-label text-body-sm text-ink-2 font-medium">Normal</span>
+<div class="flex-1 bg-surface rounded-full h-3 overflow-hidden flex shadow-inner">
+<div class="bg-iris h-full rounded-full transition-all duration-500" style="width: 33.3%;"></div>
+</div>
+<span class="font-mono text-body-sm text-ink font-semibold w-12 text-right">24.0h</span>
+</div>
+<!-- Low Bar -->
+<div class="flex items-center gap-3">
+<span class="w-16 font-label text-body-sm text-ink-2 font-medium">Low</span>
+<div class="flex-1 bg-surface rounded-full h-3 overflow-hidden flex shadow-inner">
+<div class="bg-ink-3 h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
+</div>
+<span class="font-mono text-body-sm text-ink font-semibold w-12 text-right">72.0h</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Business Hours & Lifecycle Rules -->
+<section class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</div>
+<div>
+<h2 class="font-h2 text-h2 text-ink">Operating Schedule &amp; Lifecycle Automation</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Statutory working windows, assignee threshold alerts, and auto-closure policies</p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-xl">
+<!-- Business Schedule Block -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-h3 text-h3 text-ink">Business Operating Hours</span>
+<span class="material-symbols-outlined text-ink-3 text-[20px]">calendar_today</span>
+</div>
+<div class="grid grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink">Start Time</label>
+<div class="relative">
+<input class="w-full h-11 px-3 bg-surface rounded-lg text-ink font-mono font-semibold text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs" type="text" value="08:00 WAT"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-ink-3">schedule</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink">End Time</label>
+<div class="relative">
+<input class="w-full h-11 px-3 bg-surface rounded-lg text-ink font-mono font-semibold text-body-sm focus:outline-none focus:ring-2 focus:ring-iris shadow-xs" type="text" value="17:00 WAT"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-ink-3">schedule</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<span class="font-label text-label text-ink">Active Operating Days</span>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-3 py-1 rounded-md bg-iris text-on-iris font-label text-[12px] font-semibold">Mon</span>
+<span class="px-3 py-1 rounded-md bg-iris text-on-iris font-label text-[12px] font-semibold">Tue</span>
+<span class="px-3 py-1 rounded-md bg-iris text-on-iris font-label text-[12px] font-semibold">Wed</span>
+<span class="px-3 py-1 rounded-md bg-iris text-on-iris font-label text-[12px] font-semibold">Thu</span>
+<span class="px-3 py-1 rounded-md bg-iris text-on-iris font-label text-[12px] font-semibold">Fri</span>
+<span class="px-3 py-1 rounded-md bg-surface text-ink-3 font-label text-[12px]">Sat</span>
+<span class="px-3 py-1 rounded-md bg-surface text-ink-3 font-label text-[12px]">Sun</span>
+</div>
+</div>
+<div class="flex items-start gap-2 p-2.5 rounded-lg bg-surface text-ink-2 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[18px] text-iris shrink-0 mt-0.5">event_available</span>
+<span>Public holidays automatically synced from <strong>Leave module (Adeyemi 2026 Statutory Calendar)</strong>. Clock halts on Eid, Christmas, Easter &amp; National Day.</span>
+</div>
+</div>
+<!-- Automation & Closures -->
+<div class="bg-surface-sunken rounded-xl p-space-md flex flex-col gap-space-md justify-between">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-h3 text-h3 text-ink">Warning &amp; Lifecycle Triggers</span>
+<span class="material-symbols-outlined text-ink-3 text-[20px]">bolt</span>
+</div>
+<!-- Warning Threshold Slider/Number -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-label text-label text-ink">SLA Breach Warning Threshold</label>
+<span class="font-mono text-body-sm font-bold text-iris">75% elapsed</span>
+</div>
+<div class="flex items-center gap-space-md">
+<input class="w-full h-2 bg-surface rounded-lg appearance-none cursor-pointer accent-iris" max="95" min="50" type="range" value="75"/>
+<span class="font-mono text-ink-2 text-body-sm shrink-0">75%</span>
+</div>
+<span class="font-overline text-[11px] text-ink-3">Triggers automated urgent email alert &amp; dashboard toast to assignee and team supervisor.</span>
+</div>
+<!-- Auto-Close Resolution Rule -->
+<div class="flex items-center justify-between gap-space-md pt-2 border-t border-line/60">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Auto-close resolved tickets</span>
+<span class="font-body-sm text-body-sm text-ink-3">Ticket closes permanently if requester submits no objection</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<input class="w-14 h-10 px-2 text-center rounded-lg bg-surface font-mono font-bold text-ink focus:ring-2 focus:ring-iris outline-none shadow-xs" type="number" value="3"/>
+<span class="font-label text-body-sm text-ink-2">days</span>
+</div>
+</div>
+<!-- Requester Reopen Window -->
+<div class="flex items-center justify-between gap-space-md pt-2 border-t border-line/60">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Client Reopen Grace Period</span>
+<span class="font-body-sm text-body-sm text-ink-3">Allow ticket re-activation after formal closure before forcing new ticket creation</span>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<input class="w-14 h-10 px-2 text-center rounded-lg bg-surface font-mono font-bold text-ink focus:ring-2 focus:ring-iris outline-none shadow-xs" type="number" value="5"/>
+<span class="font-label text-body-sm text-ink-2">days</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<span class="font-label text-body-sm text-ink-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-success-text">check_circle</span>
+              All 3 triggers active
+            </span>
+<button class="text-primary hover:text-iris font-label text-body-sm font-semibold" type="button">
+              Test Triggers
+            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom Save & Audit Banner / Sticky Footer -->
+<div class="sticky bottom-4 z-30 bg-surface/95 backdrop-blur-xl rounded-xl p-space-md shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-md border border-line/50">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-success-bg text-success-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">shield_with_heart</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-body-sm text-ink font-semibold">Governance Compliance Active</span>
+<span class="font-body-sm text-[12px] text-ink-3">All settings modifications are recorded to the immutable audit log under ISO 20000 / ITIL governance.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full md:w-auto justify-end">
+<button class="px-5 py-2.5 rounded-lg bg-transparent hover:bg-surface-sunken text-ink-2 font-label text-label transition-colors" type="button">
+          Cancel changes
+        </button>
+<button class="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-iris text-on-iris font-label text-label shadow-sm hover:bg-iris-hover active:scale-[0.99] transition-all" id="save-all-btn-bottom" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Save changes</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Micro-interaction: Toggle Add Team Form
+    const toggleAddTeamBtn = document.getElementById('toggle-add-team-btn');
+    const addTeamPanel = document.getElementById('add-team-panel');
+    const closeAddTeamBtn = document.getElementById('close-add-team-btn');
+    const cancelTeamAction = document.getElementById('cancel-team-action');
+    const saveTeamAction = document.getElementById('save-team-action');
+
+    function togglePanel() {
+      if (!addTeamPanel) return;
+      addTeamPanel.classList.toggle('hidden');
+    }
+
+    if (toggleAddTeamBtn) toggleAddTeamBtn.addEventListener('click', togglePanel);
+    if (closeAddTeamBtn) closeAddTeamBtn.addEventListener('click', togglePanel);
+    if (cancelTeamAction) cancelTeamAction.addEventListener('click', togglePanel);
+
+    if (saveTeamAction) {
+      saveTeamAction.addEventListener('click', function() {
+        // Visual indicator for save
+        const originalText = saveTeamAction.innerHTML;
+        saveTeamAction.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> <span>Saving...</span>';
+        setTimeout(function() {
+          saveTeamAction.innerHTML = originalText;
+          togglePanel();
+        }, 600);
+      });
+    }
+
+    // Save changes feedback toast simulation
+    const saveTop = document.getElementById('save-all-btn-top');
+    const saveBottom = document.getElementById('save-all-btn-bottom');
+
+    function triggerSaveState(btn) {
+      if (!btn) return;
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">done</span> Saved Successfully';
+      btn.classList.add('bg-[#0F6B3E]');
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.classList.remove('bg-[#0F6B3E]');
+      }, 1800);
+    }
+
+    if (saveTop) saveTop.addEventListener('click', () => triggerSaveState(saveTop));
+    if (saveBottom) saveBottom.addEventListener('click', () => triggerSaveState(saveBottom));
+  })();
+</script></main></div></body></html>

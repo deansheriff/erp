@@ -1699,7 +1699,10 @@ screens:
     title: Purchase requisitions
     route: GET /procurement/requisitions
     template: app/modules/procurement/templates/procurement/requisitions.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 1a27c83ba13248a9bc856a6ded775bf8
+    exports:
+      - design/stitch/exports/procurement.requisitions.html
     permission: procurement.requisition.read
     actions:
       new_requisition: procurement.requisition.create
@@ -1712,7 +1715,10 @@ screens:
     title: One purchase requisition (draft, approvals, starting the RFQ)
     route: GET /procurement/requisitions/{requisition_id}
     template: app/modules/procurement/templates/procurement/requisition.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 4046f0b94a6d47a7bf7444b05053f557
+    exports:
+      - design/stitch/exports/procurement.requisition.html
     permission: procurement.requisition.read
     actions:
       save_draft: procurement.requisition.create
@@ -1728,7 +1734,10 @@ screens:
     title: Requests for quotation
     route: GET /procurement/rfqs
     template: app/modules/procurement/templates/procurement/rfqs.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 1f579b3aff464d23b660222e18e96571
+    exports:
+      - design/stitch/exports/procurement.rfqs.html
     permission: procurement.rfq.read
     actions: {}
     field_classes: []
@@ -1740,7 +1749,10 @@ screens:
     title: One RFQ (suppliers, quote comparison, award and order)
     route: GET /procurement/rfqs/{rfq_id}
     template: app/modules/procurement/templates/procurement/rfq.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 4f7ca8dfa2b8481f96fe9ad190357074
+    exports:
+      - design/stitch/exports/procurement.rfq.html
     permission: procurement.rfq.read
     actions:
       invite: procurement.rfq.manage
@@ -1756,7 +1768,10 @@ screens:
     title: Record a supplier quote
     route: GET /procurement/rfqs/{rfq_id}/quotes/{supplier_id}
     template: app/modules/procurement/templates/procurement/quote.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 85c39b9d6a264cd380b813038870f452
+    exports:
+      - design/stitch/exports/procurement.quote.html
     permission: procurement.rfq.manage
     actions: {}
     field_classes: []
@@ -1768,7 +1783,10 @@ screens:
     title: Supplier performance
     route: GET /procurement/suppliers
     template: app/modules/procurement/templates/procurement/suppliers.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 0d449227739149f597ea6cdede11d5e5
+    exports:
+      - design/stitch/exports/procurement.suppliers.html
     permission: procurement.rfq.read
     actions: {}
     field_classes: []
@@ -1780,7 +1798,10 @@ screens:
     title: One supplier's performance and ratings
     route: GET /procurement/suppliers/{supplier_id}
     template: app/modules/procurement/templates/procurement/supplier.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 8b07091d02b240a99a563490911888b2
+    exports:
+      - design/stitch/exports/procurement.supplier.html
     permission: procurement.rfq.read
     actions:
       rate: procurement.supplier.rate
@@ -1793,7 +1814,10 @@ screens:
     title: Procurement settings (approval tiers and quotes)
     route: GET /procurement/settings
     template: app/modules/procurement/templates/procurement/settings.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 6c1f562caa784eeabac758ea36a0206d
+    exports:
+      - design/stitch/exports/procurement.settings.html
     permission: procurement.settings.manage
     actions: {}
     field_classes: []
@@ -1805,7 +1829,10 @@ screens:
     title: Projects
     route: GET /projects
     template: app/modules/projects/templates/projects/list.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 675d1785ba1448c2849e458e3f8f93d7
+    exports:
+      - design/stitch/exports/projects.list.html
     permission: projects.time.log
     actions:
       new_project: projects.project.create
@@ -1818,7 +1845,10 @@ screens:
     title: One project (figures, budget, plan, team, ledger lines)
     route: GET /projects/{project_id}
     template: app/modules/projects/templates/projects/project.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 98fc65ed243f4e9b8a96858ab38a740f
+    exports:
+      - design/stitch/exports/projects.project.html
     permission: projects.time.log
     actions:
       edit: projects.project.create
@@ -1832,7 +1862,10 @@ screens:
     title: Set up or change a project
     route: GET /projects/new
     template: app/modules/projects/templates/projects/project_form.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 882294c98d9b49d8ab77132ee3938b96
+    exports:
+      - design/stitch/exports/projects.project_form.html
     permission: projects.project.create
     actions: {}
     field_classes: []
@@ -1844,7 +1877,10 @@ screens:
     title: One project task
     route: GET /projects/tasks/{task_id}
     template: app/modules/projects/templates/projects/task.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 75516a5bce23429289f8c2592a87bf82
+    exports:
+      - design/stitch/exports/projects.task.html
     permission: projects.project.create
     actions: {}
     field_classes: []
@@ -1856,7 +1892,10 @@ screens:
     title: My weekly timesheet
     route: GET /projects/timesheet
     template: app/modules/projects/templates/projects/timesheet.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 1b81c287812b48f89e8a298737af10c7
+    exports:
+      - design/stitch/exports/projects.timesheet.html
     permission: projects.time.log
     actions:
       submit: projects.time.log
@@ -1869,7 +1908,10 @@ screens:
     title: Time approvals
     route: GET /projects/approvals
     template: app/modules/projects/templates/projects/approvals.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: eb9003e649784c03996e9438d5d0fd7c
+    exports:
+      - design/stitch/exports/projects.approvals.html
     permission: projects.time.approve
     actions:
       approve: projects.time.approve
@@ -1882,7 +1924,10 @@ screens:
     title: Project profitability
     route: GET /projects/profitability
     template: app/modules/projects/templates/projects/profitability.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: f3dce3295ff04d00a4e5021b8ee94fbe
+    exports:
+      - design/stitch/exports/projects.profitability.html
     permission: projects.project.read
     actions: {}
     field_classes: []
@@ -1894,7 +1939,10 @@ screens:
     title: Project settings and hourly cost rates
     route: GET /projects/settings
     template: app/modules/projects/templates/projects/settings.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 642861ed517a412885f1e5570728abc1
+    exports:
+      - design/stitch/exports/projects.settings.html
     permission: projects.settings.manage
     actions:
       set_rate: projects.rate.manage
@@ -1907,7 +1955,10 @@ screens:
     title: Support tickets
     route: GET /support
     template: app/modules/support/templates/support/tickets.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: af06750c89c84694bfb83ed466fb656d
+    exports:
+      - design/stitch/exports/support.tickets.html
     permission: support.ticket.read
     actions:
       take: support.ticket.work
@@ -1920,7 +1971,10 @@ screens:
     title: One support ticket (conversation, assignment, SLA)
     route: GET /support/{ticket_id}
     template: app/modules/support/templates/support/ticket.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 6dfb393d4c254ad98414d6f8f6c29078
+    exports:
+      - design/stitch/exports/support.ticket.html
     permission: support.ticket.read
     actions:
       reply: support.ticket.read
@@ -1935,7 +1989,10 @@ screens:
     title: Raise a support ticket
     route: GET /support/new
     template: app/modules/support/templates/support/new.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: 26f112aa672b478985ea792cde8f1a0f
+    exports:
+      - design/stitch/exports/support.ticket_new.html
     permission: support.ticket.create
     actions: {}
     field_classes: []
@@ -1947,7 +2004,10 @@ screens:
     title: SLA report
     route: GET /support/report
     template: app/modules/support/templates/support/report.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: adcf921a6a594ff699d867421e1b191c
+    exports:
+      - design/stitch/exports/support.sla_report.html
     permission: support.report.read
     actions: {}
     field_classes: []
@@ -1959,7 +2019,10 @@ screens:
     title: Support settings (teams, categories, SLA targets, hours)
     route: GET /support/settings
     template: app/modules/support/templates/support/settings.html
-    stitch_pending: true  # requested 2026-11-26; add ids and exports on arrival
+    stitch_screens:
+      desktop: cb5d8ab44f534a92b60decbb16daeceb
+    exports:
+      - design/stitch/exports/support.settings.html
     permission: support.settings.manage
     actions: {}
     field_classes: []
@@ -1971,7 +2034,10 @@ screens:
     title: My fleet (log fuel, book a pool vehicle, report an incident)
     route: GET /fleet
     template: app/modules/fleet/templates/fleet/my.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 257db89791ae4fb8a6c30dc2f9c47e93
+    exports:
+      - design/stitch/exports/fleet.my.html
     permission: fleet.vehicle.use
     actions:
       log_fuel: fleet.vehicle.use
@@ -1986,7 +2052,10 @@ screens:
     title: Vehicles
     route: GET /fleet/vehicles
     template: app/modules/fleet/templates/fleet/vehicles.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 72d0e933251e45809d318b528112842c
+    exports:
+      - design/stitch/exports/fleet.vehicles.html
     permission: fleet.vehicle.read
     actions:
       add: fleet.vehicle.manage
@@ -1999,7 +2068,10 @@ screens:
     title: One vehicle (papers, service plans, fuel, incidents, costs)
     route: GET /fleet/vehicles/{vehicle_id}
     template: app/modules/fleet/templates/fleet/vehicle.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: cf703eb478984e1e9ec33216584ba332
+    exports:
+      - design/stitch/exports/fleet.vehicle.html
     permission: fleet.vehicle.read
     actions:
       edit: fleet.vehicle.manage
@@ -2014,7 +2086,10 @@ screens:
     title: Add or edit a vehicle
     route: GET /fleet/vehicles/new
     template: app/modules/fleet/templates/fleet/vehicle_form.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 36e68320d152492dac35176cf392203a
+    exports:
+      - design/stitch/exports/fleet.vehicle_form.html
     permission: fleet.vehicle.manage
     actions: {}
     field_classes: []
@@ -2026,7 +2101,10 @@ screens:
     title: Vehicle bookings (approvals and what's booked)
     route: GET /fleet/bookings
     template: app/modules/fleet/templates/fleet/bookings.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 6e746e04ee164050b8909f6a1879cba5
+    exports:
+      - design/stitch/exports/fleet.bookings.html
     permission: fleet.vehicle.manage
     actions:
       approve: fleet.vehicle.manage
@@ -2039,7 +2117,10 @@ screens:
     title: Vehicle incidents
     route: GET /fleet/incidents
     template: app/modules/fleet/templates/fleet/incidents.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 71714396c72c4ea48bc1a13d96d42fde
+    exports:
+      - design/stitch/exports/fleet.incidents.html
     permission: fleet.vehicle.use
     actions: {}
     field_classes: []
@@ -2051,7 +2132,10 @@ screens:
     title: One vehicle incident (photos, review and claim)
     route: GET /fleet/incidents/{incident_id}
     template: app/modules/fleet/templates/fleet/incident.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: e501a1c5a5c64fb1bfa0899d9c27397c
+    exports:
+      - design/stitch/exports/fleet.incident.html
     permission: fleet.vehicle.use
     actions:
       add_photo: fleet.vehicle.use
@@ -2065,7 +2149,10 @@ screens:
     title: Drivers and their licences
     route: GET /fleet/drivers
     template: app/modules/fleet/templates/fleet/drivers.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: d811ca63845444dd98ec24a07bf50ffc
+    exports:
+      - design/stitch/exports/fleet.drivers.html
     permission: fleet.vehicle.read
     actions:
       save: fleet.vehicle.manage
@@ -2078,7 +2165,10 @@ screens:
     title: Cost per vehicle
     route: GET /fleet/costs
     template: app/modules/fleet/templates/fleet/costs.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: bde6b3e115f34565b2f879fc9a016d7d
+    exports:
+      - design/stitch/exports/fleet.costs.html
     permission: fleet.cost.read
     actions: {}
     field_classes: []
@@ -2090,7 +2180,10 @@ screens:
     title: Fleet settings (alert lead times, fuel efficiency check)
     route: GET /fleet/settings
     template: app/modules/fleet/templates/fleet/settings.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 2ccab34a817e4268bf106b21b21de96a
+    exports:
+      - design/stitch/exports/fleet.settings.html
     permission: fleet.vehicle.manage
     actions: {}
     field_classes: []
@@ -2102,7 +2195,10 @@ screens:
     title: Chat (conversation list and the open conversation)
     route: GET /chat
     template: app/modules/chat/templates/chat/home.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 8bb144effa3e405eae2618dca3756ac0
+    exports:
+      - design/stitch/exports/chat.home.html
     permission: chat.conversation.use
     actions:
       send: chat.conversation.use
@@ -2119,7 +2215,10 @@ screens:
     title: New conversation (direct message or group)
     route: GET /chat/new
     template: app/modules/chat/templates/chat/new.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 7b203b2adca2452a83e69411ec0b2796
+    exports:
+      - design/stitch/exports/chat.new.html
     permission: chat.conversation.use
     actions:
       create_group: chat.conversation.use
@@ -2132,7 +2231,10 @@ screens:
     title: Conversation details (members, pins, files)
     route: GET /chat/{conversation_id}/details
     template: app/modules/chat/templates/chat/details.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 841d3df4a73948fe9d4c25fa79ecaa85
+    exports:
+      - design/stitch/exports/chat.details.html
     permission: chat.conversation.use
     actions:
       add: chat.conversation.use
@@ -2147,7 +2249,10 @@ screens:
     title: Chat settings (edit window, unread emails, retention)
     route: GET /chat/settings
     template: app/modules/chat/templates/chat/settings.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 2854ce18492c456486783a12c51253f4
+    exports:
+      - design/stitch/exports/chat.settings.html
     permission: chat.settings.manage
     actions: {}
     field_classes: []
@@ -2159,7 +2264,10 @@ screens:
     title: Ask about policies (checked quotes)
     route: GET /assistant
     template: app/modules/assistant/templates/assistant/ask.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 034787d4d1374f3a85093ac48d1086e2
+    exports:
+      - design/stitch/exports/assistant.home.html
     permission: assistant.policy.ask
     actions:
       ask: assistant.policy.ask
@@ -2172,7 +2280,10 @@ screens:
     title: Job description and interview question drafts
     route: GET /assistant/hiring
     template: app/modules/assistant/templates/assistant/hiring.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 481aecb687314efdafdf4094556f7452
+    exports:
+      - design/stitch/exports/assistant.hiring.html
     permission: assistant.hiring.draft
     actions:
       draft: assistant.hiring.draft
@@ -2185,7 +2296,10 @@ screens:
     title: Appraisal evidence summary (never a rating)
     route: GET /assistant/evidence
     template: app/modules/assistant/templates/assistant/evidence.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: 2156fa4acc1942809f5aef0d866eb12c
+    exports:
+      - design/stitch/exports/assistant.evidence.html
     permission: assistant.evidence.summarise
     actions:
       summarise: assistant.evidence.summarise
@@ -2198,7 +2312,10 @@ screens:
     title: Policy library
     route: GET /assistant/policies
     template: app/modules/assistant/templates/assistant/policies.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: de1213e1ad3740f28132954e0d848ed3
+    exports:
+      - design/stitch/exports/assistant.policies.html
     permission: assistant.policy.ask
     actions:
       add: assistant.policy.manage
@@ -2223,7 +2340,10 @@ screens:
     title: AI assistant settings, opt-in and usage
     route: GET /assistant/settings
     template: app/modules/assistant/templates/assistant/settings.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_screens:
+      desktop: ab2ec11ad0404faba72d13256e74de0d
+    exports:
+      - design/stitch/exports/assistant.settings.html
     permission: system.ai.manage
     actions:
       turn_on: system.ai.manage

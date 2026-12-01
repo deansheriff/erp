@@ -352,3 +352,32 @@ def check_found(db: Session, project_id: uuid.UUID) -> Project:
     if row is None:
         raise NotFound()
     return row
+
+
+def summary(rows: list[ProfitRow], totals: Figures) -> list[dict[str, object]]:
+    """Tiles over the projects in the profitability table."""
+    over = sum(1 for r in rows if (r.figures.used or 0) > 100)
+    margin = totals.margin
+    return [
+        {"label": "Revenue", "value": totals.revenue, "kind": "money"},
+        {
+            "label": "Total cost",
+            "value": totals.cost,
+            "kind": "money",
+            "note_amount": totals.actual.get("labour", ZERO),
+            "note": "of it labour",
+        },
+        {
+            "label": "Profit",
+            "value": totals.profit,
+            "kind": "money",
+            "tone": "danger" if totals.profit < 0 else None,
+            "note": f"{margin}% margin" if margin is not None else "No revenue yet",
+        },
+        {
+            "label": "Over budget",
+            "value": over,
+            "tone": "danger" if over else None,
+            "note": f"of {len(rows)} projects",
+        },
+    ]

@@ -8,6 +8,7 @@
   {% if can_create %}<a href="/projects/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New project</a>{% endif %}
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{{ ui.kpi_row(tiles, "Projects in numbers") }}
 
 <nav class="kx-segment mt-6" aria-label="Projects">
   {% for key, label in tabs %}

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit.service import record_by
@@ -492,6 +492,31 @@ def list_requisitions(db: Session, actor: Actor, tab: str) -> list[RequisitionRo
             r.created_at,
         )
         for r in rows
+    ]
+
+
+def summary(db: Session, actor: Actor) -> list[dict[str, object]]:
+    """Tiles over the requisitions this person may see (drafts left out)."""
+    rows = db.execute(
+        select(Requisition.status, func.count(), func.sum(Requisition.estimated_total))
+        .where(
+            Requisition.status != "draft", engine.scope_filter(db, actor.user_id, READ, Requisition)
+        )
+        .group_by(Requisition.status)
+    ).all()
+    by = {status: (count, total or Decimal(0)) for status, count, total in rows}
+    waiting = by.get("submitted", (0, Decimal(0)))
+    mine = to_approve(db, actor)
+    return [
+        {
+            "label": "Waiting for approval",
+            "value": waiting[0],
+            "note_amount": waiting[1],
+            "note": "estimated",
+        },
+        {"label": "Waiting for you", "value": mine, "tone": "warning" if mine else None},
+        {"label": "Approved, not yet ordered", "value": by.get("approved", (0,))[0]},
+        {"label": "Ordered", "value": by.get("ordered", (0,))[0]},
     ]
 
 

@@ -117,6 +117,7 @@ def requisition_list(
         "tabs": REQUISITION_TABS,
         "rows": requisitions.list_requisitions(db, actor, tab),
         "counts": {"approve": requisitions.to_approve(db, actor)},
+        "tiles": requisitions.summary(db, actor),
         "labels": requisitions.STATUS_LABELS,
         "tones": requisitions.STATUS_TONES,
         "can_create": setup.can(db, actor, requisitions.CREATE),
@@ -318,6 +319,7 @@ def rfq_list(request: Request, db: Db, actor: CurrentActor, tab: str = "open") -
         "tab": tab,
         "tabs": RFQ_TABS,
         "rows": rfqs.list_rfqs(db, actor, tab),
+        "tiles": rfqs.summary(db, actor),
         "labels": rfqs.STATUS_LABELS,
         "tones": rfqs.STATUS_TONES,
         "page_title": "Requests for quotation",
@@ -547,9 +549,11 @@ def supplier_list(
     request: Request, db: Db, actor: CurrentActor, months: str = "12"
 ) -> HTMLResponse:
     period = _months(months)
+    cards = performance.scorecards(db, actor, months=period)
     context = {
         "shell": _shell(db, actor, "Supplier performance"),
-        "cards": performance.scorecards(db, actor, months=period),
+        "cards": cards,
+        "tiles": performance.summary(cards),
         "months": period,
         "page_title": "Supplier performance",
     }

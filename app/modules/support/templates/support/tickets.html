@@ -17,6 +17,7 @@
 {% call ui.page_header("Support tickets", "Ask a team for help, and follow what's happening.") %}
   {% if can_raise %}<a href="/support/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New ticket</a>{% endif %}
 {% endcall %}
+{{ ui.kpi_row(tiles, "Tickets in numbers") }}
 
 <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
   <nav class="kx-segment" aria-label="Tickets">

@@ -471,3 +471,41 @@ class Link:
             p.id: f"{p.code} · {p.name}"
             for p in db.scalars(select(Project).where(Project.id.in_(ids)))
         }
+
+
+def summary(db: Session, actor: Actor) -> list[dict[str, object]]:
+    """Tiles over every project this person may see."""
+    rows = list_projects(db, actor, "all")
+    active = [r for r in rows if r.project.status == "active"]
+    overdue = (
+        db.scalar(
+            select(func.count())
+            .select_from(Milestone)
+            .where(
+                Milestone.project_id.in_([r.project.id for r in active]),
+                Milestone.done_at.is_(None),
+                Milestone.due_date < clock.today(),
+            )
+        )
+        or 0
+    )
+    tiles: list[dict[str, object]] = [
+        {"label": "Active projects", "value": len(active), "note": f"of {len(rows)} in all"},
+        {
+            "label": "Tasks done",
+            "value": sum(r.tasks_done for r in active),
+            "note": f"of {sum(r.tasks for r in active)} on active projects",
+        },
+        {"label": "Overdue milestones", "value": overdue, "tone": "warning" if overdue else None},
+    ]
+    if any(r.used is not None for r in active):
+        over = sum(1 for r in active if r.used is not None and r.used > 100)
+        tiles.append(
+            {
+                "label": "Over budget",
+                "value": over,
+                "tone": "danger" if over else None,
+                "note": "active projects past their budget",
+            }
+        )
+    return tiles

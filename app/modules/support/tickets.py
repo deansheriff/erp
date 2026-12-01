@@ -518,6 +518,35 @@ def _rows(db: Session, rows: list[Ticket]) -> list[TicketRow]:
     ]
 
 
+def summary(db: Session, actor: Actor, counts: dict[str, int]) -> list[dict[str, object]]:
+    """Tiles: for agents, the tickets in their teams; for everyone else, their own."""
+    if not counts:
+        mine = list_tickets(db, actor, "mine")
+        live = [r for r in mine if r.ticket.status not in ("resolved", "closed")]
+        return [
+            {"label": "Open", "value": len(live), "note": "tickets you raised"},
+            {
+                "label": "Waiting on you",
+                "value": sum(1 for r in live if r.ticket.status == "waiting"),
+                "tone": "warning" if any(r.ticket.status == "waiting" for r in live) else None,
+            },
+            {
+                "label": "Resolved",
+                "value": sum(1 for r in mine if r.ticket.status in ("resolved", "closed")),
+            },
+        ]
+    live = [
+        r for r in list_tickets(db, actor, "all") if r.ticket.status not in ("resolved", "closed")
+    ]
+    late = sum(1 for r in live if r.clock.state == "breached")
+    return [
+        {"label": "Open", "value": len(live), "note": "in your teams"},
+        {"label": "Unassigned", "value": counts.get("queue", 0), "note": "in the team queue"},
+        {"label": "Assigned to you", "value": counts.get("assigned", 0)},
+        {"label": "Past their target", "value": late, "tone": "danger" if late else None},
+    ]
+
+
 def counts(db: Session, actor: Actor) -> dict[str, int]:
     if not setup.can(db, actor, setup.WORK):
         return {}

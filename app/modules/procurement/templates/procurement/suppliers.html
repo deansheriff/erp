@@ -9,8 +9,9 @@
 {% call ui.page_header("Supplier performance", "Deliveries, quantities, prices and ratings over the period.") %}
   <form method="get" class="flex items-center gap-2" x-data="autoSubmit"><label class="text-xs text-ink-3" for="months">Period</label><select id="months" name="months" class="kx-input h-10" x-on:change="send">{% for m in (3, 6, 12, 24) %}<option value="{{ m }}" {% if m == months %}selected{% endif %}>Last {{ m }} months</option>{% endfor %}</select></form>
 {% endcall %}
+{{ ui.kpi_row(tiles, "Suppliers in numbers") }}
 
-<section class="kx-card mt-6 overflow-hidden" aria-label="Suppliers">
+<section class="kx-card mt-4 overflow-hidden" aria-label="Suppliers">
   {% if cards %}
   <div class="kx-scroll-x">
     <table class="w-full min-w-[980px] text-body-sm">

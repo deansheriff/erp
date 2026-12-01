@@ -7,6 +7,7 @@
 {% block content %}
 {% call ui.page_header("Vehicle bookings", "Approve pool vehicle requests and see what's booked.") %}{% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{{ ui.kpi_row(tiles, "Bookings in numbers") }}
 
 <section class="kx-card mt-6 overflow-hidden" aria-labelledby="waiting-h">
   <h2 id="waiting-h" class="px-5 pt-5 font-h3 text-h3">Waiting for you{% if waiting %} ({{ waiting | length }}){% endif %}</h2>

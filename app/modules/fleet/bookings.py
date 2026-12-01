@@ -7,7 +7,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit.service import record_by
@@ -237,3 +237,25 @@ def upcoming(db: Session, actor: Actor, *, days: int = 14) -> list[BookingRow]:
             )
         ),
     )
+
+
+def summary(
+    db: Session, waiting: list[BookingRow], upcoming: list[BookingRow]
+) -> list[dict[str, object]]:
+    """Tiles for the bookings page."""
+    now = clock.now()
+    out_now = sum(1 for r in upcoming if r.booking.starts_at <= now < r.booking.ends_at)
+    pool = (
+        db.scalar(
+            select(func.count())
+            .select_from(Vehicle)
+            .where(Vehicle.is_pool.is_(True), Vehicle.status == "active")
+        )
+        or 0
+    )
+    return [
+        {"label": "Waiting for you", "value": len(waiting), "tone": "warning" if waiting else None},
+        {"label": "Booked, next two weeks", "value": len(upcoming)},
+        {"label": "Out now", "value": out_now},
+        {"label": "Pool vehicles", "value": pool, "note": "active, anyone can book"},
+    ]

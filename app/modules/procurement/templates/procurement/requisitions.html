@@ -9,6 +9,7 @@
   {% if can_create %}<a href="/procurement/requisitions/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New requisition</a>{% endif %}
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{{ ui.kpi_row(tiles, "Requisitions in numbers") }}
 
 <nav class="kx-segment mt-6" aria-label="Requisitions">
   {% for key, label in tabs %}

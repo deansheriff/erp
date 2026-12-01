@@ -598,3 +598,39 @@ def found(db: Session, vehicle_id: uuid.UUID) -> Vehicle:
     if row is None:
         raise NotFound()
     return row
+
+
+def summary(db: Session, actor: Actor) -> list[dict[str, object]]:
+    """Tiles over every vehicle not retired, whatever the filter."""
+    rows = [r for r in list_vehicles(db, actor) if r.vehicle.status != "retired"]
+    workshop = sum(1 for r in rows if r.vehicle.status == "workshop")
+    papers = sum(1 for r in rows if r.documents in ("soon", "expired"))
+    expired = sum(1 for r in rows if r.documents == "expired")
+    services = sum(1 for r in rows if r.next_service is not None and r.next_service.overdue)
+    return [
+        {"label": "Vehicles", "value": len(rows), "note": f"{workshop} in the workshop"},
+        {
+            "label": "Pool vehicles",
+            "value": sum(1 for r in rows if r.vehicle.is_pool and r.vehicle.status == "active"),
+            "note": "active, anyone can book",
+        },
+        {
+            "label": "Papers to renew",
+            "value": papers,
+            "tone": "danger" if expired else ("warning" if papers else None),
+            "note": f"{expired} already expired",
+        },
+        {"label": "Services overdue", "value": services, "tone": "warning" if services else None},
+    ]
+
+
+def driver_summary(rows: list[DriverRow]) -> list[dict[str, object]]:
+    """Tiles over the drivers' licences."""
+    soon = sum(1 for r in rows if r.state == "soon")
+    expired = sum(1 for r in rows if r.state == "expired")
+    return [
+        {"label": "Drivers", "value": len(rows)},
+        {"label": "Licences valid", "value": sum(1 for r in rows if r.state == "valid")},
+        {"label": "Expiring soon", "value": soon, "tone": "warning" if soon else None},
+        {"label": "Expired", "value": expired, "tone": "danger" if expired else None},
+    ]

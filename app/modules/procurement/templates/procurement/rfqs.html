@@ -5,6 +5,7 @@
 
 {% block content %}
 {% call ui.page_header("Requests for quotation", "Quotes asked for on approved requisitions, compared and awarded.") %}{% endcall %}
+{{ ui.kpi_row(tiles, "RFQs in numbers") }}
 
 <nav class="kx-segment mt-6" aria-label="RFQs">
   {% for key, label in tabs %}

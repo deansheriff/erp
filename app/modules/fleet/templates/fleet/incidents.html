@@ -7,6 +7,7 @@
 {% call ui.page_header("Vehicle incidents", "Accidents, damage and theft, and their insurance claims." if is_manager else "Incidents you've reported.") %}
   <a href="/fleet" class="kx-btn-secondary">{{ ui.icon("plus", "sm") }} Report an incident</a>
 {% endcall %}
+{{ ui.kpi_row(tiles, "Incidents in numbers") }}
 
 <form method="get" class="mt-6 flex flex-wrap items-center gap-2">
   <label class="sr-only" for="status">Status</label>

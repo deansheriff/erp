@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-tertiary-fixed":"#321300","canvas":"#F6F6FA","primary-fixed-dim":"#c5c0ff","ink":"#16162A","lime-ink":"#4D7A0A","surface-container-lowest":"#ffffff","surface":"#FFFFFF","surface-raised":"#FFFFFF","on-primary-fixed":"#140067","error-container":"#ffdad6","background":"#f9f9fd","lime":"#C5F04A","destructive":"#C42836","surface-dim":"#d9dade","inverse-primary":"#c5c0ff","tertiary":"#7a3700","ink-2":"#4B4B66","tertiary-container":"#9f4a00","surface-tint":"#5646d7","line-strong":"#8B8BA6","primary-fixed":"#e4dfff","on-surface-variant":"#474554","iris-hover":"#4A3CC4","secondary-container":"#c4ef49","on-tertiary":"#ffffff","tertiary-fixed-dim":"#ffb68b","on-iris":"#FFFFFF","on-error-container":"#93000a","on-tertiary-container":"#ffd7c1","on-tertiary-fixed-variant":"#743400","secondary-fixed":"#c7f24c","on-secondary":"#ffffff","danger-bg":"#FFE4E6","inverse-on-surface":"#f0f0f4","danger-text":"#B4232F","inverse-surface":"#2e3034","info-bg":"#DFEBFF","iris":"#5A4BDB","on-secondary-fixed":"#161f00","success-text":"#0F6B3E","line":"#E4E4EE","outline-variant":"#c8c4d7","success-bg":"#DDF7E8","surface-container":"#ededf1","ink-3":"#626280","on-primary-fixed-variant":"#3d28be","on-secondary-container":"#536b00","on-primary-container":"#e0dbff","error":"#ba1a1a","secondary-fixed-dim":"#acd530","secondary":"#4f6600","on-error":"#ffffff","on-background":"#1a1c1f","on-secondary-fixed-variant":"#3b4d00","surface-container-highest":"#e2e2e6","surface-bright":"#f9f9fd","warning-text":"#8A4B00","surface-container-high":"#e8e8ec","on-surface":"#1a1c1f","surface-sunken":"#EFEFF6","warning-bg":"#FFF1D6","info-text":"#1D55B8","on-primary":"#ffffff","surface-variant":"#e2e2e6","primary":"#412ec2","primary-container":"#5a4bdb","outline":"#787586","iris-tint":"#EEECFD","tertiary-fixed":"#ffdbc8","surface-container-low":"#f3f3f7"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-3xl":"4rem","space-xs":"0.25rem","space-md":"1rem",margin:"2rem",gutter:"1.5rem","space-sm":"0.5rem","space-lg":"1.5rem","space-2xl":"3rem","space-xl":"2rem"},fontFamily:{"body-sm":["Inter"],h3:["Plus Jakarta Sans"],overline:["Inter"],body:["Inter"],h1:["Plus Jakarta Sans"],stat:["Plus Jakarta Sans"],label:["Inter"],h2:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"]},fontSize:{"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],stat:["30px",{lineHeight:"36px",fontWeight:"700"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}]}}}};</script></head><body class="bg-canvas font-body text-body text-ink antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="p-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-iris flex items-center justify-center text-on-iris font-h2 text-h2">K</div><div class="flex flex-col"><span class="font-h3 text-h3 leading-none text-ink">Adeyemi Holdings</span><span class="font-overline text-overline uppercase text-ink-3">Enterprise Suite</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-ink-2">unfold_more</span></button></div><div class="px-space-lg pb-space-sm"><button class="w-full flex items-center justify-between px-space-md py-space-sm bg-surface-sunken rounded-lg text-ink-2 hover:bg-surface-container-high transition-colors" type="button"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-label text-label">Jump to record...</span></div><kbd class="font-overline text-overline bg-surface px-space-xs py-0.5 rounded text-ink-3 shadow-[0_1px_2px_rgba(22,22,42,0.04)]">Ctrl+K</kbd></button></div><div class="px-space-lg pt-space-sm pb-space-xs"><span class="font-overline text-overline uppercase tracking-wider text-iris font-h3">Assistant / AI Tools</span></div><nav class="px-space-md flex flex-col gap-0.5" data-active-classes="bg-primary text-on-primary font-label rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2.5 transition-colors bg-primary text-on-primary font-label rounded-lg" data-path="appraisal-evidence" href="#"><span class="material-symbols-outlined text-[20px]">verified</span><span class="font-label text-label">Appraisal evidence</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="performance-insights" href="#"><span class="material-symbols-outlined text-[20px]">insights</span><span class="font-label text-label">Performance insights</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="meeting-briefs" href="#"><span class="material-symbols-outlined text-[20px]">description</span><span class="font-label text-label">Meeting briefs</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="query-assistant" href="#"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-label text-label">Query assistant</span></a></nav><div class="px-space-lg pt-space-md pb-space-xs"><span class="font-overline text-overline uppercase tracking-wider text-ink-3">Enterprise Modules</span></div><nav class="px-space-md flex flex-col gap-0.5" data-active-classes="bg-primary text-on-primary font-label rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label text-label">Overview</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label text-label">HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_busy</span><span class="font-label text-label">Leave</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="font-label text-label">Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label text-label">Expenses</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span class="font-label text-label">Payroll</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="finance-and-treasury" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span class="font-label text-label">Finance &amp; Treasury</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label text-label">Inventory</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span class="font-label text-label">Procurement</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span class="font-label text-label">Projects</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="support" href="#"><span class="material-symbols-outlined text-[20px]">headset_mic</span><span class="font-label text-label">Support</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="fleet" href="#"><span class="material-symbols-outlined text-[20px]">directions_car</span><span class="font-label text-label">Fleet</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="collaboration" href="#"><span class="material-symbols-outlined text-[20px]">forum</span><span class="font-label text-label">Collaboration</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span class="font-label text-label">Administration</span></a></nav></div><div class="p-space-md flex flex-col gap-1 border-t-0 bg-surface-container-lowest"><nav class="flex flex-col gap-0.5" data-active-classes="bg-primary text-on-primary font-label rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="help-and-documentation" href="#"><span class="material-symbols-outlined text-[20px]">help_outline</span><span class="font-label text-label">Help &amp; Docs</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-label">Settings</span></a></nav><div class="mt-space-xs p-space-sm rounded-xl bg-surface-sunken flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col"><span class="font-label text-label text-ink leading-tight">Fatima Bello</span><span class="font-overline text-[11px] leading-tight text-ink-3">Finance &amp; Ops Lead</span></div></div><span class="material-symbols-outlined text-ink-3 text-[18px]">expand_more</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label text-label text-ink-3"><span class="text-ink-2">Kxmeleon</span><span class="text-line-strong">/</span><span class="text-iris font-h3">Assistant</span><span class="text-line-strong">/</span><span class="text-ink font-h3">Appraisal evidence</span></div></div><div class="flex-1 max-w-lg mx-space-xl"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[20px]">search</span><input class="w-full pl-10 pr-4 py-2 bg-surface-sunken rounded-lg font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-iris/20" placeholder="Search people, records, evidence... (Ctrl+K)" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-space-sm py-1 bg-lime/20 rounded-full"><span class="w-2 h-2 rounded-full bg-lime-ink"></span><span class="font-label text-body-sm text-lime-ink font-semibold">4 Approvals</span></div><button class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors relative" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">light_mode</span></button><div class="h-6 w-[1px] bg-line"></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label text-label text-ink leading-tight">Fatima Bello</span><span class="font-overline text-[11px] leading-tight text-ink-3">Manager</span></div></div></div></header><main class="relative pt-16 bg-canvas min-h-screen"><div class="w-full px-space-xl py-space-xl"><div class="absolute top-0 right-0 w-96 h-96 bg-iris-tint/40 rounded-full blur-3xl pointer-events-none"></div><div class="flex flex-col w-full">
+<!-- Header & Title Area -->
+<div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-space-lg mb-space-xl">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="inline-flex items-center gap-2 self-start px-space-sm py-1 rounded-full bg-iris-tint text-iris text-overline font-overline">
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+<span>ASSISTANT • PERFORMANCE &amp; 1:1 PREPARATION</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink mt-1">Appraisal evidence</h1>
+<p class="font-body text-body text-ink-2">A neutral summary of what's recorded for someone in your team. It never rates.</p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface text-ink hover:bg-surface-sunken shadow-sm font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">picture_as_pdf</span>
+<span>Export dossier (PDF)</span>
+</button>
+<button class="inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface text-ink hover:bg-surface-sunken shadow-sm font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-iris">help</span>
+<span>Guidance notes</span>
+</button>
+</div>
+</div>
+<!-- Form Selection Controls Card -->
+<section class="bg-surface rounded-xl shadow-sm p-space-lg mb-space-lg">
+<form class="flex flex-col gap-space-md" id="evidence-filter-form" onsubmit="event.preventDefault();">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-end">
+<!-- Team Member Selector -->
+<div class="lg:col-span-5 flex flex-col gap-space-xs">
+<label class="font-label text-label text-ink" for="employee-select">
+            Team member <span class="text-destructive">*</span>
+</label>
+<div class="relative">
+<div class="flex items-center justify-between w-full min-h-[44px] px-space-md py-2 bg-surface-sunken rounded-lg cursor-pointer hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-h3 text-overline tracking-wider shrink-0">
+                  AO
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 truncate">
+<span class="font-label text-label text-ink truncate">Amaka Okafor</span>
+<span class="px-1.5 py-0.5 rounded text-[11px] font-overline bg-surface text-ink-3 shadow-sm">GL-10</span>
+</div>
+<span class="font-overline text-overline text-ink-3 truncate">Senior Accountant • Finance &amp; Accounts</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] shrink-0 ml-2">unfold_more</span>
+</div>
+<select aria-label="Select Team Member" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" id="employee-select">
+<option selected="" value="ao-0104">Amaka Okafor • Senior Accountant (GL-10)</option>
+<option value="fb-0082">Fatima Bello • Finance &amp; Ops Lead (GL-12)</option>
+<option value="tb-0012">Tunde Bakare • Head of Finance (GL-14)</option>
+<option value="ce-0211">Chinedu Eze • Systems Analyst (GL-09)</option>
+</select>
+</div>
+</div>
+<!-- From Date -->
+<div class="lg:col-span-2 flex flex-col gap-space-xs">
+<label class="font-label text-label text-ink" for="date-from">From date</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px] pointer-events-none">calendar_today</span>
+<input class="w-full min-h-[44px] pl-10 pr-3 bg-surface-sunken rounded-lg font-body-sm text-body-sm text-ink focus:outline-none focus:ring-2 focus:ring-iris/20 font-mono" id="date-from" type="text" value="01/07/2026"/>
+</div>
+</div>
+<!-- To Date -->
+<div class="lg:col-span-2 flex flex-col gap-space-xs">
+<label class="font-label text-label text-ink" for="date-to">To date</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px] pointer-events-none">event</span>
+<input class="w-full min-h-[44px] pl-10 pr-3 bg-surface-sunken rounded-lg font-body-sm text-body-sm text-ink focus:outline-none focus:ring-2 focus:ring-iris/20 font-mono" id="date-to" type="text" value="30/09/2026"/>
+</div>
+</div>
+<!-- Action Button -->
+<div class="lg:col-span-3 flex items-end">
+<button class="w-full min-h-[44px] px-space-lg py-2.5 rounded-lg bg-iris hover:bg-iris-hover text-on-iris font-label text-label flex items-center justify-center gap-2 shadow-sm transition-colors" type="submit">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+<span>Summarise evidence</span>
+</button>
+</div>
+</div>
+<!-- Quick Preset Filter Chips -->
+<div class="flex flex-wrap items-center gap-space-xs pt-space-xs">
+<span class="font-overline text-overline uppercase text-ink-3 mr-1">Review presets:</span>
+<button class="px-space-md py-1.5 rounded-full bg-iris text-on-iris font-label text-body-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+<span>Q3 2026 (Selected)</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-sunken hover:bg-surface-container text-ink-2 font-label text-body-sm transition-all" type="button">
+          Last 6 months
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-sunken hover:bg-surface-container text-ink-2 font-label text-body-sm transition-all" type="button">
+          Year to date (FY2026)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-sunken hover:bg-surface-container text-ink-2 font-label text-body-sm transition-all" type="button">
+          Custom range...
+        </button>
+</div>
+</form>
+</section>
+<!-- Advisory Guardrail Banner -->
+<section class="bg-surface-raised rounded-xl p-space-lg shadow-sm mb-space-lg relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-iris"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pl-space-xs">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-iris-tint text-iris flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-h2 text-h2 text-ink">This is not a rating. Use it to prepare for the conversation.</h2>
+<span class="px-2 py-0.5 rounded text-[11px] font-overline bg-lime/20 text-lime-ink uppercase tracking-wider">Audit Verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1 max-w-4xl">
+            Generated by Kxmeleon Assistant from verified operational event logs across Projects, Support Desk, Biometric Attendance, and Leave registers. It summarizes verifiable milestones without subjective sentiment, scoring, or ranking.
+          </p>
+</div>
+</div>
+<button class="min-h-[44px] px-space-md py-2 rounded-lg bg-surface-sunken hover:bg-iris-tint text-iris font-label text-label flex items-center justify-center gap-2 shrink-0 transition-colors" onclick="navigator.clipboard &amp;&amp; navigator.clipboard.writeText(document.getElementById('evidence-synthesized-text').innerText); this.querySelector('span:last-child').textContent='Copied!'; setTimeout(() =&gt; this.querySelector('span:last-child').textContent='Copy summary', 2000);" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span>Copy summary</span>
+</button>
+</div>
+</section>
+<!-- Result Container Card -->
+<main class="bg-surface rounded-xl shadow-sm p-space-xl mb-space-lg flex flex-col gap-space-xl">
+<!-- Header of Result Card -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-space-lg">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h2 class="font-h1 text-h1 text-ink">Amaka Okafor, 1 Jul – 30 Sep 2026</h2>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-overline font-overline bg-success-bg text-success-text">
+            Period Complete
+          </span>
+</div>
+<!-- Metadata row -->
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-body-sm text-body-sm text-ink-3">
+<span>Role: <strong class="font-label text-ink">Senior Accountant</strong></span>
+<span class="text-line-strong">•</span>
+<span>Reporting Line: <strong class="font-label text-ink">Tunde Bakare (Head of Finance)</strong></span>
+<span class="text-line-strong">•</span>
+<span>Review Period: <strong class="font-label text-ink">Q3 FY2026 (92 calendar days)</strong></span>
+<span class="text-line-strong">•</span>
+<span>Generated: <strong class="font-label text-ink">Today, 11:20 WAT</strong></span>
+</div>
+</div>
+<!-- Action buttons -->
+<div class="flex items-center gap-space-xs self-start lg:self-center">
+<button class="min-h-[44px] px-space-md py-2 rounded-lg bg-surface-sunken hover:bg-surface-container text-ink font-label text-label flex items-center gap-2 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">print</span>
+<span>Print summary</span>
+</button>
+<button class="min-h-[44px] px-space-md py-2 rounded-lg bg-iris hover:bg-iris-hover text-on-iris font-label text-label flex items-center gap-2 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Send to 1:1 agenda</span>
+</button>
+</div>
+</div>
+<!-- Section 1: Synthesized Evidence Summary -->
+<section class="flex flex-col gap-space-sm bg-surface-sunken/60 rounded-xl p-space-lg">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-iris text-[20px]">psychology</span>
+<h3 class="font-h3 text-h3 text-ink">Synthesized evidence summary</h3>
+</div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Objective ledger compilation</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">
+        Objective record of logged activity during the selected evaluation window. Click any citation marker to inspect the primary transaction log.
+      </p>
+<div class="mt-2 p-space-md bg-surface rounded-lg shadow-sm">
+<p class="font-body text-body text-ink leading-relaxed" id="evidence-synthesized-text">
+          During the quarter from 1 July to 30 September 2026, Amaka Okafor logged 192 total project hours across two core initiatives, primarily leading finance workstreams on Month-end close
+          <a class="inline-flex items-center px-1.5 py-0.2 mx-0.5 rounded text-overline font-overline bg-iris-tint text-iris hover:bg-iris hover:text-on-iris transition-colors" href="#fact-hours">[1]</a>.
+          Across assigned project tasks, 10 of 12 deliverable milestones were completed on schedule, with 1 item remaining overdue at the quarter close
+          <a class="inline-flex items-center px-1.5 py-0.2 mx-0.5 rounded text-overline font-overline bg-iris-tint text-iris hover:bg-iris hover:text-on-iris transition-colors" href="#fact-tasks">[2]</a>.
+          Operational customer support responsibilities yielded 18 resolved helpdesk inquiries with an average customer satisfaction rating of 4.6 out of 5 across 11 verified customer submissions
+          <a class="inline-flex items-center px-1.5 py-0.2 mx-0.5 rounded text-overline font-overline bg-iris-tint text-iris hover:bg-iris hover:text-on-iris transition-colors" href="#fact-tickets">[3]</a>.
+          Biometric and timekeeping records show 61 days clocked in at Lagos Head Office with 3 delayed arrivals recorded, and 5 approved annual leave days taken during the period
+          <a class="inline-flex items-center px-1.5 py-0.2 mx-0.5 rounded text-overline font-overline bg-iris-tint text-iris hover:bg-iris hover:text-on-iris transition-colors" href="#fact-attendance">[4]</a>.
+        </p>
+</div>
+</section>
+<!-- Section 2: Recorded Facts Grid -->
+<section class="flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+<div>
+<h3 class="font-h2 text-h2 text-ink">Recorded facts</h3>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Direct operational data extracted from source ledgers with verified system audit trails.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-lime-ink animate-pulse"></span>
+<span class="font-overline text-overline uppercase text-ink-3">Ledger Sync: Active</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Fact 1: Hours by project -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm" id="fact-hours">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-teal-50 text-teal-800">
+<span class="material-symbols-outlined text-[14px]">assignment</span>
+                Projects
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Ref: [1]</span>
+</div>
+<div>
+<div class="font-stat text-stat text-ink font-mono tracking-tight">192.0 h</div>
+<span class="font-label text-body-sm text-ink-2">Total logged across 2 initiatives</span>
+</div>
+<!-- Mini Inline Graphic: Hours Distribution -->
+<div class="flex flex-col gap-1.5 pt-1">
+<div class="w-full h-2 rounded-full bg-surface flex overflow-hidden">
+<div class="h-full bg-iris" style="width: 66.7%" title="Month-end close: 66.7%"></div>
+<div class="h-full bg-primary-fixed-dim" style="width: 33.3%" title="ERP rollout: 33.3%"></div>
+</div>
+<div class="flex flex-col gap-1 text-body-sm font-body-sm text-ink-2 mt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-iris"></span>
+<span class="font-label text-ink">Month-end close</span>
+</div>
+<span class="font-mono text-ink-3 text-overline">128 h (66.7%)</span>
+</div>
+<span class="text-overline font-overline text-ink-3 pl-3.5">Code: PRJ-00004</span>
+<div class="flex items-center justify-between mt-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label text-ink">ERP rollout</span>
+</div>
+<span class="font-mono text-ink-3 text-overline">64 h (33.3%)</span>
+</div>
+<span class="text-overline font-overline text-ink-3 pl-3.5">Code: PRJ-00008</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>View project timesheet ledger</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Fact 2: Tasks & Deliverables -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm" id="fact-tasks">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-teal-50 text-teal-800">
+<span class="material-symbols-outlined text-[14px]">task_alt</span>
+                Projects
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Ref: [2]</span>
+</div>
+<div>
+<div class="font-stat text-stat text-ink font-mono tracking-tight">12 tasks</div>
+<span class="font-label text-body-sm text-ink-2">Quarterly deliverables assigned</span>
+</div>
+<!-- Task status breakdown -->
+<div class="flex flex-col gap-2 pt-1 font-body-sm text-body-sm">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-success-text text-[18px]">check_circle</span>
+<span class="font-label text-ink">Completed on schedule</span>
+</div>
+<span class="font-mono font-label text-ink">10</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-info-text text-[18px]">pending</span>
+<span class="font-label text-ink">In progress (on track)</span>
+</div>
+<span class="font-mono font-label text-ink">1</span>
+</div>
+<div class="flex flex-col gap-1 p-2 rounded-lg bg-danger-bg/40">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-danger-text text-[18px]">error</span>
+<span class="font-label text-danger-text">Overdue at period close</span>
+</div>
+<span class="font-mono font-label text-danger-text">1</span>
+</div>
+<p class="font-overline text-[11px] text-ink-2 pl-6 line-clamp-1">
+                  Q3 Sub-ledger reconciliations - Bay 3 asset allocation
+                </p>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>View assigned tasks</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Fact 3: Support Tickets Resolved -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm" id="fact-tickets">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-pink-50 text-pink-700">
+<span class="material-symbols-outlined text-[14px]">confirmation_number</span>
+                Support
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Ref: [3]</span>
+</div>
+<div>
+<div class="font-stat text-stat text-ink font-mono tracking-tight">18 tickets</div>
+<span class="font-label text-body-sm text-ink-2">Resolved ERP helpdesk inquiries</span>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<div class="p-2.5 rounded-lg bg-surface flex flex-col gap-1">
+<span class="font-overline text-overline uppercase text-ink-3">Scope &amp; Routing</span>
+<span class="font-body-sm text-body-sm text-ink">Tier 2 ERP &amp; Finance queue escalations</span>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-lg bg-surface flex flex-col">
+<span class="font-overline text-[11px] text-ink-3">Avg Resolution</span>
+<span class="font-stat text-h2 font-mono text-ink mt-0.5">4.2 h</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface flex flex-col">
+<span class="font-overline text-[11px] text-ink-3">SLA Target</span>
+<span class="font-stat text-h2 font-mono text-ink-3 mt-0.5">≤ 6.0 h</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>View support ticket log</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Fact 4: Customer Satisfaction Rating -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-pink-50 text-pink-700">
+<span class="material-symbols-outlined text-[14px]">star</span>
+                Support
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Verified</span>
+</div>
+<div>
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink font-mono tracking-tight">4.6</span>
+<span class="font-body text-body text-ink-3 font-mono">/ 5.0</span>
+</div>
+<span class="font-label text-body-sm text-ink-2">Average client satisfaction</span>
+</div>
+<!-- Visual Rating breakdown -->
+<div class="flex flex-col gap-2 pt-1">
+<div class="p-2.5 rounded-lg bg-surface flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="font-label text-ink">5-Star feedback</span>
+<span class="font-mono text-ink font-semibold">84% (9)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken overflow-hidden">
+<div class="h-full bg-iris" style="width: 84%"></div>
+</div>
+<div class="flex items-center justify-between text-body-sm mt-1">
+<span class="font-label text-ink">4-Star feedback</span>
+<span class="font-mono text-ink font-semibold">16% (2)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken overflow-hidden">
+<div class="h-full bg-iris/40" style="width: 16%"></div>
+</div>
+</div>
+<div class="flex items-center justify-between px-2 text-overline text-ink-3">
+<span>From 11 verified submissions</span>
+<span class="text-success-text font-semibold">0 complaints recorded</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>Inspect CSAT submissions</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Fact 5: Attendance & Punctuality -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm" id="fact-attendance">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-cyan-50 text-cyan-800">
+<span class="material-symbols-outlined text-[14px]">fingerprint</span>
+                Attendance
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Ref: [4]</span>
+</div>
+<div>
+<div class="font-stat text-stat text-ink font-mono tracking-tight">61 days</div>
+<span class="font-label text-body-sm text-ink-2">Clocked in at Lagos Head Office</span>
+</div>
+<div class="flex flex-col gap-2 pt-1 font-body-sm text-body-sm">
+<div class="p-2.5 rounded-lg bg-surface flex items-center justify-between">
+<span class="font-label text-ink">Terminal origin</span>
+<span class="font-body-sm text-ink-2">Turnstile East #02</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label text-warning-text flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">alarm</span>
+                    3 delayed arrivals
+                  </span>
+<span class="font-mono text-ink-2 text-overline">12 min avg</span>
+</div>
+<span class="font-overline text-[11px] text-ink-3">All rectified within approved monthly grace window.</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>View biometric entry logs</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Fact 6: Leave Days Taken -->
+<article class="group bg-surface-sunken hover:bg-surface-container rounded-xl p-space-md flex flex-col justify-between transition-all shadow-sm">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-overline font-overline bg-sky-50 text-sky-800">
+<span class="material-symbols-outlined text-[14px]">beach_access</span>
+                Leave
+              </span>
+<span class="px-2 py-0.5 rounded font-overline text-overline bg-surface text-ink-3 shadow-xs">Authorized</span>
+</div>
+<div>
+<div class="font-stat text-stat text-ink font-mono tracking-tight">5 days</div>
+<span class="font-label text-body-sm text-ink-2">Annual leave utilized in period</span>
+</div>
+<div class="flex flex-col gap-2 pt-1 font-body-sm text-body-sm">
+<div class="p-2.5 rounded-lg bg-surface flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label text-ink">Scheduled interval</span>
+<span class="font-mono text-ink font-semibold">14–18 Aug 2026</span>
+</div>
+<span class="font-overline text-[11px] text-ink-3">Approved by: Tunde Bakare (Head of Finance)</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface flex items-center justify-between">
+<span class="font-label text-ink">Unexcused absences</span>
+<span class="font-mono text-success-text font-semibold">0 incidents</span>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-sm flex items-center justify-between">
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-iris hover:text-iris-hover transition-colors" href="#">
+<span>Inspect leave balance ledger</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</article>
+</div>
+</section>
+<!-- Additional Contextual Section: Evidence Checklist / Pre-meeting checklist -->
+<section class="bg-surface-container-low rounded-xl p-space-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-2xl bg-surface flex items-center justify-center text-iris shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[24px]">checklist</span>
+</div>
+<div class="flex flex-col">
+<h4 class="font-h3 text-h3 text-ink">1:1 Conversation Readiness</h4>
+<p class="font-body-sm text-body-sm text-ink-2">All 4 operational registers are synced and cross-referenced. No unresolved appraisal anomalies detected.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="min-h-[44px] px-space-md py-2 bg-surface hover:bg-surface-sunken text-ink font-label text-label rounded-lg shadow-sm transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">bookmark_add</span>
+<span>Add discussion note</span>
+</button>
+<button class="min-h-[44px] px-space-md py-2 bg-iris hover:bg-iris-hover text-on-iris font-label text-label rounded-lg shadow-sm transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">calendar_add_on</span>
+<span>Schedule appraisal 1:1</span>
+</button>
+</div>
+</section>
+</main>
+<!-- Footer Audit & Data Integrity Panel -->
+<footer class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md text-ink-3">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-iris">verified_user</span>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Enterprise Data Provenance • Fair Appraisal Standard</span>
+<span class="font-overline text-[11px] text-ink-3">
+          Compliant with NDPR &amp; Adeyemi Holdings Fair Work Governance Policy. System records are read-only and immutable.
+        </span>
+</div>
+</div>
+<div class="flex flex-col md:items-end text-overline font-overline">
+<span class="text-ink-2">Sync: Adeyemi Production Cluster (LOS-DC01)</span>
+<span class="font-mono text-ink-3">SHA-256: 8f4c2...e9a1 • Verified 2m ago</span>
+</div>
+</footer>
+</div></div></main></div></body></html>

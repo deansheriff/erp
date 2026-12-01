@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-fixed":"#161f00","on-surface-variant":"#474554","error":"#ba1a1a","on-primary-container":"#e0dbff","inverse-on-surface":"#f0f0f4","on-primary-fixed-variant":"#3d28be","success-bg":"#DDF7E8","on-secondary":"#ffffff","iris":"#5A4BDB","surface-sunken":"#EFEFF6","surface-dim":"#d9dade","surface-variant":"#e2e2e6","lime":"#C5F04A","surface-container-low":"#f3f3f7","on-secondary-fixed-variant":"#3b4d00","on-tertiary-fixed":"#321300","secondary-fixed-dim":"#acd530","surface-tint":"#5646d7","danger-bg":"#FFE4E6","on-secondary-container":"#536b00","surface-container-high":"#e8e8ec","primary-fixed":"#e4dfff","lime-ink":"#4D7A0A","canvas":"#F6F6FA","surface-bright":"#f9f9fd","surface-container-highest":"#e2e2e6","iris-hover":"#4A3CC4","on-error":"#ffffff","surface-container":"#ededf1","line":"#E4E4EE","surface-raised":"#FFFFFF","success-text":"#0F6B3E","ink":"#16162A","surface":"#FFFFFF","on-surface":"#1a1c1f","tertiary-fixed":"#ffdbc8","danger-text":"#B4232F","on-error-container":"#93000a","iris-tint":"#EEECFD","secondary-fixed":"#c7f24c","inverse-primary":"#c5c0ff","surface-container-lowest":"#ffffff","info-text":"#1D55B8","on-tertiary-container":"#ffd7c1","secondary-container":"#c4ef49","error-container":"#ffdad6","outline-variant":"#c8c4d7","background":"#f9f9fd","outline":"#787586","on-primary-fixed":"#140067","on-primary":"#ffffff","secondary":"#4f6600","line-strong":"#8B8BA6","warning-text":"#8A4B00","ink-2":"#4B4B66","inverse-surface":"#2e3034","destructive":"#C42836","primary":"#412ec2","on-iris":"#FFFFFF","on-background":"#1a1c1f","ink-3":"#626280","primary-container":"#5a4bdb","tertiary-container":"#9f4a00","on-tertiary-fixed-variant":"#743400","warning-bg":"#FFF1D6","tertiary":"#7a3700","info-bg":"#DFEBFF","primary-fixed-dim":"#c5c0ff","on-tertiary":"#ffffff","tertiary-fixed-dim":"#ffb68b"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-2xl":"3rem","space-xs":"0.25rem","space-lg":"1.5rem","space-md":"1rem","space-3xl":"4rem","gutter":"1.5rem","margin":"2rem","space-xl":"2rem","space-sm":"0.5rem"},fontFamily:{stat:["Plus Jakarta Sans"],overline:["Inter"],h2:["Plus Jakarta Sans"],h1:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],h3:["Plus Jakarta Sans"],body:["Inter"],"body-sm":["Inter"],label:["Inter"]},fontSize:{stat:["30px",{lineHeight:"36px",fontWeight:"700"}],overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}]}}}}</script></head><body class="bg-canvas font-body text-body text-ink min-h-screen"><header class="fixed top-0 left-0 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-50 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md min-w-[260px]"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">shield</span></div><div class="flex flex-col"><span class="font-h3 text-h3 text-ink leading-tight">Adeyemi Holdings Ltd</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Enterprise Hub</span></div></div><div class="flex-1 max-w-xl mx-space-xl"><div class="relative flex items-center w-full bg-surface-sunken rounded-lg px-space-md py-space-xs transition-all focus-within:bg-surface focus-within:shadow-[0_0_0_2px_#5A4BDB]"><span class="material-symbols-outlined text-ink-3 text-[20px] mr-space-sm">search</span><input class="w-full bg-transparent border-0 outline-none text-ink text-body-sm font-body-sm placeholder:text-ink-3" placeholder="Search tickets, employees, clients... (Ctrl+K)" type="text"/><kbd class="hidden sm:inline-flex items-center font-overline text-overline text-ink-3 bg-surface px-1.5 py-0.5 rounded shadow-[0_1px_2px_rgba(22,22,42,0.08)]">Ctrl K</kbd></div></div><div class="flex items-center gap-space-md"><a class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning-bg text-warning-text font-label text-label hover:opacity-90 transition-opacity" data-path="approvals" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span>Approvals</span><span class="ml-1 px-1.5 py-0.2 bg-white rounded-full text-[11px] font-bold shadow-sm">3</span></a><button aria-label="Notifications" class="relative w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Toggle Theme" class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-ink transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">light_mode</span></button><div class="h-6 w-px bg-line mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label text-label text-ink leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3 leading-tight">Sr. Controller</span></div></div></div></header><aside class="fixed left-0 top-16 bottom-0 w-72 bg-surface shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-40 flex flex-col justify-between overflow-y-auto"><div class="p-space-md"><div class="px-space-sm mb-space-sm"><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Core Modules</span></div><nav class="flex flex-col gap-1" data-active-classes="bg-[#BE185D]/10 text-[#BE185D] font-bold rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard / Home</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_cart</span><span>Procurement</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">rocket_launch</span><span>Projects</span></a><div class="mt-1 pt-1"><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-[#BE185D]/10 text-[#BE185D] font-label text-label transition-colors" data-path="support" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-[#BE185D]">contact_support</span><span class="font-bold">Support</span></div><span class="material-symbols-outlined text-[18px]">expand_more</span></a><div class="pl-8 pr-space-xs py-1 flex flex-col gap-0.5"><a aria-current="page" class="flex items-center px-space-sm py-1.5 shadow-sm transition-colors bg-[#BE185D]/10 text-[#BE185D] font-bold rounded-lg" data-path="support-tickets" href="#"><span>Tickets</span></a><a class="flex items-center px-space-sm py-1.5 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface-sunken hover:text-ink transition-colors" data-path="sla-report" href="#"><span>SLA report</span></a><a class="flex items-center px-space-sm py-1.5 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface-sunken hover:text-ink transition-colors" data-path="support-settings" href="#"><span>Settings</span></a></div></div></nav></div><div class="p-space-md bg-surface-sunken"><div class="flex flex-col gap-1 mb-space-md"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface hover:text-ink transition-colors" data-path="help-documentation" href="#"><span class="material-symbols-outlined text-[18px]">help</span><span>Help &amp; Documentation</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-ink-2 font-label text-body-sm hover:bg-surface hover:text-ink transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>System Settings</span></a></div><div class="bg-surface p-space-sm rounded-xl shadow-[0_1px_2px_rgba(22,22,42,0.04)] flex items-center gap-space-sm"><div class="w-10 h-10 rounded-full bg-primary flex-shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">person</span></div><div class="flex flex-col overflow-hidden"><span class="font-label text-body-sm text-ink font-semibold truncate">Fatima Bello</span><span class="font-overline text-[11px] text-ink-3 truncate">Ops Lead / Sr Controller</span></div></div></div></aside><div class="pl-72"><main class="w-full min-h-screen pt-16 px-gutter py-space-xl bg-canvas"><div class="flex flex-col w-full">
+<!-- Module Accent Glow & Header Section -->
+<div class="relative w-full rounded-2xl bg-surface p-space-lg shadow-sm mb-space-lg overflow-hidden">
+<!-- Subtle Raspberry Glow decorative element -->
+<div class="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-[#BE185D]/10 blur-3xl pointer-events-none"></div>
+<div class="absolute right-96 -bottom-24 w-60 h-60 rounded-full bg-iris/5 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1 max-w-2xl">
+<div class="flex items-center gap-space-sm mb-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#BE185D]/10 text-[#BE185D] font-overline text-overline uppercase tracking-wider font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#BE185D] animate-pulse"></span>
+            Support Central
+          </span>
+<span class="font-overline text-overline text-ink-3">Service Desk Tier 1 &amp; 2</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Support tickets</h1>
+<p class="font-body-sm text-body-sm text-ink-2">
+          Track, prioritize, and resolve employee internal requests and client service issues with automated SLA governance.
+        </p>
+</div>
+<!-- Action Toolbar with 44px min touch target -->
+<div class="flex items-center flex-wrap gap-space-sm">
+<button class="h-11 px-4 rounded-lg bg-surface-sunken text-ink font-label text-label hover:bg-surface-dim hover:text-ink transition-colors flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] text-ink-2">file_download</span>
+<span>Export CSV</span>
+</button>
+<button class="h-11 px-4 rounded-lg bg-surface-sunken text-ink font-label text-label hover:bg-surface-dim hover:text-ink transition-colors flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px] text-ink-2">view_kanban</span>
+<span>Manage queues</span>
+</button>
+<button class="h-11 px-5 rounded-lg bg-primary text-on-primary font-label text-label hover:bg-iris-hover transition-colors flex items-center gap-2 shadow-md" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>New ticket</span>
+</button>
+</div>
+</div>
+</div>
+<!-- KPI Summary Bento Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Card 1: Open Tickets -->
+<div class="relative bg-surface rounded-xl p-5 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider block">Open Tickets</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink tabular-nums">28</span>
+<span class="inline-flex items-center text-xs font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full">
+              ▲ 3 today
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-ink-2 mt-2 block">12 in team queue</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-[#BE185D]/10 flex items-center justify-center text-[#BE185D]">
+<span class="material-symbols-outlined text-[26px]">confirmation_number</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs text-ink-3">
+<span>Capacity: 84% allocated</span>
+<span class="font-semibold text-ink">3 Queues active</span>
+</div>
+</div>
+<!-- Card 2: SLA Compliance -->
+<div class="relative bg-surface rounded-xl p-5 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider block">SLA Compliance</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink tabular-nums">94.2%</span>
+<span class="inline-flex items-center text-xs font-semibold text-info-text bg-info-bg px-2 py-0.5 rounded-full">
+              Optimal
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-ink-2 mt-2 block">Target ≥ 95.0%</span>
+</div>
+<!-- Progress Mini Donut Ring SVG -->
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-12 h-12 transform -rotate-90" viewbox="0 0 48 48">
+<circle class="text-surface-sunken" cx="24" cy="24" fill="transparent" r="18" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary" cx="24" cy="24" fill="transparent" r="18" stroke="currentColor" stroke-dasharray="113" stroke-dashoffset="6.5" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="material-symbols-outlined text-[18px] text-primary absolute">verified</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs text-ink-3">
+<span>Cycle avg: 1h 42m</span>
+<span class="text-success-text font-semibold">+1.8% vs last wk</span>
+</div>
+</div>
+<!-- Card 3: Awaiting Response -->
+<div class="relative bg-surface rounded-xl p-5 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider block">Awaiting Response</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink tabular-nums">9</span>
+<span class="inline-flex items-center text-xs font-semibold text-warning-text bg-warning-bg px-2 py-0.5 rounded-full">
+              Follow-up
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-ink-2 mt-2 block">4 assigned to me</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-warning-bg flex items-center justify-center text-warning-text">
+<span class="material-symbols-outlined text-[26px]">pending_actions</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs text-ink-3">
+<span>5 client · 4 internal</span>
+<span class="font-semibold text-warning-text">2 stale &gt; 24h</span>
+</div>
+</div>
+<!-- Card 4: SLA Breaches / Critical -->
+<div class="relative bg-surface rounded-xl p-5 shadow-sm overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider block">SLA Breaches / Critical</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-destructive tabular-nums">2</span>
+<span class="inline-flex items-center text-xs font-semibold text-danger-text bg-danger-bg px-2 py-0.5 rounded-full">
+              Action required
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-danger-text font-medium mt-2 block">1 urgent breach</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-danger-bg flex items-center justify-center text-destructive">
+<span class="material-symbols-outlined text-[26px]">crisis_alert</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs text-ink-3">
+<span>Escalation lvl: Head of IT</span>
+<span class="text-destructive font-semibold">Immediate</span>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs Container -->
+<div class="w-full bg-surface rounded-xl shadow-sm mb-space-md p-1.5 flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-1 overflow-x-auto">
+<button class="h-11 px-4 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>My tickets</span>
+</button>
+<button class="h-11 px-4 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>Team queue</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-semibold tabular-nums">12</span>
+</button>
+<button class="h-11 px-4 rounded-lg bg-[#BE185D]/10 text-[#BE185D] font-label text-label font-bold flex items-center gap-2 relative shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-[#BE185D]"></span>
+<span>Assigned to me</span>
+<span class="px-2 py-0.5 rounded-full bg-[#BE185D] text-white text-xs font-semibold tabular-nums">4</span>
+<span class="absolute bottom-0 left-3 right-3 h-0.5 bg-[#BE185D] rounded-t-full"></span>
+</button>
+<button class="h-11 px-4 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>All</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-semibold tabular-nums">64</span>
+</button>
+</div>
+<!-- Quick Stats Ticker -->
+<div class="hidden xl:flex items-center gap-4 px-3 py-1 bg-surface-sunken rounded-lg text-xs font-body-sm text-ink-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-success-text">timer</span>
+<span>Avg 1st response: <strong class="text-ink tabular-nums">18m</strong></span>
+</div>
+<span class="text-ink-3">·</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-iris">sentiment_satisfied</span>
+<span>CSAT: <strong class="text-ink tabular-nums">98.1%</strong></span>
+</div>
+</div>
+</div>
+<!-- Filter & Search Toolbar -->
+<div class="w-full bg-surface rounded-xl shadow-sm p-4 mb-space-md flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+<!-- Search Bar -->
+<div class="flex-1 min-w-[280px] max-w-xl">
+<div class="relative flex items-center w-full h-11 bg-surface-sunken rounded-lg px-3 focus-within:bg-surface focus-within:shadow-[0_0_0_2px_#5A4BDB] transition-all">
+<span class="material-symbols-outlined text-ink-3 text-[20px] mr-2">search</span>
+<input class="w-full bg-transparent border-0 outline-none text-ink text-body-sm font-body-sm placeholder:text-ink-3" placeholder="Search ticket number, subject, requester, or client... (Ctrl K)" type="text"/>
+<kbd class="hidden md:inline-flex items-center font-overline text-overline text-ink-3 bg-surface px-1.5 py-0.5 rounded shadow-sm">⌘K</kbd>
+</div>
+</div>
+<!-- Filters Dropdowns -->
+<div class="flex flex-wrap items-center gap-2">
+<!-- Team Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-body-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-dim transition-colors">
+<option>Team: All teams</option>
+<option>IT Operations</option>
+<option>HR Operations</option>
+<option>Finance &amp; Billing</option>
+<option>Facilities &amp; Fleet</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Priority Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-body-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-dim transition-colors">
+<option>Priority: All</option>
+<option>Urgent</option>
+<option>High</option>
+<option>Normal</option>
+<option>Low</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Status Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-body-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-dim transition-colors">
+<option>Status: All active</option>
+<option>Open</option>
+<option>In progress</option>
+<option>Waiting on requester</option>
+<option>Resolved</option>
+<option>Closed</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Category Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-body-sm appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary hover:bg-surface-dim transition-colors">
+<option>Category: All</option>
+<option>IT · Network</option>
+<option>Finance · ERP Systems</option>
+<option>Client Services · Access</option>
+<option>Hardware · Warehouse</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<!-- Utility icons -->
+<div class="flex items-center gap-1 pl-1">
+<button class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 bg-surface-sunken hover:bg-surface-dim hover:text-ink transition-colors" title="View options" type="button">
+<span class="material-symbols-outlined text-[20px]">view_column</span>
+</button>
+<button class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 bg-surface-sunken hover:bg-surface-dim hover:text-ink transition-colors" title="Reset filters" type="button">
+<span class="material-symbols-outlined text-[20px]">restart_alt</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Tickets Data Table Section -->
+<div class="w-full bg-surface rounded-xl shadow-sm overflow-hidden mb-space-lg">
+<div class="overflow-x-auto">
+<table class="w-full text-left text-body-sm font-body-sm text-ink divide-y-0">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider select-none">
+<th class="py-3.5 pl-4 pr-2 w-10 text-center" scope="col">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</th>
+<th class="py-3.5 px-3 w-28" scope="col">ID</th>
+<th class="py-3.5 px-3 min-w-[280px]" scope="col">Subject &amp; Requester</th>
+<th class="py-3.5 px-3 min-w-[140px]" scope="col">Category</th>
+<th class="py-3.5 px-3 min-w-[100px]" scope="col">Priority</th>
+<th class="py-3.5 px-3 min-w-[170px]" scope="col">Assignee</th>
+<th class="py-3.5 px-3 min-w-[150px]" scope="col">SLA Target</th>
+<th class="py-3.5 px-3 min-w-[130px]" scope="col">Status</th>
+<th class="py-3.5 px-3 min-w-[100px] text-right" scope="col">Updated</th>
+<th class="py-3.5 pr-4 pl-2 w-12 text-center" scope="col">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- ROW 1 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00118</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Laptop won't connect to VPN
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[10px]">
+                    AO
+                  </div>
+<span class="text-xs text-ink-2 truncate">Amaka Obi · Finance &amp; Accounts</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                IT · Network
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-bg text-danger-text text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-destructive animate-ping"></span>
+                Urgent
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 text-xs italic">Unassigned</span>
+<button class="h-7 px-2.5 rounded-md bg-[#BE185D] hover:bg-[#BE185D]/90 text-white font-label text-xs font-semibold shadow-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+<span>Take</span>
+</button>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                40m left
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-info-bg text-info-text text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-info-text"></span>
+                Open
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              8m ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 2 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface-bright">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00117</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Invoice dispute: overdue notice issued in error
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-tertiary-container text-white flex items-center justify-center font-bold text-[10px]">
+                    AF
+                  </div>
+<span class="text-xs text-ink-2 truncate">Adebayo Foods Ltd (Commercial Client)</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                Billing &amp; Receivables
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+                High
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary text-[11px] font-semibold">
+                  FB
+                </div>
+<span class="text-xs font-medium text-ink">Fatima Bello (You)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                2h 15m left
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-iris-tint text-iris text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+                In progress
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              24m ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 3 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-destructive">
+<a class="hover:underline" href="#">TKT-00115</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Warehouse barcode scanner replacement (LOS-01)
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-[10px]">
+                    SA
+                  </div>
+<span class="text-xs text-ink-2 truncate">Segun Afolabi · Logistics &amp; Fleet</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                Hardware · Warehouse
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-bg text-danger-text text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-destructive"></span>
+                Urgent
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-sunken text-ink flex items-center justify-center text-[11px] font-semibold">
+                  CE
+                </div>
+<span class="text-xs font-medium text-ink">Chinedu Eze</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-bg text-danger-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">crisis_alert</span>
+                Breached 1h ago
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-iris-tint text-iris text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+                In progress
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              1h ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 4 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface-bright">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00114</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Payroll tax relief schedule recalculation request
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[10px]">
+                    AO
+                  </div>
+<span class="text-xs text-ink-2 truncate">Amaka Okafor · Senior Accountant</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                Finance · ERP Systems
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-sunken text-ink-2 text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-ink-3"></span>
+                Normal
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-on-primary text-[11px] font-semibold">
+                  FB
+                </div>
+<span class="text-xs font-medium text-ink">Fatima Bello (You)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-sunken text-ink-3 text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]">pause_circle</span>
+                Paused
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+                Waiting on requester
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              3h ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 5 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00112</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  MainOne fiber failover link packet loss
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-surface-sunken text-ink flex items-center justify-center font-bold text-[10px]">
+                    CE
+                  </div>
+<span class="text-xs text-ink-2 truncate">Chinedu Eze · Systems Lead</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                IT · Infrastructure
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+                High
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[11px] font-semibold">
+                  IM
+                </div>
+<span class="text-xs font-medium text-ink">Ibrahim Musa</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                1h 10m left
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-iris-tint text-iris text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+                In progress
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              4h ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 6 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface-bright">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00109</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Client Portal 2FA reset for Managing Director
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-tertiary-container text-white flex items-center justify-center font-bold text-[10px]">
+                    DS
+                  </div>
+<span class="text-xs text-ink-2 truncate">Dangote Sugar Refinery Plc</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                Client Services · Identity
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-sunken text-ink-2 text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-ink-3"></span>
+                Normal
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 text-xs italic">Unassigned</span>
+<button class="h-7 px-2.5 rounded-md bg-[#BE185D] hover:bg-[#BE185D]/90 text-white font-label text-xs font-semibold shadow-sm transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+<span>Take</span>
+</button>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                3h 45m left
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-info-bg text-info-text text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-info-text"></span>
+                Open
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              5h ago
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- ROW 7 -->
+<tr class="hover:bg-surface-sunken/60 transition-colors bg-surface">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3 font-mono text-xs font-semibold text-primary">
+<a class="hover:underline" href="#">TKT-00104</a>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-h3 text-[15px] font-semibold text-ink leading-snug hover:text-primary cursor-pointer transition-colors">
+                  Biometric kiosk enrollment error at Lagos HQ
+                </span>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-[10px]">
+                    AM
+                  </div>
+<span class="text-xs text-ink-2 truncate">Aisha Mohammed · HR &amp; Admin</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 text-xs font-medium">
+                Hardware · Biometrics
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-sunken text-ink-3 text-xs font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-ink-3"></span>
+                Low
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-sunken text-ink flex items-center justify-center text-[11px] font-semibold">
+                  CE
+                </div>
+<span class="text-xs font-medium text-ink">Chinedu Eze</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text text-xs font-semibold tabular-nums">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                6h 20m left
+              </div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text text-xs font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                Resolved
+              </span>
+</td>
+<td class="py-3.5 px-3 text-right font-mono text-xs text-ink-3 tabular-nums">
+              Yesterday
+            </td>
+<td class="py-3.5 pr-4 pl-2 text-center">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Footer -->
+<div class="p-4 bg-surface-sunken/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-2">
+<div class="flex items-center gap-2">
+<span>Showing <strong class="text-ink font-semibold tabular-nums">1-7</strong> of <strong class="text-ink font-semibold tabular-nums">28</strong> tickets</span>
+<span class="text-ink-3">|</span>
+<div class="flex items-center gap-1.5">
+<span>Rows per page:</span>
+<select class="bg-surface rounded px-2 py-1 text-ink font-medium focus:outline-none">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded flex items-center justify-center text-ink-3 bg-surface disabled:opacity-40 cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded flex items-center justify-center bg-primary text-on-primary font-semibold" type="button">1</button>
+<button class="w-8 h-8 rounded flex items-center justify-center text-ink hover:bg-surface transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded flex items-center justify-center text-ink hover:bg-surface transition-colors" type="button">3</button>
+<button class="w-8 h-8 rounded flex items-center justify-center text-ink bg-surface hover:bg-surface-dim transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Governance & ISO SLA Standard Card -->
+<div class="w-full rounded-xl bg-surface p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-[#BE185D]/10 text-[#BE185D] flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-h3 text-body-sm font-semibold text-ink">Support SLA &amp; Escalation Governance (POL-SUP-01)</span>
+<span class="inline-flex px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded bg-success-bg text-success-text">ISO 20000 Compliant</span>
+</div>
+<p class="font-body-sm text-xs text-ink-2 mt-0.5">
+          Tier-1 urgent issues escalate automatically to Head of IT &amp; Facilities after 2 hours without resolution. Paused timer rules apply when awaiting customer or external vendor telemetry.
+        </p>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 font-label text-body-sm text-[#BE185D] hover:underline font-semibold whitespace-nowrap pl-14 md:pl-0" href="#">
+<span>View SLA policy document</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div></main></div></body></html>

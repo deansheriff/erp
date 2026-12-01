@@ -12,8 +12,9 @@
   <div><label class="kx-label" for="end">To</label><input id="end" type="date" name="end" value="{{ end }}" class="kx-input"></div>
   <button type="submit" class="kx-btn-secondary">Show</button>
 </form>
+{{ ui.kpi_row(tiles, "Profitability in numbers") }}
 
-<section class="kx-card mt-6 overflow-hidden" aria-label="Projects">
+<section class="kx-card mt-4 overflow-hidden" aria-label="Projects">
   {% if rows %}
   <div class="kx-scroll-x">
     <table class="w-full min-w-[1100px] text-body-sm">

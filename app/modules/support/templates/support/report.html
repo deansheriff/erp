@@ -11,12 +11,12 @@
   <form method="get" class="flex flex-wrap items-center gap-2"><label class="sr-only" for="month">Month</label><input id="month" type="month" name="month" value="{{ month.strftime('%Y-%m') }}" class="kx-input h-10 w-auto"><label class="sr-only" for="team">Team</label><select id="team" name="team" class="kx-input h-10 w-auto"><option value="">All teams</option>{% for t in teams %}<option value="{{ t.id }}" {% if team == t.id|string %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select><button type="submit" class="kx-btn-secondary">Show</button></form>
 {% endcall %}
 
-<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  <div class="kx-card p-5"><p class="text-xs text-ink-3">Tickets resolved</p><p class="mt-1 font-h2 text-h2 tnum">{{ tot.tickets }}</p></div>
-  <div class="kx-card p-5"><p class="text-xs text-ink-3">First response met</p><p class="mt-1 font-h2 text-h2 tnum">{{ pct(tot.pct(tot.response_met)) }}</p></div>
-  <div class="kx-card p-5"><p class="text-xs text-ink-3">Resolution met</p><p class="mt-1 font-h2 text-h2 tnum">{{ pct(tot.pct(tot.resolve_met)) }}</p></div>
-  <div class="kx-card p-5"><p class="text-xs text-ink-3">Average rating</p><p class="mt-1 font-h2 text-h2 tnum">{% if tot.rating is not none %}{{ tot.rating }}{% else %}—{% endif %}</p><p class="text-xs text-ink-3">{{ tot.ratings | length }} rating{{ "s" if tot.ratings | length != 1 }}</p></div>
-</div>
+<section class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="The month in numbers">
+  {{ ui.kpi_tile("Tickets resolved", tot.tickets, count_to=tot.tickets) }}
+  {{ ui.kpi_tile("First response met", pct(tot.pct(tot.response_met))) }}
+  {{ ui.kpi_tile("Resolution met", pct(tot.pct(tot.resolve_met)), note=(tot.breached ~ " past target") if tot.tickets else None) }}
+  {{ ui.kpi_tile("Average rating", tot.rating if tot.rating is not none else "—", note=(tot.ratings | length) ~ " rating" ~ ("s" if tot.ratings | length != 1 else "")) }}
+</section>
 
 <section class="kx-card mt-6 overflow-hidden" aria-labelledby="team-title">
   <h2 id="team-title" class="border-b border-line px-5 py-4 font-h3 text-h3">By team and priority</h2>

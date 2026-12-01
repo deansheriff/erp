@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"background":"#f9f9fd","tertiary-fixed-dim":"#ffb68b","on-secondary-fixed":"#161f00","outline":"#787586","error-container":"#ffdad6","info-bg":"#DFEBFF","iris":"#5A4BDB","surface-variant":"#e2e2e6","on-error":"#ffffff","primary-container":"#5a4bdb","on-secondary":"#ffffff","secondary":"#4f6600","on-tertiary":"#ffffff","warning-bg":"#FFF1D6","on-tertiary-fixed-variant":"#743400","surface-raised":"#FFFFFF","iris-hover":"#4A3CC4","surface-container":"#ededf1","ink-3":"#626280","ink":"#16162A","outline-variant":"#c8c4d7","iris-tint":"#EEECFD","success-bg":"#DDF7E8","tertiary":"#7a3700","inverse-primary":"#c5c0ff","surface-tint":"#5646d7","surface-dim":"#d9dade","primary":"#412ec2","lime-ink":"#4D7A0A","canvas":"#F6F6FA","danger-text":"#B4232F","info-text":"#1D55B8","on-surface":"#1a1c1f","primary-fixed":"#e4dfff","inverse-surface":"#2e3034","on-error-container":"#93000a","success-text":"#0F6B3E","surface-container-high":"#e8e8ec","line-strong":"#8B8BA6","on-secondary-container":"#536b00","on-iris":"#FFFFFF","surface-container-highest":"#e2e2e6","on-primary-fixed-variant":"#3d28be","inverse-on-surface":"#f0f0f4","warning-text":"#8A4B00","primary-fixed-dim":"#c5c0ff","on-secondary-fixed-variant":"#3b4d00","on-tertiary-fixed":"#321300","secondary-fixed-dim":"#acd530","surface-container-low":"#f3f3f7","ink-2":"#4B4B66","surface-bright":"#f9f9fd","on-background":"#1a1c1f","line":"#E4E4EE","lime":"#C5F04A","on-tertiary-container":"#ffd7c1","on-primary":"#ffffff","on-primary-container":"#e0dbff","secondary-fixed":"#c7f24c","destructive":"#C42836","secondary-container":"#c4ef49","surface":"#FFFFFF","tertiary-container":"#9f4a00","on-surface-variant":"#474554","error":"#ba1a1a","danger-bg":"#FFE4E6","tertiary-fixed":"#ffdbc8","surface-container-lowest":"#ffffff","surface-sunken":"#EFEFF6","on-primary-fixed":"#140067"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-sm":"0.5rem","space-lg":"1.5rem","space-xs":"0.25rem","margin":"2rem","space-2xl":"3rem","space-md":"1rem","space-3xl":"4rem","gutter":"1.5rem","space-xl":"2rem"},"fontFamily":{"overline":["Inter"],"label":["Inter"],"h2":["Plus Jakarta Sans"],"h1":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"stat":["Plus Jakarta Sans"],"body-sm":["Inter"],"h3":["Plus Jakarta Sans"],"body":["Inter"]},"fontSize":{"overline":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"label":["14px",{"lineHeight":"20px","fontWeight":"500"}],"h2":["18px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"h1":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"stat":["30px",{"lineHeight":"36px","fontWeight":"700"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"h3":["16px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"body":["16px",{"lineHeight":"24px","fontWeight":"400"}]}}}}</script></head><body class="bg-background font-body text-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary">hub</span></div><div class="flex flex-col"><span class="font-h3 text-h3 leading-none text-on-surface">Kxmeleon</span><span class="font-overline text-overline uppercase text-ink-3">Chroma v2.4</span></div></div></div><div class="px-space-md py-space-sm"><span class="px-space-sm font-overline text-overline uppercase text-ink-3">Enterprise Modules</span><nav class="mt-space-xs flex flex-col gap-1" data-active-classes="bg-[#0F766E]/10 text-[#0F766E] font-label font-bold rounded-lg relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#0F766E] before:rounded-r"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard/Home</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_busy</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">timelapse</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 transition-colors bg-[#0F766E]/10 text-[#0F766E] font-label font-bold rounded-lg relative before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-[#0F766E] before:rounded-r" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">task_alt</span><span>Projects</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span><span>Procurement</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav></div></div><div class="p-space-md flex flex-col gap-space-sm"><div class="bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-overline text-overline uppercase text-ink-3">Environment</span><span class="font-label text-label text-on-surface">Production HQ</span></div><span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim"></span></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-md"><button class="h-10 px-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container-high transition-colors flex items-center gap-space-xs text-on-surface font-label text-label"><span class="material-symbols-outlined text-primary text-[20px]">domain</span><span class="font-label text-label text-on-surface">Adeyemi Holdings Ltd</span><span class="material-symbols-outlined text-ink-3 text-[18px]">expand_more</span></button><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-72 lg:w-96 h-10 pl-9 pr-14 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-on-surface placeholder:text-ink-3 focus:outline-none focus:bg-surface transition-colors" placeholder="Search transactions, projects, records..." type="text"/><div class="absolute right-2 px-1.5 py-0.5 rounded bg-surface-container-high text-ink-3 font-overline text-overline">Ctrl+K</div></div></div><div class="flex items-center gap-space-md"><button class="h-9 px-space-sm rounded-full bg-warning-bg hover:bg-warning-bg/80 text-warning-text flex items-center gap-1.5 transition-colors font-label text-label"><span class="material-symbols-outlined text-[16px]">pending_actions</span><span>Approvals</span><span class="w-5 h-5 rounded-full bg-tertiary-container text-on-primary font-overline text-overline flex items-center justify-center leading-none">3</span></button><div class="flex items-center gap-space-xs"><button aria-label="Notifications" class="w-10 h-10 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Theme Toggle" class="w-10 h-10 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">dark_mode</span></button></div><div class="h-6 w-px bg-outline-variant/30"></div><div class="flex items-center gap-space-sm pl-space-xs cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-label text-label text-on-surface leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3 leading-tight">Operations Lead</span></div><span class="material-symbols-outlined text-ink-3 text-[18px]">expand_more</span></div></div></header><main class="w-full pt-16 bg-background flex-1"><div class="flex flex-col w-full">
+<!-- Top Context Header & Actions Strip -->
+<div class="px-gutter pt-space-lg pb-space-md">
+<!-- Breadcrumb & Back Context -->
+<div class="flex items-center gap-2 mb-space-sm text-ink-3">
+<a class="font-overline text-overline uppercase tracking-wider hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        Projects
+      </a>
+<span class="font-overline text-overline text-outline-variant">/</span>
+<span class="font-overline text-overline uppercase tracking-wider text-on-surface font-semibold">PRJ-00004 · Ikeja warehouse fit-out</span>
+</div>
+<!-- Title & Action Toolbar -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md pb-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center flex-wrap gap-space-sm">
+<h1 class="font-h1 text-h1 text-on-surface tracking-tight">PRJ-00004 · Ikeja warehouse fit-out</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label text-[12px] font-semibold leading-normal">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse"></span>
+            Active
+          </span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container font-overline text-overline text-ink-2 font-mono">
+            REV-2026-Q4
+          </span>
+</div>
+<!-- Subtitle / Meta Specs -->
+<div class="flex items-center flex-wrap gap-x-space-lg gap-y-1.5 text-body-sm text-ink-2 mt-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-ink-3">domain</span>
+<span>Client:</span>
+<a class="font-label text-label text-primary hover:underline inline-flex items-center gap-0.5" href="#">
+              Adebayo Foods Ltd
+              <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+<div class="flex items-center gap-1.5">
+<div class="w-5 h-5 rounded-full bg-iris-tint text-primary font-bold text-[10px] flex items-center justify-center">
+              CE
+            </div>
+<span>PM:</span>
+<span class="font-label text-label text-on-surface">Chidi Eze</span>
+<span class="text-ink-3 text-xs">(Systems &amp; Facilities)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-ink-3">calendar_month</span>
+<span>Timeline:</span>
+<span class="font-label text-label text-on-surface">1 Oct 2026 – 15 Dec 2026</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-xs text-ink-2 font-medium">75d · 52d elapsed (69%)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-ink-3">near_me</span>
+<span class="text-ink-2 truncate max-w-xs xl:max-w-md">Ikeja Industrial Hub, Plot 14 Commercial Ave, Lagos</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-xs self-start xl:self-center shrink-0">
+<button class="h-10 px-space-md rounded-lg bg-surface-raised hover:bg-surface-container text-on-surface font-label text-label shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">edit</span>
+<span>Edit</span>
+</button>
+<button class="h-10 px-space-md rounded-lg bg-surface-raised hover:bg-surface-container text-on-surface font-label text-label shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">pause_circle</span>
+<span>Put on hold</span>
+</button>
+<button class="h-10 px-space-lg rounded-lg bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-medium shadow-md transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Complete</span>
+</button>
+<button aria-label="More options" class="h-10 w-10 rounded-lg bg-surface-raised hover:bg-surface-container text-ink-2 flex items-center justify-center shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Body Content Area -->
+<div class="px-gutter pb-space-3xl flex flex-col gap-space-lg">
+<!-- KPI / Stat Tiles Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- 1. Revenue Card -->
+<div class="rounded-xl p-space-md bg-surface-raised shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Revenue (Billed)</span>
+<span class="p-1.5 rounded-lg bg-success-bg text-success-text">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-stat text-stat text-on-surface tabular-nums tracking-tight">₦18,500,000.00</div>
+<div class="flex items-center gap-1.5 mt-1 text-body-sm text-ink-2">
+<span class="font-medium text-success-text tabular-nums">84.1%</span>
+<span>of ₦22,000,000.00 contract</span>
+</div>
+</div>
+<!-- Progress track -->
+<div class="w-full bg-surface-sunken h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-success-text h-full rounded-full" style="width: 84.1%;"></div>
+</div>
+</div>
+<!-- 2. Costs Card -->
+<div class="rounded-xl p-space-md bg-surface-raised shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Committed Costs</span>
+<span class="p-1.5 rounded-lg bg-info-bg text-info-text">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-stat text-stat text-on-surface tabular-nums tracking-tight">₦11,240,000.00</div>
+<div class="flex items-center gap-1.5 mt-1 text-body-sm text-ink-2">
+<span class="font-medium text-on-surface tabular-nums">81.4%</span>
+<span>of ₦13,800,000.00 cap</span>
+</div>
+</div>
+<div class="w-full bg-surface-sunken h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 81.4%;"></div>
+</div>
+</div>
+<!-- 3. Labour Card -->
+<div class="rounded-xl p-space-md bg-surface-raised shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Approved Labour</span>
+<span class="p-1.5 rounded-lg bg-surface-container text-ink-2">
+<span class="material-symbols-outlined text-[18px]">engineering</span>
+</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-stat text-stat text-on-surface tabular-nums tracking-tight">₦2,310,000.00</div>
+<div class="flex items-center gap-1.5 mt-1 text-body-sm text-ink-2">
+<span class="font-medium text-ink tabular-nums">420 hrs</span>
+<span>· avg ₦5,500/hr</span>
+</div>
+</div>
+<div class="w-full bg-surface-sunken h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-iris h-full rounded-full" style="width: 77%;"></div>
+</div>
+</div>
+<!-- 4. Profit & Margin Card -->
+<div class="rounded-xl p-space-md bg-surface-raised shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Recognized Profit</span>
+<span class="p-1.5 rounded-lg bg-warning-bg text-warning-text">
+<span class="material-symbols-outlined text-[18px]">trending_up</span>
+</span>
+</div>
+<div class="mt-space-sm">
+<div class="font-stat text-stat text-on-surface tabular-nums tracking-tight">₦4,950,000.00</div>
+<div class="flex items-center gap-1.5 mt-1 text-body-sm text-ink-2">
+<span class="font-semibold text-success-text tabular-nums">26.8%</span>
+<span>margin (proj. 28.5%)</span>
+</div>
+</div>
+<div class="w-full bg-surface-sunken h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-secondary-fixed-dim h-full rounded-full" style="width: 94%;"></div>
+</div>
+</div>
+</div>
+<!-- Asymmetric 2-Column Working Layout (8-col / 4-col) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column (8 cols): Financial Breakdown & Task Flow -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Budget vs Actual Table Card -->
+<div class="bg-surface-raised rounded-xl shadow-sm p-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-h2 text-h2 text-on-surface">Budget vs actual expenditure</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Real-time cost tracking synchronized with Payables, Payroll, and Inventory</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-sunken text-ink-2 font-overline text-overline">
+<span class="material-symbols-outlined text-[14px] text-success-text">sync</span>
+                LIVE LEDGER
+              </span>
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-ink-3 hover:text-on-surface transition-colors" title="Export CSV">
+<span class="material-symbols-outlined text-[20px]">download</span>
+</button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto -mx-space-lg px-space-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider rounded-lg">
+<th class="py-2.5 px-3 rounded-l-lg">Category</th>
+<th class="py-2.5 px-3 text-right">Budgeted</th>
+<th class="py-2.5 px-3 text-right">Actual</th>
+<th class="py-2.5 px-3 text-right">Remaining</th>
+<th class="py-2.5 px-3 w-40">Utilization</th>
+<th class="py-2.5 px-3 text-right rounded-r-lg">Variance</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line text-body-sm font-normal">
+<!-- Row: Labour -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-3 px-3 font-label text-label text-on-surface flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-iris"></span>
+                    Direct Labour
+                  </td>
+<td class="py-3 px-3 text-right tabular-nums text-on-surface">₦3,000,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums font-medium text-on-surface">₦2,310,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-ink-2">₦690,000.00</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-sunken h-2 rounded-full overflow-hidden">
+<div class="bg-iris h-full rounded-full" style="width: 77%"></div>
+</div>
+<span class="text-xs font-mono text-ink-2">77%</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-medium text-success-text tabular-nums">+₦690,000.00</td>
+</tr>
+<!-- Row: Materials -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-3 px-3 font-label text-label text-on-surface flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-warning-text"></span>
+                    Materials &amp; Steel
+                  </td>
+<td class="py-3 px-3 text-right tabular-nums text-on-surface">₦7,500,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums font-medium text-on-surface">₦6,850,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-ink-2">₦650,000.00</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-sunken h-2 rounded-full overflow-hidden">
+<div class="bg-warning-text h-full rounded-full" style="width: 91%"></div>
+</div>
+<span class="text-xs font-mono text-warning-text font-semibold">91%</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-medium text-warning-text tabular-nums">+₦650,000.00</td>
+</tr>
+<!-- Row: Expenses -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-3 px-3 font-label text-label text-on-surface flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                    Operational Expenses
+                  </td>
+<td class="py-3 px-3 text-right tabular-nums text-on-surface">₦2,000,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums font-medium text-on-surface">₦1,420,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-ink-2">₦580,000.00</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-sunken h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 71%"></div>
+</div>
+<span class="text-xs font-mono text-ink-2">71%</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-medium text-success-text tabular-nums">+₦580,000.00</td>
+</tr>
+<!-- Row: Contingency -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-3 px-3 font-label text-label text-on-surface flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-fixed-dim"></span>
+                    Contingency &amp; Buffer
+                  </td>
+<td class="py-3 px-3 text-right tabular-nums text-on-surface">₦1,300,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums font-medium text-on-surface">₦660,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-ink-2">₦640,000.00</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-sunken h-2 rounded-full overflow-hidden">
+<div class="bg-secondary-fixed-dim h-full rounded-full" style="width: 51%"></div>
+</div>
+<span class="text-xs font-mono text-ink-2">51%</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-medium text-success-text tabular-nums">+₦640,000.00</td>
+</tr>
+<!-- Total Aggregate Summary Row -->
+<tr class="bg-surface-sunken/80 font-semibold text-on-surface">
+<td class="py-3 px-3 rounded-l-lg">Total Cost Allocation</td>
+<td class="py-3 px-3 text-right tabular-nums">₦13,800,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-primary font-bold">₦11,240,000.00</td>
+<td class="py-3 px-3 text-right tabular-nums text-on-surface">₦2,560,000.00</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 bg-surface-raised h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 81.4%"></div>
+</div>
+<span class="text-xs font-mono font-bold text-primary">81.4%</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-bold text-success-text tabular-nums rounded-r-lg">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                      Healthy
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Project Tasks Flow & Milestones Board -->
+<div class="bg-surface-raised rounded-xl shadow-sm p-space-lg flex flex-col gap-space-lg">
+<!-- Section Header and Filters -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<h2 class="font-h2 text-h2 text-on-surface">Execution Plan &amp; Tasks</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Deliverables mapped against contractual project checkpoints</p>
+</div>
+<!-- Toolbar Controls -->
+<div class="flex items-center flex-wrap gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-ink-3 text-[18px]">search</span>
+<input class="h-9 pl-8 pr-3 bg-surface-sunken rounded-lg font-body-sm text-body-sm text-on-surface focus:outline-none focus:bg-surface w-40 md:w-48 placeholder:text-ink-3" placeholder="Filter tasks..." type="text"/>
+</div>
+<button class="h-9 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container font-label text-label text-ink-2 flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+<span>All Statuses</span>
+</button>
+<button class="h-9 px-3.5 rounded-lg bg-iris text-on-iris hover:bg-iris-hover font-label text-label font-medium flex items-center gap-1 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add task</span>
+</button>
+</div>
+</div>
+<!-- Group 1: Completed Milestone -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between py-2 px-3 bg-surface-sunken/60 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-success-bg text-success-text flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">done</span>
+</span>
+<span class="font-h3 text-h3 text-on-surface">Milestone 1: Design sign-off</span>
+<span class="font-overline text-overline px-2 py-0.5 rounded-full bg-surface-raised text-ink-3 font-mono">15 OCT · 3/3 DONE</span>
+</div>
+<span class="text-xs text-success-text font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+                Sign-off received
+              </span>
+</div>
+<!-- Milestone 1 Task List -->
+<div class="flex flex-col gap-1.5 pl-3">
+<!-- Task 1 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors border-l-2 border-l-success-text">
+<div class="flex items-center gap-3">
+<input checked="" class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="line-through text-ink-3 font-body-sm text-body-sm">Architectural floorplan &amp; storage bay blueprints</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-overline text-overline text-ink-3 font-mono">10 Oct</span>
+<div class="w-6 h-6 rounded-full bg-iris-tint text-primary text-[10px] font-bold flex items-center justify-center" title="Chidi Eze">
+                    CE
+                  </div>
+<span class="px-2 py-0.5 rounded text-xs bg-success-bg text-success-text font-medium">Done</span>
+</div>
+</div>
+<!-- Task 2 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors border-l-2 border-l-success-text">
+<div class="flex items-center gap-3">
+<input checked="" class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="line-through text-ink-3 font-body-sm text-body-sm">Structural load calculations &amp; civil engineer sign-off</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-overline text-overline text-ink-3 font-mono">14 Oct</span>
+<div class="w-6 h-6 rounded-full bg-warning-bg text-warning-text text-[10px] font-bold flex items-center justify-center" title="Babatunde Adeyemi">
+                    BA
+                  </div>
+<span class="px-2 py-0.5 rounded text-xs bg-success-bg text-success-text font-medium">Done</span>
+</div>
+</div>
+<!-- Task 3 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors border-l-2 border-l-success-text">
+<div class="flex items-center gap-3">
+<input checked="" class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="line-through text-ink-3 font-body-sm text-body-sm">Client formal sign-off meeting &amp; sign-off letter</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-overline text-overline text-ink-3 font-mono">15 Oct</span>
+<div class="w-6 h-6 rounded-full bg-surface-container text-ink-2 text-[10px] font-bold flex items-center justify-center" title="Fatima Bello">
+                    FB
+                  </div>
+<span class="px-2 py-0.5 rounded text-xs bg-success-bg text-success-text font-medium">Done</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Group 2: In-Progress Milestone (Focus Zone) -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between py-2 px-3 bg-surface-sunken rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold">
+                  2
+                </span>
+<span class="font-h3 text-h3 text-on-surface">Milestone 2: Racking installed</span>
+<span class="font-overline text-overline px-2 py-0.5 rounded-full bg-surface-raised text-primary font-mono font-semibold">30 NOV · 7 OF 12 TASKS</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs text-ink-2 font-mono">58% Pace</span>
+<div class="w-16 bg-surface-raised h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 58%"></div>
+</div>
+</div>
+</div>
+<!-- Task List -->
+<div class="flex flex-col gap-1.5 pl-3">
+<!-- Task 4 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors border-l-2 border-l-success-text">
+<div class="flex items-center gap-3">
+<input checked="" class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="line-through text-ink-3 font-body-sm text-body-sm">Heavy-duty pallet racking delivery inspection (GRN-00041)</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-overline text-overline text-ink-3 font-mono">18 Nov</span>
+<div class="w-6 h-6 rounded-full bg-info-bg text-info-text text-[10px] font-bold flex items-center justify-center" title="Segun Afolabi">
+                    SA
+                  </div>
+<span class="px-2 py-0.5 rounded text-xs bg-success-bg text-success-text font-medium">Done</span>
+</div>
+</div>
+<!-- Task 5 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-raised hover:bg-surface-container-low transition-colors shadow-sm">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Anchor bolt drilling &amp; seismic bracing</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-ink-2 font-mono">24 Nov</span>
+<div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface text-[10px] font-bold flex items-center justify-center" title="Ibrahim Musa">
+                    IM
+                  </div>
+<select class="text-xs bg-surface-sunken text-primary font-medium rounded px-2 py-1 focus:outline-none cursor-pointer">
+<option selected="">In progress</option>
+<option>Done</option>
+<option>Blocked</option>
+<option>To do</option>
+</select>
+</div>
+</div>
+<!-- Task 6 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-raised hover:bg-surface-container-low transition-colors shadow-sm">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Upright frame assembly &amp; beam tier loading (Bay 1-8)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-ink-2 font-mono">28 Nov</span>
+<div class="w-6 h-6 rounded-full bg-iris-tint text-primary text-[10px] font-bold flex items-center justify-center" title="Chinedu Eze">
+                    CE
+                  </div>
+<select class="text-xs bg-surface-sunken text-primary font-medium rounded px-2 py-1 focus:outline-none cursor-pointer">
+<option selected="">In progress</option>
+<option>Done</option>
+<option>Blocked</option>
+<option>To do</option>
+</select>
+</div>
+</div>
+<!-- Task 7 (Blocked) -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-danger-bg/20 hover:bg-danger-bg/30 transition-colors border-l-2 border-l-destructive">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Specialist safety lock verification</span>
+<span class="text-xs text-danger-text flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[13px]">warning</span>
+                      Waiting on supplier torque tool (Logistics dispatch pending)
+                    </span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-danger-text font-mono">29 Nov</span>
+<div class="w-6 h-6 rounded-full bg-danger-bg text-danger-text text-[10px] font-bold flex items-center justify-center" title="Halima Sani">
+                    HS
+                  </div>
+<select class="text-xs bg-danger-bg text-danger-text font-semibold rounded px-2 py-1 focus:outline-none cursor-pointer">
+<option selected="">Blocked</option>
+<option>In progress</option>
+<option>Done</option>
+<option>To do</option>
+</select>
+</div>
+</div>
+<!-- Task 8 -->
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-ink-2">Weight test load certification</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-ink-3 font-mono">30 Nov</span>
+<div class="w-6 h-6 rounded-full bg-info-bg text-info-text text-[10px] font-bold flex items-center justify-center" title="Segun Afolabi">
+                    SA
+                  </div>
+<select class="text-xs bg-surface-sunken text-ink-3 rounded px-2 py-1 focus:outline-none cursor-pointer">
+<option selected="">To do</option>
+<option>In progress</option>
+<option>Done</option>
+<option>Blocked</option>
+</select>
+</div>
+</div>
+<!-- Inline Quick Add Task Row -->
+<button class="mt-1 flex items-center gap-2 p-2.5 rounded-lg text-ink-3 hover:text-primary hover:bg-surface-container transition-all text-body-sm font-label text-left border-dashed border-2 border-outline-variant/40 hover:border-primary/40" type="button">
+<span class="material-symbols-outlined text-[18px]">add_task</span>
+<span>+ Add task to Racking installed milestone...</span>
+</button>
+</div>
+</div>
+<!-- Group 3: Electrical & HVAC -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between py-2 px-3 bg-surface-sunken/60 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-ink-2 flex items-center justify-center text-xs font-bold">
+                  3
+                </span>
+<span class="font-h3 text-h3 text-on-surface">Milestone 3: Electrical &amp; HVAC fit-out</span>
+<span class="font-overline text-overline px-2 py-0.5 rounded-full bg-surface-raised text-ink-3 font-mono">10 DEC · 2 OF 8 TASKS</span>
+</div>
+<span class="text-xs text-ink-3 font-medium">Scheduled kickoff</span>
+</div>
+<!-- Task List -->
+<div class="flex flex-col gap-1.5 pl-3">
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Industrial 3-phase trunking &amp; cable runs</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-ink-3 font-mono">02 Dec</span>
+<div class="w-6 h-6 rounded-full bg-iris-tint text-primary text-[10px] font-bold flex items-center justify-center">CE</div>
+<span class="px-2 py-0.5 rounded text-xs bg-surface-sunken text-primary font-medium">In progress</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-3">
+<input class="w-4 h-4 rounded text-iris focus:ring-0 cursor-pointer" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-ink-3">LED high-bay luminaire installation</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-overline text-overline text-ink-3 font-mono">06 Dec</span>
+<div class="w-6 h-6 rounded-full bg-surface-container-high text-ink-2 text-[10px] font-bold flex items-center justify-center">IM</div>
+<span class="px-2 py-0.5 rounded text-xs bg-surface-sunken text-ink-3">To do</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (4 cols): Milestones, Team & Ledger Feed -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- 1. Milestones Overview Card -->
+<div class="bg-surface-raised rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-h3 text-h3 text-on-surface">Project Milestones</h3>
+<span class="font-overline text-overline text-primary font-semibold px-2 py-0.5 rounded-md bg-iris-tint">
+              2 of 5 done (40%)
+            </span>
+</div>
+<!-- Vertical Timeline Indicator -->
+<div class="relative pl-6 flex flex-col gap-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-line-strong/30">
+<!-- Milestone 1 -->
+<div class="relative">
+<span class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-success-text text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[10px] font-bold">check</span>
+</span>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-label text-label text-on-surface font-medium line-through">Design sign-off</span>
+<span class="text-xs font-mono text-success-text">14 Oct</span>
+</div>
+<span class="text-xs text-ink-3">Signed by client and principal architect</span>
+</div>
+</div>
+<!-- Milestone 2 -->
+<div class="relative">
+<span class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-success-text text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[10px] font-bold">check</span>
+</span>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-label text-label text-on-surface font-medium line-through">Procurement &amp; Long-lead POs</span>
+<span class="text-xs font-mono text-success-text">29 Oct</span>
+</div>
+<span class="text-xs text-ink-3">All steel profiles &amp; fixings receipted</span>
+</div>
+</div>
+<!-- Milestone 3 -->
+<div class="relative">
+<span class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-primary ring-4 ring-primary-fixed flex items-center justify-center shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+</span>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-label text-label text-on-surface font-semibold text-primary">Racking installed</span>
+<span class="text-xs font-mono font-bold text-primary">30 Nov</span>
+</div>
+<span class="text-xs text-ink-2">Current stage · 7 of 12 tasks completed</span>
+</div>
+</div>
+<!-- Milestone 4 -->
+<div class="relative">
+<span class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-surface-container-high border-2 border-surface-raised flex items-center justify-center"></span>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-label text-label text-on-surface">Electrical &amp; HVAC fit-out</span>
+<span class="text-xs font-mono text-ink-3">10 Dec</span>
+</div>
+<span class="text-xs text-ink-3">High-bay lighting &amp; duct distribution</span>
+</div>
+</div>
+<!-- Milestone 5 -->
+<div class="relative">
+<span class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-surface-container-high border-2 border-surface-raised flex items-center justify-center"></span>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-label text-label text-on-surface">Final inspection &amp; handover</span>
+<span class="text-xs font-mono text-ink-3">15 Dec</span>
+</div>
+<span class="text-xs text-ink-3">Safety compliance and retention sign-off</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. Team & Project Members Card -->
+<div class="bg-surface-raised rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-h3 text-h3 text-on-surface">Team &amp; Members</h3>
+<span class="font-overline text-overline text-ink-3">6 ACTIVE CONTRIBUTORS</span>
+</div>
+<button class="h-8 px-2.5 rounded-lg bg-surface-sunken hover:bg-surface-container text-primary font-label text-label transition-colors flex items-center gap-1 text-xs">
+<span class="material-symbols-outlined text-[16px]">person_add</span>
+<span>Add</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm divide-y divide-line">
+<!-- Member 1 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-iris-tint text-primary font-bold text-xs flex items-center justify-center">
+                  CE
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Chidi Eze</span>
+<span class="text-xs text-ink-3">Project Manager &amp; Facilities</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">140h / 160h</span>
+</div>
+<!-- Member 2 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-warning-bg text-warning-text font-bold text-xs flex items-center justify-center">
+                  BA
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Babatunde Adeyemi</span>
+<span class="text-xs text-ink-3">VP Operations / Sponsor</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">22h / 40h</span>
+</div>
+<!-- Member 3 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container text-ink-2 font-bold text-xs flex items-center justify-center">
+                  FB
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Fatima Bello</span>
+<span class="text-xs text-ink-3">Finance Controller</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">38h / 50h</span>
+</div>
+<!-- Member 4 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-info-bg text-info-text font-bold text-xs flex items-center justify-center">
+                  SA
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Segun Afolabi</span>
+<span class="text-xs text-ink-3">Site Supervisor</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">168h / 180h</span>
+</div>
+<!-- Member 5 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface font-bold text-xs flex items-center justify-center">
+                  IM
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Ibrahim Musa</span>
+<span class="text-xs text-ink-3">Lead Mechanical Tech</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">95h / 120h</span>
+</div>
+<!-- Member 6 -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-danger-bg text-danger-text font-bold text-xs flex items-center justify-center">
+                  HS
+                </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-on-surface leading-tight">Halima Sani</span>
+<span class="text-xs text-ink-3">Procurement Specialist</span>
+</div>
+</div>
+<span class="text-xs font-mono text-ink-2 bg-surface-sunken px-2 py-0.5 rounded">54h / 60h</span>
+</div>
+</div>
+</div>
+<!-- 3. Recent Ledger Lines Card -->
+<div class="bg-surface-raised rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<h3 class="font-h3 text-h3 text-on-surface">Recent Ledger Lines</h3>
+<span class="material-symbols-outlined text-ink-3 text-[18px]">account_balance</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Live sync with General Ledger</p>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Line 1 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low/70 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<a class="font-mono text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                  INV-00031
+                  <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</a>
+<span class="text-xs font-bold text-success-text tabular-nums">+₦6,000,000.00</span>
+</div>
+<span class="text-xs text-on-surface font-medium truncate">Client progress billing 02</span>
+<div class="flex items-center justify-between text-[11px] text-ink-3">
+<span>15 Nov 2026</span>
+<span class="px-1.5 py-0.2 rounded bg-success-bg text-success-text font-medium">Revenue</span>
+</div>
+</div>
+<!-- Line 2 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low/70 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<a class="font-mono text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                  BILL-00044
+                  <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</a>
+<span class="text-xs font-bold text-danger-text tabular-nums">(₦3,400,000.00)</span>
+</div>
+<span class="text-xs text-on-surface font-medium truncate">Apex Racking Systems Ltd (steel)</span>
+<div class="flex items-center justify-between text-[11px] text-ink-3">
+<span>12 Nov 2026</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-sunken text-ink-2 font-medium">Material Cost</span>
+</div>
+</div>
+<!-- Line 3 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low/70 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<a class="font-mono text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                  EXP-00012
+                  <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</a>
+<span class="text-xs font-bold text-on-surface tabular-nums">(₦45,000.00)</span>
+</div>
+<span class="text-xs text-on-surface font-medium truncate">Engineering inspection visit (C. Eze)</span>
+<div class="flex items-center justify-between text-[11px] text-ink-3">
+<span>09 Nov 2026</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-sunken text-ink-2 font-medium">Direct Expense</span>
+</div>
+</div>
+<!-- Line 4 -->
+<div class="p-2.5 rounded-lg bg-surface-container-low/70 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<a class="font-mono text-xs font-semibold text-primary hover:underline flex items-center gap-1" href="#">
+                  JV-00128
+                  <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</a>
+<span class="text-xs font-bold text-on-surface tabular-nums">(₦580,000.00)</span>
+</div>
+<span class="text-xs text-on-surface font-medium truncate">Operations direct labour Oct-W4</span>
+<div class="flex items-center justify-between text-[11px] text-ink-3">
+<span>05 Nov 2026</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-sunken text-ink-2 font-medium">Payroll Allocation</span>
+</div>
+</div>
+</div>
+<a class="inline-flex items-center justify-between text-xs font-label text-primary hover:text-iris-hover transition-colors pt-2" href="#">
+<span>View all project ledger postings (18)</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

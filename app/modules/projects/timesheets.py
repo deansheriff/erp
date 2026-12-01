@@ -429,3 +429,23 @@ def pending(db: Session, actor: Actor) -> list[Pending]:
 
 def waiting_count(db: Session, actor: Actor) -> int:
     return len(pending(db, actor))
+
+
+def pending_summary(rows: list[Pending]) -> list[dict[str, object]]:
+    """Tiles over the timesheets waiting for this person."""
+    oldest = min((r.sheet.submitted_at for r in rows if r.sheet.submitted_at), default=None)
+    days = (clock.today() - oldest.date()).days if oldest else None
+    return [
+        {"label": "Waiting for you", "value": len(rows), "tone": "warning" if rows else None},
+        {
+            "label": "Hours waiting",
+            "value": f"{sum((r.hours for r in rows), Decimal(0)):,.1f}",
+            "kind": "text",
+        },
+        {"label": "People", "value": len({r.sheet.employee_id for r in rows})},
+        {
+            "label": "Oldest waiting",
+            "value": (f"{days} day{'s' if days != 1 else ''}" if days is not None else None),
+            "kind": "text",
+        },
+    ]

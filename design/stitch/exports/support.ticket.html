@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-error-container": "#93000a", "error": "#ba1a1a", "surface-tint": "#5646d7", "on-primary-container": "#e0dbff", "primary": "#412ec2", "on-primary-fixed-variant": "#3d28be", "destructive": "#C42836", "iris": "#5A4BDB", "on-secondary-container": "#536b00", "lime-ink": "#4D7A0A", "ink": "#16162A", "secondary-container": "#c4ef49", "outline-variant": "#c8c4d7", "on-tertiary-container": "#ffd7c1", "surface-variant": "#e2e2e6", "warning-bg": "#FFF1D6", "iris-hover": "#4A3CC4", "danger-text": "#B4232F", "primary-container": "#5a4bdb", "line-strong": "#8B8BA6", "secondary-fixed": "#c7f24c", "success-text": "#0F6B3E", "line": "#E4E4EE", "tertiary-fixed": "#ffdbc8", "on-error": "#ffffff", "secondary-fixed-dim": "#acd530", "surface-bright": "#f9f9fd", "danger-bg": "#FFE4E6", "ink-3": "#626280", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#321300", "surface": "#FFFFFF", "tertiary-fixed-dim": "#ffb68b", "on-tertiary": "#ffffff", "surface-raised": "#FFFFFF", "on-tertiary-fixed-variant": "#743400", "surface-container-highest": "#e2e2e6", "on-background": "#1a1c1f", "primary-fixed": "#e4dfff", "surface-container-high": "#e8e8ec", "secondary": "#4f6600", "tertiary": "#7a3700", "surface-container-low": "#f3f3f7", "ink-2": "#4B4B66", "on-surface": "#1a1c1f", "inverse-surface": "#2e3034", "info-bg": "#DFEBFF", "surface-sunken": "#EFEFF6", "on-iris": "#FFFFFF", "surface-container": "#ededf1", "tertiary-container": "#9f4a00", "inverse-primary": "#c5c0ff", "error-container": "#ffdad6", "info-text": "#1D55B8", "background": "#f9f9fd", "canvas": "#F6F6FA", "on-secondary": "#ffffff", "primary-fixed-dim": "#c5c0ff", "iris-tint": "#EEECFD", "on-secondary-fixed-variant": "#3b4d00", "success-bg": "#DDF7E8", "on-surface-variant": "#474554", "surface-dim": "#d9dade", "on-primary-fixed": "#140067", "lime": "#C5F04A", "inverse-on-surface": "#f0f0f4", "outline": "#787586", "on-primary": "#ffffff", "on-secondary-fixed": "#161f00", "warning-text": "#8A4B00" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-sm": "0.5rem", "space-2xl": "3rem", "space-md": "1rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter": "1.5rem", "space-3xl": "4rem", "space-xs": "0.25rem", "margin": "2rem" }, "fontFamily": { "h3": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "h2": ["Plus Jakarta Sans"], "overline": ["Inter"], "display": ["Plus Jakarta Sans"], "h1": ["Plus Jakarta Sans"], "stat": ["Plus Jakarta Sans"], "label": ["Inter"], "body": ["Inter"] }, "fontSize": { "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }], "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } }</script></head><body class="bg-canvas font-body text-body text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="px-6 py-5 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary font-h2 text-h2 font-bold shadow-[0_2px_8px_rgba(65,46,194,0.3)]">K</div><div class="flex flex-col leading-tight min-w-0"><span class="font-h3 text-h3 text-on-surface truncate">Kxmeleon ERP</span><span class="font-overline text-overline text-ink-3 truncate tracking-wide uppercase">Adeyemi Holdings</span></div></div><div class="overflow-y-auto flex-1 px-3 py-2 space-y-1"><div class="px-3 pb-1 pt-2 font-overline text-overline uppercase tracking-wider text-ink-3">Core Enterprise</div><nav class="space-y-0.5" data-active-classes="bg-[#BE185D]/[0.12] text-[#BE185D] font-bold rounded-xl"><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard / Home</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">calendar_today</span><span>Leave</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Expenses</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Payroll</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_cart</span><span>Procurement</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-label text-label text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">folder</span><span>Projects</span></a><div><a class="flex items-center justify-between px-3 py-2.5 rounded-xl font-label text-label bg-[#BE185D]/[0.12] text-[#BE185D] transition-colors relative" data-path="support" href="#"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-semibold">Support</span></div><span class="w-1.5 h-5 rounded-full bg-[#BE185D]"></span></a><div class="pl-8 pr-1 py-1 space-y-0.5"><a aria-current="page" class="flex items-center px-3 py-1.5 transition-colors bg-[#BE185D]/[0.12] text-[#BE185D] font-bold rounded-xl" data-path="tickets" href="#">Tickets</a><a class="flex items-center px-3 py-1.5 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="queues-triage" href="#">Queues &amp; Triage</a><a class="flex items-center px-3 py-1.5 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="customer-portal" href="#">Customer portal</a><a class="flex items-center px-3 py-1.5 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="sla-policies" href="#">SLA &amp; Policies</a><a class="flex items-center px-3 py-1.5 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="support-settings" href="#">Settings</a></div></div></nav></div></div><div class="p-3 bg-surface-container-low/60"><div class="space-y-0.5 mb-3"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="help-docs" href="#"><span class="material-symbols-outlined text-[18px]">help_outline</span><span>Help &amp; documentation</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a></div><div class="flex items-center gap-3 p-2.5 rounded-xl bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.03)]"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary flex-shrink-0 font-label text-label font-bold">FB</div><div class="flex flex-col min-w-0 flex-1"><span class="font-label text-label text-on-surface font-semibold truncate leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3 truncate leading-normal">IT Support / Operations</span></div><span class="material-symbols-outlined text-ink-3 text-[18px]">unfold_more</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between px-8"><div class="flex items-center gap-2 font-body-sm text-body-sm text-ink-3"><a class="hover:text-on-surface transition-colors" data-path="support" href="#">Support</a><span class="material-symbols-outlined text-[16px]">chevron_right</span><a class="hover:text-on-surface transition-colors" data-path="tickets" href="#">Tickets</a><span class="material-symbols-outlined text-[16px]">chevron_right</span><span class="text-on-surface font-semibold font-label text-label">TKT-00118</span></div><div class="flex items-center gap-4"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-80 h-10 pl-9 pr-4 rounded-xl bg-surface-sunken text-on-surface placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris transition-all" placeholder="Search tickets, people, docs... (Ctrl K)" type="text"/></div><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warning-bg text-warning-text font-overline text-overline font-semibold"><span class="material-symbols-outlined text-[16px]">task_alt</span><span>14 Approvals</span></div><button aria-label="Notifications" class="w-10 h-10 rounded-xl flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-on-surface transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Toggle Theme" class="w-10 h-10 rounded-xl flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-canvas min-h-screen"><div class="pointer-events-none absolute top-0 left-0 right-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(190,24,93,0.1)_0%,_rgba(246,246,250,0)_70%)]"></div><div class="relative z-10 w-full px-8 py-6"><div class="flex flex-col w-full">
+<!-- Top Context Header Area -->
+<div class="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-line mb-6">
+<div class="flex flex-col gap-2 min-w-0">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="font-mono text-ink-2 bg-surface-sunken px-2.5 py-1 rounded text-body-sm font-semibold tracking-wide">TKT-00118</span>
+<!-- Status Pill: In Progress -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-info-bg text-info-text font-label text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-info-text animate-pulse"></span>
+          In progress
+        </span>
+<!-- Priority Chip: High -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger-bg text-danger-text font-label text-body-sm font-bold">
+<span class="material-symbols-outlined text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">priority_high</span>
+          High Priority
+        </span>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider hidden sm:inline-block">Created 17 Nov 2026</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight truncate">Laptop won't connect to VPN</h1>
+</div>
+<!-- Quick Action Toolbars -->
+<div class="flex items-center flex-wrap gap-2.5">
+<button class="h-11 px-4 rounded-xl bg-surface hover:bg-surface-container border border-line text-ink-2 font-label text-label flex items-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-iris" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+<span>Edit ticket</span>
+</button>
+<button class="h-11 px-4 rounded-xl bg-surface hover:bg-surface-container border border-line text-ink-2 font-label text-label flex items-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-iris" id="assignModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Assign</span>
+</button>
+<button class="h-11 px-4 rounded-xl bg-surface hover:bg-surface-container border border-line text-ink-2 font-label text-label flex items-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-iris" onclick="window.print()" type="button">
+<span class="material-symbols-outlined text-[18px]">print</span>
+<span>Print / PDF</span>
+</button>
+<div class="relative">
+<button aria-label="More ticket actions" class="w-11 h-11 rounded-xl bg-surface hover:bg-surface-container border border-line text-ink-2 flex items-center justify-center shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-iris" id="kebabBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+<!-- Kebab dropdown -->
+<div class="hidden absolute right-0 mt-2 w-48 bg-surface-raised rounded-xl shadow-xl border border-line py-1.5 z-50" id="kebabDropdown">
+<a class="flex items-center gap-2.5 px-3 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">label</span> Add tags
+          </a>
+<a class="flex items-center gap-2.5 px-3 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">merge</span> Merge ticket
+          </a>
+<a class="flex items-center gap-2.5 px-3 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-[18px]">history</span> Audit log
+          </a>
+<div class="h-px bg-line my-1"></div>
+<a class="flex items-center gap-2.5 px-3 py-2 font-body-sm text-body-sm text-destructive hover:bg-danger-bg" href="#">
+<span class="material-symbols-outlined text-[18px]">delete</span> Delete ticket
+          </a>
+</div>
+</div>
+</div>
+</div>
+<!-- Main 2-Column Responsive Split -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-start">
+<!-- LEFT MAIN PANEL (~68-70%) -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- 1. Original Description Card -->
+<section class="bg-surface rounded-2xl p-6 border border-line shadow-sm relative overflow-hidden">
+<!-- Subtle raspberry module indicator line -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-[#BE185D]"></div>
+<div class="flex items-start justify-between gap-4 pb-4 border-b border-line">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-12 h-12 rounded-xl bg-iris-tint text-iris flex items-center justify-center font-h3 text-h3 font-bold flex-shrink-0">
+              AO
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-h3 text-h3 text-on-surface font-semibold truncate">Amaka Obi</span>
+<span class="text-ink-3 text-body-sm">· Senior Accountant (Finance &amp; Accounts)</span>
+</div>
+<div class="flex items-center gap-2 text-ink-3 font-body-sm text-body-sm mt-0.5">
+<span>17 Nov 2026, 09:15 WAT</span>
+<span>•</span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">language</span>
+                  via Employee Portal
+                </span>
+</div>
+</div>
+</div>
+<span class="font-mono text-overline text-ink-3 tracking-wider bg-surface-sunken px-2 py-1 rounded">ORIGINAL REPORT</span>
+</div>
+<!-- Issue Description Content -->
+<div class="pt-5 text-ink space-y-3 font-body text-body leading-relaxed">
+<p>
+            Hi IT Team, since this morning's Windows update on my work Dell Latitude 5440 (Asset tag <span class="font-mono text-body-sm font-semibold px-1.5 py-0.5 bg-surface-sunken rounded text-ink-2">FA-00003</span>), Cisco AnyConnect VPN client fails to authenticate on the Lagos HQ gateway (<code class="font-mono text-body-sm text-iris font-semibold">vpn.adeyemiholdings.ng</code>).
+          </p>
+<div class="p-3.5 rounded-xl bg-surface-sunken text-danger-text font-mono text-body-sm flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-danger-text mt-0.5">error</span>
+<span>Error: "Certificate validation failed: code SEC-401"</span>
+</div>
+<p>
+            I have urgent month-end vendor payment vouchers to post in the ERP before 14:00 WAT today. Kindly assist ASAP.
+          </p>
+</div>
+<!-- Attached Files Chips -->
+<div class="mt-6 pt-4 border-t border-line">
+<div class="font-overline text-overline uppercase tracking-wider text-ink-3 mb-2.5 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">attachment</span>
+<span>Attachments (2 files · 882 KB)</span>
+</div>
+<div class="flex flex-wrap gap-3">
+<a class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-sunken hover:bg-surface-container text-ink transition-colors border border-line" href="#">
+<span class="material-symbols-outlined text-iris text-[20px]">image</span>
+<div class="flex flex-col text-left">
+<span class="font-label text-body-sm font-medium text-ink truncate max-w-[200px]">cisco_vpn_error_screenshot.png</span>
+<span class="font-mono tabular-nums text-overline text-ink-3">840 KB · Preview</span>
+</div>
+</a>
+<a class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-surface-sunken hover:bg-surface-container text-ink transition-colors border border-line" href="#">
+<span class="material-symbols-outlined text-iris text-[20px]">description</span>
+<div class="flex flex-col text-left">
+<span class="font-label text-body-sm font-medium text-ink truncate max-w-[200px]">anyconnect_diag_logs.txt</span>
+<span class="font-mono tabular-nums text-overline text-ink-3">42 KB · Download</span>
+</div>
+</a>
+</div>
+</div>
+</section>
+<!-- 2. Conversation Timeline -->
+<section class="flex flex-col gap-4">
+<!-- Timeline System Event: Assigned -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="w-2.5 h-2.5 rounded-full bg-iris ring-4 ring-iris/20"></div>
+<span class="font-body-sm text-body-sm text-ink-3">
+<strong class="font-semibold text-ink">Chidi Eze</strong> took this ticket · <span class="font-mono tabular-nums">10:42 WAT</span>
+</span>
+</div>
+<!-- Internal Note Card (Amber Tinted) -->
+<div class="bg-[#FFFBEB] rounded-xl p-5 border border-[#FDE68A] shadow-sm relative">
+<div class="flex items-center justify-between pb-3 border-b border-[#FDE68A]/60 mb-3">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-warning-text text-surface flex items-center justify-center font-label text-label font-bold">
+                CE
+              </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label text-label font-bold text-ink">Chidi Eze</span>
+<span class="font-body-sm text-body-sm text-ink-2">Systems Engineer · Tech Lead</span>
+</div>
+<span class="font-mono text-overline text-ink-3">17 Nov 2026, 10:48 WAT</span>
+</div>
+</div>
+<!-- Internal Note Badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#FEF3C7] text-warning-text font-label text-overline font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+              Internal note — not visible to requester
+            </span>
+</div>
+<div class="font-body text-body text-ink leading-relaxed">
+            Checked Active Directory and RADIUS logs. Looks like the root CA certificate expired at midnight for batch 2024 laptops. Pushed the renewed cert profile to Intune policy group <code class="font-mono text-body-sm bg-[#FEF3C7] text-warning-text px-1.5 py-0.5 rounded font-semibold">Finance-Laptops</code>. Waiting for her device sync.
+          </div>
+</div>
+<!-- Public Reply Card: Chidi Eze -->
+<div class="bg-surface border border-line rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-line mb-3">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-label text-label font-bold">
+                CE
+              </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label text-label font-bold text-ink">Chidi Eze</span>
+<span class="font-body-sm text-body-sm text-ink-2">Systems Engineer · Tech Lead</span>
+</div>
+<span class="font-mono text-overline text-ink-3">17 Nov 2026, 11:05 WAT</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 text-ink-3 font-body-sm text-overline uppercase tracking-wider">
+<span class="material-symbols-outlined text-[16px] text-iris">send</span>
+              Public reply
+            </span>
+</div>
+<div class="font-body text-body text-ink leading-relaxed space-y-2">
+<p>
+              Hello Amaka, we have provisioned an updated enterprise security certificate to your laptop via Intune. Could you please right-click the Company Portal icon in your system tray, click 'Sync device', wait 3 minutes, and retry connecting to <code class="font-mono text-body-sm text-iris font-semibold">vpn.adeyemiholdings.ng</code>? Let us know if the SEC-401 error clears.
+            </p>
+</div>
+<div class="mt-4 pt-3 border-t border-line flex items-center gap-3">
+<a class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-sunken hover:bg-surface-container text-ink font-body-sm text-body-sm border border-line transition-colors" href="#">
+<span class="material-symbols-outlined text-iris text-[18px]">picture_as_pdf</span>
+<span class="font-medium">intune_sync_guide.pdf</span>
+<span class="font-mono tabular-nums text-overline text-ink-3">(1.2 MB)</span>
+</a>
+</div>
+</div>
+<!-- Timeline System Event: Status changed to Waiting -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="w-2.5 h-2.5 rounded-full bg-warning-text ring-4 ring-warning-text/20"></div>
+<span class="font-body-sm text-body-sm text-ink-3">
+<strong class="font-semibold text-ink">Chidi Eze</strong> changed status to <span class="font-semibold text-warning-text">Waiting on Requester</span> · SLA timer paused · <span class="font-mono tabular-nums">11:06 WAT</span>
+</span>
+</div>
+<!-- Public Reply Card: Requester Response (Amaka Obi) -->
+<div class="bg-surface-bright border border-line rounded-xl p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-line mb-3">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-iris-tint text-iris flex items-center justify-center font-label text-label font-bold">
+                AO
+              </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label text-label font-bold text-ink">Amaka Obi</span>
+<span class="font-body-sm text-body-sm text-ink-2">Requester</span>
+</div>
+<span class="font-mono text-overline text-ink-3">17 Nov 2026, 11:22 WAT</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+              Customer reply
+            </span>
+</div>
+<div class="font-body text-body text-ink leading-relaxed">
+<p>
+              Thanks Chidi! I triggered the Intune sync and restarted AnyConnect. The SEC-401 error is gone and it now asks for my 2FA push on Microsoft Authenticator, but the push notification isn't arriving on my phone.
+            </p>
+</div>
+</div>
+<!-- Timeline System Event: Status updated to In Progress -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div class="w-2.5 h-2.5 rounded-full bg-info-text ring-4 ring-info-text/20"></div>
+<span class="font-body-sm text-body-sm text-ink-3">
+            Status updated to <span class="font-semibold text-info-text">In progress</span> · SLA timer resumed · <span class="font-mono tabular-nums">11:24 WAT</span>
+</span>
+</div>
+</section>
+<!-- 3. Rich Reply Box & Composer -->
+<section class="bg-surface rounded-2xl border border-line p-5 shadow-sm mt-2">
+<!-- Segmented Tabs -->
+<div class="flex items-center justify-between border-b border-line pb-3 mb-4">
+<div class="flex items-center gap-2">
+<button class="composer-tab px-4 py-2 rounded-xl font-label text-label font-bold text-on-iris bg-iris shadow-sm transition-all" id="tabReply" type="button">
+              Reply to requester
+            </button>
+<button class="composer-tab px-4 py-2 rounded-xl font-label text-label font-semibold text-ink-2 hover:bg-surface-sunken transition-all flex items-center gap-1.5" id="tabInternal" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+              Internal note
+            </button>
+</div>
+<span class="font-body-sm text-body-sm text-ink-3 hidden sm:inline-block" id="tabContextText">Amaka Obi will receive this update via portal &amp; email</span>
+</div>
+<!-- Rich Text Toolbar -->
+<div class="flex items-center flex-wrap gap-1 p-1.5 bg-surface-sunken rounded-t-xl border border-line-strong/20">
+<button aria-label="Bold" class="w-8 h-8 rounded hover:bg-surface text-ink-2 hover:text-ink flex items-center justify-center font-bold" type="button">
+<span class="material-symbols-outlined text-[18px]">format_bold</span>
+</button>
+<button aria-label="Italic" class="w-8 h-8 rounded hover:bg-surface text-ink-2 hover:text-ink flex items-center justify-center italic" type="button">
+<span class="material-symbols-outlined text-[18px]">format_italic</span>
+</button>
+<button aria-label="Link" class="w-8 h-8 rounded hover:bg-surface text-ink-2 hover:text-ink flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]">link</span>
+</button>
+<button aria-label="Code" class="w-8 h-8 rounded hover:bg-surface text-ink-2 hover:text-ink flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]">code</span>
+</button>
+<button aria-label="Bullet list" class="w-8 h-8 rounded hover:bg-surface text-ink-2 hover:text-ink flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[18px]">format_list_bulleted</span>
+</button>
+<div class="w-px h-5 bg-line mx-1"></div>
+<!-- Canned Macro Picker Dropdown -->
+<div class="relative">
+<button class="h-8 px-2.5 rounded bg-surface text-ink-2 hover:text-ink font-label text-body-sm flex items-center gap-1.5 border border-line" id="macroPickerBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span>Insert IT Quick Response</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+<div class="hidden absolute left-0 mt-1 w-64 bg-surface-raised rounded-xl shadow-xl border border-line py-1 z-50" id="macroDropdown">
+<button class="w-full text-left px-3 py-2 font-body-sm text-body-sm hover:bg-surface-container-low text-ink" onclick="insertMacro('mfa_reset')" type="button">
+                🔑 Trigger Azure MFA Phone Call / Push
+              </button>
+<button class="w-full text-left px-3 py-2 font-body-sm text-body-sm hover:bg-surface-container-low text-ink" onclick="insertMacro('cache_clear')" type="button">
+                🔄 Clear AnyConnect profile cache
+              </button>
+<button class="w-full text-left px-3 py-2 font-body-sm text-body-sm hover:bg-surface-container-low text-ink" onclick="insertMacro('vpn_ip')" type="button">
+                🌐 Connect via Secondary Ikev2 Gateway
+              </button>
+</div>
+</div>
+</div>
+<!-- Textarea with active tab state -->
+<div class="relative transition-colors" id="composerWrapper">
+<textarea class="w-full p-4 rounded-b-xl bg-surface border-x border-b border-line-strong/20 text-ink placeholder:text-ink-3 font-body text-body focus:outline-none focus:ring-2 focus:ring-iris resize-y min-h-[120px]" id="replyTextarea" placeholder="Type your response to Amaka Obi..." rows="5"></textarea>
+</div>
+<!-- Attached Files Row -->
+<div class="mt-3 flex items-center justify-between flex-wrap gap-2 pt-2">
+<button class="h-10 px-3 rounded-lg hover:bg-surface-sunken text-ink-2 font-label text-body-sm flex items-center gap-1.5 border border-dashed border-line transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">attach_file</span>
+<span>+ Attach file (PDF, PNG, logs up to 25MB)</span>
+</button>
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-iris focus:ring-iris accent-iris" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-ink-2">CC: Line Manager (Tunde Bakare)</span>
+</label>
+</div>
+<!-- Expandable Resolution Summary Section -->
+<div class="hidden mt-4 pt-4 border-t border-line bg-success-bg/30 p-4 rounded-xl border border-success-text/20" id="resolutionDrawer">
+<div class="flex items-center gap-2 mb-2 text-success-text font-label text-label font-bold">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+<span>Root Cause &amp; Resolution Summary (Compulsory for closing ticket)</span>
+</div>
+<textarea class="w-full p-3 rounded-lg bg-surface border border-line text-ink font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-iris" id="resolutionNotes" placeholder="State root cause (e.g. Expired CA certificate renewed in Intune, MFA re-authenticated)..." rows="2"></textarea>
+</div>
+<!-- Bottom Action Bar -->
+<div class="mt-4 pt-4 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="text-ink-3 font-body-sm text-body-sm flex items-center gap-1 self-start sm:self-center">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Est. closing SLA: <strong class="text-ink font-semibold">14:00 WAT</strong></span>
+</div>
+<div class="flex items-center flex-wrap gap-2.5 w-full sm:w-auto justify-end">
+<button class="h-11 px-4 rounded-xl border border-iris text-iris hover:bg-iris-tint font-label text-label font-semibold transition-all" id="btnSendWaiting" type="button">
+              Send &amp; mark waiting
+            </button>
+<button class="h-11 px-5 rounded-xl bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-bold transition-all shadow-sm" id="btnSend" type="button">
+              Send
+            </button>
+<button class="h-11 px-4 rounded-xl bg-success-text hover:opacity-90 text-surface font-label text-label font-bold flex items-center gap-1.5 transition-all shadow-sm" id="btnResolveToggle" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Resolve</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 4. Customer Satisfaction Preview / Reopen Widget -->
+<section class="bg-surface rounded-2xl border border-line p-5 shadow-sm">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-warning-text text-[22px]">reviews</span>
+<h3 class="font-h3 text-h3 text-ink font-bold">Customer Satisfaction (CSAT) — Preview upon resolution</h3>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase bg-surface-sunken px-2 py-0.5 rounded">Preview</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mb-4">
+          When this ticket is marked resolved, the requester receives this prompt inside their Employee Portal &amp; Adeyemi Support email:
+        </p>
+<div class="p-4 rounded-xl bg-surface-sunken flex flex-col sm:flex-row items-center justify-between gap-4 border border-line">
+<div class="flex flex-col gap-1 text-center sm:text-left">
+<span class="font-label text-label font-bold text-ink">"How did we do? Rate Chidi Eze's support"</span>
+<div class="flex items-center gap-1 text-warning-text justify-center sm:justify-start">
+<button aria-label="1 star" class="hover:scale-125 transition-transform" type="button"><span class="material-symbols-outlined text-[24px]">star</span></button>
+<button aria-label="2 stars" class="hover:scale-125 transition-transform" type="button"><span class="material-symbols-outlined text-[24px]">star</span></button>
+<button aria-label="3 stars" class="hover:scale-125 transition-transform" type="button"><span class="material-symbols-outlined text-[24px]">star</span></button>
+<button aria-label="4 stars" class="hover:scale-125 transition-transform" type="button"><span class="material-symbols-outlined text-[24px]">star</span></button>
+<button aria-label="5 stars" class="hover:scale-125 transition-transform" type="button"><span class="material-symbols-outlined text-[24px]">star</span></button>
+</div>
+</div>
+<button class="h-10 px-4 rounded-lg bg-surface border border-line text-ink-2 hover:text-ink font-label text-body-sm font-semibold transition-colors" type="button">
+            Reopen ticket (if recurring)
+          </button>
+</div>
+</section>
+</div>
+<!-- RIGHT SIDEBAR PANEL (~30-32%) -->
+<div class="lg:col-span-4 flex flex-col gap-5">
+<!-- 1. SLA Governance & Timers Card -->
+<section class="bg-surface rounded-2xl border border-line p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-iris text-[20px]">timer</span>
+<h3 class="font-h3 text-h3 text-ink font-bold">SLA &amp; Policies</h3>
+</div>
+<span class="font-overline text-overline bg-iris-tint text-iris px-2 py-0.5 rounded font-bold uppercase">Tier-1 IT SLA</span>
+</div>
+<!-- Metric 1: First Response Met -->
+<div class="mb-4 p-3 rounded-xl bg-success-bg/40 border border-success-text/20 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-success-text text-[22px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label text-body-sm font-semibold text-ink">First response</span>
+<span class="font-body-sm text-overline text-ink-3">Target: ≤ 1h 00m</span>
+</div>
+</div>
+<span class="font-mono tabular-nums text-body-sm font-bold text-success-text">Met in 25m</span>
+</div>
+<!-- Metric 2: Resolution Timer -->
+<div class="space-y-2 mb-4">
+<div class="flex items-center justify-between font-label text-body-sm">
+<span class="text-ink-2 font-medium">Resolution Target:</span>
+<span class="font-mono tabular-nums font-bold text-ink">3h 10m left of 9h</span>
+</div>
+<!-- Progress bar -->
+<div class="w-full h-2.5 bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-success-text rounded-full transition-all duration-500" style="width: 65%;"></div>
+</div>
+<div class="flex items-center justify-between text-ink-3 font-mono tabular-nums text-overline">
+<span>Started 09:15 WAT</span>
+<span>Breach at 18:15 WAT</span>
+</div>
+</div>
+<!-- Status notice / pause rule -->
+<div class="p-3 rounded-xl bg-surface-sunken border border-line text-ink-2 flex items-start gap-2 text-body-sm">
+<span class="material-symbols-outlined text-ink-3 text-[18px] mt-0.5">pause_circle</span>
+<div class="font-body-sm leading-tight text-ink-3">
+<strong class="text-ink font-semibold">Automatic SLA Freeze:</strong> Timer pauses whenever state is "Waiting on Requester" during WAT business hours (08:00–17:00).
+          </div>
+</div>
+</section>
+<!-- 2. Requester & Customer Information Card -->
+<section class="bg-surface rounded-2xl border border-line p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-iris text-[20px]">badge</span>
+<h3 class="font-h3 text-h3 text-ink font-bold">Requester Profile</h3>
+</div>
+<span class="font-overline text-overline bg-warning-bg text-warning-text px-2 py-0.5 rounded font-bold uppercase">Core Finance</span>
+</div>
+<!-- Profile Head -->
+<div class="flex items-center gap-3.5 mb-4">
+<div class="w-12 h-12 rounded-xl bg-iris-tint text-iris flex items-center justify-center font-h2 text-h2 font-bold flex-shrink-0">
+            AO
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label font-bold text-ink truncate">Amaka Obi</span>
+<span class="font-body-sm text-body-sm text-ink-3 truncate">Senior Accountant</span>
+<span class="font-overline text-overline text-ink-3 uppercase">Finance &amp; Accounts Division</span>
+</div>
+</div>
+<!-- Contact details list -->
+<div class="space-y-3 font-body-sm text-body-sm pt-2 border-t border-line">
+<div class="flex items-center justify-between">
+<span class="text-ink-3 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">mail</span> Email
+            </span>
+<div class="flex items-center gap-1">
+<a class="font-mono text-ink text-body-sm hover:underline truncate max-w-[170px]" href="mailto:amaka.obi@adeyemiholdings.ng">amaka.obi@adeyemiholdings.ng</a>
+<button aria-label="Copy email" class="text-ink-3 hover:text-ink" onclick="navigator.clipboard.writeText('amaka.obi@adeyemiholdings.ng')" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-ink-3 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">call</span> Phone
+            </span>
+<span class="font-mono tabular-nums text-ink">+234 803 456 7890</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-ink-3 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">location_on</span> Location
+            </span>
+<span class="text-ink text-right">Lagos HQ, Adeola Odeku (Floor 4)</span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-line">
+<span class="text-ink-3 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">domain</span> Organisation
+            </span>
+<span class="font-semibold text-ink">Adeyemi Holdings (HQ)</span>
+</div>
+</div>
+</section>
+<!-- 3. Ticket Properties & Assignment Card -->
+<section class="bg-surface rounded-2xl border border-line p-5 shadow-sm">
+<div class="flex items-center justify-between pb-3 border-b border-line mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-iris text-[20px]">tune</span>
+<h3 class="font-h3 text-h3 text-ink font-bold">Ticket Properties</h3>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[18px]">lock_reset</span>
+</div>
+<div class="space-y-4">
+<!-- Team Field -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-overline uppercase tracking-wider text-ink-3">Assigned Team</label>
+<div class="flex items-center gap-2 p-2.5 rounded-xl bg-surface-sunken border border-line">
+<span class="material-symbols-outlined text-iris text-[20px]">lan</span>
+<span class="font-label text-body-sm font-semibold text-ink">IT &amp; Systems Support</span>
+</div>
+</div>
+<!-- Category Field -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-overline uppercase tracking-wider text-ink-3">Category / Topic</label>
+<div class="p-2.5 rounded-xl bg-surface-sunken border border-line font-body-sm text-body-sm text-ink truncate">
+              IT Hardware &amp; Connectivity / VPN &amp; Security
+            </div>
+</div>
+<!-- Assignee Field & Take button -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label text-overline uppercase tracking-wider text-ink-3">Assignee</label>
+<!-- Self-assign button for logged-in user Fatima Bello -->
+<button class="text-iris hover:underline font-label text-overline font-bold uppercase tracking-wider flex items-center gap-1" id="btnTakeTicket" type="button">
+<span class="material-symbols-outlined text-[14px]">person_check</span>
+                Take it
+              </button>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-xl bg-surface-sunken border border-line">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center font-bold text-label flex-shrink-0">
+                CE
+              </div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-label text-body-sm font-semibold text-ink truncate" id="assigneeName">Chidi Eze</span>
+<span class="font-overline text-overline text-ink-3 truncate">Systems Engineer</span>
+</div>
+<select class="h-9 px-2.5 rounded-lg bg-surface border border-line font-label text-body-sm text-ink-2 focus:ring-2 focus:ring-iris" id="reassignSelect">
+<option selected="" value="ce">Chidi Eze</option>
+<option value="fb">Fatima Bello (Me)</option>
+<option value="km">Kalu Michael (Tier 2)</option>
+<option value="sa">Sola Adeleke (Network Ops)</option>
+</select>
+</div>
+</div>
+<!-- Priority Select -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-overline uppercase tracking-wider text-ink-3">Priority Level</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface border border-line font-label text-body-sm text-ink focus:outline-none focus:ring-2 focus:ring-iris font-semibold">
+<option value="low">Low — General inquiry</option>
+<option value="medium">Medium — Single user impaired</option>
+<option selected="" value="high">High — Critical month-end workflow</option>
+<option value="critical">Critical / Emergency — Outage</option>
+</select>
+</div>
+<!-- Related Corporate Hardware Asset -->
+<div class="flex flex-col gap-1.5 pt-2 border-t border-line">
+<label class="font-label text-overline uppercase tracking-wider text-ink-3">Related Corporate Asset</label>
+<a class="flex items-center gap-3 p-3 rounded-xl bg-surface-sunken hover:bg-surface-container border border-line transition-all group" href="#">
+<div class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-iris shadow-sm">
+<span class="material-symbols-outlined text-[20px]">laptop_windows</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-mono text-body-sm font-bold text-ink group-hover:text-iris">FA-00003</span>
+<span class="font-overline text-overline bg-success-bg text-success-text px-1.5 py-0.2 rounded font-bold uppercase">Active</span>
+</div>
+<span class="font-body-sm text-body-sm text-ink-3 truncate">Dell Latitude 5440 • Windows 11 Pro</span>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[18px]">open_in_new</span>
+</a>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+  // Quick Kebab Dropdown Toggle
+  const kebabBtn = document.getElementById('kebabBtn');
+  const kebabDropdown = document.getElementById('kebabDropdown');
+  if (kebabBtn && kebabDropdown) {
+    kebabBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      kebabDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      kebabDropdown.classList.add('hidden');
+    });
+  }
+
+  // Macro Picker Dropdown
+  const macroPickerBtn = document.getElementById('macroPickerBtn');
+  const macroDropdown = document.getElementById('macroDropdown');
+  if (macroPickerBtn && macroDropdown) {
+    macroPickerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      macroDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => {
+      macroDropdown.classList.add('hidden');
+    });
+  }
+
+  // Insert Macro Content helper
+  function insertMacro(type) {
+    const textarea = document.getElementById('replyTextarea');
+    if (!textarea) return;
+    let snippet = '';
+    if (type === 'mfa_reset') {
+      snippet = "Hello Amaka, I have just initiated a temporary MFA reset and test ping from the Azure Entra Admin Centre. You should receive a direct phone call confirmation on your registered line (+234 803 456 7890) within 60 seconds. Please answer and press '#' to complete the handshake.";
+    } else if (type === 'cache_clear') {
+      snippet = "Please navigate to C:\\ProgramData\\Cisco\\Cisco Secure Client\\VPN\\Profiles and delete cached preferences, then relaunch the application as Administrator.";
+    } else if (type === 'vpn_ip') {
+      snippet = "Alternatively, try connecting to the failover Ikev2 gateway: vpn-backup.adeyemiholdings.ng with your standard corporate Active Directory credentials.";
+    }
+    textarea.value = snippet;
+    textarea.focus();
+    if (macroDropdown) macroDropdown.classList.add('hidden');
+  }
+
+  // Tabs for Composer (Reply to Requester vs Internal Note)
+  const tabReply = document.getElementById('tabReply');
+  const tabInternal = document.getElementById('tabInternal');
+  const replyTextarea = document.getElementById('replyTextarea');
+  const tabContextText = document.getElementById('tabContextText');
+  const composerWrapper = document.getElementById('composerWrapper');
+
+  if (tabReply && tabInternal && replyTextarea) {
+    tabReply.addEventListener('click', () => {
+      tabReply.className = "composer-tab px-4 py-2 rounded-xl font-label text-label font-bold text-on-iris bg-iris shadow-sm transition-all";
+      tabInternal.className = "composer-tab px-4 py-2 rounded-xl font-label text-label font-semibold text-ink-2 hover:bg-surface-sunken transition-all flex items-center gap-1.5";
+      replyTextarea.placeholder = "Type your response to Amaka Obi...";
+      replyTextarea.classList.remove('bg-[#FFFBEB]', 'border-[#FDE68A]');
+      if (tabContextText) tabContextText.textContent = "Amaka Obi will receive this update via portal & email";
+    });
+
+    tabInternal.addEventListener('click', () => {
+      tabInternal.className = "composer-tab px-4 py-2 rounded-xl font-label text-label font-bold text-warning-text bg-[#FEF3C7] shadow-sm transition-all flex items-center gap-1.5";
+      tabReply.className = "composer-tab px-4 py-2 rounded-xl font-label text-label font-semibold text-ink-2 hover:bg-surface-sunken transition-all";
+      replyTextarea.placeholder = "🔒 Write an internal engineering note (only visible to IT Staff)...";
+      replyTextarea.classList.add('bg-[#FFFBEB]');
+      if (tabContextText) tabContextText.textContent = "Visible ONLY to IT & Operations staff. Requester cannot see this.";
+    });
+  }
+
+  // Resolve Drawer Toggle
+  const btnResolveToggle = document.getElementById('btnResolveToggle');
+  const resolutionDrawer = document.getElementById('resolutionDrawer');
+  if (btnResolveToggle && resolutionDrawer) {
+    btnResolveToggle.addEventListener('click', () => {
+      resolutionDrawer.classList.toggle('hidden');
+      const resolutionNotes = document.getElementById('resolutionNotes');
+      if (!resolutionDrawer.classList.contains('hidden') && resolutionNotes) {
+        resolutionNotes.focus();
+      }
+    });
+  }
+
+  // Reassign / Take Ticket Interaction
+  const btnTakeTicket = document.getElementById('btnTakeTicket');
+  const assigneeName = document.getElementById('assigneeName');
+  const reassignSelect = document.getElementById('reassignSelect');
+  if (btnTakeTicket && assigneeName && reassignSelect) {
+    btnTakeTicket.addEventListener('click', () => {
+      assigneeName.textContent = "Fatima Bello (Me)";
+      reassignSelect.value = "fb";
+      btnTakeTicket.textContent = "Assigned to You";
+      btnTakeTicket.classList.replace('text-iris', 'text-success-text');
+    });
+    reassignSelect.addEventListener('change', (e) => {
+      const selected = e.target.options[e.target.selectedIndex].text;
+      assigneeName.textContent = selected;
+    });
+  }
+</script></div></main></div></body></html>

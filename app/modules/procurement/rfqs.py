@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit.service import record_by
@@ -561,6 +561,43 @@ class RfqRow:
     respond_by: date | None
     lowest: Decimal | None
     status: str
+
+
+def summary(db: Session, actor: Actor) -> list[dict[str, object]]:
+    """Tiles over all requests for quotation."""
+    setup.require(db, actor, READ)
+    by = dict(db.execute(select(Rfq.status, func.count()).group_by(Rfq.status)).all())
+    week = clock.today() + timedelta(days=7)
+    closing = (
+        db.scalar(
+            select(func.count())
+            .select_from(Rfq)
+            .where(
+                Rfq.status.in_(("draft", "sent")),
+                Rfq.respond_by.is_not(None),
+                Rfq.respond_by <= week,
+            )
+        )
+        or 0
+    )
+    received = (
+        db.scalar(
+            select(func.count(Quote.id))
+            .join(Rfq, Rfq.id == Quote.rfq_id)
+            .where(Rfq.status.in_(("draft", "sent")))
+        )
+        or 0
+    )
+    return [
+        {
+            "label": "Open",
+            "value": by.get("draft", 0) + by.get("sent", 0),
+            "note": f"{closing} due back within 7 days",
+        },
+        {"label": "Quotes on open RFQs", "value": received},
+        {"label": "Awarded, not yet ordered", "value": by.get("awarded", 0)},
+        {"label": "Ordered", "value": by.get("ordered", 0)},
+    ]
 
 
 def list_rfqs(db: Session, actor: Actor, tab: str) -> list[RfqRow]:

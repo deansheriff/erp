@@ -6,6 +6,7 @@
 {% block content %}
 {% call ui.page_header("Time approvals", "Weeks submitted on projects you manage, or by people whose project time you decide.") %}{% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if rows %}{{ ui.kpi_row(tiles, "Waiting in numbers") }}{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 
 {% if rows %}

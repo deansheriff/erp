@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"iris-tint":"#EEECFD","destructive":"#C42836","secondary-fixed-dim":"#acd530","success-text":"#0F6B3E","error-container":"#ffdad6","outline-variant":"#c8c4d7","on-secondary-fixed-variant":"#3b4d00","line-strong":"#8B8BA6","background":"#f9f9fd","surface":"#FFFFFF","surface-container":"#ededf1","on-background":"#1a1c1f","on-tertiary":"#ffffff","on-primary-fixed-variant":"#3d28be","outline":"#787586","iris":"#5A4BDB","lime":"#C5F04A","surface-tint":"#5646d7","on-surface":"#1a1c1f","inverse-primary":"#c5c0ff","surface-sunken":"#EFEFF6","secondary-fixed":"#c7f24c","tertiary":"#7a3700","info-text":"#1D55B8","on-secondary-fixed":"#161f00","primary":"#412ec2","on-surface-variant":"#474554","surface-bright":"#f9f9fd","on-secondary":"#ffffff","danger-text":"#B4232F","warning-bg":"#FFF1D6","secondary":"#4f6600","inverse-on-surface":"#f0f0f4","canvas":"#F6F6FA","on-primary-fixed":"#140067","surface-raised":"#FFFFFF","surface-container-low":"#f3f3f7","error":"#ba1a1a","surface-container-high":"#e8e8ec","on-secondary-container":"#536b00","info-bg":"#DFEBFF","on-tertiary-fixed":"#321300","on-tertiary-fixed-variant":"#743400","line":"#E4E4EE","on-primary":"#ffffff","ink":"#16162A","on-iris":"#FFFFFF","inverse-surface":"#2e3034","surface-variant":"#e2e2e6","lime-ink":"#4D7A0A","primary-fixed":"#e4dfff","surface-container-lowest":"#ffffff","ink-3":"#626280","tertiary-fixed":"#ffdbc8","ink-2":"#4B4B66","success-bg":"#DDF7E8","warning-text":"#8A4B00","on-error":"#ffffff","primary-fixed-dim":"#c5c0ff","tertiary-container":"#9f4a00","primary-container":"#5a4bdb","on-primary-container":"#e0dbff","tertiary-fixed-dim":"#ffb68b","danger-bg":"#FFE4E6","iris-hover":"#4A3CC4","on-error-container":"#93000a","secondary-container":"#c4ef49","surface-container-highest":"#e2e2e6","surface-dim":"#d9dade","on-tertiary-container":"#ffd7c1"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-sm":"0.5rem","margin":"2rem","gutter":"1.5rem","space-3xl":"4rem","space-xs":"0.25rem","space-lg":"1.5rem","space-md":"1rem","space-2xl":"3rem"},"fontFamily":{"h1":["Plus Jakarta Sans"],"body":["Inter"],"h2":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"h3":["Plus Jakarta Sans"],"stat":["Plus Jakarta Sans"],"label":["Inter"],"overline":["Inter"],"body-sm":["Inter"]},"fontSize":{"h1":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],"body":["16px",{"lineHeight":"24px","fontWeight":"400"}],"h2":["18px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"h3":["16px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"stat":["30px",{"lineHeight":"36px","fontWeight":"700"}],"label":["14px",{"lineHeight":"20px","fontWeight":"500"}],"overline":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}}</script></head><body class="bg-canvas font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[272px] bg-surface z-50 flex flex-col shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="h-16 px-space-lg flex items-center justify-between border-b border-line"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-ink text-surface flex items-center justify-center font-h2 text-h2 font-bold">AH</div><div class="flex flex-col"><span class="font-h3 text-label text-ink leading-tight font-bold tracking-tight">Kxmeleon ERP</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Adeyemi Holdings</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">unfold_more</span></button></div><div class="flex-1 overflow-y-auto px-space-sm py-space-md"><div class="px-space-sm mb-space-xs"><span class="font-overline text-overline uppercase tracking-wider text-ink-3">Core Modules</span></div><nav class="space-y-0.5" data-active-classes="bg-[#BE185D] text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard / Home</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">groups</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_busy</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">how_to_reg</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span>Procurement</span></a><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Projects</span></a><div class="pt-1"><div class="bg-[#FCE7F3] rounded-xl p-1.5"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg bg-[#BE185D] text-on-primary font-label text-label shadow-sm transition-all" data-path="support" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">headset_mic</span><span class="font-semibold">Support</span></div><span class="material-symbols-outlined text-[18px]">expand_less</span></a><div class="mt-1 ml-4 pl-3 border-l-2 border-[#F472B6]/40 space-y-0.5 py-1"><a class="block px-space-sm py-1.5 rounded text-body-sm font-body-sm text-ink-2 hover:text-[#BE185D] hover:bg-white/60 transition-colors" data-path="tickets" href="#">Tickets</a><a class="block px-space-sm py-1.5 rounded text-body-sm font-body-sm text-ink-2 hover:text-[#BE185D] hover:bg-white/60 transition-colors" data-path="queues-and-routing" href="#">Queues &amp; Routing</a><a aria-current="page" class="block px-space-sm py-1.5 rounded transition-colors bg-[#BE185D] text-on-primary font-semibold shadow-sm" data-path="sla-report" href="#">SLA report</a><a class="block px-space-sm py-1.5 rounded text-body-sm font-body-sm text-ink-2 hover:text-[#BE185D] hover:bg-white/60 transition-colors" data-path="knowledge-base" href="#">Knowledge Base</a><a class="block px-space-sm py-1.5 rounded text-body-sm font-body-sm text-ink-2 hover:text-[#BE185D] hover:bg-white/60 transition-colors" data-path="customer-feedback" href="#">Customer Feedback</a><a class="block px-space-sm py-1.5 rounded text-body-sm font-body-sm text-ink-2 hover:text-[#BE185D] hover:bg-white/60 transition-colors" data-path="support-settings" href="#">Settings</a></div></div></div><a class="flex items-center gap-space-sm px-space-md py-2.5 rounded-lg text-ink-2 font-label text-label hover:bg-surface-sunken hover:text-on-surface transition-all" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav></div><div class="p-space-sm border-t border-line"><div class="flex items-center justify-between px-space-sm py-space-xs text-ink-3"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-lime"></span><span class="font-overline text-overline">System v4.8 Stable</span></div><span class="font-overline text-overline text-ink-3">Zone: WA/LOS</span></div></div></aside><div class="pl-[272px]"><header class="fixed top-0 left-[272px] right-0 h-16 bg-surface/90 backdrop-blur-xl border-b border-line z-40 flex items-center justify-between px-space-lg shadow-[0_1px_8px_rgba(22,22,42,0.02)]"><nav aria-label="Breadcrumb" class="flex items-center gap-2"><span class="font-label text-label text-ink-3 hover:text-on-surface cursor-pointer transition-colors">Support</span><span class="material-symbols-outlined text-line-strong text-[16px]">chevron_right</span><span class="font-label text-label text-ink-3 hover:text-on-surface cursor-pointer transition-colors">Reports</span><span class="material-symbols-outlined text-line-strong text-[16px]">chevron_right</span><span class="font-label text-label text-ink font-semibold">SLA report</span></nav><div class="flex-1 max-w-md mx-space-xl"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-full h-10 pl-9 pr-12 rounded-lg bg-surface-sunken border border-line text-body-sm font-body-sm text-on-surface placeholder:text-ink-3 focus:outline-none focus:border-iris transition-colors" placeholder="Search tickets, agents, customers... (Ctrl K)" type="text"/><span class="absolute right-2 px-1.5 py-0.5 text-[10px] font-semibold bg-surface border border-line rounded text-ink-3">⌘K</span></div></div><div class="flex items-center gap-space-sm"><button aria-label="Pending Approvals" class="relative w-9 h-9 rounded-lg border border-line flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-iris text-on-iris font-overline text-[10px] leading-tight font-bold">4</span></button><button aria-label="Notifications" class="relative w-9 h-9 rounded-lg border border-line flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute 1.5 top-1.5 right-1.5 w-2 h-2 rounded-full bg-lime border border-surface"></span></button><button aria-label="Toggle Dark/Light Mode" class="w-9 h-9 rounded-lg border border-line flex items-center justify-center text-ink-2 hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="h-6 w-px bg-line mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="text-right hidden xl:block"><div class="font-label text-label text-ink font-semibold leading-tight">Fatima Bello</div><div class="font-overline text-[11px] text-ink-3 leading-tight">Support &amp; Operations Lead</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 bg-canvas min-h-screen w-full px-space-lg py-space-lg"><div class="flex flex-col w-full space-y-space-lg pb-space-2xl">
+<!-- PAGE HEADER & ACTIONS BAR -->
+<header class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md">
+<div class="space-y-space-xs max-w-2xl">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-overline font-overline bg-[#FCE7F3] text-[#BE185D] tracking-wider uppercase font-semibold">
+          SUPPORT SLA ANALYTICS · LIVE
+        </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-label font-medium bg-success-bg text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse"></span>
+          Engine Active
+        </span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">SLA report</h1>
+<p class="font-body-sm text-body-sm text-ink-3 leading-relaxed">
+        Service level agreement adherence, resolution velocity, and breach metrics across operational support queues.
+      </p>
+</div>
+<!-- Header Filter & Action Controls -->
+<div class="flex flex-wrap items-center gap-2.5">
+<!-- Month Navigator -->
+<div class="flex items-center bg-surface rounded-lg shadow-sm px-1 py-1">
+<button aria-label="Previous Month" class="w-8 h-8 rounded flex items-center justify-center text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="px-2.5 py-1 text-center min-w-[130px]">
+<span class="font-label text-label font-semibold text-ink">November 2026</span>
+</div>
+<button aria-label="Next Month" class="w-8 h-8 rounded flex items-center justify-center text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Team Filter Dropdown -->
+<div class="relative">
+<select class="appearance-none h-10 pl-3.5 pr-9 bg-surface text-ink font-label text-label rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#BE185D] transition-all cursor-pointer">
+<option value="all">All operational teams</option>
+<option value="t1">Tier 1 - General Helpdesk</option>
+<option value="t2">Tier 2 - Technical &amp; ERP Support</option>
+<option value="fin">Finance &amp; Billing Ops</option>
+<option value="log">Logistics &amp; Warehouse Support</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-ink-3 text-[18px]">unfold_more</span>
+</div>
+<!-- Export Actions -->
+<div class="flex items-center gap-1.5">
+<button class="h-10 px-3.5 rounded-lg bg-surface hover:bg-surface-sunken text-ink font-label text-label shadow-sm flex items-center gap-1.5 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">download</span>
+<span>Export (CSV)</span>
+</button>
+<button aria-label="Print or Save PDF" class="h-10 px-3 rounded-lg bg-surface hover:bg-surface-sunken text-ink font-label text-label shadow-sm flex items-center justify-center transition-all" title="Print or Save PDF" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">print</span>
+</button>
+</div>
+</div>
+</header>
+<!-- 4 STAT TILES & PERFORMANCE CARDS -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Stat 1: Tickets Resolved -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Tickets resolved</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink font-mono tabular-nums">214</span>
+<span class="inline-flex items-center text-[12px] font-label font-semibold text-success-text">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+              +12.4%
+            </span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-[#FCE7F3] flex items-center justify-center text-[#BE185D]">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<span class="font-body-sm text-[12px] text-ink-3">vs 190 in October</span>
+<!-- Inline Sparkline SVG in Raspberry -->
+<svg class="w-20 h-5" fill="none" viewbox="0 0 80 20" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 17L14 13L26 15L38 9L50 11L62 4L78 2" stroke="#BE185D" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M2 17L14 13L26 15L38 9L50 11L62 4L78 2V20H2V17Z" fill="#FCE7F3" fill-opacity="0.4"></path>
+</svg>
+</div>
+</div>
+<!-- Stat 2: First Response Met -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">First response met</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink font-mono tabular-nums">92.0%</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-success-bg text-success-text">
+              Within target
+            </span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-sunken flex items-center justify-center text-ink-2">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+</div>
+</div>
+<div class="mt-4 pt-3 space-y-1.5">
+<div class="flex items-center justify-between font-body-sm text-[12px]">
+<span class="text-ink-3">Avg first response: <strong class="text-ink font-mono">24m</strong></span>
+<span class="text-ink-3">Target ≥90%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 92%"></div>
+</div>
+</div>
+</div>
+<!-- Stat 3: Resolution Met -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Resolution met</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink font-mono tabular-nums">87.4%</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-success-bg text-success-text">
+              Compliant
+            </span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-sunken flex items-center justify-center text-ink-2">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+<div class="mt-4 pt-3 space-y-1.5">
+<div class="flex items-center justify-between font-body-sm text-[12px]">
+<span class="text-ink-3"><strong class="text-ink font-mono">186</strong> of 214 on time</span>
+<span class="text-ink-3">Target ≥85%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 87.4%"></div>
+</div>
+</div>
+</div>
+<!-- Stat 4: Average CSAT Rating -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Average rating</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-stat text-stat text-ink font-mono tabular-nums">4.4</span>
+<span class="font-body-sm text-ink-3">/ 5.0</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-lg bg-warning-bg flex items-center justify-center text-warning-text">
+<span class="material-symbols-outlined text-[20px]">star</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between">
+<div class="flex items-center gap-0.5 text-warning-text">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]">star_half</span>
+</div>
+<span class="font-body-sm text-[12px] text-ink-3">
+<strong class="text-ink font-mono">96</strong> ratings (84% response)
+        </span>
+</div>
+</div>
+</section>
+<!-- OPERATIONAL POLICY CALLOUT BANNER -->
+<section class="bg-surface rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-info-bg text-info-text flex-shrink-0 flex items-center justify-center mt-0.5">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</div>
+<div>
+<h2 class="font-label text-label font-semibold text-ink flex items-center gap-2">
+<span>Operational Business Hours SLA Policy</span>
+<span class="text-[11px] font-mono px-2 py-0.2 rounded bg-surface-sunken text-ink-3">WAT (UTC+1)</span>
+</h2>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">
+          Times are calculated in business hours: Mon–Fri 08:00–17:00 Lagos, excluding statutory public holidays. Time in ‘Pending Customer’ status is automatically paused.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-3 text-ink-3 font-overline text-overline uppercase tracking-wider flex-shrink-0 self-stretch md:self-auto justify-end bg-surface-sunken md:bg-transparent p-2 md:p-0 rounded-lg">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#BE185D]"></span>
+        Escalation at 75% elapsed
+      </span>
+<span class="hidden sm:inline text-line-strong">•</span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">pause_circle</span>
+        Requester wait excluded
+      </span>
+</div>
+</section>
+<!-- TABLE 1: PERFORMANCE BY TEAM & PRIORITY -->
+<section class="bg-surface rounded-xl shadow-sm overflow-hidden">
+<!-- Table Header & Controls -->
+<div class="p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-h2 text-h2 text-ink">SLA Performance by Team &amp; Priority</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Detailed breakdown of speed to first response and ultimate resolution adherence.</p>
+</div>
+<div class="flex items-center gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3 text-[16px]">filter_list</span>
+<input class="h-9 pl-8 pr-3 text-body-sm font-body-sm bg-surface-sunken text-ink rounded-lg focus:outline-none focus:ring-1 focus:ring-[#BE185D] placeholder:text-ink-3 w-44 transition-all" id="teamFilterInput" placeholder="Filter rows..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead>
+<tr class="bg-surface-sunken font-label text-ink-3 uppercase text-[11px] tracking-wider font-semibold">
+<th class="py-3 px-space-md">Team</th>
+<th class="py-3 px-space-sm">Priority</th>
+<th class="py-3 px-space-sm text-right">Tickets</th>
+<th class="py-3 px-space-sm">Response Met %</th>
+<th class="py-3 px-space-sm">Resolution Met %</th>
+<th class="py-3 px-space-sm text-center">Breached</th>
+<th class="py-3 px-space-sm text-right">Avg Resolution</th>
+<th class="py-3 px-space-md text-right">Avg Rating</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-sunken font-body-sm text-ink">
+<!-- Row 1: Tier 1 - Critical -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Tier 1 - General Helpdesk</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-danger-bg text-danger-text uppercase">Critical</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">18</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">94.4%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 94.4%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">88.9%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 88.9%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">2</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">1.8 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.8</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 2: Tier 1 - High -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Tier 1 - General Helpdesk</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning-text uppercase">High</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">42</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">95.2%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 95.2%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">90.5%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 90.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">4</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">3.4 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.5</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 3: Tier 1 - Medium -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Tier 1 - General Helpdesk</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-info-bg text-info-text uppercase">Medium</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">54</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">92.6%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 92.6%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">88.9%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 88.9%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">6</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">6.2 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.4</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 4: Tier 2 - Critical -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Tier 2 - Technical &amp; ERP Support</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-danger-bg text-danger-text uppercase">Critical</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">12</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">91.7%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 91.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">83.3%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 83.3%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">2</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">4.1 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.6</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 5: Tier 2 - High -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Tier 2 - Technical &amp; ERP Support</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-warning-bg text-warning-text uppercase">High</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">28</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">89.3%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 89.3%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">82.1%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 82.1%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">5</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">8.5 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.3</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 6: Finance & Billing Ops - Medium -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Finance &amp; Billing Ops</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-info-bg text-info-text uppercase">Medium</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">31</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">93.5%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 93.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">87.1%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 87.1%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">4</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">9.2 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.5</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+<!-- Row 7: Logistics & Warehouse - Low -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3.5 px-space-md font-semibold text-ink">Logistics &amp; Warehouse Support</td>
+<td class="py-3.5 px-space-sm">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-sunken text-ink-2 uppercase">Low</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums font-semibold">29</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs">89.7%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 89.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm">
+<div class="flex items-center gap-2">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-[#BE185D]">82.8%</span>
+<div class="w-20 bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 82.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">5</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink-2">14.6 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums">
+<span class="text-ink font-semibold">4.2</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+</tbody>
+<!-- AGGREGATE SUMMARY FOOTER ROW -->
+<tfoot>
+<tr class="bg-surface-sunken/80 font-semibold text-ink border-t border-line">
+<td class="py-3.5 px-space-md font-label text-label">All Operational Queues (Total)</td>
+<td class="py-3.5 px-space-sm text-ink-3 font-normal text-xs uppercase">Overall</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink">214</td>
+<td class="py-3.5 px-space-sm font-mono tabular-nums text-success-text font-bold">92.1% met</td>
+<td class="py-3.5 px-space-sm font-mono tabular-nums text-[#BE185D] font-bold">87.4% met</td>
+<td class="py-3.5 px-space-sm text-center">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded font-mono tabular-nums text-xs font-bold text-danger-text bg-danger-bg">28</span>
+</td>
+<td class="py-3.5 px-space-sm text-right font-mono tabular-nums text-ink">6.8 h</td>
+<td class="py-3.5 px-space-md text-right font-mono tabular-nums text-ink">
+<span class="font-bold">4.4</span> <span class="text-warning-text">★</span>
+</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+<!-- TABLE 2: PERFORMANCE BY AGENT & BENCHMARK MOSAIC -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Main Agent Table (8 cols) -->
+<section class="lg:col-span-8 bg-surface rounded-xl shadow-sm overflow-hidden flex flex-col justify-between">
+<div>
+<div class="p-space-md flex items-center justify-between">
+<div>
+<h2 class="font-h2 text-h2 text-ink">SLA Performance by Agent</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Individual resolution volumes, target adherence percentages, and customer CSAT.</p>
+</div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">6 Active Specialists</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead>
+<tr class="bg-surface-sunken font-label text-ink-3 uppercase text-[11px] tracking-wider font-semibold">
+<th class="py-3 px-space-md">Agent</th>
+<th class="py-3 px-space-sm text-right">Resolved</th>
+<th class="py-3 px-space-md">Resolution Met %</th>
+<th class="py-3 px-space-md text-right">Average Rating</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-sunken font-body-sm text-ink">
+<!-- Agent 1 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      CE
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Chinedu Eze</div>
+<div class="text-[12px] text-ink-3">Tier 1 · Helpdesk Lead</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">48</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">94.0%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-success-text h-1.5 rounded-full" style="width: 94%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.7</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(24 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Agent 2 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-[#BE185D]/10 text-[#BE185D] font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      AO
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Amaka Okafor</div>
+<div class="text-[12px] text-ink-3">Tier 2 · Technical Escalations</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">42</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">90.5%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 90.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.5</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(19 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Agent 3 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-sunken text-ink-2 font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      IM
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Ibrahim Musa</div>
+<div class="text-[12px] text-ink-3">Tier 1 · Customer Support</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">38</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">88.0%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 88%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.3</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(16 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Agent 4 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-sunken text-ink-2 font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      HS
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Halima Sani</div>
+<div class="text-[12px] text-ink-3">Finance · Billing Specialist</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">35</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">85.7%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-[#BE185D] h-1.5 rounded-full" style="width: 85.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.4</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(15 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Agent 5 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-sunken text-ink-2 font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      SA
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Segun Afolabi</div>
+<div class="text-[12px] text-ink-3">Logistics · Dispatch &amp; Ops</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">29</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">82.8%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-warning-text h-1.5 rounded-full" style="width: 82.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.1</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(12 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Agent 6 -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-sunken text-ink-2 font-label text-label font-bold flex items-center justify-center flex-shrink-0">
+                      AM
+                    </div>
+<div>
+<div class="font-label text-label font-semibold text-ink leading-tight">Aisha Mohammed</div>
+<div class="text-[12px] text-ink-3">Tier 2 · ERP Integrations</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm text-right font-mono tabular-nums font-semibold text-ink">22</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-3">
+<span class="font-mono tabular-nums w-10 text-xs font-semibold text-ink">78.0%</span>
+<div class="flex-1 max-w-[140px] bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-destructive h-1.5 rounded-full" style="width: 78%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="inline-flex items-center gap-1 font-mono tabular-nums text-ink font-semibold">
+<span>4.2</span>
+<span class="text-warning-text">★</span>
+<span class="text-[12px] text-ink-3 font-normal ml-1">(10 ratings)</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="p-space-md bg-surface-sunken/40 flex items-center justify-between text-[12px] text-ink-3">
+<span>Displaying top 6 agents by resolution volume in current period</span>
+<button class="text-[#BE185D] hover:underline font-semibold font-label" type="button">View all 18 agents →</button>
+</div>
+</section>
+<!-- Side Operational Analytics & Target Benchmark (4 cols) -->
+<section class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Resolution Target Distribution Gauge Card -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-h3 text-h3 text-ink">SLA Target Health</h3>
+<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-success-bg text-success-text uppercase">Stable</span>
+</div>
+<!-- Donut / Breakdown Chart Visualization -->
+<div class="flex items-center justify-center py-2">
+<div class="relative w-36 h-36 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<!-- Background Circle -->
+<circle cx="50" cy="50" fill="none" r="40" stroke="#ededf1" stroke-width="12"></circle>
+<!-- Met Resolution Arc (87.4% -> ~220 circumference) -->
+<circle cx="50" cy="50" fill="none" r="40" stroke="#BE185D" stroke-dasharray="219.7 251.2" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-stat text-[22px] font-mono font-bold text-ink leading-tight">87.4%</span>
+<span class="text-[11px] text-ink-3 uppercase font-semibold">Compliance</span>
+</div>
+</div>
+</div>
+<div class="space-y-2 pt-2 border-t border-line">
+<div class="flex items-center justify-between text-body-sm">
+<span class="flex items-center gap-2 text-ink-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#BE185D]"></span>
+              Met Resolution SLA
+            </span>
+<span class="font-mono tabular-nums font-semibold text-ink">186 tickets</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="flex items-center gap-2 text-ink-2">
+<span class="w-2.5 h-2.5 rounded-full bg-danger-text"></span>
+              Breached SLA Target
+            </span>
+<span class="font-mono tabular-nums font-semibold text-danger-text">28 tickets</span>
+</div>
+</div>
+</div>
+<!-- Quick Escalation Escalator Alert -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm space-y-space-sm relative overflow-hidden">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-warning-text">warning</span>
+<h3 class="font-h3 text-h3 text-ink">Approaching Breach</h3>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">
+          Currently <strong>3 active tickets</strong> are at &gt;80% elapsed time in the Technical Support queue.
+        </p>
+<div class="space-y-1.5 pt-1">
+<div class="p-2 rounded bg-surface-sunken flex items-center justify-between text-body-sm">
+<span class="font-mono font-semibold text-ink">#TK-8942</span>
+<span class="text-[11px] text-danger-text font-bold uppercase bg-danger-bg px-1.5 py-0.5 rounded">18m remaining</span>
+</div>
+<div class="p-2 rounded bg-surface-sunken flex items-center justify-between text-body-sm">
+<span class="font-mono font-semibold text-ink">#TK-8951</span>
+<span class="text-[11px] text-warning-text font-bold uppercase bg-warning-bg px-1.5 py-0.5 rounded">42m remaining</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Simple table row search filter interaction
+  document.getElementById('teamFilterInput')?.addEventListener('input', function(e) {
+    const query = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(query) ? '' : 'none';
+    });
+  });
+</script></main></div></body></html>

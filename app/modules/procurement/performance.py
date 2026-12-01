@@ -228,3 +228,40 @@ def rate(
         entity_id=str(order_id),
         changes={"score": {"from": before, "to": value}},
     )
+
+
+def summary(cards: list[Scorecard]) -> list[dict[str, object]]:
+    """Tiles across all suppliers in the period: each measure on its own, no combined score."""
+    rated = [c for c in cards if c.rating is not None]
+    ratings = sum(c.ratings for c in rated)
+    average = (
+        (
+            sum((c.rating * c.ratings for c in rated if c.rating is not None), Decimal(0)) / ratings
+        ).quantize(Decimal("0.1"))
+        if ratings
+        else None
+    )
+    return [
+        {
+            "label": "Suppliers",
+            "value": len(cards),
+            "note": f"{sum(c.orders for c in cards)} orders in the period",
+        },
+        {
+            "label": "On-time delivery",
+            "value": _pct(sum(c.on_time for c in cards), sum(c.deliveries for c in cards)),
+            "kind": "percent",
+            "note": f"{sum(c.deliveries for c in cards)} deliveries",
+        },
+        {
+            "label": "Lines received in full",
+            "value": _pct(sum(c.lines_in_full for c in cards), sum(c.lines for c in cards)),
+            "kind": "percent",
+        },
+        {
+            "label": "Average rating",
+            "value": average,
+            "kind": "text",
+            "note": f"from {ratings} rating{'s' if ratings != 1 else ''}",
+        },
+    ]

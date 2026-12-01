@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-primary-fixed-variant": "#3d28be",
+        "danger-bg": "#FFE4E6",
+        "surface-raised": "#FFFFFF",
+        "secondary-fixed": "#c7f24c",
+        "surface-container": "#ededf1",
+        "tertiary-container": "#9f4a00",
+        "danger-text": "#B4232F",
+        "success-bg": "#DDF7E8",
+        "destructive": "#C42836",
+        "error": "#ba1a1a",
+        "surface": "#FFFFFF",
+        "on-tertiary-fixed-variant": "#743400",
+        "surface-container-highest": "#e2e2e6",
+        "lime-ink": "#4D7A0A",
+        "iris-tint": "#EEECFD",
+        "surface-sunken": "#EFEFF6",
+        "inverse-surface": "#2e3034",
+        "tertiary-fixed-dim": "#ffb68b",
+        "outline-variant": "#c8c4d7",
+        "on-error": "#ffffff",
+        "outline": "#787586",
+        "primary": "#412ec2",
+        "inverse-primary": "#c5c0ff",
+        "on-background": "#1a1c1f",
+        "surface-variant": "#e2e2e6",
+        "on-iris": "#FFFFFF",
+        "primary-fixed": "#e4dfff",
+        "on-primary-fixed": "#140067",
+        "error-container": "#ffdad6",
+        "secondary-container": "#c4ef49",
+        "on-tertiary-container": "#ffd7c1",
+        "info-bg": "#DFEBFF",
+        "success-text": "#0F6B3E",
+        "secondary": "#4f6600",
+        "surface-tint": "#5646d7",
+        "iris": "#5A4BDB",
+        "on-tertiary-fixed": "#321300",
+        "on-tertiary": "#ffffff",
+        "line": "#E4E4EE",
+        "on-secondary-fixed-variant": "#3b4d00",
+        "on-surface": "#1a1c1f",
+        "ink-2": "#4B4B66",
+        "surface-dim": "#d9dade",
+        "primary-fixed-dim": "#c5c0ff",
+        "ink-3": "#626280",
+        "primary-container": "#5a4bdb",
+        "on-primary-container": "#e0dbff",
+        "secondary-fixed-dim": "#acd530",
+        "on-secondary": "#ffffff",
+        "ink": "#16162A",
+        "on-secondary-fixed": "#161f00",
+        "canvas": "#F6F6FA",
+        "surface-bright": "#f9f9fd",
+        "warning-text": "#8A4B00",
+        "warning-bg": "#FFF1D6",
+        "on-surface-variant": "#474554",
+        "iris-hover": "#4A3CC4",
+        "info-text": "#1D55B8",
+        "on-error-container": "#93000a",
+        "tertiary-fixed": "#ffdbc8",
+        "on-primary": "#ffffff",
+        "on-secondary-container": "#536b00",
+        "surface-container-high": "#e8e8ec",
+        "tertiary": "#7a3700",
+        "inverse-on-surface": "#f0f0f4",
+        "line-strong": "#8B8BA6",
+        "background": "#f9f9fd",
+        "lime": "#C5F04A",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f3f3f7"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-xl": "2rem",
+        "space-lg": "1.5rem",
+        "space-3xl": "4rem",
+        "gutter": "1.5rem",
+        "space-sm": "0.5rem",
+        "space-md": "1rem",
+        "space-2xl": "3rem",
+        "space-xs": "0.25rem",
+        "margin": "2rem"
+      },
+      "fontFamily": {
+        "overline": ["Inter"],
+        "h3": ["Plus Jakarta Sans"],
+        "body-sm": ["Inter"],
+        "body": ["Inter"],
+        "stat": ["Plus Jakarta Sans"],
+        "display": ["Plus Jakarta Sans"],
+        "h2": ["Plus Jakarta Sans"],
+        "label": ["Inter"],
+        "h1": ["Plus Jakarta Sans"]
+      },
+      "fontSize": {
+        "overline": ["12px", {"lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600"}],
+        "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+        "body": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+        "stat": ["30px", {"lineHeight": "36px", "fontWeight": "700"}],
+        "display": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700"}],
+        "h2": ["18px", {"lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+        "label": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+        "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700"}]
+      }
+    }
+  }
+}</script></head><body class="bg-canvas font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container-low"><div class="w-9 h-9 rounded-xl bg-secondary flex items-center justify-center text-on-secondary shadow-sm"><span class="material-symbols-outlined text-[20px]">change_circle</span></div><div class="flex flex-col"><span class="font-h2 text-h2 text-ink tracking-tight font-bold leading-none">Kxmeleon</span><span class="font-overline text-overline text-secondary font-semibold uppercase tracking-wider mt-0.5">ERP • Procurement</span></div></div><div class="px-space-md py-space-sm"><nav class="space-y-1" data-active-classes="bg-secondary text-on-secondary font-semibold"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard / Home</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Leave</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">more_time</span><span>Attendance</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><div class="pt-1"><div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-highest text-secondary font-semibold font-label text-label cursor-pointer"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-secondary">shopping_cart_checkout</span><span>Procurement</span></div><span class="material-symbols-outlined text-[18px]">expand_less</span></div><div class="mt-1 ml-4 pl-3 space-y-1"><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement-overview" href="#">Overview</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="purchase-requisitions" href="#">Purchase Requisitions</a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="requests-for-quotation" href="#">Requests for Quotation (RFQs)</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="purchase-orders" href="#">Purchase Orders</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="suppliers-vendors" href="#">Suppliers / Vendors</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement-settings" href="#">Settings</a></div></div><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Projects</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav></div></div><div class="p-space-md bg-surface-container-low"><div class="p-space-sm rounded-xl bg-surface-raised flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-secondary">shield</span><span class="font-overline text-overline text-ink-2">Enterprise Node</span></div><span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">v4.8 Live</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40"><div class="h-16 w-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-2 text-ink-3 font-label text-label shrink-0"><a class="hover:text-on-surface transition-colors" data-path="procurement-overview" href="#">Procurement</a><span class="material-symbols-outlined text-[16px] text-line-strong">chevron_right</span><a class="hover:text-on-surface transition-colors" data-path="requests-for-quotation" href="#">RFQs</a><span class="material-symbols-outlined text-[16px] text-line-strong">chevron_right</span><span class="text-on-surface font-semibold">RFQ-00007</span></div><div class="flex-1 max-w-md"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-full h-10 pl-9 pr-4 rounded-xl bg-surface-sunken font-body-sm text-body-sm text-on-surface placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-secondary transition-all" placeholder="Search requisitions, RFQs, suppliers..." type="text"/></div></div><div class="flex items-center gap-space-md shrink-0"><button class="relative inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-surface-sunken hover:bg-surface-container-high transition-colors font-label text-label text-ink" type="button"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="hidden xl:inline">Approvals</span><span class="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-secondary text-on-secondary font-overline text-overline font-semibold">4</span></button><button class="w-10 h-10 rounded-xl bg-surface-sunken hover:bg-surface-container-high flex items-center justify-center text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-10 h-10 rounded-xl bg-surface-sunken hover:bg-surface-container-high flex items-center justify-center text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">dark_mode</span></button><div class="flex items-center gap-3 pl-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left leading-tight"><span class="font-label text-label font-semibold text-on-surface">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Finance &amp; Procurement</span></div></div></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive Feedback Banner (Hidden by default, triggered by JS) -->
+<div class="fixed bottom-6 right-8 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-raised shadow-[0_8px_30px_rgb(22,22,42,0.12)]" id="saveToast">
+<div class="w-8 h-8 rounded-full bg-success-bg flex items-center justify-center text-success-text">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-label font-semibold text-ink">Procurement Rules Published</span>
+<span class="font-overline text-overline text-ink-3">Changes synced to active ledger engine node v4.8</span>
+</div>
+</div>
+<!-- Primary Page Body Container with standard padding -->
+<div class="p-space-lg xl:p-space-xl space-y-space-lg max-w-[1400px] mx-auto w-full">
+<!-- Header Block with High-Contrast Typography & Asymmetric Accent -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md bg-surface-raised rounded-2xl p-space-lg shadow-sm">
+<div class="space-y-1.5 max-w-3xl">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-overline text-overline bg-secondary-fixed text-on-secondary-fixed font-semibold tracking-wide uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            Policy Configuration Engine
+          </span>
+<span class="text-ink-3 text-[13px] font-mono">SEC-PROC-04 / NG-BPP-COMPLIANT</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Procurement settings</h1>
+<p class="font-body-sm text-body-sm text-ink-2 max-w-2xl leading-relaxed">
+          Configure statutory spending authorization thresholds, hierarchical approval tiers, and competitive multi-vendor quotation mandates across enterprise business units.
+        </p>
+</div>
+<!-- Action Cluster -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label transition-colors" id="btnAuditLog" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">history</span>
+<span>Audit trail</span>
+</button>
+<button class="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label transition-colors" id="btnResetDefaults" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">restart_alt</span>
+<span class="hidden sm:inline">Reset defaults</span>
+</button>
+<button class="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-semibold shadow-md shadow-iris/20 transition-all hover:scale-[1.01] active:scale-[0.99]" id="btnSaveHeader" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save settings</span>
+</button>
+</div>
+</div>
+<!-- Governance Status Banner (Olive Module Gradient Pill) -->
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-surface-raised via-surface-container-low to-secondary-fixed/20 p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-secondary flex items-center justify-center text-on-secondary shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink">Segregation of Duties (SoD) Active</span>
+<span class="px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-bold uppercase">Locked</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 text-balance">
+            Four-Eyes verification principle is strictly enforced by system kernel: creators cannot sign off on requisitions they initiated.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 pl-16 md:pl-0">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-sunken flex items-center justify-center text-ink-2 font-mono text-[11px] font-bold">L1</div>
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-surface-sunken flex items-center justify-center text-ink-2 font-mono text-[11px] font-bold">L2</div>
+<div class="inline-block h-8 w-8 rounded-full ring-2 ring-surface bg-secondary text-on-secondary font-mono text-[11px] font-bold">DIR</div>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase ml-1">3 Sequential Gates</span>
+</div>
+</div>
+<!-- Grid Layout: Split Main Flow and Aside Governance Panel -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column: Core Cards (8 Cols on XL) -->
+<div class="xl:col-span-8 space-y-space-lg">
+<!-- Card 1: Approval Tiers -->
+<section class="bg-surface-raised rounded-2xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<h2 class="font-h2 text-h2 text-ink">Approval tiers</h2>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">
+                Each tier adds an approver when the estimated total is over its amount. Steps are decided in order, each by a different person.
+              </p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-surface-sunken font-overline text-overline text-ink-2 shrink-0">
+<span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+              Statutory 3-Step Ladder
+            </span>
+</div>
+<!-- Structured Tier Data Table -->
+<div class="overflow-x-auto rounded-xl bg-surface-sunken/40">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-4 font-semibold">Sequence &amp; Approver Role</th>
+<th class="py-3 px-3 font-semibold">Level</th>
+<th class="py-3 px-4 font-semibold">Needed when total is over</th>
+<th class="py-3 px-3 font-semibold">Authorisation</th>
+<th class="py-3 px-3 font-semibold text-center">Status</th>
+<th class="py-3 px-3 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm">
+<!-- Row 1: Line Manager (Baseline) -->
+<tr class="hover:bg-surface-raised/80 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center font-mono font-bold text-ink shrink-0 text-[13px]">
+                        01
+                      </div>
+<div class="flex flex-col">
+<span class="font-label text-label font-semibold text-ink flex items-center gap-1.5">
+                          Line manager
+                          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-surface-container-highest text-ink-2">MANDATORY</span>
+</span>
+<span class="text-ink-3 text-[13px] leading-snug mt-0.5">Direct supervisor in department reporting line.</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="font-mono text-[13px] text-ink-2">Tier 1</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-high text-ink font-mono text-[13px] tabular-nums">
+<span class="font-bold text-ink">₦0.00</span>
+<span class="text-[11px] text-ink-3 font-sans">(fixed baseline, every requisition)</span>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-overline text-overline bg-iris-tint text-primary font-semibold">
+                      Departmental
+                    </span>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-center">
+<label class="inline-flex items-center cursor-not-allowed opacity-80" title="Baseline cannot be disabled">
+<input checked="" class="sr-only peer" disabled="" type="checkbox"/>
+<div class="w-9 h-5 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative"></div>
+</label>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-right">
+<button class="p-1 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-container-high transition-colors opacity-40 cursor-not-allowed" title="Mandatory root rule cannot be deleted" type="button">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Finance Manager -->
+<tr class="hover:bg-surface-raised/80 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center font-mono font-bold text-ink shrink-0 text-[13px]">
+                        02
+                      </div>
+<div class="flex flex-col">
+<span class="font-label text-label font-semibold text-ink">Finance Manager</span>
+<span class="text-ink-3 text-[13px] leading-snug mt-0.5">Financial controller verification of budget and GL account allocation.</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="font-mono text-[13px] text-ink-2">Tier 2</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="relative flex items-center max-w-[210px]">
+<span class="absolute left-3 font-mono font-bold text-ink-2 text-sm">₦</span>
+<input class="w-full h-10 pl-8 pr-3 rounded-xl bg-surface text-ink font-mono text-[14px] tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-iris transition-all shadow-sm" id="tier2Threshold" type="text" value="500,000.00"/>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-overline text-overline bg-warning-bg text-warning-text font-semibold">
+                      Budgetary
+                    </span>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-center">
+<label class="inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:bg-secondary peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative"></div>
+</label>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-right">
+<button class="p-1 rounded-lg text-ink-3 hover:text-destructive hover:bg-danger-bg transition-colors" title="Remove tier" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Director -->
+<tr class="hover:bg-surface-raised/80 transition-colors group">
+<td class="py-4 px-4">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center font-mono font-bold text-ink shrink-0 text-[13px]">
+                        03
+                      </div>
+<div class="flex flex-col">
+<span class="font-label text-label font-semibold text-ink">Director (Executive / MD)</span>
+<span class="text-ink-3 text-[13px] leading-snug mt-0.5">Executive Committee &amp; Board governance sign-off for high-value expenditure.</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="font-mono text-[13px] text-ink-2">Tier 3</span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="relative flex items-center max-w-[210px]">
+<span class="absolute left-3 font-mono font-bold text-ink-2 text-sm">₦</span>
+<input class="w-full h-10 pl-8 pr-3 rounded-xl bg-surface text-ink font-mono text-[14px] tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-iris transition-all shadow-sm" id="tier3Threshold" type="text" value="5,000,000.00"/>
+</div>
+</td>
+<td class="py-4 px-3 align-top pt-5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-overline text-overline bg-info-bg text-info-text font-semibold">
+                      Executive Sign-off
+                    </span>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-center">
+<label class="inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:bg-secondary peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative"></div>
+</label>
+</td>
+<td class="py-4 px-3 align-top pt-5 text-right">
+<button class="p-1 rounded-lg text-ink-3 hover:text-destructive hover:bg-danger-bg transition-colors" title="Remove tier" type="button">
+<span class="material-symbols-outlined text-[20px]">delete_outline</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Add custom tier button & footnote -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+<button class="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label font-medium transition-colors w-fit" id="btnAddTier" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">add_circle</span>
+<span>Add custom approval tier</span>
+</button>
+<p class="font-overline text-overline text-ink-3 max-w-md">
+              Tier limits apply to requisition gross estimated value including statutory VAT (7.5%) and withholding buffers.
+            </p>
+</div>
+</section>
+<!-- Card 2: Quotes (Competitive Bidding & Sourcing Thresholds) -->
+<section class="bg-surface-raised rounded-2xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<h2 class="font-h2 text-h2 text-ink">Quotes &amp; Competitive Bidding</h2>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">
+                Competitive quotation requirements under statutory procurement standards and corporate governance framework.
+              </p>
+</div>
+<span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full font-overline text-overline bg-secondary-fixed text-on-secondary-fixed font-semibold">
+              3-QUOTE STATUTORY RULE
+            </span>
+</div>
+<!-- Highlight Threshold Input Section -->
+<div class="p-space-md rounded-2xl bg-surface-sunken/60 space-y-3">
+<label class="block font-label text-label font-semibold text-ink" for="quoteThreshold">
+              Requisitions over this amount need at least three quotes
+            </label>
+<div class="flex flex-col sm:flex-row sm:items-center gap-4">
+<div class="relative flex items-center max-w-xs w-full">
+<span class="absolute left-3.5 font-mono font-bold text-ink-2 text-base">₦</span>
+<input class="w-full h-12 pl-9 pr-4 rounded-xl bg-surface text-ink font-mono text-[16px] tabular-nums font-bold focus:outline-none focus:ring-2 focus:ring-secondary transition-all shadow-sm" id="quoteThreshold" type="text" value="1,000,000.00"/>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wide">
+                Threshold triggers mandatory RFQ publish cycle
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed pt-1">
+              Requisitions exceeding this statutory threshold mandatorily require a minimum of 3 independent, verified supplier quotations submitted via RFQ before Purchase Order issuance (<span class="font-mono text-ink text-[13px] font-semibold">Nigerian BPP &amp; Corporate Governance Rule SEC-PROC-04</span>).
+            </p>
+</div>
+<!-- Detailed Configuration Switches Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-2">
+<!-- Switch Item 1 -->
+<div class="p-4 rounded-xl bg-surface-sunken/40 flex items-start justify-between gap-4">
+<div class="space-y-1">
+<span class="font-label text-label font-semibold text-ink block">Single-source waiver allowance</span>
+<p class="font-body-sm text-body-sm text-ink-3 text-[13px]">
+                  Allow sole-source justification bypass strictly upon written Executive / Managing Director sign-off.
+                </p>
+</div>
+<label class="inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:bg-secondary peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative"></div>
+</label>
+</div>
+<!-- Switch Item 2 -->
+<div class="p-4 rounded-xl bg-surface-sunken/40 flex items-start justify-between gap-4">
+<div class="space-y-1">
+<span class="font-label text-label font-semibold text-ink block">Vendor quote validity window</span>
+<p class="font-body-sm text-body-sm text-ink-3 text-[13px]">
+                  Maximum permissible shelf-life for formal bids before price re-validation is triggered.
+                </p>
+<div class="pt-2">
+<select class="h-9 px-3 rounded-lg bg-surface font-body-sm text-body-sm text-ink font-medium focus:outline-none focus:ring-2 focus:ring-secondary shadow-sm">
+<option value="14">14 calendar days (Fast-track)</option>
+<option selected="" value="30">30 calendar days (Standard Statutory)</option>
+<option value="60">60 calendar days (Capital projects)</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Switch Item 3 -->
+<div class="p-4 rounded-xl bg-surface-sunken/40 flex items-start justify-between gap-4 md:col-span-2">
+<div class="space-y-1">
+<span class="font-label text-label font-semibold text-ink block">Auto-notify procurement desk when RFQ closes under-subscribed</span>
+<p class="font-body-sm text-body-sm text-ink-3 text-[13px]">
+                  Instantly dispatch high-priority notifications to the Procurement Lead and Internal Audit if an RFQ reaches its tender deadline with fewer than three sealed supplier submissions.
+                </p>
+</div>
+<label class="inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:bg-secondary peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative"></div>
+</label>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Statutory Governance Sidebar & Visual Audit Digest (4 Cols on XL) -->
+<aside class="xl:col-span-4 space-y-space-lg">
+<!-- Statutory Baseline Card -->
+<div class="bg-surface-raised rounded-2xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">policy</span>
+<h3 class="font-h3 text-h3 text-ink">Statutory Compliance</h3>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed">
+            Threshold specifications conform to the Federal Public Procurement Act (BPP) directives and Kxmeleon Enterprise Financial Policy Manual §4.2.
+          </p>
+<div class="space-y-3 pt-2">
+<div class="p-3.5 rounded-xl bg-surface-sunken/70 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-2">Regulatory Authority</span>
+<span class="font-label text-label font-bold text-ink">BPP &amp; CAMA 2020</span>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-sunken/70 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-2">Internal Audit Code</span>
+<span class="font-mono text-[13px] text-ink font-semibold">AUD-PROC-2025</span>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-sunken/70 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-2">Currency Base</span>
+<span class="font-mono text-[13px] text-secondary font-bold">NGN (₦) Primary</span>
+</div>
+</div>
+<!-- Mini Inline Metric Chart: Threshold Distribution -->
+<div class="pt-2">
+<div class="flex items-center justify-between text-ink-3 font-overline text-overline uppercase mb-2">
+<span>Authorisation Spread (₦)</span>
+<span>3 Gates</span>
+</div>
+<!-- Progress Bar Stack representing tier magnitude -->
+<div class="h-3 w-full bg-surface-sunken rounded-full overflow-hidden flex gap-0.5">
+<div class="h-full bg-secondary w-[15%]" title="Tier 1: ₦0 - ₦500k"></div>
+<div class="h-full bg-iris w-[40%]" title="Tier 2: ₦500k - ₦5M"></div>
+<div class="h-full bg-tertiary-container w-[45%]" title="Tier 3: ₦5M+"></div>
+</div>
+<div class="flex items-center justify-between font-mono text-[11px] text-ink-3 mt-1.5 tabular-nums">
+<span>₦0</span>
+<span>₦500k</span>
+<span>₦5,000,000+</span>
+</div>
+</div>
+</div>
+<!-- Procurement Lead Summary Card with Photo Context -->
+<div class="bg-surface-raised rounded-2xl p-space-lg shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3 uppercase font-semibold">Active Delegated Officer</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">Authorized</span>
+</div>
+<div class="flex items-center gap-3">
+<img class="w-12 h-12 rounded-full object-cover shrink-0 shadow-sm" data-alt="Professional corporate headshot of a confident Nigerian procurement director wearing formal professional attire in a modern glass office with warm subtle corporate lighting and neutral palette" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgJmPrV_n2MwcFXRass-6pf5qFhZFLNsCebeZkVNcCVlcOR4OvK8Niw_pgNJZHlfht4BrJt3JOC4vzeti3x1H2o2k9cpYBtuiTi-ftroVfSeqrUqtP_YtY0ahRJWCK21PMLKiBuvgHjmtKWiRR4wSIo67YRU0F5j2jGY4T8NWJ0PPFuh-NcSPZ85_vUGN7319aOKyC9HRHlKkV5reiXcuRWj1AgcmFtVFmW00xZH631O4yS5nmM64GlDWnvuGU4w"/>
+<div class="flex flex-col">
+<span class="font-label text-label font-bold text-ink">Fatima Bello</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-[13px]">VP of Financial Controllership</span>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-secondary-fixed/20 space-y-1">
+<span class="font-overline text-overline text-on-secondary-fixed font-bold uppercase">Delegation Note</span>
+<p class="font-body-sm text-body-sm text-on-secondary-fixed-variant text-[13px] leading-snug">
+              Annual threshold updates require re-signing the Treasury Mandate Certificate prior to fiscal quarter closing.
+            </p>
+</div>
+</div>
+<!-- Fast Actions Quick Reference Card -->
+<div class="bg-surface-raised rounded-2xl p-space-lg shadow-sm space-y-3">
+<span class="font-overline text-overline text-ink-3 uppercase font-semibold">Quick Procurement Actions</span>
+<div class="space-y-1.5">
+<a class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-sunken text-ink transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-ink-2 group-hover:text-secondary">description</span>
+<span class="font-label text-label">Download Policy PDF (v4.8)</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3">north_east</span>
+</a>
+<a class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-sunken text-ink transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-ink-2 group-hover:text-secondary">history_edu</span>
+<span class="font-label text-label">Threshold modification log</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span>
+</a>
+<a class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-sunken text-ink transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-ink-2 group-hover:text-secondary">security</span>
+<span class="font-label text-label">Manage signing certificates</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span>
+</a>
+</div>
+</div>
+</aside>
+</div>
+<!-- Sticky Bottom Persistence Control Dock -->
+<div class="sticky bottom-6 z-30 bg-surface-raised/95 backdrop-blur-md rounded-2xl p-space-md shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-surface-sunken flex items-center justify-center text-ink shrink-0">
+<span class="material-symbols-outlined text-[20px]">sync_saved_locally</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-label font-semibold text-ink">Unsaved threshold modifications detected</span>
+<span class="font-overline text-overline text-ink-3">Last saved by System Admin on October 24, 2025 at 14:32 WAT</span>
+</div>
+</div>
+<div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+<button class="h-11 px-5 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label font-medium transition-colors" id="btnCancelChanges" type="button">
+          Cancel changes
+        </button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-semibold shadow-md shadow-iris/25 transition-all hover:scale-[1.01] active:scale-[0.99]" id="btnSaveBottom" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save settings</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Behaviors -->
+<script>
+    (function initProcurementSettings() {
+      const toast = document.getElementById('saveToast');
+      const saveButtons = [document.getElementById('btnSaveHeader'), document.getElementById('btnSaveBottom')];
+      const cancelBtn = document.getElementById('btnCancelChanges');
+      const addTierBtn = document.getElementById('btnAddTier');
+      const resetBtn = document.getElementById('btnResetDefaults');
+
+      function showFeedback() {
+        if (!toast) return;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toast.classList.add('translate-y-20', 'opacity-0');
+          toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3400);
+      }
+
+      saveButtons.forEach(btn => {
+        if (btn) {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showFeedback();
+          });
+        }
+      });
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          document.getElementById('tier2Threshold').value = '500,000.00';
+          document.getElementById('tier3Threshold').value = '5,000,000.00';
+          document.getElementById('quoteThreshold').value = '1,000,000.00';
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          if (confirm('Reset spending thresholds to statutory default values (₦500k / ₦5M / ₦1M)?')) {
+            document.getElementById('tier2Threshold').value = '500,000.00';
+            document.getElementById('tier3Threshold').value = '5,000,000.00';
+            document.getElementById('quoteThreshold').value = '1,000,000.00';
+            showFeedback();
+          }
+        });
+      }
+
+      if (addTierBtn) {
+        addTierBtn.addEventListener('click', () => {
+          alert('Custom Tier Modal: Enterprise permission required to append Tier 4 beyond Board Director level.');
+        });
+      }
+    })();
+  </script>
+</div></main></div></body></html>

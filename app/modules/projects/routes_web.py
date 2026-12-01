@@ -85,6 +85,7 @@ def project_list(
         "tab": tab,
         "tabs": TABS,
         "rows": projects.list_projects(db, actor, tab),
+        "tiles": projects.summary(db, actor),
         "labels": common.STATUS_LABELS,
         "tones": common.STATUS_TONES,
         "can_create": common.can(db, actor, common.CREATE),
@@ -376,7 +377,8 @@ def save_timesheet(request: Request, db: Db, actor: CurrentActor, fields: Fields
 def approvals_page(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> HTMLResponse:
     context = {
         "shell": _shell(db, actor, "Time approvals"),
-        "rows": timesheets.pending(db, actor),
+        "rows": (pending := timesheets.pending(db, actor)),
+        "tiles": timesheets.pending_summary(pending),
         "values": {},
         "errors": {},
         "notice": NOTICES.get(notice),
@@ -404,7 +406,8 @@ def decide_sheet(
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         context = {
             "shell": _shell(db, actor, "Time approvals"),
-            "rows": timesheets.pending(db, actor),
+            "rows": (pending := timesheets.pending(db, actor)),
+            "tiles": timesheets.pending_summary(pending),
             "values": {f"note_{sheet_id}": note},
             "errors": _errors(exc),
             "notice": None,
@@ -438,11 +441,18 @@ def profitability_page(
         "start": start,
         "end": end,
         "labels": common.STATUS_LABELS,
-        "totals": figures.Figures(
-            revenue=sum((r.figures.revenue for r in rows), common.ZERO),
-            actual={c: sum((r.figures.actual[c] for r in rows), common.ZERO) for c in CATEGORIES},
-            budget={c: sum((r.figures.budget[c] for r in rows), common.ZERO) for c in CATEGORIES},
+        "totals": (
+            totals := figures.Figures(
+                revenue=sum((r.figures.revenue for r in rows), common.ZERO),
+                actual={
+                    c: sum((r.figures.actual[c] for r in rows), common.ZERO) for c in CATEGORIES
+                },
+                budget={
+                    c: sum((r.figures.budget[c] for r in rows), common.ZERO) for c in CATEGORIES
+                },
+            )
         ),
+        "tiles": figures.summary(rows, totals),
         "page_title": "Project profitability",
     }
     return _render(request, "projects/profitability.html", context)

@@ -257,3 +257,27 @@ def search(db: Session, question: str, limit: int = TOP) -> list[Source]:
         )
         for i, (passage, version, policy) in enumerate(rows, start=1)
     ]
+
+
+def summary(rows: list[PolicyRow]) -> list[dict[str, object]]:
+    """Tiles over the library: what the assistant can answer from."""
+    current = [r.current for r in rows if r.current is not None]
+    latest = max((v.effective_on for v in current), default=None)
+    return [
+        {"label": "Policies", "value": len(rows), "note": f"{len(current)} with a current version"},
+        {
+            "label": "Passages searched",
+            "value": sum(v.passages for v in current),
+            "note": "from current versions only",
+        },
+        {
+            "label": "Earlier versions",
+            "value": sum(len(r.older) for r in rows),
+            "note": "kept, never answered from",
+        },
+        {
+            "label": "Latest in effect",
+            "value": latest.strftime("%d %b %Y") if latest else None,
+            "kind": "text",
+        },
+    ]

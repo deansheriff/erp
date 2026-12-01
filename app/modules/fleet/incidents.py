@@ -4,6 +4,7 @@ it, recording the repair cost and any insurance claim, and closes it."""
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -216,3 +217,24 @@ def list_incidents(db: Session, actor: Actor, *, status: str = "") -> list[Incid
 def ensure_manager(db: Session, actor: Actor) -> None:
     if not common.can(db, actor, common.MANAGE):
         raise PermissionDenied()
+
+
+def summary(db: Session, actor: Actor) -> list[dict[str, object]]:
+    """Tiles over every incident this person may see, whatever the filter."""
+    rows = [r.incident for r in list_incidents(db, actor)]
+    open_ = sum(1 for i in rows if i.status != "closed")
+    return [
+        {"label": "Incidents", "value": len(rows)},
+        {"label": "Not yet closed", "value": open_, "tone": "warning" if open_ else None},
+        {
+            "label": "Repair cost",
+            "value": sum((i.repair_cost or Decimal(0) for i in rows), Decimal(0)),
+            "kind": "money",
+        },
+        {
+            "label": "Recovered from insurers",
+            "value": sum((i.recovered or Decimal(0) for i in rows), Decimal(0)),
+            "kind": "money",
+            "note": f"{sum(1 for i in rows if i.claim_status not in ('none', 'rejected'))} claims",
+        },
+    ]

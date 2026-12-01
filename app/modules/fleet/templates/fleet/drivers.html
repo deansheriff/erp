@@ -7,6 +7,7 @@
 {% set v = values %}
 {% call ui.page_header("Drivers", "Who may drive company vehicles. A licence out of date stops assignments and bookings.") %}{% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{{ ui.kpi_row(tiles, "Drivers in numbers") }}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 
 <div class="mt-6 grid gap-6 {{ 'lg:grid-cols-[minmax(0,1fr)_360px]' if can_manage }}">

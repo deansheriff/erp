@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "success-text": "#0F6B3E", "info-bg": "#DFEBFF", "on-secondary-container": "#536b00", "on-primary-container": "#e0dbff", "surface-raised": "#FFFFFF", "on-background": "#1a1c1f", "primary-fixed-dim": "#c5c0ff", "surface-container-lowest": "#ffffff", "on-error": "#ffffff", "danger-bg": "#FFE4E6", "primary-container": "#5a4bdb", "tertiary-container": "#9f4a00", "warning-bg": "#FFF1D6", "danger-text": "#B4232F", "on-tertiary-container": "#ffd7c1", "inverse-primary": "#c5c0ff", "iris-tint": "#EEECFD", "success-bg": "#DDF7E8", "surface-container-high": "#e8e8ec", "on-tertiary": "#ffffff", "secondary-fixed": "#c7f24c", "surface-container-highest": "#e2e2e6", "line-strong": "#8B8BA6", "warning-text": "#8A4B00", "surface-container-low": "#f3f3f7", "surface-dim": "#d9dade", "iris-hover": "#4A3CC4", "on-primary-fixed-variant": "#3d28be", "primary": "#412ec2", "primary-fixed": "#e4dfff", "iris": "#5A4BDB", "surface-container": "#ededf1", "secondary-container": "#c4ef49", "on-primary-fixed": "#140067", "destructive": "#C42836", "outline-variant": "#c8c4d7", "on-surface": "#1a1c1f", "info-text": "#1D55B8", "surface-tint": "#5646d7", "ink-2": "#4B4B66", "error-container": "#ffdad6", "surface-sunken": "#EFEFF6", "tertiary": "#7a3700", "on-tertiary-fixed-variant": "#743400", "ink-3": "#626280", "line": "#E4E4EE", "surface": "#FFFFFF", "on-surface-variant": "#474554", "inverse-on-surface": "#f0f0f4", "on-primary": "#ffffff", "surface-bright": "#f9f9fd", "tertiary-fixed": "#ffdbc8", "on-error-container": "#93000a", "lime": "#C5F04A", "on-secondary": "#ffffff", "canvas": "#F6F6FA", "on-iris": "#FFFFFF", "background": "#f9f9fd", "on-tertiary-fixed": "#321300", "outline": "#787586", "on-secondary-fixed": "#161f00", "secondary": "#4f6600", "secondary-fixed-dim": "#acd530", "surface-variant": "#e2e2e6", "tertiary-fixed-dim": "#ffb68b", "ink": "#16162A", "inverse-surface": "#2e3034", "on-secondary-fixed-variant": "#3b4d00", "lime-ink": "#4D7A0A", "error": "#ba1a1a" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1.5rem", "space-xs": "0.25rem", "space-2xl": "3rem", "space-xl": "2rem", "margin": "2rem", "space-3xl": "4rem", "space-md": "1rem", "space-sm": "0.5rem", "space-lg": "1.5rem" }, "fontFamily": { "body-sm": ["Inter"], "label": ["Inter"], "display": ["Plus Jakarta Sans"], "overline": ["Inter"], "h3": ["Plus Jakarta Sans"], "h2": ["Plus Jakarta Sans"], "h1": ["Plus Jakarta Sans"], "body": ["Inter"], "stat": ["Plus Jakarta Sans"] }, "fontSize": { "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }] } } } };</script></head><body class="bg-canvas font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-lg flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-display font-h3">K</div><div class="flex flex-col min-w-0"><span class="font-h3 text-h3 text-ink truncate leading-tight">Adeyemi Holdings Ltd</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Enterprise Hub</span></div></div><div class="mt-space-sm flex items-center justify-between px-space-md py-space-xs bg-surface-container-low rounded-lg text-ink-3"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-label text-label text-ink-3">Jump to...</span></div><kbd class="px-space-xs py-0.5 bg-surface rounded text-[11px] font-mono text-ink-2 shadow-[0_1px_2px_rgba(22,22,42,0.06)]">⌘K</kbd></div></div><div class="flex-1 overflow-y-auto px-space-md py-space-xs space-y-space-lg"><div class="space-y-space-xs"><span class="px-space-sm font-overline text-overline text-ink-3 uppercase tracking-wider block">Modules</span><div class="grid grid-cols-2 gap-1 px-space-xs"><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">dashboard</span>Home</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">groups</span>HR</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">calendar_today</span>Leave</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">schedule</span>Attendance</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">receipt_long</span>Expenses</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">payments</span>Payroll</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">account_balance</span>Finance</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">inventory_2</span>Inventory</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">shopping_bag</span>Procurement</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">rocket_launch</span>Projects</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface text-xs font-label" href="#"><span class="material-symbols-outlined text-[16px]">support_agent</span>Support</a><a class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface text-xs font-label font-bold" href="#"><span class="material-symbols-outlined text-[16px]">local_shipping</span>Fleet</a></div></div><div class="space-y-space-xs"><div class="flex items-center justify-between px-space-sm"><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Fleet Module</span><span class="w-2 h-2 rounded-full bg-outline"></span></div><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-label font-bold rounded-lg"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="my-fleet" href="#"><span class="material-symbols-outlined text-[20px]">directions_car</span>My fleet</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="vehicles" href="#"><span class="material-symbols-outlined text-[20px]">commute</span>Vehicles</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="bookings" href="#"><span class="material-symbols-outlined text-[20px]">book_online</span>Bookings</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="incidents" href="#"><span class="material-symbols-outlined text-[20px]">fmd_bad</span>Incidents</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="drivers" href="#"><span class="material-symbols-outlined text-[20px]">badge</span>Drivers</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="cost-per-vehicle" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span>Cost per vehicle</a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label transition-colors" data-path="fleet-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span>Settings</a></nav></div></div></div><div class="p-space-md bg-surface-container-low/50 space-y-space-sm"><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-label font-bold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="documentation" href="#"><span class="material-symbols-outlined text-[18px]">help</span>Help &amp; Documentation</a><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body-sm text-body-sm transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span>System Settings</a></nav><div class="pt-space-xs"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface shadow-[0_1px_4px_rgba(22,22,42,0.06)]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col min-w-0 flex-1"><span class="font-label text-label text-ink truncate leading-tight">Fatima Bello</span><span class="font-overline text-[10px] text-ink-3 truncate">Fleet &amp; Operations Lead</span></div><span class="material-symbols-outlined text-ink-3 text-[18px]">unfold_more</span></div></div></div></aside><div class="pl-72 flex flex-col min-h-screen"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)] px-space-gutter flex items-center justify-between"><div class="flex items-center gap-space-xs text-body-sm font-body-sm text-ink-2"><span class="font-label text-label text-ink-3">Fleet</span><span class="material-symbols-outlined text-[16px] text-outline-variant">chevron_right</span><span class="font-label text-label text-ink font-semibold">Vehicles</span></div><div class="flex items-center gap-space-md"><div class="relative w-96"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-ink-3 text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-on-surface placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Search vehicles, plates, drivers..." type="text"/><kbd class="absolute right-space-md top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-surface rounded text-[11px] font-mono text-ink-2 shadow-[0_1px_2px_rgba(22,22,42,0.06)]">Ctrl K</kbd></div><div class="flex items-center gap-space-xs"><button class="flex items-center gap-1.5 h-9 px-space-md rounded-full bg-warning-bg text-warning-text hover:bg-warning-bg/80 transition-colors font-label text-body-sm" type="button"><span class="material-symbols-outlined text-[18px]">pending_actions</span><span class="font-semibold">3</span><span class="hidden sm:inline">Approvals</span></button><button aria-label="Notifications" class="w-9 h-9 flex items-center justify-center rounded-lg text-ink-2 hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button aria-label="Toggle Theme" class="w-9 h-9 flex items-center justify-center rounded-lg text-ink-2 hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button></div><div class="h-6 w-px bg-line"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label text-label text-ink hidden xl:inline">Fatima Bello</span></div></div></header><main class="w-full pt-16 flex-1 px-space-gutter py-space-lg"><div class="flex flex-col w-full gap-space-lg pb-space-2xl">
+<!-- Top Context Header & Key Actions -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-ink-2 font-overline text-overline uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+          Fleet Operations
+        </span>
+<span class="font-overline text-overline text-ink-3">· Live Sync Enabled</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Drivers</h1>
+<p class="font-body-sm text-body-sm text-ink-3 max-w-3xl">
+        Driver registry, licensing verification, FRSC compliance status, vehicle assignments, and telematics audit.
+      </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface text-ink hover:bg-surface-container transition-all shadow-sm font-label text-label active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[19px] text-ink-2">download</span>
+        Export Drivers (CSV)
+      </button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-all shadow-md font-label text-label active:scale-[0.98]" id="toggle-driver-panel-btn" type="button">
+<span class="material-symbols-outlined text-[20px]" id="add-btn-icon">person_add</span>
+<span id="add-btn-label">Add Driver</span>
+</button>
+</div>
+</div>
+<!-- KPI Metric Overview Bento -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="relative overflow-hidden bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between group">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Total Drivers</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-ink-2">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink">18</span>
+<span class="font-body-sm text-body-sm text-success-text font-medium">Registered</span>
+</div>
+<div class="mt-2 flex items-center gap-1.5 text-xs text-ink-3">
+<span class="inline-flex items-center gap-1 font-medium text-ink-2">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>14 active
+          </span>
+<span>·</span>
+<span>3 on leave</span>
+<span>·</span>
+<span class="text-danger-text font-medium">1 suspended</span>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="relative overflow-hidden bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between group">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Licence Compliance</span>
+<div class="w-9 h-9 rounded-lg bg-iris-tint flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink">94.4%</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-success-bg text-success-text">FRSC Valid</span>
+</div>
+<div class="mt-2 flex items-center gap-1.5 text-xs text-ink-3">
+<span class="text-warning-text font-medium">1 expiring soon</span>
+<span>·</span>
+<span class="text-danger-text font-medium">1 expired (locked)</span>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="relative overflow-hidden bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between group">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Fuel Logged (This Month)</span>
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-ink-2">
+<span class="material-symbols-outlined text-[20px]">local_gas_station</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col">
+<div class="flex items-baseline gap-1">
+<span class="font-stat text-stat text-ink font-mono tracking-tight leading-none">₦1,420,500</span>
+<span class="font-body-sm text-body-sm text-ink-3 font-mono">.00</span>
+</div>
+<div class="mt-2 flex items-center justify-between text-xs text-ink-3">
+<span>1,340 Litres consumed</span>
+<span class="font-mono text-ink-2 font-medium">~₦1,060/L</span>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="relative overflow-hidden bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between group">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Active Incident Flags</span>
+<div class="w-9 h-9 rounded-lg bg-danger-bg flex items-center justify-center text-danger-text">
+<span class="material-symbols-outlined text-[20px]">fmd_bad</span>
+</div>
+</div>
+<div class="mt-space-md flex flex-col">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink">2</span>
+<span class="font-body-sm text-body-sm text-warning-text font-medium">Under Review</span>
+</div>
+<div class="mt-2 flex items-center gap-1.5 text-xs text-ink-3">
+<span>12-month window</span>
+<span>·</span>
+<span class="text-ink-2">0 severe collision</span>
+</div>
+</div>
+</div>
+</div>
+<!-- FRSC Compliance Notice Banner -->
+<div class="flex items-start sm:items-center gap-3.5 p-4 rounded-xl bg-warning-bg/60 text-warning-text shadow-sm backdrop-blur">
+<div class="w-8 h-8 rounded-lg bg-warning-bg flex items-center justify-center shrink-0 text-warning-text">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+<p class="font-body-sm text-body-sm text-ink leading-snug">
+<strong class="font-label text-warning-text">FRSC National Driver's Licence (NDL) Policy:</strong>
+        An expired licence automatically locks vehicle key fob assignments &amp; dispatch approvals. System syncs every 24 hours with the Federal Road Safety Corps database.
+      </p>
+<div class="shrink-0 flex items-center gap-2">
+<span class="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded bg-surface text-ink-2 shadow-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse"></span>
+          FRSC API: OK
+        </span>
+</div>
+</div>
+</div>
+<!-- Collapsible Add Driver Workspace Section -->
+<div class="hidden transition-all duration-300" id="add-driver-drawer">
+<div class="bg-surface rounded-xl p-space-lg shadow-md flex flex-col gap-space-lg">
+<div class="flex items-center justify-between pb-space-sm border-b-0">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-md bg-iris-tint text-iris flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+</div>
+<div>
+<h2 class="font-h2 text-h2 text-ink">Register New Driver</h2>
+<span class="font-overline text-overline text-ink-3 uppercase">Direct FRSC verification verification pipeline</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-container-high transition-colors" id="close-drawer-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md" id="new-driver-form" onsubmit="event.preventDefault();">
+<!-- Employee Select -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">Select Employee</label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-10 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink focus:outline-none focus:bg-surface appearance-none cursor-pointer shadow-xs">
+<option value="">Select employee record...</option>
+<option value="EMP-00109">Chidi Eze — EMP-00109 · Systems Engineer</option>
+<option value="EMP-00088">Segun Afolabi — EMP-00088 · Fleet Supervisor</option>
+<option value="EMP-00280">Ibrahim Musa — EMP-00280 · Logistics</option>
+<option value="EMP-00019">Emeka Okonjo — EMP-00019 · Transport Ops</option>
+<option value="EMP-00412">Yusuf Garba — EMP-00412 · Dispatch Officer</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 text-[20px]">unfold_more</span>
+</div>
+</div>
+<!-- Licence Number Input -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">FRSC NDL Number</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 pr-12 rounded-lg bg-surface-sunken font-mono text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:bg-surface shadow-xs uppercase" placeholder="e.g. AB09238491A2" type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary text-[19px]">verified</span>
+</div>
+</div>
+<!-- Licence Class Select -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">FRSC Licence Class</label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-10 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink focus:outline-none focus:bg-surface appearance-none cursor-pointer shadow-xs">
+<option value="E">Class E — Heavy Commercial / Articulated</option>
+<option value="D">Class D — Commercial Bus / Transit Van</option>
+<option value="C">Class C — Private Car / Light Utility Truck</option>
+<option value="J">Class J — Motorcycle / Dispatch Courier</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 text-[20px]">unfold_more</span>
+</div>
+</div>
+<!-- Expiry Date Picker -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">Licence Expiry Date</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink focus:outline-none focus:bg-surface shadow-xs" type="date" value="2028-03-12"/>
+</div>
+</div>
+<!-- Medical & Eye Test Certificate Date -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">Medical &amp; Optical Clearance Date</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink focus:outline-none focus:bg-surface shadow-xs" type="date" value="2024-01-15"/>
+</div>
+</div>
+<!-- Telematics Assignment Default -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink-2">Primary Vehicle Pool</label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-10 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink focus:outline-none focus:bg-surface appearance-none cursor-pointer shadow-xs">
+<option value="">Pool Vehicle (On-demand Booking)</option>
+<option value="hilux">Toyota Hilux · LSD 482 KJ</option>
+<option value="innoson">Innoson IVM Granite · ENU 341 LK</option>
+<option value="sprinter">Mercedes-Benz Sprinter · PHC 724 YZ</option>
+<option value="hiace">Toyota HiAce Commuter · KJA 119 AA</option>
+<option value="peugeot">Peugeot 301 Active · APP 512 BK</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 text-[20px]">unfold_more</span>
+</div>
+</div>
+<!-- Action Row inside Drawer -->
+<div class="col-span-1 md:col-span-2 lg:col-span-3 flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="h-11 px-4 rounded-lg text-ink-2 hover:bg-surface-container font-label text-label transition-colors" id="cancel-driver-btn" type="button">
+            Cancel
+          </button>
+<button class="h-11 px-6 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-all shadow-md font-label text-label font-semibold" type="submit">
+            Save Driver &amp; Verify NDL
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Drivers Table & Controls Surface -->
+<div class="bg-surface rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Toolbar -->
+<div class="p-space-md sm:p-space-lg bg-surface flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Search Input -->
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3 text-[19px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:bg-surface shadow-xs transition-colors" id="driver-search-input" placeholder="Search driver name, licence number, vehicle..." type="text"/>
+</div>
+<!-- Filters & Actions -->
+<div class="flex flex-wrap items-center gap-space-xs sm:gap-space-sm">
+<!-- Class Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-ink font-label text-body-sm focus:outline-none cursor-pointer appearance-none" id="filter-class">
+<option value="ALL">All Classes</option>
+<option value="Class E">Class E (Articulated)</option>
+<option value="Class D">Class D (Bus/Van)</option>
+<option value="Class C">Class C (Light/Car)</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ink-3 text-[18px]">arrow_drop_down</span>
+</div>
+<!-- Compliance Filter -->
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-lg bg-surface-container-low text-ink font-label text-body-sm focus:outline-none cursor-pointer appearance-none" id="filter-status">
+<option value="ALL">All Status</option>
+<option value="ACTIVE">Active &amp; Valid</option>
+<option value="EXPIRING">Expiring Soon</option>
+<option value="EXPIRED">Expired / Blocked</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ink-3 text-[18px]">arrow_drop_down</span>
+</div>
+<!-- View Segment -->
+<div class="flex items-center rounded-lg bg-surface-container-low p-1 text-ink-2">
+<button class="px-3 py-1.5 rounded-md bg-surface text-ink font-label text-xs shadow-xs" type="button">Registry</button>
+<button class="px-3 py-1.5 rounded-md text-ink-3 hover:text-ink font-label text-xs" type="button">Telematics</button>
+</div>
+</div>
+</div>
+<!-- Responsive Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left text-body-sm font-body border-collapse min-w-[1080px]">
+<thead>
+<tr class="bg-surface-sunken text-ink-2 font-label text-xs uppercase tracking-wider">
+<th class="py-3.5 px-4 font-semibold">Driver</th>
+<th class="py-3.5 px-3 font-semibold">Licence No.</th>
+<th class="py-3.5 px-3 font-semibold">Class</th>
+<th class="py-3.5 px-4 font-semibold">Licence Expiry</th>
+<th class="py-3.5 px-4 font-semibold">Assigned Vehicle</th>
+<th class="py-3.5 px-4 font-semibold text-right">Fuel (This Month)</th>
+<th class="py-3.5 px-4 font-semibold">Incidents (12m)</th>
+<th class="py-3.5 px-3 font-semibold text-center">Status</th>
+<th class="py-3.5 px-4 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-ink" id="drivers-table-body">
+<!-- Row 1: Chidi Eze -->
+<tr class="driver-row hover:bg-surface-container-low/60 transition-colors group" data-class="Class E" data-status="ACTIVE">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-iris-tint text-primary flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  CE
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label text-ink font-medium leading-snug">Chidi Eze</span>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00109</span>
+<span>·</span>
+<span>Senior Logistics Lead</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-ink-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span>AB09-2384-91A2</span>
+<span class="material-symbols-outlined text-[14px] text-success-text" title="FRSC Verified">check_circle</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class E
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-mono text-[13px]">12 Mar 2028</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                  Valid (16 mos)
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Toyota Hilux</span>
+<span class="font-mono text-xs text-ink-3">LSD 482 KJ (Lagos)</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink">₦142,500.00</span>
+<span class="text-xs text-ink-3 font-mono">135 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-success-text px-2 py-0.5 rounded bg-success-bg/70">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                0 incidents
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-ink font-label text-xs" type="button">
+                  View
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Segun Afolabi -->
+<tr class="driver-row hover:bg-surface-container-low/60 transition-colors group" data-class="Class E" data-status="EXPIRING">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  SA
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label text-ink font-medium leading-snug">Segun Afolabi</span>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00088</span>
+<span>·</span>
+<span>Fleet Supervisor</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-ink-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span>LA04-8921-33B1</span>
+<span class="material-symbols-outlined text-[14px] text-success-text" title="FRSC Verified">check_circle</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class E
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-mono text-[13px]">20 Dec 2026</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-warning-text">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
+                  Expires in 31 days
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Innoson IVM Granite</span>
+<span class="font-mono text-xs text-ink-3">ENU 341 LK (Enugu)</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink">₦98,400.00</span>
+<span class="text-xs text-ink-3 font-mono">93 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-warning-text px-2 py-0.5 rounded bg-warning-bg">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                1 minor scrape
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-ink font-label text-xs" type="button">
+                  View
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Tunde Adeleke (Expired / Blocked) -->
+<tr class="driver-row bg-danger-bg/20 hover:bg-danger-bg/30 transition-colors group" data-class="Class D" data-status="EXPIRED">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-danger-bg text-danger-text flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  TA
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-label text-ink font-medium leading-snug">Tunde Adeleke</span>
+<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-danger-bg text-danger-text uppercase">Locked</span>
+</div>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00142</span>
+<span>·</span>
+<span>Relief Driver</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-danger-text bg-danger-bg/50 px-2 py-0.5 rounded">
+<span>AB02-1194-09K8</span>
+<span class="material-symbols-outlined text-[14px] text-danger-text" title="FRSC Expired">cancel</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class D
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-danger-text font-mono text-[13px]">15 Oct 2026</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-bold text-danger-text">
+<span class="w-1.5 h-1.5 rounded-full bg-danger-text"></span>
+                  Expired 35 days ago - BLOCKED
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink-3 italic line-through">— Blocked</span>
+<span class="font-mono text-xs text-ink-3">Previously Ford Ranger</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink-3">₦0.00</span>
+<span class="text-xs text-ink-3 font-mono">0 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-danger-text px-2 py-0.5 rounded bg-danger-bg">
+<span class="material-symbols-outlined text-[14px]">error</span>
+                2 incidents
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-not-allowed opacity-60" title="Licence expired - unlock disabled">
+<input class="sr-only peer" disabled="" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface text-danger-text hover:bg-danger-bg transition-colors font-label text-xs font-medium shadow-xs" type="button">
+                  Renew NDL
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Babatunde Alade -->
+<tr class="driver-row hover:bg-surface-container-low/60 transition-colors group" data-class="Class D" data-status="ACTIVE">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-info-bg text-info-text flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  BA
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label text-ink font-medium leading-snug">Babatunde Alade</span>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00302</span>
+<span>·</span>
+<span>Executive Shuttle Driver</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-ink-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span>PH08-7721-65X4</span>
+<span class="material-symbols-outlined text-[14px] text-success-text" title="FRSC Verified">check_circle</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class D
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-mono text-[13px]">14 Jun 2027</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                  Valid (7 mos)
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Mercedes-Benz Sprinter 315</span>
+<span class="font-mono text-xs text-ink-3">PHC 724 YZ (Rivers)</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink">₦210,600.00</span>
+<span class="text-xs text-ink-3 font-mono">200 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-success-text px-2 py-0.5 rounded bg-success-bg/70">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                0 incidents
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-ink font-label text-xs" type="button">
+                  View
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Emeka Okonjo -->
+<tr class="driver-row hover:bg-surface-container-low/60 transition-colors group" data-class="Class E" data-status="ACTIVE">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-high text-ink flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  EO
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label text-ink font-medium leading-snug">Emeka Okonjo</span>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00019</span>
+<span>·</span>
+<span>Interstate Logistics Driver</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-ink-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span>EN05-3392-12C9</span>
+<span class="material-symbols-outlined text-[14px] text-success-text" title="FRSC Verified">check_circle</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class E
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-mono text-[13px]">08 Nov 2027</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                  Valid (12 mos)
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Toyota HiAce Commuter</span>
+<span class="font-mono text-xs text-ink-3">KJA 119 AA (Lagos)</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink">₦124,000.00</span>
+<span class="text-xs text-ink-3 font-mono">118 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-success-text px-2 py-0.5 rounded bg-success-bg/70">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                0 incidents
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-ink font-label text-xs" type="button">
+                  View
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Ibrahim Musa -->
+<tr class="driver-row hover:bg-surface-container-low/60 transition-colors group" data-class="Class C" data-status="ACTIVE">
+<td class="py-3 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest text-ink flex items-center justify-center font-display font-semibold text-sm shrink-0">
+                  IM
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-label text-ink font-medium leading-snug">Ibrahim Musa</span>
+<div class="flex items-center gap-1.5 font-body-sm text-[12px] text-ink-3">
+<span class="font-mono">EMP-00280</span>
+<span>·</span>
+<span>Northern Regional Courier</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<div class="inline-flex items-center gap-1 font-mono text-[13px] text-ink-2 bg-surface-container-low px-2 py-0.5 rounded">
+<span>KD01-5582-90M3</span>
+<span class="material-symbols-outlined text-[14px] text-success-text" title="FRSC Verified">check_circle</span>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-xs font-semibold bg-surface-container-high text-ink">
+                Class C
+              </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-mono text-[13px]">19 Jan 2028</span>
+<span class="inline-flex items-center gap-1 text-[11px] font-medium text-success-text">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                  Valid (14 mos)
+                </span>
+</div>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-label text-label text-ink">Peugeot 301 Active</span>
+<span class="font-mono text-xs text-ink-3">APP 512 BK (Kaduna)</span>
+</div>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex flex-col items-end">
+<span class="font-mono font-medium text-ink">₦62,300.00</span>
+<span class="text-xs text-ink-3 font-mono">59 L</span>
+</div>
+</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center gap-1 text-xs font-medium text-success-text px-2 py-0.5 rounded bg-success-bg/70">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                0 incidents
+              </span>
+</td>
+<td class="py-3 px-3 text-center">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-iris"></div>
+</label>
+</td>
+<td class="py-3 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1.5 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-ink font-label text-xs" type="button">
+                  View
+                </button>
+<button class="w-7 h-7 flex items-center justify-center rounded text-ink-3 hover:text-ink hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination & Footer Stats -->
+<div class="p-space-md bg-surface flex flex-col sm:flex-row items-center justify-between gap-space-sm text-body-sm text-ink-3">
+<div class="flex items-center gap-2">
+<span>Showing <strong class="text-ink font-semibold">6</strong> of <strong class="text-ink font-semibold">18</strong> registered drivers</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+<span class="text-xs">Database sync: Today, 04:30 AM GMT+1</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-3/40 cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-md bg-iris text-on-iris font-label text-xs font-semibold" type="button">1</button>
+<button class="w-8 h-8 rounded-md hover:bg-surface-container-high text-ink font-label text-xs" type="button">2</button>
+<button class="w-8 h-8 rounded-md hover:bg-surface-container-high text-ink font-label text-xs" type="button">3</button>
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container-high" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Telematics & Fleet Driver Quick Insights Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- License Expiry Timeline Card -->
+<div class="bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ink-2 text-[20px]">event_repeat</span>
+<h3 class="font-h3 text-h3 text-ink">Upcoming NDL Renewals</h3>
+</div>
+<span class="text-xs font-mono text-ink-3">Q4 2026 / Q1 2027</span>
+</div>
+<div class="mt-space-md flex flex-col gap-3">
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-warning-text"></span>
+<div class="flex flex-col">
+<span class="font-label text-xs text-ink font-medium">Segun Afolabi</span>
+<span class="text-[11px] font-mono text-ink-3">LA04-8921-33B1</span>
+</div>
+</div>
+<span class="text-xs font-semibold text-warning-text">31 Days Left</span>
+</div>
+<div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-danger-text"></span>
+<div class="flex flex-col">
+<span class="font-label text-xs text-ink font-medium">Tunde Adeleke</span>
+<span class="text-[11px] font-mono text-ink-3">AB02-1194-09K8</span>
+</div>
+</div>
+<span class="text-xs font-semibold text-danger-text">Overdue (Blocked)</span>
+</div>
+</div>
+<button class="mt-space-md text-xs font-label text-iris hover:underline inline-flex items-center gap-1" type="button">
+        Configure automated SMS reminder notifications
+        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<!-- FRSC Verification API Status Card -->
+<div class="bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">cloud_sync</span>
+<h3 class="font-h3 text-h3 text-ink">FRSC NDL API Gateway</h3>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-mono bg-success-bg text-success-text font-semibold">Active</span>
+</div>
+<div class="mt-space-md flex flex-col gap-2">
+<div class="flex justify-between items-center text-xs">
+<span class="text-ink-3">Last Gateway Poll</span>
+<span class="font-mono text-ink-2 font-medium">Today, 04:30 AM</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-ink-3">National Driver Database API</span>
+<span class="font-mono text-success-text font-medium">Response 142ms</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-ink-3">Auto-revoke Unsafe Permits</span>
+<span class="font-medium text-ink">Enabled</span>
+</div>
+<!-- Simple visually rich health bar -->
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary h-full rounded-full" style="width: 98%;"></div>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between pt-2">
+<span class="text-xs text-ink-3">99.8% monthly uptime</span>
+<button class="text-xs font-label text-iris hover:underline" type="button">Force Manual Re-check</button>
+</div>
+</div>
+<!-- Telematics Safety Score Summary -->
+<div class="bg-surface p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ink-2 text-[20px]">speed</span>
+<h3 class="font-h3 text-h3 text-ink">Fleet Safety Index</h3>
+</div>
+<span class="text-xs font-mono text-success-text bg-success-bg px-2 py-0.5 rounded font-bold">92 / 100</span>
+</div>
+<div class="mt-space-md grid grid-cols-2 gap-2 text-center">
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-stat text-h1 text-ink font-mono">0</span>
+<span class="text-[11px] text-ink-3">Harsh Braking Flags</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low flex flex-col">
+<span class="font-stat text-h1 text-ink font-mono">2</span>
+<span class="text-[11px] text-ink-3">Speeding Geo-alerts</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between">
+<span class="text-xs text-ink-3">Top performer: <strong>Chidi Eze</strong></span>
+<button class="text-xs font-label text-iris hover:underline inline-flex items-center gap-0.5" type="button">
+          View safety leaderboard
+          <span class="material-symbols-outlined text-[14px]">trending_up</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initDriverModule() {
+    const toggleBtn = document.getElementById('toggle-driver-panel-btn');
+    const drawer = document.getElementById('add-driver-drawer');
+    const closeBtn = document.getElementById('close-drawer-btn');
+    const cancelBtn = document.getElementById('cancel-driver-btn');
+    const addIcon = document.getElementById('add-btn-icon');
+    const addLabel = document.getElementById('add-btn-label');
+
+    function toggleDrawer(show) {
+      const isHidden = drawer.classList.contains('hidden');
+      const shouldShow = show !== undefined ? show : isHidden;
+      if (shouldShow) {
+        drawer.classList.remove('hidden');
+        addIcon.textContent = 'close';
+        addLabel.textContent = 'Close Form';
+        toggleBtn.classList.replace('bg-iris', 'bg-surface-container-high');
+        toggleBtn.classList.replace('text-on-iris', 'text-ink');
+      } else {
+        drawer.classList.add('hidden');
+        addIcon.textContent = 'person_add';
+        addLabel.textContent = 'Add Driver';
+        toggleBtn.classList.replace('bg-surface-container-high', 'bg-iris');
+        toggleBtn.classList.replace('text-ink', 'text-on-iris');
+      }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', () => toggleDrawer());
+    if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+    if (cancelBtn) cancelBtn.addEventListener('click', () => toggleDrawer(false));
+
+    // Interactive Table Search & Filtering
+    const searchInput = document.getElementById('driver-search-input');
+    const filterClass = document.getElementById('filter-class');
+    const filterStatus = document.getElementById('filter-status');
+    const tableRows = document.querySelectorAll('.driver-row');
+
+    function applyFilters() {
+      const q = (searchInput?.value || '').toLowerCase().trim();
+      const selectedClass = filterClass?.value || 'ALL';
+      const selectedStatus = filterStatus?.value || 'ALL';
+
+      tableRows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowClass = row.getAttribute('data-class');
+        const rowStatus = row.getAttribute('data-status');
+
+        const matchesQuery = !q || text.includes(q);
+        const matchesClass = selectedClass === 'ALL' || rowClass === selectedClass;
+        const matchesStatus = selectedStatus === 'ALL' || rowStatus === selectedStatus;
+
+        if (matchesQuery && matchesClass && matchesStatus) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (filterClass) filterClass.addEventListener('change', applyFilters);
+    if (filterStatus) filterStatus.addEventListener('change', applyFilters);
+  })();
+</script></main></div></body></html>

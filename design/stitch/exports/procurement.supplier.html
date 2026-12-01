@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-surface":"#1a1c1f","surface-container":"#ededf1","outline":"#787586","on-secondary-fixed-variant":"#3b4d00","outline-variant":"#c8c4d7","warning-text":"#8A4B00","iris-tint":"#EEECFD","warning-bg":"#FFF1D6","inverse-on-surface":"#f0f0f4","on-tertiary":"#ffffff","on-primary-fixed":"#140067","inverse-surface":"#2e3034","tertiary-container":"#9f4a00","on-primary-fixed-variant":"#3d28be","error":"#ba1a1a","secondary":"#4f6600","line":"#E4E4EE","line-strong":"#8B8BA6","secondary-fixed-dim":"#acd530","surface":"#FFFFFF","surface-sunken":"#EFEFF6","lime":"#C5F04A","primary-fixed-dim":"#c5c0ff","surface-raised":"#FFFFFF","on-primary-container":"#e0dbff","ink-3":"#626280","info-bg":"#DFEBFF","tertiary-fixed-dim":"#ffb68b","on-secondary":"#ffffff","primary":"#412ec2","lime-ink":"#4D7A0A","secondary-fixed":"#c7f24c","on-background":"#1a1c1f","danger-bg":"#FFE4E6","secondary-container":"#c4ef49","tertiary-fixed":"#ffdbc8","primary-container":"#5a4bdb","surface-dim":"#d9dade","destructive":"#C42836","background":"#f9f9fd","on-tertiary-container":"#ffd7c1","on-secondary-fixed":"#161f00","surface-bright":"#f9f9fd","success-bg":"#DDF7E8","surface-variant":"#e2e2e6","on-secondary-container":"#536b00","ink-2":"#4B4B66","on-error-container":"#93000a","danger-text":"#B4232F","surface-container-low":"#f3f3f7","surface-container-high":"#e8e8ec","surface-container-highest":"#e2e2e6","primary-fixed":"#e4dfff","ink":"#16162A","error-container":"#ffdad6","on-tertiary-fixed":"#321300","on-error":"#ffffff","on-primary":"#ffffff","surface-tint":"#5646d7","info-text":"#1D55B8","success-text":"#0F6B3E","iris":"#5A4BDB","on-tertiary-fixed-variant":"#743400","tertiary":"#7a3700","on-surface-variant":"#474554","iris-hover":"#4A3CC4","canvas":"#F6F6FA","surface-container-lowest":"#ffffff","inverse-primary":"#c5c0ff","on-iris":"#FFFFFF"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-3xl":"4rem","space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.5rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1.5rem","margin":"2rem","space-md":"1rem"},"fontFamily":{"body-sm":["Inter"],"overline":["Inter"],"label":["Inter"],"h1":["Plus Jakarta Sans"],"h2":["Plus Jakarta Sans"],"display":["Plus Jakarta Sans"],"h3":["Plus Jakarta Sans"],"body":["Inter"],"stat":["Plus Jakarta Sans"]},"fontSize":{"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"overline":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"label":["14px",{"lineHeight":"20px","fontWeight":"500"}],"h1":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],"h2":["18px",{"lineHeight":"28px","letterSpacing":"-0.015em","fontWeight":"600"}],"display":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"700"}],"h3":["16px",{"lineHeight":"24px","letterSpacing":"-0.015em","fontWeight":"600"}],"body":["16px",{"lineHeight":"24px","fontWeight":"400"}],"stat":["30px",{"lineHeight":"36px","fontWeight":"700"}]}}}};</script></head><body class="bg-canvas font-body text-body text-ink min-h-screen"><aside class="fixed left-0 top-0 h-full w-[272px] bg-surface flex flex-col z-50 overflow-y-auto"><div class="p-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-ink flex items-center justify-center text-surface font-h2 text-h2 font-bold">AH</div><div class="flex flex-col"><span class="font-h3 text-body-sm font-bold text-ink leading-tight">Adeyemi Holdings Ltd</span><span class="font-overline text-overline text-ink-3 uppercase">Enterprise ERP</span></div></div><span class="material-symbols-outlined text-ink-3 hover:text-ink cursor-pointer text-[20px]">unfold_more</span></div><div class="px-space-md py-space-xs"><div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-lime-ink flex items-center justify-center text-surface"><span class="material-symbols-outlined text-[18px]">shopping_cart</span></div><div class="flex flex-col"><span class="font-label text-body-sm font-bold text-ink">Procurement</span><span class="font-overline text-overline text-lime-ink uppercase font-semibold">Active Suite</span></div></div><span class="material-symbols-outlined text-lime-ink text-[18px]">check_circle</span></div></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-overline text-overline text-ink-3 uppercase">Procurement Suite</span></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-secondary-container text-on-secondary-container font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-ink-2 hover:bg-surface-container hover:text-ink transition-colors" data-path="requisitions" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span class="font-label text-body-sm">Requisitions (PRs)</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-ink-2 hover:bg-surface-container hover:text-ink transition-colors" data-path="requests-for-quotation" href="#"><span class="material-symbols-outlined text-[20px]">request_quote</span><span class="font-label text-body-sm">Requests for Quotation</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-ink-2 hover:bg-surface-container hover:text-ink transition-colors" data-path="purchase-orders" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label text-body-sm">Purchase Orders</span></a><div class="flex flex-col gap-1"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-sm transition-colors bg-secondary-container text-on-secondary-container font-semibold rounded-lg" data-path="supplier-performance" href="#"><span class="material-symbols-outlined text-[20px]">storefront</span><span class="font-label text-body-sm">Suppliers</span></a><div class="pl-space-xl flex flex-col gap-1"><a aria-current="page" class="px-space-sm py-1 flex items-center gap-2 bg-secondary-container text-on-secondary-container font-semibold rounded-lg" data-path="supplier-performance" href="#"><span class="w-1.5 h-1.5 rounded-full bg-lime-ink"></span>Performance Scorecard</a></div></div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-ink-2 hover:bg-surface-container hover:text-ink transition-colors" data-path="comparisons-contracts" href="#"><span class="material-symbols-outlined text-[20px]">gavel</span><span class="font-label text-body-sm">Comparisons &amp; Contracts</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-ink-2 hover:bg-surface-container hover:text-ink transition-colors" data-path="procurement-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label text-body-sm">Settings</span></a></nav><div class="px-space-md pt-space-lg pb-space-xs flex items-center justify-between"><span class="font-overline text-overline text-ink-3 uppercase">Enterprise Modules</span><span class="font-overline text-overline text-ink-3">10</span></div><div class="flex flex-col gap-1 px-space-md"><div class="flex items-center justify-between px-space-sm py-space-xs rounded-lg text-ink-3 hover:bg-surface-container hover:text-ink cursor-pointer transition-colors"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">corporate_fare</span><span class="font-label text-body-sm">Cross-Dept Suites</span></div><span class="material-symbols-outlined text-[18px]">expand_more</span></div></div><div class="mt-auto p-space-md flex flex-col gap-space-sm"><a class="flex items-center gap-space-sm px-space-sm py-space-xs text-ink-2 hover:text-ink" data-path="documentation" href="#"><span class="material-symbols-outlined text-[20px]">help_center</span><span class="font-label text-body-sm">Help &amp; Documentation</span></a><div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="w-8 h-8 rounded-full bg-primary flex-shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col min-w-0"><span class="font-label text-body-sm font-semibold text-ink truncate">Fatima Bello</span><span class="font-body-sm text-overline text-ink-3 truncate">Procurement Lead</span></div></div><span class="material-symbols-outlined text-ink-3 hover:text-ink cursor-pointer text-[18px]">more_vert</span></div></div></aside><div class="pl-[272px]"><header class="fixed top-0 left-[272px] right-0 h-16 bg-surface/80 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-xl flex items-center justify-between gap-space-md"><div class="flex items-center gap-2 text-ink-3 text-body-sm font-body-sm truncate"><span class="hover:text-ink cursor-pointer transition-colors">Procurement</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="hover:text-ink cursor-pointer transition-colors">Suppliers</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="font-semibold text-ink">Kano Grains Ltd</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="px-2 py-0.5 rounded-full bg-lime/30 text-lime-ink font-semibold text-overline">Performance</span></div><div class="flex-1 max-w-md"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-full pl-9 pr-12 py-1.5 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-iris/30 transition-all" placeholder="Search suppliers, POs, quotes... (Ctrl+K)" type="text"/><span class="absolute right-3 px-1.5 py-0.5 rounded bg-surface text-ink-3 font-overline text-overline shadow-[0_1px_2px_rgba(0,0,0,0.05)]">⌘K</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-bg text-warning-text font-label text-body-sm font-semibold cursor-pointer"><span class="material-symbols-outlined text-[16px]">pending_actions</span><span>3 Pending</span></div><button aria-label="Notifications" class="relative p-2 text-ink-2 hover:text-ink rounded-lg hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Theme toggle" class="p-2 text-ink-2 hover:text-ink rounded-lg hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="flex items-center gap-space-sm pl-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col"><span class="font-label text-body-sm font-semibold text-ink leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Procurement &amp; Inventory Lead</span></div></div></div></header><main class="w-full pt-16 bg-canvas"><div class="max-w-[1440px] mx-auto p-space-xl"><div class="flex flex-col w-full gap-y-space-lg">
+<!-- PAGE HEADER & ACTION MATRIX -->
+<div class="flex flex-col gap-y-space-md">
+<!-- Breadcrumb & Classification Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm flex-wrap text-body-sm font-label text-ink-3">
+<span class="hover:text-ink cursor-pointer transition-colors">Procurement</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-ink cursor-pointer transition-colors">Suppliers</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-ink font-semibold">Supplier performance</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-overline text-overline uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          Vendor Scorecard
+        </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<a class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-surface-container text-ink font-label text-body-sm shadow-sm transition-all" href="#">
+<span class="material-symbols-outlined text-[18px] text-ink-3">badge</span>
+<span>Supplier record</span>
+<span class="material-symbols-outlined text-[16px] text-ink-3">open_in_new</span>
+</a>
+</div>
+</div>
+<!-- Title, Badging & Action Toolbar -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md bg-surface p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Kano Grains Ltd</h1>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-body-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span>Verified Vendor · Tier-1 Agricultural Sourcing</span>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-ink-2 font-overline text-overline uppercase">
+            RC-1049281
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 max-w-4xl pt-1">
+          Comprehensive vendor SLA scorecard, historical purchase order delivery performance, tolerance audit, and competitive tender win/loss analysis.
+        </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface-container text-ink hover:bg-surface-container-high transition-colors font-label text-body-sm font-medium" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export scorecard (CSV)</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface text-ink hover:bg-surface-container font-label text-body-sm shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-iris">rate_review</span>
+<span>Log vendor evaluation</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-colors font-label text-body-sm font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+<span>Create PO</span>
+</button>
+</div>
+</div>
+</div>
+<!-- FOUR KPI STAT TILES -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- KPI 1: On-Time Delivery -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">On-time delivery</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink font-bold tabular-nums">86%</span>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+              +4.1%
+            </span>
+</div>
+</div>
+<!-- Progress Ring Visual -->
+<div class="relative w-12 h-12 flex items-center justify-center">
+<svg class="w-12 h-12 transform -rotate-90" viewbox="0 0 48 48">
+<circle class="text-surface-sunken" cx="24" cy="24" fill="transparent" r="18" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-secondary" cx="24" cy="24" fill="transparent" r="18" stroke="currentColor" stroke-dasharray="113.1" stroke-dashoffset="15.8" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<span class="material-symbols-outlined text-[18px] text-secondary absolute">local_shipping</span>
+</div>
+</div>
+<div class="pt-4 mt-2 flex flex-col gap-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-ink-2">12 of 14 orders on schedule</span>
+<span class="text-ink-3 tabular-nums font-label">Goal: 85%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 86%;"></div>
+</div>
+</div>
+</div>
+<!-- KPI 2: Received in full -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Received in full</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink font-bold tabular-nums">93%</span>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container text-ink-2 font-label text-overline font-semibold">
+              OTIF Std
+            </span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-lime/20 flex items-center justify-center text-lime-ink">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+</div>
+<div class="pt-4 mt-2 flex flex-col gap-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-ink-2 font-semibold">13 of 14 orders complete</span>
+<span class="text-ink-3 tabular-nums font-label">92.8%</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">
+          1 partial order pending remaining 50 bags
+        </p>
+</div>
+</div>
+<!-- KPI 3: Bills within tolerance -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Bills within tolerance</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-success-text font-bold tabular-nums">100%</span>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">check</span>
+              0 Mismatch
+            </span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-success-bg flex items-center justify-center text-success-text">
+<span class="material-symbols-outlined text-[24px]">price_check</span>
+</div>
+</div>
+<div class="pt-4 mt-2 flex flex-col gap-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-ink-2 font-medium">Compliant with 3-way match</span>
+<span class="text-success-text font-semibold text-overline">PASS</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">
+          0 price mismatch exceptions (&gt;2% limit)
+        </p>
+</div>
+</div>
+<!-- KPI 4: Vendor Rating -->
+<div class="flex flex-col justify-between p-space-lg rounded-xl bg-surface shadow-sm relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Composite Rating</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink font-bold tabular-nums">4.3</span>
+<span class="text-ink-3 font-body-sm text-body-sm font-medium">/ 5.0</span>
+</div>
+</div>
+<div class="flex items-center text-warning-text">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]">star_half</span>
+</div>
+</div>
+<div class="pt-4 mt-2 flex flex-col gap-1">
+<div class="flex items-center justify-between font-body-sm text-body-sm">
+<span class="text-ink-2 font-medium">Based on 6 evaluations</span>
+<span class="text-ink-3 font-overline text-overline uppercase">High Trust</span>
+</div>
+<div class="flex items-center gap-1.5 pt-1">
+<div class="flex-1 h-1.5 bg-secondary rounded-full"></div>
+<div class="flex-1 h-1.5 bg-secondary rounded-full"></div>
+<div class="flex-1 h-1.5 bg-secondary rounded-full"></div>
+<div class="flex-1 h-1.5 bg-secondary rounded-full"></div>
+<div class="flex-1 h-1.5 bg-surface-container rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- WORKSPACE GRID: FULFILLMENT TABLE & SIDEBAR ACTIONS -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT / MAIN DATA TABLE COLUMN (8 COLS) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface rounded-xl shadow-sm flex flex-col overflow-hidden">
+<!-- Table Control Toolbar -->
+<div class="p-space-lg flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<h2 class="font-h2 text-h2 text-ink">Purchase Orders Performance &amp; Fulfillment History</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Granular delivery timelines, quantity reconciliation, and billing tolerances.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container text-ink font-label text-body-sm font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-ink-3">calendar_today</span>
+              FY 2026
+            </span>
+<button class="p-2 rounded-lg bg-surface text-ink-3 hover:text-ink hover:bg-surface-container transition-colors shadow-sm" title="Refresh records">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+</button>
+<button class="p-2 rounded-lg bg-surface text-ink-3 hover:text-ink hover:bg-surface-container transition-colors shadow-sm" title="Dense layout">
+<span class="material-symbols-outlined text-[20px]">density_medium</span>
+</button>
+</div>
+</div>
+<!-- Filter Sub-bar -->
+<div class="px-space-lg pb-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="relative w-full sm:w-80">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-3 text-[18px]">search</span>
+<input class="w-full h-10 pl-9 pr-4 rounded-lg bg-surface-sunken text-body-sm font-body-sm text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-iris/30 transition-all" placeholder="Search PO #, item, memo..." type="text"/>
+</div>
+<!-- Status Segmented Controls -->
+<div class="flex items-center p-1 rounded-lg bg-surface-sunken w-full sm:w-auto overflow-x-auto">
+<button class="px-3 py-1.5 rounded-md bg-surface text-ink font-label text-body-sm font-semibold shadow-sm whitespace-nowrap">
+              All <span class="ml-1 text-ink-3 font-normal">(14)</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-ink-2 hover:text-ink font-label text-body-sm whitespace-nowrap transition-colors">
+              Delivered <span class="ml-1 text-ink-3 font-normal">(12)</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-ink-2 hover:text-ink font-label text-body-sm whitespace-nowrap transition-colors">
+              In transit <span class="ml-1 text-ink-3 font-normal">(2)</span>
+</button>
+</div>
+</div>
+<!-- Dense Data Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-space-md">PO Number</th>
+<th class="py-3 px-space-sm whitespace-nowrap">Order / Exp. Date</th>
+<th class="py-3 px-space-sm">Delivered / Status</th>
+<th class="py-3 px-space-sm">Quantities (Ord / Rec / Ret)</th>
+<th class="py-3 px-space-sm">Bill Price Check</th>
+<th class="py-3 px-space-md text-right">Rating</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<a class="inline-flex items-center gap-1 font-semibold text-iris hover:underline" href="#">
+<span class="tabular-nums">PO-00031</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-overline text-ink-3 font-overline">Grain Maize 100kg</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="text-ink font-medium">02 Nov 2026</span>
+<span class="text-ink-3 text-overline font-overline">Due: 09 Nov 2026</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col items-start gap-1">
+<span class="tabular-nums font-medium text-ink">08 Nov 2026</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text text-overline font-overline font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                      On time (-1d)
+                    </span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="font-medium text-ink">500 / 500 / 0</span>
+<span class="text-ink-3 text-overline font-overline">BAGS · 100% matched</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    Matched
+                  </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="inline-flex items-center gap-1 text-warning-text">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="tabular-nums font-bold text-ink">5.0</span>
+</div>
+</td>
+</tr>
+<!-- Row 2 (Active context for evaluation) -->
+<tr class="bg-iris-tint/40 hover:bg-iris-tint/60 transition-colors">
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<a class="inline-flex items-center gap-1 font-semibold text-iris hover:underline" href="#">
+<span class="tabular-nums">PO-00028</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-overline text-ink-3 font-overline">Sorghum &amp; Millet</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="text-ink font-medium">18 Oct 2026</span>
+<span class="text-ink-3 text-overline font-overline">Due: 25 Oct 2026</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col items-start gap-1">
+<span class="tabular-nums font-medium text-ink">28 Oct 2026</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-bg text-warning-text text-overline font-overline font-semibold">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+                      3 days late
+                    </span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="font-medium text-ink">250 / 230 / 0</span>
+<span class="text-warning-text font-semibold text-overline font-overline">Short 20 BAG</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text font-label text-overline font-semibold" title="₦18,400 invoice discrepancy under review">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                    1 line over tol.
+                  </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<button class="inline-flex items-center gap-1 h-8 px-3 rounded-lg bg-surface text-iris hover:bg-iris hover:text-on-iris font-label text-body-sm font-semibold shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">grade</span>
+<span>Rate</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<a class="inline-flex items-center gap-1 font-semibold text-iris hover:underline" href="#">
+<span class="tabular-nums">PO-00024</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-overline text-ink-3 font-overline">Raw Soybeans Bulk</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="text-ink font-medium">15 Oct 2026</span>
+<span class="text-ink-3 text-overline font-overline">Due: 24 Oct 2026</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col items-start gap-1">
+<span class="tabular-nums font-medium text-ink">24 Oct 2026</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text text-overline font-overline font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                      On time
+                    </span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="font-medium text-ink">1,000 / 1,000 / 12</span>
+<span class="text-ink-3 text-overline font-overline">12 Damaged write-off</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    Matched
+                  </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="inline-flex items-center gap-1 text-warning-text">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="tabular-nums font-bold text-ink">4.0</span>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<a class="inline-flex items-center gap-1 font-semibold text-iris hover:underline" href="#">
+<span class="tabular-nums">PO-00019</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-overline text-ink-3 font-overline">White Maize Grade A</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="text-ink font-medium">01 Oct 2026</span>
+<span class="text-ink-3 text-overline font-overline">Due: 11 Oct 2026</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col items-start gap-1">
+<span class="tabular-nums font-medium text-ink">15 Oct 2026</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-bg text-warning-text text-overline font-overline font-semibold">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+                      4 days late
+                    </span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="font-medium text-ink">800 / 800 / 0</span>
+<span class="text-ink-3 text-overline font-overline">BAGS · Full fill</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    Matched
+                  </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="inline-flex items-center gap-1 text-warning-text">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="tabular-nums font-bold text-ink">3.0</span>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="py-4 px-space-md">
+<div class="flex flex-col">
+<a class="inline-flex items-center gap-1 font-semibold text-iris hover:underline" href="#">
+<span class="tabular-nums">PO-00014</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<span class="text-overline text-ink-3 font-overline">Polished Parboiled Rice</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="text-ink font-medium">28 Sep 2026</span>
+<span class="text-ink-3 text-overline font-overline">Due: 06 Oct 2026</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col items-start gap-1">
+<span class="tabular-nums font-medium text-ink">06 Oct 2026</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text text-overline font-overline font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+                      On time
+                    </span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<div class="flex flex-col tabular-nums">
+<span class="font-medium text-ink">400 / 400 / 0</span>
+<span class="text-ink-3 text-overline font-overline">BAGS · Clean receipt</span>
+</div>
+</td>
+<td class="py-4 px-space-sm">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                    Matched
+                  </span>
+</td>
+<td class="py-4 px-space-md text-right">
+<div class="inline-flex items-center gap-1 text-warning-text">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="tabular-nums font-bold text-ink">5.0</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Bar -->
+<div class="p-space-md bg-surface flex flex-col sm:flex-row items-center justify-between gap-space-sm border-t border-surface-container">
+<span class="text-body-sm font-body-sm text-ink-3">
+            Showing <strong class="text-ink tabular-nums">1–5</strong> of <strong class="text-ink tabular-nums">14</strong> orders
+          </span>
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2 text-body-sm text-ink-3">
+<span>Rows per page:</span>
+<select class="bg-surface-sunken rounded px-2 py-1 text-ink font-medium focus:outline-none">
+<option>5</option>
+<option>10</option>
+<option>25</option>
+</select>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-container disabled:opacity-40 transition-colors" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-iris text-on-iris font-label text-body-sm font-semibold flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded-lg text-ink-2 hover:bg-surface-container font-label text-body-sm flex items-center justify-center">2</button>
+<button class="w-8 h-8 rounded-lg text-ink-2 hover:bg-surface-container font-label text-body-sm flex items-center justify-center">3</button>
+<button class="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Historical Fulfillment Trends Chart Element (SVG Inline Data Vis) -->
+<div class="p-space-lg rounded-xl bg-surface shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-h3 text-h3 text-ink">Six-Month Delivery &amp; Quality Trend</h3>
+<p class="font-body-sm text-body-sm text-ink-3">Lead-time variance in days alongside moisture certification tolerances.</p>
+</div>
+<div class="flex items-center gap-space-md text-overline font-overline uppercase">
+<span class="flex items-center gap-1.5 text-secondary font-semibold">
+<span class="w-3 h-1 rounded-full bg-secondary"></span> OTIF Accuracy
+            </span>
+<span class="flex items-center gap-1.5 text-iris font-semibold">
+<span class="w-3 h-1 rounded-full bg-iris"></span> Lead Punctuality
+            </span>
+</div>
+</div>
+<!-- Data Vis Area -->
+<div class="w-full h-36 relative flex items-end">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 700 120">
+<!-- Grid lines -->
+<line stroke="#EDEDF1" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="700" y1="30" y2="30"></line>
+<line stroke="#EDEDF1" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="700" y1="70" y2="70"></line>
+<line stroke="#EDEDF1" stroke-width="1" x1="0" x2="700" y1="110" y2="110"></line>
+<!-- Area Fill 1: Secondary / Greenish -->
+<path d="M 0,90 Q 140,75 280,50 T 560,40 T 700,32 L 700,110 L 0,110 Z" fill="rgba(77, 122, 10, 0.08)"></path>
+<!-- Line 1: Secondary -->
+<path d="M 0,90 Q 140,75 280,50 T 560,40 T 700,32" fill="none" stroke="#4D7A0A" stroke-linecap="round" stroke-width="3"></path>
+<!-- Line 2: Iris -->
+<path d="M 0,80 Q 140,95 280,45 T 560,60 T 700,25" fill="none" stroke="#5A4BDB" stroke-dasharray="3 3" stroke-width="2.5"></path>
+<!-- Data circles -->
+<circle cx="280" cy="50" fill="#4D7A0A" r="4"></circle>
+<circle cx="560" cy="40" fill="#4D7A0A" r="4"></circle>
+<circle cx="700" cy="32" fill="#4D7A0A" r="5"></circle>
+<circle cx="280" cy="45" fill="#5A4BDB" r="4"></circle>
+<circle cx="560" cy="60" fill="#5A4BDB" r="4"></circle>
+<circle cx="700" cy="25" fill="#5A4BDB" r="5"></circle>
+</svg>
+</div>
+<div class="flex items-center justify-between text-overline font-overline text-ink-3 uppercase pt-2">
+<span>Jun 2026</span>
+<span>Jul 2026</span>
+<span>Aug 2026</span>
+<span>Sep 2026</span>
+<span>Oct 2026</span>
+<span class="text-ink font-bold">Nov 2026 (Peak SLA)</span>
+</div>
+</div>
+</div>
+<!-- RIGHT SIDE PANEL COLUMN (4 COLS ~ 380px-420px) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- SECTION A: RATE THIS SUPPLIER / LOG EVALUATION INTERACTIVE COMPONENT -->
+<div class="bg-surface rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline uppercase tracking-wider text-iris font-semibold">Vendor Quality Audit</span>
+<h3 class="font-h3 text-h3 text-ink mt-0.5">Rate this Supplier</h3>
+</div>
+<span class="px-2 py-1 rounded bg-iris-tint text-iris text-overline font-overline font-bold">
+            PO-00028
+          </span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-sunken flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-2 font-medium truncate">Bulk Sorghum &amp; Millet Delivery</span>
+<span class="font-overline text-overline text-ink-3">28 Oct 2026</span>
+</div>
+<!-- Interactive 1-5 Star Selection with Vanilla JS -->
+<div class="flex flex-col gap-1.5 py-1">
+<div class="flex items-center justify-between">
+<span class="font-label text-body-sm text-ink font-semibold">Overall Satisfaction</span>
+<span class="text-overline font-overline uppercase font-bold text-secondary" id="star-rating-label">4 - Good</span>
+</div>
+<div class="flex items-center gap-1.5" id="star-selector">
+<button aria-label="Rate 1 star" class="star-btn p-1 text-warning-text hover:scale-110 transition-transform focus:outline-none" data-val="1" type="button">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="Rate 2 stars" class="star-btn p-1 text-warning-text hover:scale-110 transition-transform focus:outline-none" data-val="2" type="button">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="Rate 3 stars" class="star-btn p-1 text-warning-text hover:scale-110 transition-transform focus:outline-none" data-val="3" type="button">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="Rate 4 stars" class="star-btn p-1 text-warning-text hover:scale-110 transition-transform focus:outline-none" data-val="4" type="button">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+<button aria-label="Rate 5 stars" class="star-btn p-1 text-surface-container-highest hover:scale-110 transition-transform focus:outline-none" data-val="5" type="button">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+</div>
+</div>
+<!-- Breakdown Criteria -->
+<div class="flex flex-col gap-space-sm pt-1">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Quality &amp; Packaging</span>
+<div class="flex items-center gap-1 font-semibold text-ink">
+<span class="tabular-nums">4</span><span class="text-ink-3">/5</span>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-iris rounded-full" style="width: 80%;"></div>
+</div>
+<div class="flex items-center justify-between text-body-sm pt-1">
+<span class="text-ink-2">Delivery punctuality</span>
+<div class="flex items-center gap-1 font-semibold text-warning-text">
+<span class="tabular-nums">3</span><span class="text-ink-3">/5</span>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-warning-text rounded-full" style="width: 60%;"></div>
+</div>
+<div class="flex items-center justify-between text-body-sm pt-1">
+<span class="text-ink-2">Documentation &amp; Invoicing</span>
+<div class="flex items-center gap-1 font-semibold text-secondary">
+<span class="tabular-nums">5</span><span class="text-ink-3">/5</span>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Comment Field -->
+<div class="flex flex-col gap-1.5 pt-2">
+<label class="font-label text-body-sm font-semibold text-ink">Auditor Evaluation Notes</label>
+<textarea class="w-full p-3 rounded-lg bg-surface-sunken text-body-sm font-body-sm text-ink focus:outline-none focus:ring-2 focus:ring-iris/30 resize-none transition-all" rows="3">Grain delivery was clean and moisture content certified at 11.2%, though haulage truck arrived 3 days behind schedule due to Kaduna bypass congestion.</textarea>
+</div>
+<!-- Evaluation Action Buttons -->
+<div class="flex items-center justify-end gap-space-sm pt-2">
+<button class="h-11 px-4 rounded-lg text-ink-3 hover:text-ink hover:bg-surface-container font-label text-body-sm font-semibold transition-colors" type="button">
+            Discard
+          </button>
+<button class="h-11 px-5 rounded-lg bg-iris text-on-iris hover:bg-iris-hover font-label text-body-sm font-semibold transition-colors shadow-sm" type="button">
+            Save evaluation
+          </button>
+</div>
+<p class="font-body-sm text-overline text-ink-3 leading-relaxed pt-1">
+          Evaluations update the vendor's enterprise score immediately and feed quarterly procurement contract reviews.
+        </p>
+</div>
+<!-- SECTION B: TENDER QUOTATIONS (RFQ HISTORY) -->
+<div class="bg-surface rounded-xl shadow-sm p-space-lg flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div>
+<h3 class="font-h3 text-h3 text-ink">Quotations &amp; Tender Participation</h3>
+<p class="font-body-sm text-body-sm text-ink-3">Win rate: <strong class="text-secondary font-semibold">50%</strong> across Nigerian grain tenders</p>
+</div>
+<span class="material-symbols-outlined text-ink-3">gavel</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Quote Card 1: Won -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-2">
+<div class="flex items-start justify-between gap-2">
+<a class="font-label text-body-sm font-semibold text-ink hover:text-iris line-clamp-1 transition-colors" href="#">
+                RFQ-00007 · Bulk Supply of 50kg Long Grain Rice
+              </a>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold uppercase">
+                Won
+              </span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label text-body-sm text-ink-3">Quoted Amount:</span>
+<span class="font-mono text-body font-bold text-ink tabular-nums">₦1,180,000.00</span>
+</div>
+<div class="text-overline font-overline text-ink-3 pt-1">
+              18 Nov 2026 · Contract awarded · Best quality-to-price score (92.4 pts)
+            </div>
+</div>
+<!-- Quote Card 2: Lost -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-2">
+<div class="flex items-start justify-between gap-2">
+<a class="font-label text-body-sm font-semibold text-ink hover:text-iris line-clamp-1 transition-colors" href="#">
+                RFQ-00005 · Q3 Strategic Canteen Grain Reserve
+              </a>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-highest text-ink-3 font-label text-overline font-semibold uppercase">
+                Lost
+              </span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label text-body-sm text-ink-3">Quoted Amount:</span>
+<span class="font-mono text-body font-bold text-ink tabular-nums">₦3,450,000.00</span>
+</div>
+<div class="text-overline font-overline text-ink-3 pt-1">
+              Runner-up · Lost to Lagos Grain Merchants Ltd on delivery lead time (7 days vs 14 days)
+            </div>
+</div>
+<!-- Quote Card 3: Won -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex flex-col gap-2">
+<div class="flex items-start justify-between gap-2">
+<a class="font-label text-body-sm font-semibold text-ink hover:text-iris line-clamp-1 transition-colors" href="#">
+                RFQ-00002 · Emergency Buffer Stock
+              </a>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold uppercase">
+                Won
+              </span>
+</div>
+<div class="flex items-baseline justify-between">
+<span class="font-label text-body-sm text-ink-3">Quoted Amount:</span>
+<span class="font-mono text-body font-bold text-ink tabular-nums">₦850,000.00</span>
+</div>
+<div class="text-overline font-overline text-ink-3 pt-1">
+              Completed 12 Sep 2026 · Fulfillment accepted with 0 defect log
+            </div>
+</div>
+</div>
+<a class="inline-flex items-center justify-center gap-1 pt-1 font-label text-body-sm text-iris hover:underline font-semibold" href="#">
+<span>View all RFQ records (6)</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- OPERATIONAL / GOVERNANCE POLICY BANNER -->
+<div class="p-space-lg rounded-xl bg-surface-container-high shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-iris shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink">Vendor SLA &amp; Quality Assurance Policy</span>
+<span class="px-2 py-0.5 rounded-full bg-surface text-ink-2 font-overline text-overline uppercase font-bold">Standard ERP Guardrail</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">
+          Kxmeleon ERP automatically flags suppliers with an on-time delivery rate below <strong class="text-ink">80%</strong> or OTIF below <strong class="text-ink">85%</strong> for mandatory procurement audit prior to any new Purchase Order dispatch exceeding <strong class="text-ink font-mono">₦1,000,000.00</strong>.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="h-10 px-4 rounded-lg bg-surface text-ink hover:bg-surface-container font-label text-body-sm font-semibold transition-colors shadow-sm" type="button">
+        View SLA Rules
+      </button>
+<button class="h-10 px-4 rounded-lg bg-surface text-ink-2 hover:text-ink font-label text-body-sm font-medium transition-colors" type="button">
+        Audit Log
+      </button>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive star rating behavior for the evaluation widget
+  document.addEventListener('DOMContentLoaded', () => {
+    const starButtons = document.querySelectorAll('#star-selector .star-btn');
+    const label = document.getElementById('star-rating-label');
+    const descriptions = [
+      "1 - Poor",
+      "2 - Fair",
+      "3 - Satisfactory",
+      "4 - Good",
+      "5 - Excellent"
+    ];
+
+    starButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rating = parseInt(btn.getAttribute('data-val'), 10);
+        label.textContent = descriptions[rating - 1];
+
+        starButtons.forEach(b => {
+          const val = parseInt(b.getAttribute('data-val'), 10);
+          if (val <= rating) {
+            b.classList.remove('text-surface-container-highest');
+            b.classList.add('text-warning-text');
+          } else {
+            b.classList.remove('text-warning-text');
+            b.classList.add('text-surface-container-highest');
+          }
+        });
+      });
+    });
+  });
+</script></div></main></div></body></html>

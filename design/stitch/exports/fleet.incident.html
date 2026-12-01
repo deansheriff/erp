@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-lowest":"#ffffff","destructive":"#C42836","on-secondary":"#ffffff","on-background":"#1a1c1f","on-error-container":"#93000a","lime":"#C5F04A","info-text":"#1D55B8","primary-fixed-dim":"#c5c0ff","tertiary":"#7a3700","info-bg":"#DFEBFF","surface-container-highest":"#e2e2e6","canvas":"#F6F6FA","background":"#f9f9fd","on-primary":"#ffffff","tertiary-container":"#9f4a00","on-surface":"#1a1c1f","warning-text":"#8A4B00","on-tertiary":"#ffffff","success-bg":"#DDF7E8","surface-tint":"#5646d7","danger-bg":"#FFE4E6","surface":"#FFFFFF","error-container":"#ffdad6","success-text":"#0F6B3E","ink":"#16162A","error":"#ba1a1a","surface-container":"#ededf1","surface-dim":"#d9dade","lime-ink":"#4D7A0A","tertiary-fixed-dim":"#ffb68b","on-surface-variant":"#474554","warning-bg":"#FFF1D6","line-strong":"#8B8BA6","primary-container":"#5a4bdb","on-iris":"#FFFFFF","on-tertiary-fixed":"#321300","secondary":"#4f6600","inverse-on-surface":"#f0f0f4","primary":"#412ec2","on-secondary-container":"#536b00","surface-raised":"#FFFFFF","primary-fixed":"#e4dfff","tertiary-fixed":"#ffdbc8","surface-container-low":"#f3f3f7","iris":"#5A4BDB","secondary-container":"#c4ef49","iris-hover":"#4A3CC4","on-tertiary-fixed-variant":"#743400","on-primary-container":"#e0dbff","outline":"#787586","surface-variant":"#e2e2e6","iris-tint":"#EEECFD","outline-variant":"#c8c4d7","ink-3":"#626280","secondary-fixed":"#c7f24c","ink-2":"#4B4B66","surface-bright":"#f9f9fd","line":"#E4E4EE","surface-sunken":"#EFEFF6","on-primary-fixed":"#140067","on-primary-fixed-variant":"#3d28be","on-error":"#ffffff","surface-container-high":"#e8e8ec","on-secondary-fixed-variant":"#3b4d00","inverse-surface":"#2e3034","on-secondary-fixed":"#161f00","on-tertiary-container":"#ffd7c1","secondary-fixed-dim":"#acd530","danger-text":"#B4232F","inverse-primary":"#c5c0ff"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-md":"1rem","space-2xl":"3rem","space-lg":"1.5rem","space-xl":"2rem","space-sm":"0.5rem",gutter:"1.5rem","space-3xl":"4rem",margin:"2rem","space-xs":"0.25rem"},fontFamily:{overline:["Inter"],label:["Inter"],body:["Inter"],h3:["Plus Jakarta Sans"],"body-sm":["Inter"],stat:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],h2:["Plus Jakarta Sans"],h1:["Plus Jakarta Sans"]},fontSize:{overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],stat:["30px",{lineHeight:"36px",fontWeight:"700"}],display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}]}}}};</script></head><body class="bg-background font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-lowest flex flex-col z-50 shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="h-16 px-gutter flex items-center justify-between bg-surface-container-lowest"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-h2 text-h2 font-bold">K</div><div class="flex flex-col"><span class="font-h3 text-h3 leading-none text-ink">Kxmeleon</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider mt-0.5">ERP Suite</span></div></div><span class="inline-flex items-center px-space-xs py-0.5 rounded text-overline font-overline bg-surface-container-high text-on-surface-variant">v2.4</span></div><div class="flex-1 overflow-y-auto px-space-sm py-space-sm"><div class="px-space-sm pb-space-xs font-overline text-overline uppercase tracking-wider text-ink-3">Enterprise Modules</div><nav class="space-y-0.5 mb-space-md" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span>Home</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span>HR &amp; People</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_busy</span>Leave</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span>Attendance</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span>Expenses</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span>Payroll</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span>Finance</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span>Inventory</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span>Procurement</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span>Projects</a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="support" href="#"><span class="material-symbols-outlined text-[20px]">headset_mic</span>Support</a></nav><div class="pt-space-xs"><div class="flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label text-label font-semibold"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px] text-primary">local_shipping</span><span>Fleet</span></div><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_less</span></div><nav class="mt-1 ml-space-md pl-space-xs space-y-0.5" data-active-classes="bg-iris text-on-iris font-semibold rounded-lg shadow-sm"><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-overview" href="#">Overview</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-vehicles" href="#">Vehicles</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-bookings" href="#">Bookings</a><a aria-current="page" class="flex items-center px-space-sm py-1.5 transition-colors bg-iris text-on-iris font-semibold rounded-lg shadow-sm" data-path="fleet-incidents" href="#">Incidents</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-maintenance" href="#">Maintenance</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-drivers" href="#">Drivers</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="fleet-settings" href="#">Settings</a></nav></div></div><div class="p-space-sm bg-surface-container-low"><div class="flex items-center gap-space-sm p-space-xs rounded-lg bg-surface-container-lowest shadow-[0_1px_4px_rgba(22,22,42,0.04)]"><div class="w-8 h-8 rounded-lg bg-info-bg text-info-text flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">verified_user</span></div><div class="min-w-0 flex-1"><p class="font-label text-label font-medium text-on-surface truncate">ISO 27001 Certified</p><p class="font-overline text-overline text-ink-3 truncate">Fleet Telematics Active</p></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-40 flex items-center justify-between px-gutter"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px] text-primary">domain</span><span class="font-label text-label font-medium max-w-[180px] truncate">Adeyemi Holdings Ltd</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">unfold_more</span></div><div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span><input class="w-full h-10 pl-9 pr-16 bg-surface-sunken text-on-surface placeholder:text-ink-3 rounded-lg font-body-sm text-body-sm outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30 transition-all" placeholder="Search fleet, drivers, assets, or VIN..." type="text"/><kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 font-overline text-overline px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant/30">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-sm"><a class="relative flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors" data-path="fleet-bookings" href="#" title="Pending Approvals"><span class="material-symbols-outlined text-[18px] text-warning-text">fact_check</span><span class="font-label text-label font-medium">Approvals</span><span class="px-1.5 py-0.2 rounded-full font-overline text-overline bg-warning-bg text-warning-text font-bold">5</span></a><button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Toggle Theme" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="h-6 w-px bg-line mx-1"></div><div class="flex items-center gap-space-sm pl-space-xs cursor-pointer"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label text-label font-semibold text-ink leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3 leading-tight">Fleet &amp; Operations Lead</span></div><span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span></div></div></header><main class="relative pt-16 min-h-screen bg-canvas w-full px-gutter py-gutter"><div class="flex flex-col w-full space-y-gutter">
+<!-- Top Navigation / Breadcrumb & Header Action Suite -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<nav class="flex items-center gap-space-xs text-overline font-overline uppercase tracking-wider text-ink-3">
+<a class="hover:text-primary transition-colors" data-path="fleet-overview" href="#">Fleet</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" data-path="fleet-incidents" href="#">Incidents</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-ink font-semibold font-mono">INC-00007</span>
+</nav>
+<div class="flex items-center gap-3 flex-wrap">
+<h1 class="font-h1 text-h1 text-ink tracking-tight flex items-center gap-2">
+<span>INC-00007</span>
+<span class="text-ink-3 font-normal">·</span>
+<span>Toyota Hilux LSD 482 KJ</span>
+</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-bg text-warning-text font-label text-label font-semibold shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-warning-text animate-pulse"></span>
+          Under review
+        </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="h-11 px-4 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label text-label flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">print</span>
+<span>Print Incident Report</span>
+</button>
+<button class="h-11 px-4 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label text-label flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">picture_as_pdf</span>
+<span>Export PDF</span>
+</button>
+<a class="h-11 px-4 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-colors font-label text-label flex items-center gap-2 shadow-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+<span>Vehicle Profile (VEH-00004)</span>
+</a>
+</div>
+</div>
+<!-- Top KPI & Operational Summary Bar -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-space-sm">
+<!-- Vehicle Info Card -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Asset Details</span>
+<span class="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
+</div>
+<div>
+<p class="font-h3 text-h3 text-ink leading-snug">Toyota Hilux 2.8 GD-6</p>
+<p class="font-body-sm text-body-sm text-ink-2 flex items-center gap-1.5 mt-0.5">
+<span class="font-mono font-medium text-ink bg-surface-sunken px-1.5 py-0.5 rounded text-overline">LSD 482 KJ</span>
+<span class="text-ink-3 text-overline">Lagos Depot</span>
+</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-sunken/40 rounded px-2 py-1">
+<span class="font-overline text-overline text-ink-3">Code: VEH-00004</span>
+</div>
+</div>
+<!-- Assigned Operator -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Operator</span>
+<span class="material-symbols-outlined text-[18px] text-primary">badge</span>
+</div>
+<div>
+<p class="font-h3 text-h3 text-ink leading-snug">Chidi Eze</p>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Logistics Lead / Driver</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-sunken/40 rounded px-2 py-1 flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3">EMP-00109</span>
+<span class="font-overline text-overline text-success-text font-medium flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">verified</span> Active
+        </span>
+</div>
+</div>
+<!-- Date & Timestamp -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Occurred On</span>
+<span class="material-symbols-outlined text-[18px] text-ink-2">schedule</span>
+</div>
+<div>
+<p class="font-h3 text-h3 text-ink font-mono tabular-nums leading-snug">24 Nov 2026</p>
+<p class="font-body-sm text-body-sm text-ink-2 font-mono tabular-nums mt-0.5">16:40 WAT (Rush Hour)</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-sunken/40 rounded px-2 py-1">
+<span class="font-overline text-overline text-ink-3">Logged 18 min after</span>
+</div>
+</div>
+<!-- Severity & Physical Condition -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Severity Level</span>
+<span class="material-symbols-outlined text-[18px] text-warning-text">warning</span>
+</div>
+<div>
+<p class="font-h3 text-h3 text-warning-text leading-snug">Minor Collision</p>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Right body &amp; lamp damage</p>
+</div>
+<div class="mt-3 pt-2 bg-warning-bg rounded px-2 py-1">
+<span class="font-overline text-overline text-warning-text font-semibold">Workshop Triage Required</span>
+</div>
+</div>
+<!-- Estimated Repair Cost -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Estimated Repair</span>
+<span class="material-symbols-outlined text-[18px] text-ink-2">receipt</span>
+</div>
+<div>
+<p class="font-stat text-stat text-ink font-mono tabular-nums leading-none tracking-tight">₦485,000</p>
+<p class="font-overline text-overline text-ink-3 mt-1">Mandilas Motors EST-8942</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-sunken/40 rounded px-2 py-1 flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3">Net: ₦135,000 Deductible</span>
+</div>
+</div>
+<!-- Insurance Coverage Expected -->
+<div class="p-4 rounded-xl bg-surface shadow-sm flex flex-col justify-between bg-gradient-to-br from-surface to-info-bg/20">
+<div class="flex items-center justify-between text-ink-3 mb-2">
+<span class="font-overline text-overline uppercase tracking-wider">Est. Recovery</span>
+<span class="material-symbols-outlined text-[18px] text-info-text">assured_workload</span>
+</div>
+<div>
+<p class="font-stat text-stat text-info-text font-mono tabular-nums leading-none tracking-tight">₦350,000</p>
+<p class="font-overline text-overline text-ink-3 mt-1">AXA Mansard Comprehensive</p>
+</div>
+<div class="mt-3 pt-2 bg-info-bg rounded px-2 py-1">
+<span class="font-overline text-overline text-info-text font-mono font-medium">POL #77231-FLEET</span>
+</div>
+</div>
+</section>
+<!-- Main Workspace Grid: Incident Details vs Managerial Governance -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT MAIN COLUMN: Detailed Evidence & Statement (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col space-y-space-md">
+<!-- Incident Statement Card -->
+<div class="rounded-xl bg-surface p-6 shadow-sm space-y-5">
+<div class="flex items-center justify-between pb-3 bg-surface-sunken/30 -mx-6 -mt-6 p-6 rounded-t-xl">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold">
+              CE
+            </div>
+<div>
+<p class="font-label text-label font-semibold text-ink leading-tight">Chidi Eze <span class="text-ink-3 font-normal">(Driver in Control)</span></p>
+<p class="font-overline text-overline text-ink-3">Logistics Operations · License #LAG-88912-VR Verified</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono text-overline text-ink-2 bg-surface px-2.5 py-1 rounded shadow-sm">Tel: +234 803 123 4567</span>
+</div>
+</div>
+<!-- Meta strip: Location & Odometer -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-3.5 rounded-lg bg-surface-sunken">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5">fmd_bad</span>
+<div>
+<span class="font-overline text-overline text-ink-3 block">Incident Location</span>
+<span class="font-label text-label text-ink font-medium leading-tight block">Third Mainland Bridge</span>
+<span class="font-body-sm text-body-sm text-ink-2">Inbound Lagos Island, near Adekunle Ramp, Lagos State</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-ink-2 shrink-0 mt-0.5">speed</span>
+<div>
+<span class="font-overline text-overline text-ink-3 block">Odometer at Impact</span>
+<span class="font-mono text-label text-ink font-bold tabular-nums">84,310 km</span>
+<span class="font-body-sm text-body-sm text-ink-3 block mt-0.5">Next scheduled service: 90,000 km</span>
+</div>
+</div>
+</div>
+<!-- Injury Safety Guard Status -->
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-success-bg text-success-text">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">health_and_safety</span>
+<span class="font-label text-label font-semibold">Zero Casualties or Injuries Sustained</span>
+</div>
+<span class="font-overline text-overline px-2 py-0.5 rounded bg-surface text-success-text font-medium shadow-sm">
+            Seatbelts Deployed &amp; Intact
+          </span>
+</div>
+<!-- Detailed Description -->
+<div>
+<h2 class="font-h3 text-h3 text-ink mb-1.5">Driver Narrative &amp; Event Sequence</h2>
+<div class="p-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-ink leading-relaxed">
+            “During evening rush-hour transit along Third Mainland Bridge, an erratic commercial yellow minibus (Danfo) made an abrupt lane shift into our lane without indicating. While braking to avert a direct side impact, our vehicle sustained passenger-side front bumper impact, dented right fender, and cracked headlamp cluster. Third-party driver sped off into Ebute Metta exit traffic.”
+          </div>
+</div>
+<!-- Police & Third Party Breakdown -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+<div class="p-3.5 rounded-lg bg-surface-sunken">
+<div class="flex items-center justify-between mb-1">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Police Incident Registry</span>
+<span class="material-symbols-outlined text-[16px] text-ink-3">policy</span>
+</div>
+<p class="font-mono text-label font-bold text-ink tracking-tight">DPO-LAG-EB-2026-8841</p>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">Adekunle Police Station, Lagos State Command</p>
+<p class="font-overline text-overline text-ink-3 mt-0.5">Filed: 24 Nov 2026, 19:15 WAT</p>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-sunken">
+<div class="flex items-center justify-between mb-1">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Third-Party Record</span>
+<span class="material-symbols-outlined text-[16px] text-ink-3">minor_crash</span>
+</div>
+<p class="font-label text-label font-medium text-ink">Yellow Danfo (Registration Fled)</p>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">Hit-and-run evasion at Ebute Metta exit.</p>
+<span class="inline-flex items-center gap-1 font-overline text-overline text-primary mt-1">
+<span class="material-symbols-outlined text-[14px]">videocam</span> Dashcam sequence archived
+            </span>
+</div>
+</div>
+</div>
+<!-- Damage Photos & Evidence Grid -->
+<div class="rounded-xl bg-surface p-6 shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[22px] text-primary">photo_library</span>
+<h2 class="font-h3 text-h3 text-ink">Damage Photos &amp; Field Evidences (4)</h2>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase">Timestamped Cloud Copies</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+<!-- Thumbnail 1 -->
+<div class="group relative rounded-lg overflow-hidden bg-surface-sunken shadow-sm flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Close up detailed shot of white Toyota Hilux front bumper cracked and right headlamp cluster broken showing impact scuffs with Lagos daylight background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCswttuuJ0Eqj_9FKZ3VO2YxrgAVvY7IB38fx_2hlcXRD-BXUiISfgAbxkZwFq1b7Ng4dR1lzRRx2mvbt45-kA50PKnMrx-yozCZM4qphhjgkdL3B3sMg7Nz1jvTSOvpXFIsh_kKJ4Y8PAl06Jf9NEJpYjfki19DLHuVm5MZgdz1bOamg5moTvuJJ2EFMaxaQQww2Q3NIkDuyHSyhWtCpwlT-ylGsLdbv5qff0R6FuKwhJAWrPXYKZg3JelgLknlQ"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-surface/90 backdrop-blur font-mono text-overline text-ink font-semibold">IMG-001.jpg</span>
+<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink/75 backdrop-blur text-on-primary font-mono text-overline">2.4 MB</span>
+</div>
+<div class="p-2.5 bg-surface">
+<p class="font-label text-label text-ink font-medium truncate">Front bumper &amp; headlamp crack</p>
+<p class="font-overline text-overline text-ink-3 font-mono tabular-nums">24 Nov · 16:48 WAT</p>
+</div>
+</div>
+<!-- Thumbnail 2 -->
+<div class="group relative rounded-lg overflow-hidden bg-surface-sunken shadow-sm flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="High angle inspection photo of Toyota Hilux right passenger side quarter panel dented and paint scuffs on metallic body" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfcDz2jA7lokXqJFUxLQ4DZKoDBxRedaNF_fXx6DmNHAg-lCRnCf9sltUcumhQkEEMEX8HKrTwDEqWgkRKaQKO20qaizIkjoMBcA1aDO2_EwN2S1wY64V9YwE7EqUjrg-ap4OLzNmTvMlDG7v7lxnsrltOi6PE2t0uS0n7nSa2ZSmvF2-b81FSAOd74Lv1OkGTjAl0Q_yC5KSgjoq26Nc9uPoBixqhJpW_p36hZxrXcqIqzUXCeAxb54Oz0AtJsA"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-surface/90 backdrop-blur font-mono text-overline text-ink font-semibold">IMG-002.jpg</span>
+<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink/75 backdrop-blur text-on-primary font-mono text-overline">3.1 MB</span>
+</div>
+<div class="p-2.5 bg-surface">
+<p class="font-label text-label text-ink font-medium truncate">Right passenger quarter fender dent</p>
+<p class="font-overline text-overline text-ink-3 font-mono tabular-nums">24 Nov · 16:49 WAT</p>
+</div>
+</div>
+<!-- Thumbnail 3 -->
+<div class="group relative rounded-lg overflow-hidden bg-surface-sunken shadow-sm flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Wide perspective shot of asphalt road markings on Third Mainland bridge Lagos with traffic barrier and bridge railings in dusk light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9FnnsvO9XwY_LFPHvUXD0ZcbDv6LnlWwqw4GHq6UFyIgmWrC9HLDPqlb5nqcxjjxFEPXukhiZlMh1Dgi6pop2lgQYiVRCCr6aVe5PIG8q02RjZ48UDNb9Z5WS8r47MUAup1Lhx3U9lcY36MiI3WWHhPOFsGN8-OhEcv9WX-g5ZPhjywAx5jb6_YxkN1yi9CR23gq5fzmj29lt6YgfA1AO5JgELHhltIvS7ZKBcKVJIlx4aCoYj_yWsXwObDfB2Q"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-surface/90 backdrop-blur font-mono text-overline text-ink font-semibold">IMG-003.jpg</span>
+<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink/75 backdrop-blur text-on-primary font-mono text-overline">1.8 MB</span>
+</div>
+<div class="p-2.5 bg-surface">
+<p class="font-label text-label text-ink font-medium truncate">Road position &amp; bridge lane markers</p>
+<p class="font-overline text-overline text-ink-3 font-mono tabular-nums">24 Nov · 16:52 WAT</p>
+</div>
+</div>
+<!-- Thumbnail 4 (Police Slip Document) -->
+<div class="group relative rounded-lg overflow-hidden bg-surface-sunken shadow-sm flex flex-col">
+<div class="relative h-44 w-full overflow-hidden bg-surface-container-low flex flex-col items-center justify-center p-4 text-center">
+<div class="w-12 h-12 rounded-lg bg-surface flex items-center justify-center text-primary shadow-sm mb-2">
+<span class="material-symbols-outlined text-[28px]">description</span>
+</div>
+<p class="font-label text-label font-bold text-ink">DOC-POL-8841.pdf</p>
+<p class="font-overline text-overline text-ink-3 mt-1">Official Stamped Extract Slip</p>
+<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-ink/75 backdrop-blur text-on-primary font-mono text-overline">420 KB</span>
+</div>
+<div class="p-2.5 bg-surface flex items-center justify-between">
+<p class="font-label text-label text-ink font-medium truncate">Police Acknowledgement Slip</p>
+<span class="material-symbols-outlined text-[18px] text-ink-3 hover:text-ink cursor-pointer">download</span>
+</div>
+</div>
+</div>
+<!-- Drag & Drop Upload Zone -->
+<div class="p-5 rounded-lg bg-surface-sunken text-center flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-iris shadow-sm mb-2">
+<span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+</div>
+<p class="font-label text-label font-semibold text-ink">Upload additional photos, police forms or dashcam clips</p>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Drag and drop files here, or <span class="text-iris font-medium">Browse from system</span> (Max 25MB)</p>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Fleet Manager Triage & Insurance Governance (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col space-y-space-md">
+<div class="rounded-xl bg-surface p-6 shadow-sm space-y-5 sticky top-20">
+<!-- Section Header with Badging -->
+<div class="flex items-center justify-between pb-3 bg-surface-sunken/40 -mx-6 -mt-6 p-6 rounded-t-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[22px] text-iris">admin_panel_settings</span>
+<div>
+<h2 class="font-h3 text-h3 text-ink">Manager Triage &amp; Review</h2>
+<p class="font-overline text-overline text-ink-3">Fatima Bello · Fleet &amp; Operations Lead</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded text-overline font-overline bg-iris-tint text-iris font-bold">
+            GOVERNANCE
+          </span>
+</div>
+<!-- Form Elements -->
+<div class="space-y-4">
+<!-- Repair Cost Estimate Input -->
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">
+              Authorized Repair Cost Quote (₦)
+            </label>
+<div class="relative rounded-lg shadow-sm">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-bold text-ink-2">₦</span>
+<input class="w-full h-11 pl-8 pr-28 rounded-lg bg-surface-sunken font-mono text-label tabular-nums text-ink outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30 transition-all font-semibold" type="text" value="485,000.00"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 font-overline text-overline px-1.5 py-0.5 rounded bg-surface text-ink-3 shadow-xs">
+                EST-8942
+              </span>
+</div>
+<span class="font-overline text-overline text-ink-3 mt-1 block">Mandilas Motors Lagos approved quote</span>
+</div>
+<!-- Claim Status & Insurance Claim Number Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">Insurance Claim ID</label>
+<input class="w-full h-11 px-3 rounded-lg bg-surface-sunken font-mono text-label text-ink outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30" type="text" value="CLM-AXA-2026-00412"/>
+</div>
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">Claim Status</label>
+<div class="relative">
+<select class="w-full h-11 px-3 rounded-lg bg-surface-sunken font-label text-label text-ink outline-none appearance-none focus:bg-surface focus:ring-2 focus:ring-iris/30 font-medium">
+<option>Not claimed</option>
+<option selected="">Filed (AXA Mansard)</option>
+<option>Approved</option>
+<option>Rejected</option>
+<option>Paid</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Amount Recovered / Expected -->
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">
+              Net Insurance Recovery Amount (₦)
+            </label>
+<div class="relative rounded-lg shadow-sm">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono font-bold text-ink-2">₦</span>
+<input class="w-full h-11 pl-8 pr-4 rounded-lg bg-surface-sunken font-mono text-label tabular-nums text-ink outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30 transition-all font-semibold" type="text" value="350,000.00"/>
+</div>
+<p class="font-overline text-overline text-ink-3 mt-1">Pending payout, less ₦50,000 corporate deductible &amp; ₦85,000 betterment.</p>
+</div>
+<!-- Repair Vendor / Partner -->
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">Authorized Repair Workshop</label>
+<div class="relative">
+<select class="w-full h-11 px-3 rounded-lg bg-surface-sunken font-label text-label text-ink outline-none appearance-none focus:bg-surface focus:ring-2 focus:ring-iris/30 font-medium">
+<option selected="">Mandilas Motors Lagos (Approved Fleet Service Partner)</option>
+<option>Elizade Motors Ikeja Bay</option>
+<option>Coscharis Certified Body Centre Lagos</option>
+<option>In-house Depot Maintenance Yard</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Manager Inspection Notes -->
+<div>
+<label class="block font-label text-label font-medium text-ink mb-1.5">Fleet Manager Assessment &amp; Directives</label>
+<textarea class="w-full p-3 rounded-lg bg-surface-sunken font-body-sm text-body-sm text-ink outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30 transition-all leading-relaxed resize-none" rows="4">Inspected at Ikeja fleet bay on 25 Nov morning. Vehicle structural chassis is intact; damage is confined to right bumper assembly, right fender panel, and OEM LED headlamp unit. Mandilas Motors quotation of ₦485,000 accepted. Insurance surveyor inspection completed 26 Nov. Awaiting final payment voucher release.</textarea>
+</div>
+<!-- Cost Allocation Callout -->
+<div class="p-3.5 rounded-lg bg-surface-container-low text-ink">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-[16px] text-iris">account_balance_wallet</span>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-2 font-bold">General Ledger Allocation</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 leading-tight">
+              Repair excess (<span class="font-mono font-semibold text-ink">₦135,000.00</span>) charges directly to Cost Centre <span class="font-mono text-ink font-semibold">CC-410</span> (Fleet Ops) under <span class="font-mono text-ink font-semibold">GL 6520</span> (Repairs &amp; Spares).
+            </p>
+</div>
+<!-- Governance Controls -->
+<div class="pt-2 flex flex-col gap-2.5">
+<button class="w-full h-11 rounded-lg bg-iris text-on-iris hover:bg-iris-hover transition-colors font-label text-label font-semibold shadow-sm flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save &amp; Update Review</span>
+</button>
+<div class="flex items-center gap-2">
+<button class="flex-1 h-11 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label text-label font-semibold flex items-center justify-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-destructive">lock_reset</span>
+<span>Close Incident</span>
+</button>
+<button class="flex-1 h-11 rounded-lg bg-surface-container-high text-on-surface hover:bg-surface-dim transition-colors font-label text-label font-semibold flex items-center justify-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">handyman</span>
+<span>Work Order</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Incidents List Variant / Fleet Incident Log Table -->
+<section class="rounded-xl bg-surface p-6 shadow-sm space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="font-h2 text-h2 text-ink">Recent Fleet Incidents Log</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Centralized incident audit registry across Nigerian operations</p>
+</div>
+<div class="flex items-center gap-2">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-ink-3">search</span>
+<input class="h-10 pl-9 pr-3 rounded-lg bg-surface-sunken text-ink text-body-sm outline-none focus:bg-surface focus:ring-2 focus:ring-iris/30" placeholder="Filter log by vehicle or driver..." type="text"/>
+</div>
+<button class="h-10 px-3 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Filters</span>
+</button>
+<button class="h-10 px-3 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export CSV</span>
+</button>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto rounded-lg">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-4">Incident No</th>
+<th class="py-3 px-4">Vehicle</th>
+<th class="py-3 px-4">Driver</th>
+<th class="py-3 px-4 font-mono">Date &amp; Time</th>
+<th class="py-3 px-4 text-right font-mono">Repair Cost (₦)</th>
+<th class="py-3 px-4 text-center">Claim Status</th>
+<th class="py-3 px-4 text-center">Resolution</th>
+<th class="py-3 px-4 text-center">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line text-body-sm text-ink">
+<!-- Current Selected Incident (INC-00007) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors">
+<td class="py-3.5 px-4 font-mono font-bold text-iris">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+<span>INC-00007</span>
+</div>
+</td>
+<td class="py-3.5 px-4 font-medium">Toyota Hilux LSD 482 KJ</td>
+<td class="py-3.5 px-4 text-ink-2">Chidi Eze</td>
+<td class="py-3.5 px-4 font-mono tabular-nums text-ink-2">24 Nov 2026, 16:40</td>
+<td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">485,000.00</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-info-bg text-info-text font-medium">Filed</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-warning-bg text-warning-text font-medium">Under review</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="p-1 rounded hover:bg-surface-container text-ink-3 hover:text-ink" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3.5 px-4 font-mono font-medium text-ink hover:text-iris cursor-pointer">INC-00006</td>
+<td class="py-3.5 px-4 font-medium">Innoson Granite ENU 341 LK</td>
+<td class="py-3.5 px-4 text-ink-2">Emeka Okonjo</td>
+<td class="py-3.5 px-4 font-mono tabular-nums text-ink-2">12 Nov 2026, 09:15</td>
+<td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">120,000.00</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-medium">Approved</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-info-bg text-info-text font-medium">Approved for repair</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="p-1 rounded hover:bg-surface-container text-ink-3 hover:text-ink" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3.5 px-4 font-mono font-medium text-ink hover:text-iris cursor-pointer">INC-00005</td>
+<td class="py-3.5 px-4 font-medium">Ford Ranger ABJ 892 TR</td>
+<td class="py-3.5 px-4 text-ink-2">Tunde Adeleke</td>
+<td class="py-3.5 px-4 font-mono tabular-nums text-ink-2">28 Oct 2026, 14:02</td>
+<td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">750,000.00</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-medium">Paid</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-surface-container-high text-on-surface-variant font-medium">Settled &amp; Closed</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="p-1 rounded hover:bg-surface-container text-ink-3 hover:text-ink" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3.5 px-4 font-mono font-medium text-ink hover:text-iris cursor-pointer">INC-00004</td>
+<td class="py-3.5 px-4 font-medium">Mercedes Sprinter PHC 724 YZ</td>
+<td class="py-3.5 px-4 text-ink-2">Babatunde Alade</td>
+<td class="py-3.5 px-4 font-mono tabular-nums text-ink-2">15 Oct 2026, 18:30</td>
+<td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">45,000.00</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-surface-container-high text-ink-3 font-medium">Not claimed</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-medium">Resolved</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="p-1 rounded hover:bg-surface-container text-ink-3 hover:text-ink" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-sunken/50 transition-colors">
+<td class="py-3.5 px-4 font-mono font-medium text-ink hover:text-iris cursor-pointer">INC-00003</td>
+<td class="py-3.5 px-4 font-medium">Peugeot 301 APP 512 BK</td>
+<td class="py-3.5 px-4 text-ink-2">Segun Afolabi</td>
+<td class="py-3.5 px-4 font-mono tabular-nums text-ink-2">02 Sep 2026, 11:20</td>
+<td class="py-3.5 px-4 text-right font-mono tabular-nums font-semibold">310,000.00</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-medium">Paid</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<span class="px-2.5 py-0.5 rounded-full font-overline text-overline bg-surface-container-high text-on-surface-variant font-medium">Closed</span>
+</td>
+<td class="py-3.5 px-4 text-center">
+<button class="p-1 rounded hover:bg-surface-container text-ink-3 hover:text-ink" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination & Count Footer -->
+<div class="flex items-center justify-between pt-2 text-ink-3 font-body-sm text-body-sm">
+<span>Showing 5 of 28 total fleet incidents</span>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded hover:bg-surface-container text-ink-3 disabled:opacity-30" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-iris text-on-iris font-mono font-medium text-overline" type="button">1</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-ink font-mono text-overline" type="button">2</button>
+<button class="w-8 h-8 rounded hover:bg-surface-container text-ink font-mono text-overline" type="button">3</button>
+<button class="p-1.5 rounded hover:bg-surface-container text-ink-3" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+</div></main></div></body></html>

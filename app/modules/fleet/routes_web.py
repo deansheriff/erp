@@ -260,6 +260,7 @@ def vehicle_list(
         "pool": bool(pool),
         "statuses": STATUSES,
         "due": alerts.documents_due(db, clock.today(), common.settings(db).first_alert_days),
+        "tiles": vehicles.summary(db, actor),
         "today": clock.today(),
         "can_manage": common.can(db, actor, common.MANAGE),
         "page_title": "Vehicles",
@@ -500,8 +501,9 @@ def _bookings_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]
     vehicles.check_manager(db, actor)
     return {
         "shell": _shell(db, actor, "Bookings"),
-        "waiting": bookings.waiting(db, actor),
-        "upcoming": bookings.upcoming(db, actor),
+        "waiting": (waiting := bookings.waiting(db, actor)),
+        "upcoming": (upcoming := bookings.upcoming(db, actor)),
+        "tiles": bookings.summary(db, waiting, upcoming),
         "drivers": vehicles.driver_choices(db),
         "values": {},
         "errors": {},
@@ -556,6 +558,7 @@ def incident_list(request: Request, db: Db, actor: CurrentActor, status: str = "
     context = {
         "shell": _shell(db, actor, "Incidents"),
         "rows": incidents.list_incidents(db, actor, status=status),
+        "tiles": incidents.summary(db, actor),
         "status": status,
         "is_manager": common.can(db, actor, common.READ),
         "page_title": "Vehicle incidents",
@@ -648,7 +651,8 @@ def review_incident(
 def _drivers_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
     return {
         "shell": _shell(db, actor, "Drivers"),
-        "rows": vehicles.driver_rows(db, actor),
+        "rows": (drivers := vehicles.driver_rows(db, actor)),
+        "tiles": vehicles.driver_summary(drivers),
         "staff": vehicles.staff_choices(db),
         "can_manage": common.can(db, actor, common.MANAGE),
         "editing": extra.pop("editing", ""),
@@ -713,6 +717,7 @@ def cost_report(
         "accounts": accounts,
         "totals": {a: sum((r.accounts.get(a, 0) for r in rows), costs.ZERO) for a in accounts},
         "grand": sum((r.total for r in rows), costs.ZERO),
+        "tiles": costs.summary(rows),
         "start": first,
         "end": last,
         "page_title": "Cost per vehicle",

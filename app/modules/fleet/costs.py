@@ -108,3 +108,29 @@ def save_settings(db: Session, actor: Actor, *, first: str, second: str, efficie
         entity_id="1",
         changes=values,
     )
+
+
+def summary(rows: list[CostRow]) -> list[dict[str, object]]:
+    """Tiles over the period: total cost, distance, cost per km and fuel economy."""
+    total = sum((r.total for r in rows), ZERO)
+    distance = sum(r.distance for r in rows)
+    litres = sum((r.litres for r in rows), ZERO)
+    per_km = (
+        (total / distance).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if distance else None
+    )
+    economy = (
+        (Decimal(distance) / litres).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+        if litres
+        else None
+    )
+    return [
+        {"label": "Total cost", "value": total, "kind": "money", "note": f"{len(rows)} vehicles"},
+        {"label": "Distance", "value": f"{distance:,} km", "kind": "text"},
+        {"label": "Cost per km", "value": per_km, "kind": "money"},
+        {
+            "label": "Fuel economy",
+            "value": f"{economy} km/L" if economy is not None else None,
+            "kind": "text",
+            "note": f"{litres:,.1f} litres",
+        },
+    ]

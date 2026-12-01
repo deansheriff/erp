@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-container":"#536b00","destructive":"#C42836","tertiary-fixed-dim":"#ffb68b","surface-tint":"#5646d7","canvas":"#F6F6FA","surface":"#FFFFFF","on-surface-variant":"#474554","on-primary-container":"#e0dbff","danger-bg":"#FFE4E6","on-secondary-fixed":"#161f00","warning-bg":"#FFF1D6","on-error-container":"#93000a","error-container":"#ffdad6","surface-raised":"#FFFFFF","tertiary-container":"#9f4a00","info-text":"#1D55B8","outline-variant":"#c8c4d7","info-bg":"#DFEBFF","tertiary":"#7a3700","danger-text":"#B4232F","primary-container":"#5a4bdb","on-primary":"#ffffff","secondary-fixed-dim":"#acd530","primary":"#412ec2","on-error":"#ffffff","on-secondary-fixed-variant":"#3b4d00","surface-dim":"#d9dade","background":"#f9f9fd","lime-ink":"#4D7A0A","surface-sunken":"#EFEFF6","success-text":"#0F6B3E","error":"#ba1a1a","on-iris":"#FFFFFF","surface-container-highest":"#e2e2e6","surface-variant":"#e2e2e6","surface-container-high":"#e8e8ec","on-primary-fixed-variant":"#3d28be","success-bg":"#DDF7E8","primary-fixed-dim":"#c5c0ff","warning-text":"#8A4B00","surface-container":"#ededf1","tertiary-fixed":"#ffdbc8","secondary-container":"#c4ef49","on-background":"#1a1c1f","line-strong":"#8B8BA6","iris":"#5A4BDB","surface-container-low":"#f3f3f7","on-primary-fixed":"#140067","inverse-primary":"#c5c0ff","outline":"#787586","on-tertiary-fixed-variant":"#743400","ink-2":"#4B4B66","ink-3":"#626280","on-tertiary-fixed":"#321300","lime":"#C5F04A","line":"#E4E4EE","inverse-on-surface":"#f0f0f4","on-tertiary-container":"#ffd7c1","on-tertiary":"#ffffff","surface-bright":"#f9f9fd","inverse-surface":"#2e3034","iris-tint":"#EEECFD","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","secondary":"#4f6600","on-surface":"#1a1c1f","primary-fixed":"#e4dfff","ink":"#16162A","secondary-fixed":"#c7f24c","iris-hover":"#4A3CC4"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem","space-sm":"0.5rem","space-3xl":"4rem","space-md":"1rem","space-xl":"2rem","space-2xl":"3rem","space-lg":"1.5rem",margin:"2rem",gutter:"1.5rem"},fontFamily:{display:["Plus Jakarta Sans"],h1:["Plus Jakarta Sans"],body:["Inter"],stat:["Plus Jakarta Sans"],h2:["Plus Jakarta Sans"],"body-sm":["Inter"],h3:["Plus Jakarta Sans"],label:["Inter"],overline:["Inter"]},fontSize:{display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],stat:["30px",{lineHeight:"36px",fontWeight:"700"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}],overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}]}}}}</script></head><body class="bg-canvas font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface z-50 flex flex-col shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><span class="material-symbols-outlined text-on-primary text-[22px]">view_in_ar</span></div><div class="flex flex-col"><span class="font-h3 text-h3 text-ink leading-tight">Kxmeleon</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Enterprise ERP</span></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">dock_to_right</span></button></div><div class="px-space-md py-space-xs"><div class="p-space-sm rounded-xl bg-surface-sunken flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-primary-fixed flex items-center justify-center text-primary font-label text-label font-bold">AH</div><div class="flex flex-col"><span class="font-label text-label text-ink font-semibold truncate max-w-[140px]">Adeyemi Holdings</span><span class="font-overline text-overline text-ink-3 uppercase">Lagos HQ</span></div></div><span class="material-symbols-outlined text-ink-3 text-[18px]">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-md py-space-sm space-y-1" data-active-classes="bg-secondary-container text-on-secondary-container font-semibold shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="font-overline text-overline text-ink-3 uppercase tracking-wider px-space-sm py-space-xs">Operations</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Home</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="hr-&amp;-people" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_busy</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><div class="pt-1"><a class="flex items-center justify-between px-space-sm py-2 rounded-xl text-body-sm font-label bg-secondary-container text-on-secondary-container font-semibold transition-colors" data-path="procurement" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span>Procurement</span></div><span class="material-symbols-outlined text-[18px]">expand_more</span></a><div class="ml-4 pl-3 mt-1 space-y-1"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container font-semibold shadow-[0_1px_8px_rgba(22,22,42,0.04)]" data-path="requisitions" href="#"><span>Requisitions</span></a><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="requests-for-quotation" href="#"><span>Requests for Quotation</span></a><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="purchase-orders" href="#"><span>Purchase Orders</span></a><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="suppliers" href="#"><span>Suppliers</span></a><a class="flex items-center gap-space-sm px-space-sm py-1.5 rounded-lg text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="procurement-settings" href="#"><span>Settings</span></a></div></div><div class="font-overline text-overline text-ink-3 uppercase tracking-wider px-space-sm pt-space-sm pb-space-xs">Governance</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">folder_supervised</span><span>Projects</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">shield_person</span><span>Administration</span></a></nav><div class="p-space-md bg-surface-container-lowest shadow-[0_1px_8px_rgba(22,22,42,0.04)] space-y-1"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span>Settings</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-xl text-body-sm font-label text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" data-path="help" href="#"><span class="material-symbols-outlined text-[20px]">help_outline</span><span>Help &amp; Documentation</span></a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="w-full h-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex-1 max-w-lg"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[20px]">search</span><input class="w-full h-11 pl-10 pr-20 bg-surface-sunken text-on-surface placeholder:text-ink-3 rounded-xl font-body-sm text-body-sm focus:outline-none focus:bg-surface shadow-[0_1px_8px_rgba(22,22,42,0.04)] transition-all" placeholder="Search entities, records, POs, suppliers..." type="text"/><kbd class="absolute right-3 px-2 py-0.5 rounded-lg bg-surface text-ink-3 font-overline text-overline shadow-[0_1px_8px_rgba(22,22,42,0.04)]">Ctrl K</kbd></div></div><div class="flex items-center gap-space-sm"><a class="h-10 px-space-sm rounded-xl bg-warning-bg text-warning-text flex items-center gap-space-xs font-label text-body-sm font-medium hover:bg-warning-bg/80 transition-colors" data-path="approvals" href="#"><span class="material-symbols-outlined text-[18px]">assignment_turned_in</span><span>4 Approvals</span></a><button class="relative w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-destructive"></span></button><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-sunken hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">light_mode</span></button><div class="h-7 w-px bg-surface-container-high mx-1"></div><div class="flex items-center gap-space-sm pl-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col text-left"><span class="font-label text-label text-ink font-semibold leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Finance &amp; Ops Manager</span></div><span class="material-symbols-outlined text-ink-3 text-[18px]">expand_more</span></div></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full">
+<!-- Dynamic Top Bar & Breadcrumbs / Metadata -->
+<div class="px-space-xl pt-space-lg pb-space-md flex flex-col gap-space-md">
+<!-- Top Hierarchy & Breadcrumb Row -->
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs font-body-sm text-ink-3">
+<a class="flex items-center gap-1 hover:text-ink transition-colors font-label" href="#">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+<span>Procurement</span>
+</a>
+<span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span>
+<a class="hover:text-ink transition-colors font-label" href="#">Requisitions</a>
+<span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span>
+<span class="font-label text-ink font-semibold bg-surface-sunken px-2 py-0.5 rounded">PR-00012</span>
+</div>
+<!-- Quick Actions (Print, Export, History) -->
+<div class="flex items-center gap-space-sm">
+<button class="h-11 px-space-md rounded-xl bg-surface hover:bg-surface-sunken text-ink font-label text-body-sm flex items-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">print</span>
+<span>Print / PDF</span>
+</button>
+<button class="h-11 px-space-md rounded-xl bg-surface hover:bg-surface-sunken text-ink font-label text-body-sm flex items-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">share</span>
+<span>Share</span>
+</button>
+<button class="h-11 px-space-md rounded-xl bg-surface hover:bg-surface-sunken text-destructive font-label text-body-sm flex items-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+<span>Cancel Requisition</span>
+</button>
+<button class="h-11 px-space-lg rounded-xl bg-primary text-on-primary hover:bg-primary/90 font-label text-body-sm font-semibold flex items-center gap-space-xs shadow-md transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">request_quote</span>
+<span>Start RFQ</span>
+<span class="bg-primary-container text-on-primary-container text-[11px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold ml-1">Officers</span>
+</button>
+</div>
+</div>
+<!-- Title & Requester Overview Banner -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-wrap items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-lg">
+<div class="w-14 h-14 rounded-2xl bg-secondary-container text-on-secondary-container flex items-center justify-center font-stat text-h1 font-bold shadow-sm">
+          AO
+        </div>
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-h1 text-h1 text-ink tracking-tight">PR-00012</h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-bg text-warning-text font-label text-body-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-warning-text animate-pulse"></span>
+              Waiting for approval
+            </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-surface-sunken text-ink-2 font-overline text-overline uppercase tracking-wider">
+              Internal Requisition
+            </span>
+</div>
+<div class="flex items-center gap-space-md text-ink-2 font-body-sm flex-wrap">
+<span class="font-semibold text-ink">Amaka Obi</span>
+<span class="w-1 h-1 rounded-full bg-ink-3"></span>
+<span>Operations Dept</span>
+<span class="w-1 h-1 rounded-full bg-ink-3"></span>
+<span class="bg-surface-sunken px-2 py-0.5 rounded text-ink font-mono text-[13px]">CC-OPS · Operations &amp; Fleet</span>
+<span class="w-1 h-1 rounded-full bg-ink-3"></span>
+<span class="text-ink-3">Created: 24 Nov 2026, 14:15 WAT</span>
+</div>
+</div>
+</div>
+<!-- Financial Pill Badge Summary -->
+<div class="flex items-center gap-space-lg bg-surface-sunken px-space-lg py-3 rounded-xl">
+<div class="flex flex-col text-right">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Estimated Total</span>
+<span class="font-stat text-h1 text-ink font-mono tracking-tight font-bold">₦1,240,000.00</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Primary Workspace: 8 Col Left + 4 Col Right Grid -->
+<div class="px-space-xl pb-space-2xl grid grid-cols-12 gap-space-lg">
+<!-- LEFT 8 COLUMNS: Requisition Content & Editor -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Section 1: Detailed Specifications Card -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">feed</span>
+            Requisition Justification &amp; Parameters
+          </span>
+<span class="font-overline text-overline bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-bold">
+            High Priority
+          </span>
+</div>
+<div class="p-space-md bg-surface-sunken rounded-xl text-ink font-body leading-relaxed">
+          “Quarter-end facility maintenance and staff canteen buffer replenishment for Operations department.”
+        </div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pt-space-xs">
+<div class="bg-surface-sunken p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-overline text-overline text-ink-3 uppercase">Needed By</span>
+<div class="flex items-center gap-1.5 text-ink font-label font-semibold">
+<span class="material-symbols-outlined text-[18px] text-primary">calendar_today</span>
+<span>30 Nov 2026</span>
+</div>
+<span class="text-[12px] font-label text-warning-text bg-warning-bg w-max px-2 py-0.5 rounded-md mt-1 font-medium">In 5 days</span>
+</div>
+<div class="bg-surface-sunken p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-overline text-overline text-ink-3 uppercase">Target Delivery</span>
+<div class="flex items-center gap-1.5 text-ink font-label font-semibold">
+<span class="material-symbols-outlined text-[18px] text-primary">warehouse</span>
+<span>Lagos Main Store</span>
+</div>
+<span class="text-[12px] font-mono text-ink-3 mt-1">LOS-01 · Ikeja Industrial</span>
+</div>
+<div class="bg-surface-sunken p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-overline text-overline text-ink-3 uppercase">Cost Center</span>
+<div class="flex items-center gap-1.5 text-ink font-label font-semibold">
+<span class="material-symbols-outlined text-[18px] text-primary">account_balance_wallet</span>
+<span>CC-OPS</span>
+</div>
+<span class="text-[12px] font-label text-ink-3 truncate mt-1">Operations &amp; Fleet Mgmt</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Requisition Lines Table (Final Review State) -->
+<div class="bg-surface rounded-2xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-h3 text-h3 text-ink">Requisition Lines</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-mono text-body-sm font-semibold">2 Items</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-success-text">verified</span>
+<span class="font-overline text-overline text-success-text uppercase">Line budget allocated</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-space-lg">Item / Description</th>
+<th class="py-3 px-space-md">Account &amp; GL</th>
+<th class="py-3 px-space-md text-right">Qty</th>
+<th class="py-3 px-space-md text-right">Est. Unit Price</th>
+<th class="py-3 px-space-lg text-right">Estimated Total</th>
+</tr>
+</thead>
+<tbody class="text-ink">
+<!-- Item 1: Stock Item -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-4 px-space-lg align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">inventory_2</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-body-sm font-semibold text-ink">Rice 50kg bag</span>
+<span class="text-[12px] font-mono text-ink-3">ITM-00001 · Warehouse: Main store (LOS-01)</span>
+<span class="text-[11px] font-label text-lime-ink bg-secondary-container/40 px-1.5 py-0.5 rounded w-max mt-1 font-medium">Standard Inventory Buffer</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md align-top">
+<div class="flex flex-col">
+<span class="font-mono text-[13px] font-medium text-ink">1300</span>
+<span class="text-[12px] text-ink-3">Inventory Stock Asset</span>
+</div>
+</td>
+<td class="py-4 px-space-md align-top text-right font-mono font-medium">
+                  20 BAG
+                </td>
+<td class="py-4 px-space-md align-top text-right font-mono font-medium">
+                  ₦52,000.00
+                </td>
+<td class="py-4 px-space-lg align-top text-right font-mono font-bold text-ink">
+                  ₦1,040,000.00
+                </td>
+</tr>
+<!-- Item 2: Non-Stock Service -->
+<tr class="hover:bg-surface-sunken/40 transition-colors">
+<td class="py-4 px-space-lg align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-lg bg-surface-sunken text-ink-2 flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">build</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-body-sm font-semibold text-ink">Printer servicing &amp; preventive maintenance</span>
+<span class="text-[12px] font-mono text-ink-3">SRV-NONSTOCK · Operational Facility Work</span>
+<span class="text-[11px] font-label text-ink-2 bg-surface-sunken px-1.5 py-0.5 rounded w-max mt-1 font-medium">Fixed Service Contract</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-space-md align-top">
+<div class="flex flex-col">
+<span class="font-mono text-[13px] font-medium text-ink">6300</span>
+<span class="text-[12px] text-ink-3">Office Supplies &amp; Maint.</span>
+</div>
+</td>
+<td class="py-4 px-space-md align-top text-right font-mono font-medium">
+                  1 SERVICE
+                </td>
+<td class="py-4 px-space-md align-top text-right font-mono font-medium">
+                  ₦200,000.00
+                </td>
+<td class="py-4 px-space-lg align-top text-right font-mono font-bold text-ink">
+                  ₦200,000.00
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Summary / Footer -->
+<div class="p-space-lg bg-surface-sunken/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md">
+<div class="flex items-start gap-2 max-w-md">
+<span class="material-symbols-outlined text-info-text text-[20px] shrink-0 mt-0.5">info</span>
+<p class="text-[12px] text-ink-2 leading-relaxed">
+              Stock items will trigger a warehouse requisition reservation upon final approval or convert directly to an RFQ / Purchase Order.
+            </p>
+</div>
+<div class="w-full md:w-auto min-w-[280px] flex flex-col gap-1.5 bg-surface p-space-md rounded-xl shadow-sm">
+<div class="flex justify-between font-body-sm text-ink-2">
+<span>Subtotal Net:</span>
+<span class="font-mono font-medium">₦1,240,000.00</span>
+</div>
+<div class="flex justify-between text-[13px] text-ink-3">
+<span>VAT Exemption / PO Buffer:</span>
+<span class="font-mono">₦0.00</span>
+</div>
+<div class="pt-2 flex justify-between font-h3 text-h3 text-ink font-bold">
+<span>Grand Estimated Total:</span>
+<span class="font-mono text-primary">₦1,240,000.00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Draft Requisition Editor Variant (Active Interactive Toggle Mode) -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+</div>
+<div>
+<h2 class="font-h3 text-h3 text-ink">Interactive Requisition Editor</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Modify line-item quantities or insert supplementary requirements before approval lock</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-[12px] font-bold">
+            Draft Editor Enabled
+          </span>
+</div>
+<!-- Editable Grid Header / Rows -->
+<div class="space-y-space-md">
+<!-- Interactive Row 1 -->
+<div class="p-space-md rounded-xl bg-surface-sunken grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
+<!-- Stock Item Stacked -->
+<div class="md:col-span-3 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Stock Item &amp; Store</label>
+<select class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-label shadow-sm focus:outline-none">
+<option selected="">ITM-00001 Rice 50kg</option>
+<option>Not a stock item</option>
+</select>
+<select class="h-8 px-2 rounded-lg bg-surface text-ink-2 text-[12px] font-mono shadow-sm focus:outline-none">
+<option selected="">LOS-01 Main store</option>
+<option>ABJ-02 Abuja central</option>
+<option>— None —</option>
+</select>
+</div>
+<!-- Description -->
+<div class="md:col-span-3 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Description</label>
+<input class="h-10 px-3 rounded-lg bg-surface text-ink text-[13px] font-body shadow-sm focus:outline-none" type="text" value="Rice 50kg bag (Canteen buffer)"/>
+<span class="text-[11px] text-ink-3 truncate">Brand: Royal Stallion Premium</span>
+</div>
+<!-- GL Account -->
+<div class="md:col-span-2 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Account (GL)</label>
+<select class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-label shadow-sm focus:outline-none">
+<option selected="">1300 · Inventory Asset</option>
+<option>6300 · Maintenance</option>
+<option>6120 · Office Welfare</option>
+</select>
+<span class="text-[11px] text-success-text">Sufficient budget</span>
+</div>
+<!-- Qty -->
+<div class="md:col-span-1 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase text-right">Qty</label>
+<input class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-mono text-right shadow-sm focus:outline-none" type="number" value="20"/>
+<span class="text-[11px] text-ink-3 text-right">BAG</span>
+</div>
+<!-- Unit Price -->
+<div class="md:col-span-2 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase text-right">Est. Unit (₦)</label>
+<input class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-mono text-right shadow-sm focus:outline-none" type="text" value="52,000.00"/>
+<span class="text-[11px] text-ink-3 text-right">Computed: ₦1.04M</span>
+</div>
+<!-- Delete Action -->
+<div class="md:col-span-1 flex items-center justify-center pt-3">
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-3 hover:text-destructive hover:bg-danger-bg transition-colors" title="Delete Row" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Interactive Row 2 -->
+<div class="p-space-md rounded-xl bg-surface-sunken grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
+<!-- Stock Item Stacked -->
+<div class="md:col-span-3 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Stock Item &amp; Store</label>
+<select class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-label shadow-sm focus:outline-none">
+<option>ITM-00001 Rice 50kg</option>
+<option selected="">Not a stock item (Free-text)</option>
+</select>
+<select class="h-8 px-2 rounded-lg bg-surface text-ink-3 text-[12px] font-mono shadow-sm focus:outline-none">
+<option selected="">— Non-warehouse service —</option>
+<option>LOS-01 Main store</option>
+</select>
+</div>
+<!-- Description -->
+<div class="md:col-span-3 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Description</label>
+<input class="h-10 px-3 rounded-lg bg-surface text-ink text-[13px] font-body shadow-sm focus:outline-none" type="text" value="Printer servicing &amp; preventive maintenance"/>
+<span class="text-[11px] text-ink-3 truncate">Heavy duty Konica Minolta bizhub</span>
+</div>
+<!-- GL Account -->
+<div class="md:col-span-2 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Account (GL)</label>
+<select class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-label shadow-sm focus:outline-none">
+<option>1300 · Inventory Asset</option>
+<option selected="">6300 · Maintenance</option>
+<option>6120 · Office Welfare</option>
+</select>
+<span class="text-[11px] text-success-text">Sufficient budget</span>
+</div>
+<!-- Qty -->
+<div class="md:col-span-1 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase text-right">Qty</label>
+<input class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-mono text-right shadow-sm focus:outline-none" type="number" value="1"/>
+<span class="text-[11px] text-ink-3 text-right">SERVICE</span>
+</div>
+<!-- Unit Price -->
+<div class="md:col-span-2 flex flex-col gap-1">
+<label class="font-overline text-[11px] text-ink-3 uppercase text-right">Est. Unit (₦)</label>
+<input class="h-10 px-2 rounded-lg bg-surface text-ink text-[13px] font-mono text-right shadow-sm focus:outline-none" type="text" value="200,000.00"/>
+<span class="text-[11px] text-ink-3 text-right">Computed: ₦200k</span>
+</div>
+<!-- Delete Action -->
+<div class="md:col-span-1 flex items-center justify-center pt-3">
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-3 hover:text-destructive hover:bg-danger-bg transition-colors" title="Delete Row" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Add Line & Save Draft Strip -->
+<div class="flex flex-wrap items-center justify-between pt-space-xs gap-space-md">
+<button class="h-11 px-space-md rounded-xl bg-surface-sunken hover:bg-surface-sunken/80 text-primary font-label text-body-sm font-semibold flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>Add requisition line</span>
+</button>
+<div class="flex items-center gap-space-sm">
+<button class="h-11 px-space-lg rounded-xl bg-surface hover:bg-surface-sunken text-ink font-label text-body-sm font-medium transition-colors shadow-sm" type="button">
+              Save draft
+            </button>
+<button class="h-11 px-space-lg rounded-xl bg-primary hover:bg-primary/95 text-on-primary font-label text-body-sm font-semibold transition-all shadow-md flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Submit for approval</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Section 4: Audit & Lineage Preview -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">System Audit &amp; Policy Validation</span>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-sunken">
+<span class="material-symbols-outlined text-success-text text-[20px]">security</span>
+<div class="flex flex-col">
+<span class="font-label text-body-sm text-ink font-semibold">ISO 27001 Access Compliance</span>
+<span class="text-[12px] text-ink-3">Dual authorization rule verified. Requisitioner (AO) is non-approver.</span>
+</div>
+</div>
+<div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-sunken">
+<span class="material-symbols-outlined text-info-text text-[20px]">pie_chart</span>
+<div class="flex flex-col">
+<span class="font-label text-body-sm text-ink font-semibold">Q4 CapEx / OpEx Threshold</span>
+<span class="text-[12px] text-ink-3">Total is within 82% of approved Q4 Operations operational budget.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT 4 COLUMNS: Approval Governance & Fast Track Sidebar -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Governance Stepper Card -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">policy</span>
+<h2 class="font-h3 text-h3 text-ink">Approval Sign-off</h2>
+</div>
+<span class="text-[12px] font-mono bg-warning-bg text-warning-text px-2 py-0.5 rounded-full font-bold">Tier 2 Active</span>
+</div>
+<!-- Segregation of Duties Banner -->
+<div class="p-space-sm rounded-xl bg-surface-sunken flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-ink-3 text-[18px] shrink-0 mt-0.5">verified_user</span>
+<p class="text-[12px] text-ink-2 leading-relaxed">
+            Two-tier segregation of duties enforced. Each step is decided by an independent authorised officer.
+          </p>
+</div>
+<!-- Vertical Stepper Steps -->
+<div class="relative pl-6 space-y-space-xl">
+<!-- Continuous Track Line -->
+<div class="absolute left-2.5 top-3 bottom-3 w-0.5 bg-line"></div>
+<!-- Step 1: Approved -->
+<div class="relative flex items-start gap-space-md">
+<!-- Node Pin -->
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-success-bg text-success-text flex items-center justify-center ring-4 ring-surface shadow-sm">
+<span class="material-symbols-outlined text-[15px] font-bold">check</span>
+</div>
+<div class="flex flex-col gap-1 w-full bg-surface-sunken/60 p-space-sm rounded-xl">
+<div class="flex items-center justify-between">
+<span class="font-label text-body-sm font-semibold text-ink">Line Manager</span>
+<span class="text-[11px] font-label text-success-text bg-success-bg px-2 py-0.5 rounded-full font-bold">Approved</span>
+</div>
+<span class="font-body-sm text-ink-2 font-medium">Chidi Eze</span>
+<span class="font-mono text-[11px] text-ink-3">25 Nov 2026, 09:30 WAT</span>
+<div class="mt-1 p-2 rounded-lg bg-surface text-[12px] text-ink italic shadow-xs">
+                “OK for Q4 operations buffer.”
+              </div>
+</div>
+</div>
+<!-- Step 2: Waiting for Approval (Current Step with Decision Actions) -->
+<div class="relative flex items-start gap-space-md">
+<!-- Node Pin Pulsing -->
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-warning-bg text-warning-text flex items-center justify-center ring-4 ring-surface shadow-sm animate-pulse">
+<span class="material-symbols-outlined text-[15px] font-bold">pending</span>
+</div>
+<div class="flex flex-col gap-2 w-full p-space-md rounded-xl bg-surface-sunken">
+<div class="flex items-center justify-between">
+<span class="font-label text-body-sm font-semibold text-ink">Finance Manager</span>
+<span class="text-[11px] font-label text-warning-text bg-warning-bg px-2 py-0.5 rounded-full font-bold">In Review</span>
+</div>
+<span class="font-body-sm text-ink-2 font-medium">Fatima Bello (You)</span>
+<span class="font-mono text-[11px] text-ink-3">Awaiting action</span>
+<!-- Active Decision Input Form -->
+<div class="mt-2 flex flex-col gap-space-sm">
+<label class="font-overline text-[11px] text-ink-3 uppercase">Mandatory Justification / Review Note</label>
+<textarea class="w-full p-space-sm rounded-lg bg-surface text-ink text-body-sm placeholder:text-ink-3 font-body focus:outline-none shadow-sm" placeholder="Enter approval or rejection justification..." rows="3"></textarea>
+<div class="grid grid-cols-2 gap-space-sm pt-1">
+<button class="h-11 px-space-sm rounded-xl bg-destructive text-on-error hover:bg-destructive/90 font-label text-body-sm font-semibold flex items-center justify-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+<span>Reject</span>
+</button>
+<button class="h-11 px-space-sm rounded-xl bg-primary text-on-primary hover:bg-primary/95 font-label text-body-sm font-semibold flex items-center justify-center gap-1 shadow-md transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Approve</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 3: Not Required / Executive Threshold -->
+<div class="relative flex items-start gap-space-md opacity-60">
+<!-- Node Pin Greyed -->
+<div class="absolute -left-6 top-0 w-6 h-6 rounded-full bg-surface-container-high text-ink-3 flex items-center justify-center ring-4 ring-surface">
+<span class="material-symbols-outlined text-[15px]">lock</span>
+</div>
+<div class="flex flex-col gap-1 w-full p-space-sm rounded-xl bg-surface-sunken/40">
+<div class="flex items-center justify-between">
+<span class="font-label text-body-sm font-semibold text-ink-3">Executive Director</span>
+<span class="text-[11px] font-label text-ink-3 bg-surface-container-high px-2 py-0.5 rounded-full font-semibold">Not Required</span>
+</div>
+<span class="font-body-sm text-ink-3">Managing Director / CEO</span>
+<div class="mt-1 flex items-center gap-1 text-[11px] text-ink-3 bg-surface p-1.5 rounded">
+<span class="material-symbols-outlined text-[14px]">info</span>
+<span>Threshold Rule: Only required when total &gt; ₦5,000,000.00</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-xs text-[12px] text-ink-3 flex items-center gap-1.5 justify-center">
+<span class="material-symbols-outlined text-[16px]">hourglass_bottom</span>
+<span>SLA target: Approval turnaround &lt; 24h</span>
+</div>
+</div>
+<!-- Procurement Fast-Track / RFQ Dispatch Preview -->
+<div class="bg-surface rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Downstream Process</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold">Fast-Track</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">swap_horiz</span>
+</div>
+<div class="flex flex-col">
+<span class="font-h3 text-h3 text-ink">Ready for RFQ Dispatch</span>
+<span class="text-[12px] text-ink-3">Auto-linked vendor catalogue matching</span>
+</div>
+</div>
+<p class="text-[13px] text-ink-2 leading-relaxed">
+          Upon final approval by Fatima Bello, this requisition will instantly generate draft <strong class="text-ink">RFQ-2026-089</strong> for qualified vendors.
+        </p>
+<!-- Suggested Suppliers -->
+<div class="flex flex-col gap-2 pt-1">
+<span class="font-overline text-[11px] text-ink-3 uppercase">Matched Preferred Vendors:</span>
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-sunken">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">store</span>
+<div class="flex flex-col">
+<span class="font-label text-body-sm font-semibold text-ink">Lagos Grain Merchants Ltd</span>
+<span class="text-[11px] text-ink-3">Rice 50kg · 4.8★ Rated</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-success-text text-[18px]">verified</span>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-sunken">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">home_repair_service</span>
+<div class="flex flex-col">
+<span class="font-label text-body-sm font-semibold text-ink">Office Care Solutions</span>
+<span class="text-[11px] text-ink-3">Maintenance · Contract #V-102</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-success-text text-[18px]">verified</span>
+</div>
+</div>
+<!-- System Stamp -->
+<div class="p-space-sm rounded-xl bg-surface-sunken/80 flex items-center justify-between mt-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">shield</span>
+<span class="font-label text-[12px] text-ink font-semibold">ERP Audit Hash:</span>
+</div>
+<span class="font-mono text-[11px] text-ink-3">KX-PR-00012-78A</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Interactive micro-behavior for the Requisition Form inputs & total adjustments
+  document.addEventListener('DOMContentLoaded', () => {
+    const qtyInputs = document.querySelectorAll('input[type="number"]');
+    qtyInputs.forEach(input => {
+      input.addEventListener('change', (e) => {
+        // Quick visual pulse to show dynamic recalculation
+        e.target.classList.add('bg-secondary-container');
+        setTimeout(() => {
+          e.target.classList.remove('bg-secondary-container');
+        }, 300);
+      });
+    });
+  });
+</script></main></div></body></html>

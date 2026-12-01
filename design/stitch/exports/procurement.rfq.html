@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "on-primary-fixed-variant": "#3d28be",
+        "danger-bg": "#FFE4E6",
+        "surface-raised": "#FFFFFF",
+        "secondary-fixed": "#c7f24c",
+        "surface-container": "#ededf1",
+        "tertiary-container": "#9f4a00",
+        "danger-text": "#B4232F",
+        "success-bg": "#DDF7E8",
+        "destructive": "#C42836",
+        "error": "#ba1a1a",
+        "surface": "#FFFFFF",
+        "on-tertiary-fixed-variant": "#743400",
+        "surface-container-highest": "#e2e2e6",
+        "lime-ink": "#4D7A0A",
+        "iris-tint": "#EEECFD",
+        "surface-sunken": "#EFEFF6",
+        "inverse-surface": "#2e3034",
+        "tertiary-fixed-dim": "#ffb68b",
+        "outline-variant": "#c8c4d7",
+        "on-error": "#ffffff",
+        "outline": "#787586",
+        "primary": "#412ec2",
+        "inverse-primary": "#c5c0ff",
+        "on-background": "#1a1c1f",
+        "surface-variant": "#e2e2e6",
+        "on-iris": "#FFFFFF",
+        "primary-fixed": "#e4dfff",
+        "on-primary-fixed": "#140067",
+        "error-container": "#ffdad6",
+        "secondary-container": "#c4ef49",
+        "on-tertiary-container": "#ffd7c1",
+        "info-bg": "#DFEBFF",
+        "success-text": "#0F6B3E",
+        "secondary": "#4f6600",
+        "surface-tint": "#5646d7",
+        "iris": "#5A4BDB",
+        "on-tertiary-fixed": "#321300",
+        "on-tertiary": "#ffffff",
+        "line": "#E4E4EE",
+        "on-secondary-fixed-variant": "#3b4d00",
+        "on-surface": "#1a1c1f",
+        "ink-2": "#4B4B66",
+        "surface-dim": "#d9dade",
+        "primary-fixed-dim": "#c5c0ff",
+        "ink-3": "#626280",
+        "primary-container": "#5a4bdb",
+        "on-primary-container": "#e0dbff",
+        "secondary-fixed-dim": "#acd530",
+        "on-secondary": "#ffffff",
+        "ink": "#16162A",
+        "on-secondary-fixed": "#161f00",
+        "canvas": "#F6F6FA",
+        "surface-bright": "#f9f9fd",
+        "warning-text": "#8A4B00",
+        "warning-bg": "#FFF1D6",
+        "on-surface-variant": "#474554",
+        "iris-hover": "#4A3CC4",
+        "info-text": "#1D55B8",
+        "on-error-container": "#93000a",
+        "tertiary-fixed": "#ffdbc8",
+        "on-primary": "#ffffff",
+        "on-secondary-container": "#536b00",
+        "surface-container-high": "#e8e8ec",
+        "tertiary": "#7a3700",
+        "inverse-on-surface": "#f0f0f4",
+        "line-strong": "#8B8BA6",
+        "background": "#f9f9fd",
+        "lime": "#C5F04A",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f3f3f7"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-xl": "2rem",
+        "space-lg": "1.5rem",
+        "space-3xl": "4rem",
+        "gutter": "1.5rem",
+        "space-sm": "0.5rem",
+        "space-md": "1rem",
+        "space-2xl": "3rem",
+        "space-xs": "0.25rem",
+        "margin": "2rem"
+      },
+      "fontFamily": {
+        "overline": ["Inter"],
+        "h3": ["Plus Jakarta Sans"],
+        "body-sm": ["Inter"],
+        "body": ["Inter"],
+        "stat": ["Plus Jakarta Sans"],
+        "display": ["Plus Jakarta Sans"],
+        "h2": ["Plus Jakarta Sans"],
+        "label": ["Inter"],
+        "h1": ["Plus Jakarta Sans"]
+      },
+      "fontSize": {
+        "overline": ["12px", {"lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600"}],
+        "h3": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+        "body": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+        "stat": ["30px", {"lineHeight": "36px", "fontWeight": "700"}],
+        "display": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700"}],
+        "h2": ["18px", {"lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+        "label": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+        "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700"}]
+      }
+    }
+  }
+}</script></head><body class="bg-canvas font-body text-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container-low"><div class="w-9 h-9 rounded-xl bg-secondary flex items-center justify-center text-on-secondary shadow-sm"><span class="material-symbols-outlined text-[20px]">change_circle</span></div><div class="flex flex-col"><span class="font-h2 text-h2 text-ink tracking-tight font-bold leading-none">Kxmeleon</span><span class="font-overline text-overline text-secondary font-semibold uppercase tracking-wider mt-0.5">ERP • Procurement</span></div></div><div class="px-space-md py-space-sm"><nav class="space-y-1" data-active-classes="bg-secondary text-on-secondary font-semibold"><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Dashboard / Home</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>HR &amp; People</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span>Leave</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">more_time</span><span>Attendance</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><div class="pt-1"><div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-highest text-secondary font-semibold font-label text-label cursor-pointer"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-secondary">shopping_cart_checkout</span><span>Procurement</span></div><span class="material-symbols-outlined text-[18px]">expand_less</span></div><div class="mt-1 ml-4 pl-3 space-y-1"><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement-overview" href="#">Overview</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="purchase-requisitions" href="#">Purchase Requisitions</a><a aria-current="page" class="block px-3 py-1.5 rounded-lg transition-colors bg-secondary text-on-secondary font-semibold" data-path="requests-for-quotation" href="#">Requests for Quotation (RFQs)</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="purchase-orders" href="#">Purchase Orders</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="suppliers-vendors" href="#">Suppliers / Vendors</a><a class="block px-3 py-1.5 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement-settings" href="#">Settings</a></div></div><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">assignment</span><span>Projects</span></a><a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav></div></div><div class="p-space-md bg-surface-container-low"><div class="p-space-sm rounded-xl bg-surface-raised flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-secondary">shield</span><span class="font-overline text-overline text-ink-2">Enterprise Node</span></div><span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">v4.8 Live</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40"><div class="h-16 w-full px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-2 text-ink-3 font-label text-label shrink-0"><a class="hover:text-on-surface transition-colors" data-path="procurement-overview" href="#">Procurement</a><span class="material-symbols-outlined text-[16px] text-line-strong">chevron_right</span><a class="hover:text-on-surface transition-colors" data-path="requests-for-quotation" href="#">RFQs</a><span class="material-symbols-outlined text-[16px] text-line-strong">chevron_right</span><span class="text-on-surface font-semibold">RFQ-00007</span></div><div class="flex-1 max-w-md"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-ink-3 text-[18px]">search</span><input class="w-full h-10 pl-9 pr-4 rounded-xl bg-surface-sunken font-body-sm text-body-sm text-on-surface placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-secondary transition-all" placeholder="Search requisitions, RFQs, suppliers..." type="text"/></div></div><div class="flex items-center gap-space-md shrink-0"><button class="relative inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-surface-sunken hover:bg-surface-container-high transition-colors font-label text-label text-ink" type="button"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="hidden xl:inline">Approvals</span><span class="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-secondary text-on-secondary font-overline text-overline font-semibold">4</span></button><button class="w-10 h-10 rounded-xl bg-surface-sunken hover:bg-surface-container-high flex items-center justify-center text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-10 h-10 rounded-xl bg-surface-sunken hover:bg-surface-container-high flex items-center justify-center text-ink-2 hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">dark_mode</span></button><div class="flex items-center gap-3 pl-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left leading-tight"><span class="font-label text-label font-semibold text-on-surface">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Finance &amp; Procurement</span></div></div></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full">
+<div class="max-w-[1440px] mx-auto w-full px-space-lg py-space-xl space-y-space-xl">
+<!-- Top Action Bar & Identification Block -->
+<div class="flex flex-col xl:flex-row xl:items-start justify-between gap-space-lg">
+<div class="space-y-space-xs max-w-3xl">
+<div class="flex flex-wrap items-center gap-3">
+<span class="font-overline text-overline uppercase tracking-wider text-secondary px-2.5 py-1 rounded-full bg-secondary-container/30">Procurement Module</span>
+<span class="text-line-strong text-overline">•</span>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Statutory Sourcing Matrix</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm pt-1">
+<h1 class="font-display text-display text-ink tracking-tight font-bold">RFQ-00007</h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-label bg-info-bg text-info-text font-semibold">
+<span class="material-symbols-outlined text-[16px]">send</span>
+            Sent
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-label bg-surface-sunken text-ink-2 font-medium">
+<span class="material-symbols-outlined text-[16px] text-secondary">schedule</span>
+            Response Due: 2 Dec 2026
+          </span>
+</div>
+<p class="font-body text-body text-ink-2">
+          Quotes comparison and vendor selection for Requisition <strong class="text-ink font-semibold">PR-00012</strong> — Staff Cafeteria Supply &amp; Administration Print Maintenance.
+        </p>
+<!-- Quick Summary Metadata Chips -->
+<div class="flex flex-wrap items-center gap-2 pt-2">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-raised shadow-sm text-ink-2 font-label text-label">
+<span class="material-symbols-outlined text-[18px] text-iris">receipt_long</span>
+<span>Requisition: <strong class="text-ink">PR-00012</strong></span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-raised shadow-sm text-ink-2 font-label text-label">
+<span class="material-symbols-outlined text-[18px] text-iris">event</span>
+<span>Target Award: <strong class="text-ink">02 Dec 2026</strong></span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-raised shadow-sm text-ink-2 font-label text-label">
+<span class="material-symbols-outlined text-[18px] text-secondary">pie_chart</span>
+<span>Submissions: <strong class="text-secondary font-semibold">2 of 3 received</strong></span>
+</div>
+</div>
+</div>
+<!-- Action Group -->
+<div class="flex flex-wrap items-center gap-space-sm self-start shrink-0">
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-surface-raised hover:bg-surface-sunken text-ink font-label text-label shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[20px] text-ink-2">download</span>
+<span>Download PDF</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-surface-raised hover:bg-surface-sunken text-ink font-label text-label shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[20px] text-ink-2">mail</span>
+<span>Email suppliers</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-surface-sunken hover:bg-danger-bg hover:text-danger-text text-ink-2 font-label text-label transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">block</span>
+<span>Cancel RFQ</span>
+</button>
+</div>
+</div>
+<!-- Statutory Governance Note (Public Procurement Rule Prominent Callout) -->
+<div class="rounded-xl bg-surface-raised shadow-sm overflow-hidden p-space-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-warning-bg text-warning-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">gavel</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-bold">Statutory Governance Requirement • SEC-PROC-04</span>
+<span class="font-overline text-overline bg-warning-bg text-warning-text px-2 py-0.5 rounded-md uppercase font-semibold">Threshold Rule</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 max-w-3xl leading-relaxed">
+            This requisition exceeds <strong class="text-ink">₦1,000,000.00</strong>, mandating a minimum of three competitive quotations under Corporate Governance &amp; Public Financial Policy before contract sign-off.
+          </p>
+</div>
+</div>
+<!-- Compliance Progress Ring & Status -->
+<div class="flex items-center gap-4 bg-surface-sunken px-4 py-3 rounded-xl shrink-0 self-stretch md:self-auto justify-between md:justify-start">
+<div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="66, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-overline text-overline font-bold text-ink">67%</span>
+</div>
+<div class="flex flex-col text-right md:text-left">
+<span class="font-label text-label font-bold text-ink">2 of 3 Valid Quotes</span>
+<span class="font-overline text-overline text-warning-text font-semibold">1 Pending (Abuja Traders)</span>
+</div>
+</div>
+</div>
+<!-- Section 1: Suppliers Card -->
+<div class="rounded-xl bg-surface-raised shadow-sm p-space-lg space-y-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="font-h2 text-h2 text-ink font-bold">Invited Suppliers &amp; Submission Status</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Review commercial participants, RFQ timestamps, and uploaded bids</p>
+</div>
+<!-- Invite Supplier Dropdown & Add CTA -->
+<div class="flex items-center gap-2">
+<div class="relative">
+<select class="h-11 pl-3 pr-8 rounded-xl bg-surface-sunken font-body-sm text-body-sm text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-iris cursor-pointer">
+<option value="">Select registered vendor...</option>
+<option value="v1">Kaduna Mills &amp; Logistics</option>
+<option value="v2">Ibadan Agro Allied Ltd</option>
+<option value="v3">Port Harcourt Depot Supplies</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-3 pointer-events-none">expand_more</span>
+</div>
+<button class="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Invite</span>
+</button>
+</div>
+</div>
+<!-- 3 Vendors Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Supplier 1: Kano Grains -->
+<div class="p-space-md rounded-xl bg-surface-sunken hover:bg-surface-container/60 transition-all space-y-3 flex flex-col justify-between">
+<div class="space-y-2">
+<div class="flex items-start justify-between gap-2">
+<span class="font-h3 text-h3 font-bold text-ink">Kano Grains Ltd</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-semibold shrink-0">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Quote received
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 leading-snug">
+              Emailed 26 Nov 2026, 09:15 WAT • Quote Ref: <span class="font-mono text-ink-2 font-medium">KG-Q-2026-991</span>
+</p>
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-surface-raised font-overline text-overline text-ink-2 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-danger-text">picture_as_pdf</span>
+<span>Attached PDF (142 KB)</span>
+</div>
+</div>
+<div class="pt-2 flex items-baseline justify-between">
+<span class="font-overline text-overline uppercase text-ink-3">Total Quoted</span>
+<span class="font-stat text-stat font-bold text-ink tabular-nums font-mono text-[22px]">₦1,180,000.00</span>
+</div>
+</div>
+<!-- Supplier 2: Lagos Office Supplies -->
+<div class="p-space-md rounded-xl bg-surface-sunken hover:bg-surface-container/60 transition-all space-y-3 flex flex-col justify-between">
+<div class="space-y-2">
+<div class="flex items-start justify-between gap-2">
+<span class="font-h3 text-h3 font-bold text-ink">Lagos Office Supplies Ltd</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text font-semibold shrink-0">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                Quote received
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 leading-snug">
+              Emailed 26 Nov 2026, 09:15 WAT • Quote Ref: <span class="font-mono text-ink-2 font-medium">LOS-QT-8402</span>
+</p>
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-surface-raised font-overline text-overline text-ink-2 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-danger-text">picture_as_pdf</span>
+<span>Attached PDF (210 KB)</span>
+</div>
+</div>
+<div class="pt-2 flex items-baseline justify-between">
+<span class="font-overline text-overline uppercase text-ink-3">Total Quoted</span>
+<span class="font-stat text-stat font-bold text-ink tabular-nums font-mono text-[22px]">₦1,245,000.00</span>
+</div>
+</div>
+<!-- Supplier 3: Abuja Traders -->
+<div class="p-space-md rounded-xl bg-surface-sunken hover:bg-surface-container/60 transition-all space-y-3 flex flex-col justify-between">
+<div class="space-y-2">
+<div class="flex items-start justify-between gap-2">
+<span class="font-h3 text-h3 font-bold text-ink">Abuja Traders</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-overline text-overline bg-warning-bg text-warning-text font-semibold shrink-0">
+<span class="material-symbols-outlined text-[14px]">pending</span>
+                Waiting
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 leading-snug">
+              Emailed 26 Nov 2026, 09:15 WAT • Awaiting final submission portal link
+            </p>
+<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-warning-bg/40 font-overline text-overline text-warning-text">
+<span class="material-symbols-outlined text-[16px]">mail_outline</span>
+<span>Follow-up sent 3h ago</span>
+</div>
+</div>
+<div class="pt-2 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-overline text-overline uppercase text-ink-3">Estimated</span>
+<span class="font-label text-label font-bold text-ink-2 tabular-nums font-mono">~₦1,230,875.00</span>
+</div>
+<button class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-surface-raised hover:bg-surface-container-high text-ink font-label text-label shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">edit_note</span>
+<span>Record quote</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 2: Comparison Grid (Core Requisition & Quote Matrix) -->
+<div class="rounded-xl bg-surface-raised shadow-sm overflow-hidden">
+<div class="p-space-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface-raised">
+<div>
+<h2 class="font-h2 text-h2 text-ink font-bold">Line Items &amp; Commercial Evaluation Matrix</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Line-by-line pricing, aggregate totals, and delivery lead times</p>
+</div>
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1.5 font-overline text-overline bg-secondary-container/40 text-on-secondary-container px-3 py-1 rounded-full font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+            Green Highlight = Lowest Per Row
+          </span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink font-label text-label">
+<th class="py-3.5 px-space-md font-semibold min-w-[260px]">Requisition Line &amp; Specs</th>
+<th class="py-3.5 px-space-md font-semibold text-center w-28">Qty &amp; UoM</th>
+<th class="py-3.5 px-space-md font-semibold min-w-[220px] bg-secondary-container/15">
+<div class="flex items-center justify-between">
+<span>Kano Grains Ltd</span>
+<span class="font-overline text-overline text-secondary font-bold uppercase tracking-wider">Vendor 1</span>
+</div>
+</th>
+<th class="py-3.5 px-space-md font-semibold min-w-[220px]">
+<div class="flex items-center justify-between">
+<span>Lagos Office Supplies</span>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Vendor 2</span>
+</div>
+</th>
+<th class="py-3.5 px-space-md font-semibold min-w-[220px] bg-surface-sunken/80">
+<div class="flex items-center justify-between">
+<span>Abuja Traders</span>
+<span class="font-overline text-overline text-warning-text uppercase tracking-wider">Est / Draft</span>
+</div>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm">
+<!-- Row 1: Rice 50kg bag -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-space-md align-top">
+<div class="font-semibold text-ink font-h3 text-h3 leading-tight">Rice 50kg bag</div>
+<div class="mt-1 flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-mono text-overline bg-surface-sunken text-ink-2 font-medium">ITM-00001</span>
+<span class="text-ink-3 text-overline">•</span>
+<span class="font-overline text-overline text-ink-3">Grade A Long Grain • Main Store</span>
+</div>
+</td>
+<td class="py-4 px-space-md text-center align-top font-mono font-medium text-ink">
+                40 EA
+              </td>
+<!-- Kano Grains (Lowest) -->
+<td class="py-4 px-space-md align-top bg-secondary-container/20">
+<div class="flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3">Unit: <strong class="font-mono text-ink">₦24,500.00</strong></span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded font-overline text-overline font-bold bg-secondary text-on-secondary">Lowest</span>
+</div>
+<div class="font-mono font-bold text-ink text-[16px] mt-1 tabular-nums">
+                  ₦980,000.00
+                </div>
+<span class="font-overline text-overline text-secondary font-medium">Standard 50kg sacks sealed</span>
+</td>
+<!-- Lagos Office Supplies -->
+<td class="py-4 px-space-md align-top">
+<div class="text-ink-3 font-overline text-overline">Unit: <span class="font-mono text-ink">₦26,000.00</span></div>
+<div class="font-mono font-bold text-ink text-[16px] mt-1 tabular-nums">
+                  ₦1,040,000.00
+                </div>
+<span class="font-overline text-overline text-ink-3">+₦60,000.00 delta</span>
+</td>
+<!-- Abuja Traders -->
+<td class="py-4 px-space-md align-top bg-surface-sunken/30">
+<div class="text-ink-3 font-overline text-overline">Unit (Est): <span class="font-mono text-ink-2">₦25,500.00</span></div>
+<div class="font-mono font-semibold text-ink-2 text-[16px] mt-1 tabular-nums">
+                  ₦1,020,000.00
+                </div>
+<span class="font-overline text-overline text-warning-text font-medium">Unconfirmed quotation</span>
+</td>
+</tr>
+<!-- Row 2: Printer servicing -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-space-md align-top">
+<div class="font-semibold text-ink font-h3 text-h3 leading-tight">Printer servicing</div>
+<div class="mt-1 flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded font-mono text-overline bg-warning-bg text-warning-text font-semibold">Non-stock service</span>
+<span class="text-ink-3 text-overline">•</span>
+<span class="font-overline text-overline text-ink-3">IT &amp; Admin Quarter Maintenance</span>
+</div>
+</td>
+<td class="py-4 px-space-md text-center align-top font-mono font-medium text-ink">
+                1 LS
+              </td>
+<!-- Kano Grains -->
+<td class="py-4 px-space-md align-top bg-secondary-container/20">
+<div class="text-ink-3 font-overline text-overline">Unit: <span class="font-mono text-ink">₦117,209.30</span></div>
+<div class="font-mono font-bold text-ink text-[16px] mt-1 tabular-nums">
+                  ₦117,209.30
+                </div>
+<span class="font-overline text-overline text-ink-3">Subcontracted partner engineer</span>
+</td>
+<!-- Lagos Office Supplies (Lowest) -->
+<td class="py-4 px-space-md align-top bg-secondary-container/10">
+<div class="flex items-center justify-between">
+<span class="font-overline text-overline text-ink-3">Unit: <strong class="font-mono text-ink">₦116,000.00</strong></span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded font-overline text-overline font-bold bg-secondary text-on-secondary">Lowest</span>
+</div>
+<div class="font-mono font-bold text-ink text-[16px] mt-1 tabular-nums">
+                  ₦116,000.00
+                </div>
+<span class="font-overline text-overline text-secondary font-medium">Direct certified HP &amp; Canon tech</span>
+</td>
+<!-- Abuja Traders -->
+<td class="py-4 px-space-md align-top bg-surface-sunken/30">
+<div class="text-ink-3 font-overline text-overline">Unit: <span class="font-mono text-ink-2">₦125,000.00</span></div>
+<div class="font-mono font-semibold text-ink-2 text-[16px] mt-1 tabular-nums">
+                  ₦125,000.00
+                </div>
+<span class="font-overline text-overline text-ink-3">Includes basic consumables</span>
+</td>
+</tr>
+</tbody>
+<!-- Summary Footers -->
+<tfoot class="bg-surface-sunken font-body-sm text-body-sm">
+<!-- Net Row -->
+<tr class="text-ink-2">
+<td class="py-3 px-space-md font-semibold text-right" colspan="2">Net Subtotal</td>
+<td class="py-3 px-space-md font-mono tabular-nums font-semibold text-ink bg-secondary-container/20">₦1,097,209.30</td>
+<td class="py-3 px-space-md font-mono tabular-nums font-semibold text-ink">₦1,156,000.00</td>
+<td class="py-3 px-space-md font-mono tabular-nums text-ink-2 bg-surface-sunken/50">₦1,145,000.00</td>
+</tr>
+<!-- VAT Row -->
+<tr class="text-ink-2">
+<td class="py-2.5 px-space-md font-semibold text-right" colspan="2">VAT (7.5%)</td>
+<td class="py-2.5 px-space-md font-mono tabular-nums text-ink bg-secondary-container/20">₦82,790.70</td>
+<td class="py-2.5 px-space-md font-mono tabular-nums text-ink">₦86,700.00</td>
+<td class="py-2.5 px-space-md font-mono tabular-nums text-ink-2 bg-surface-sunken/50">₦85,875.00</td>
+</tr>
+<!-- Total Quoted Row -->
+<tr class="text-ink bg-surface-container-high/60">
+<td class="py-4 px-space-md font-bold text-right font-h3 text-h3 text-ink" colspan="2">Grand Total (Inc. Taxes)</td>
+<!-- Kano Grains (Lowest Total Badge) -->
+<td class="py-4 px-space-md bg-secondary-container/40">
+<div class="flex items-center gap-2">
+<span class="font-mono font-bold text-[20px] tabular-nums text-ink">₦1,180,000.00</span>
+<span class="px-2 py-0.5 rounded-full font-overline text-overline font-bold bg-secondary text-on-secondary shadow-sm">Lowest Total</span>
+</div>
+<div class="font-overline text-overline text-secondary font-bold mt-0.5">Recommended Selection</div>
+</td>
+<td class="py-4 px-space-md">
+<div class="font-mono font-bold text-[18px] tabular-nums text-ink">₦1,242,700.00</div>
+<div class="font-overline text-overline text-danger-text font-medium mt-0.5">+₦62,700.00 (+5.3%)</div>
+</td>
+<td class="py-4 px-space-md bg-surface-sunken/70">
+<div class="font-mono font-bold text-[18px] tabular-nums text-ink-2">₦1,230,875.00</div>
+<div class="font-overline text-overline text-warning-text font-medium mt-0.5">Estimate pending bid</div>
+</td>
+</tr>
+<!-- Delivery Days -->
+<tr class="text-ink-2">
+<td class="py-3 px-space-md font-semibold text-right" colspan="2">Delivery Lead Time</td>
+<td class="py-3 px-space-md font-label text-label text-ink font-semibold bg-secondary-container/20">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-secondary">local_shipping</span>
+<span>3 working days</span>
+</div>
+<span class="font-overline text-overline text-ink-3">Direct haulage to Lagos Store</span>
+</td>
+<td class="py-3 px-space-md font-label text-label text-ink font-semibold">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-ink-2">bolt</span>
+<span>2 working days</span>
+</div>
+<span class="font-overline text-overline text-ink-3">Local warehouse stock</span>
+</td>
+<td class="py-3 px-space-md font-label text-label text-ink-2 bg-surface-sunken/50">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-ink-3">schedule</span>
+<span>5 working days</span>
+</div>
+<span class="font-overline text-overline text-ink-3">Interstate transit</span>
+</td>
+</tr>
+<!-- Validity -->
+<tr class="text-ink-2">
+<td class="py-3 px-space-md font-semibold text-right" colspan="2">Validity &amp; Terms</td>
+<td class="py-3 px-space-md font-label text-label text-ink bg-secondary-container/20">
+<span class="font-semibold text-ink">15 Dec 2026</span>
+<span class="block font-overline text-overline text-secondary font-medium">18 days remaining</span>
+</td>
+<td class="py-3 px-space-md font-label text-label text-ink">
+<span class="font-semibold text-ink">10 Dec 2026</span>
+<span class="block font-overline text-overline text-warning-text font-medium">13 days remaining</span>
+</td>
+<td class="py-3 px-space-md font-label text-label text-ink-2 bg-surface-sunken/50">
+<span class="font-semibold text-ink-2">20 Dec 2026</span>
+<span class="block font-overline text-overline text-ink-3">Subject to confirmation</span>
+</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</div>
+<!-- Section 3 & Section 4 Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+<!-- Section 3: Award Panel (Left / 7 cols) -->
+<div class="lg:col-span-7 rounded-xl bg-surface-raised shadow-sm p-space-lg flex flex-col justify-between space-y-space-lg">
+<div class="space-y-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-h2 text-h2 text-ink font-bold">Award Supplier Contract</h2>
+<p class="font-body-sm text-body-sm text-ink-3">Select the successful commercial partner for purchase order execution</p>
+</div>
+<span class="p-2 rounded-xl bg-primary-fixed text-on-primary-fixed">
+<span class="material-symbols-outlined text-[22px]">gavel</span>
+</span>
+</div>
+<!-- Radio Selection Options -->
+<div class="space-y-2.5">
+<!-- Option 1: Kano Grains (Default Checked / Lowest) -->
+<label class="flex items-center justify-between p-4 rounded-xl bg-secondary-container/20 hover:bg-secondary-container/30 cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<input checked="" class="w-5 h-5 text-secondary focus:ring-secondary accent-secondary cursor-pointer" id="radio-kano" name="awarded_supplier" onchange="toggleJustification(false)" type="radio" value="kano"/>
+<div>
+<div class="font-label text-label font-bold text-ink flex items-center gap-2">
+<span>Kano Grains Ltd</span>
+<span class="px-2 py-0.5 rounded-full font-overline text-overline font-bold bg-secondary text-on-secondary">Lowest quote • Recommended</span>
+</div>
+<div class="font-overline text-overline text-ink-3">Lead time: 3 days • Quote valid until 15 Dec 2026</div>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono font-bold text-ink text-[17px] tabular-nums">₦1,180,000.00</span>
+<span class="block font-overline text-overline text-secondary font-semibold">Best Commercial Value</span>
+</div>
+</label>
+<!-- Option 2: Lagos Office Supplies -->
+<label class="flex items-center justify-between p-4 rounded-xl bg-surface-sunken hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-3">
+<input class="w-5 h-5 text-iris focus:ring-iris accent-iris cursor-pointer" id="radio-lagos" name="awarded_supplier" onchange="toggleJustification(true)" type="radio" value="lagos"/>
+<div>
+<div class="font-label text-label font-bold text-ink">Lagos Office Supplies Ltd</div>
+<div class="font-overline text-overline text-ink-3">Lead time: 2 days • Faster delivery variance</div>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono font-bold text-ink text-[17px] tabular-nums">₦1,242,700.00</span>
+<span class="block font-overline text-overline text-danger-text font-semibold">+₦62,700.00 variance</span>
+</div>
+</label>
+<!-- Option 3: Abuja Traders -->
+<label class="flex items-center justify-between p-4 rounded-xl bg-surface-sunken hover:bg-surface-container cursor-pointer transition-all opacity-80">
+<div class="flex items-center gap-3">
+<input class="w-5 h-5 text-iris focus:ring-iris accent-iris cursor-pointer" id="radio-abuja" name="awarded_supplier" onchange="toggleJustification(true)" type="radio" value="abuja"/>
+<div>
+<div class="font-label text-label font-bold text-ink">Abuja Traders</div>
+<div class="font-overline text-overline text-warning-text font-semibold">Pending formal quotation upload</div>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono font-bold text-ink-2 text-[17px] tabular-nums">₦1,230,875.00</span>
+<span class="block font-overline text-overline text-ink-3">Unverified draft</span>
+</div>
+</label>
+</div>
+<!-- Justification Textarea -->
+<div class="space-y-2 pt-2">
+<div class="flex items-center justify-between">
+<label class="font-label text-label font-semibold text-ink" for="justification-text">
+                Why not the lowest quote?
+              </label>
+<span class="font-overline text-overline text-ink-3 bg-surface-sunken px-2 py-0.5 rounded" id="justification-badge">Optional for lowest bidder</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary font-medium" id="justification-note">
+              ✓ Kano Grains Ltd is currently selected as lowest quote. Justification only required if selecting a higher quote.
+            </p>
+<textarea class="w-full p-3 rounded-xl bg-surface-sunken font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-iris disabled:opacity-50 transition-all" disabled="" id="justification-text" placeholder="Provide commercial or operational justification (e.g. earlier delivery date, higher quality warranty, certified SLA compliance)..." rows="3"></textarea>
+<div class="flex items-center gap-1.5 text-ink-3 font-overline text-overline">
+<span class="material-symbols-outlined text-[14px]">lock_clock</span>
+<span>All justifications are recorded in the immutable audit trail for procurement compliance inspection.</span>
+</div>
+</div>
+</div>
+<!-- Award Button CTA -->
+<div class="pt-4 flex items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="font-overline text-overline text-ink-3">Selected Commitment</span>
+<span class="font-h3 text-h3 font-bold text-ink font-mono tabular-nums">₦1,180,000.00</span>
+</div>
+<button class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-semibold shadow-md transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+<span>Award Supplier</span>
+</button>
+</div>
+</div>
+<!-- Section 4: Post-Award Workflow & Purchase Order Staging (Right / 5 cols) -->
+<div class="lg:col-span-5 space-y-space-md">
+<!-- Awarded Status Ribbon Banner -->
+<div class="p-space-md rounded-xl bg-success-bg text-ink space-y-2 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-on-secondary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<span class="font-h3 text-h3 font-bold text-ink">Awarded to Kano Grains Ltd</span>
+</div>
+<span class="font-mono text-stat font-bold text-ink tabular-nums text-[18px]">₦1,180,000.00</span>
+</div>
+<p class="font-body-sm text-body-sm text-success-text font-medium leading-relaxed">
+            Awarded by <strong class="text-ink">Fatima Bello</strong> on 27 Nov 2026 • Contract Ref: <span class="font-mono font-bold text-ink">AWD-2026-00007</span>. Stage ready for Purchase Order generation.
+          </p>
+</div>
+<!-- Account Allocation for Free-Text Services -->
+<div class="p-space-lg rounded-xl bg-surface-raised shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-h3 text-h3 text-ink font-bold">General Ledger Allocation</h3>
+<p class="font-body-sm text-body-sm text-ink-3">Map non-stock line items to expense heads</p>
+</div>
+<span class="material-symbols-outlined text-[20px] text-iris">account_balance_wallet</span>
+</div>
+<!-- Free-text Line Item Mapping Card -->
+<div class="p-space-sm rounded-xl bg-surface-sunken space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label text-label font-bold text-ink">Printer servicing</span>
+<span class="font-mono text-ink font-semibold tabular-nums">₦117,209.30</span>
+</div>
+<div class="space-y-1.5">
+<label class="font-overline text-overline uppercase text-ink-3 font-semibold">Expense Account (GL)</label>
+<div class="relative">
+<select class="w-full h-10 pl-3 pr-8 rounded-lg bg-surface-raised font-body-sm text-body-sm text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-iris shadow-sm cursor-pointer">
+<option selected="">6300 • Office Supplies &amp; IT Equipment Maintenance</option>
+<option>6310 • Computer Hardware &amp; Peripherals</option>
+<option>6450 • General Facilities Management</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="font-overline text-overline uppercase text-ink-3 font-semibold">Cost Centre</label>
+<div class="relative">
+<select class="w-full h-10 pl-3 pr-8 rounded-lg bg-surface-raised font-body-sm text-body-sm text-ink appearance-none focus:outline-none focus:ring-2 focus:ring-iris shadow-sm cursor-pointer">
+<option selected="">CC-100 • Administration &amp; Executive Operations</option>
+<option>CC-140 • Information Technology</option>
+<option>CC-210 • Logistics &amp; Warehousing</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute right-2.5 top-2.5 pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Dual Authorization Approval Warning Box -->
+<div class="p-3.5 rounded-xl bg-warning-bg/60 text-ink flex items-start gap-3">
+<span class="material-symbols-outlined text-[22px] text-warning-text shrink-0 mt-0.5">warning</span>
+<div class="space-y-1">
+<span class="font-label text-label font-bold text-warning-text">Needs Director Approval Before PO Issue</span>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed">
+                Quoted total of <strong class="text-ink">₦1,180,000.00</strong> exceeds department manager limit (₦1,000,000.00). Routed automatically to <strong class="text-ink">Tunde Bakare / Executive Director</strong> for sign-off.
+              </p>
+</div>
+</div>
+<!-- PO Generation CTAs -->
+<div class="space-y-2 pt-2">
+<button class="w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-semibold shadow-md transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>
+<span>Make Purchase Order</span>
+</button>
+<button class="w-full inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-surface-sunken hover:bg-surface-container-high text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-2">print</span>
+<span>Print Official Award Notice</span>
+</button>
+<p class="font-overline text-overline text-ink-3 text-center pt-1">
+              Generating PO binds lines to PR-00012 and reserves General Ledger expenditure.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function toggleJustification(isRequired) {
+    const textarea = document.getElementById('justification-text');
+    const badge = document.getElementById('justification-badge');
+    const note = document.getElementById('justification-note');
+
+    if (isRequired) {
+      textarea.disabled = false;
+      textarea.focus();
+      badge.textContent = 'Mandatory for audit trail';
+      badge.className = 'font-overline text-overline text-danger-text bg-danger-bg px-2 py-0.5 rounded font-semibold';
+      note.textContent = '⚠️ Attention: Higher quotation selected. Procurement governance requires explicit justification before award confirmation.';
+      note.className = 'font-body-sm text-body-sm text-danger-text font-medium';
+    } else {
+      textarea.disabled = true;
+      textarea.value = '';
+      badge.textContent = 'Optional for lowest bidder';
+      badge.className = 'font-overline text-overline text-ink-3 bg-surface-sunken px-2 py-0.5 rounded';
+      note.textContent = '✓ Kano Grains Ltd is currently selected as lowest quote. Justification only required if selecting higher quote.';
+      note.className = 'font-body-sm text-body-sm text-secondary font-medium';
+    }
+  }
+</script></main></div></body></html>

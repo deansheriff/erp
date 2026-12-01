@@ -16,6 +16,7 @@
 {% call ui.page_header("Vehicles", "Every vehicle, who drives it, its papers and its next service.") %}
   {% if can_manage %}<a href="/fleet/vehicles/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add vehicle</a>{% endif %}
 {% endcall %}
+{{ ui.kpi_row(tiles, "Vehicles in numbers") }}
 
 {% if due %}
 <section class="kx-card mt-6 p-5" aria-labelledby="due-h">

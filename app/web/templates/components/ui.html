@@ -93,16 +93,34 @@
 </div>
 {%- endmacro %}
 
-{% macro kpi_tile(label, value, count_to=None, decimals=0, prefix="", trend=None, trend_up=true) -%}
+{% macro kpi_tile(label, value, count_to=None, decimals=0, prefix="", trend=None, trend_up=true, note=None, tone=None, compact=false) -%}
 <div class="kx-card flex flex-col justify-between p-4 md:p-5">
   <span class="kx-overline">{{ label }}</span>
-  <span class="mt-1 font-stat text-stat tnum"{% if count_to is not none %} data-count-to="{{ count_to }}" data-decimals="{{ decimals }}" data-prefix="{{ prefix }}"{% endif %}>{{ value }}</span>
+  <span class="mt-1 tnum {{ 'whitespace-nowrap font-h2 text-h2' if compact else 'font-stat text-stat' }}{{ ' text-danger-text' if tone == 'danger' else (' text-warning-text' if tone == 'warning' else '') }}"{% if count_to is not none %} data-count-to="{{ count_to }}" data-decimals="{{ decimals }}" data-prefix="{{ prefix }}"{% endif %}>{{ value }}</span>
+  {% if note %}<span class="mt-1 text-body-sm text-ink-3">{{ note }}</span>{% endif %}
   {% if trend %}
   <span class="mt-2 flex items-center gap-1 text-body-sm {{ 'text-success-text' if trend_up else 'text-danger-text' }}">
     <span aria-hidden="true">{{ "▲" if trend_up else "▼" }}</span> {{ trend }}
   </span>
   {% endif %}
 </div>
+{%- endmacro %}
+
+{# A row of summary tiles. Each tile is a dict: label, value, and optionally
+   kind ("money", "percent", "count"), note and tone ("warning", "danger"). #}
+{% macro kpi_row(tiles, label="Summary") -%}
+<section class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="{{ label }}">
+  {% for t in tiles %}
+  {% set kind = t.get("kind", "count") %}
+  {% if t.value is none %}{% set shown = "—" %}
+  {% elif kind == "money" %}{% set shown = t.value | money %}
+  {% elif kind == "percent" %}{% set shown = t.value ~ "%" %}
+  {% elif kind == "text" %}{% set shown = t.value %}
+  {% else %}{% set shown = "{:,}".format(t.value) %}{% endif %}
+  {% set note = ((t.note_amount | money) ~ " " ~ t.get("note", "")) if t.get("note_amount") is not none else t.get("note") %}
+  {{ kpi_tile(t.label, shown, count_to=(t.value if kind == "count" and t.value is not none else None), note=note, tone=t.get("tone"), compact=kind in ("money", "text")) }}
+  {% endfor %}
+</section>
 {%- endmacro %}
 
 {% macro skeleton_rows(n=3) -%}

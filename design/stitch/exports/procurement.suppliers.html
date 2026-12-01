@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-tertiary-container":"#ffd7c1","warning-bg":"#FFF1D6","on-surface":"#1a1c1f","lime-ink":"#4D7A0A","on-primary":"#ffffff","surface-tint":"#5646d7","surface-dim":"#d9dade","destructive":"#C42836","on-secondary-fixed":"#161f00","ink-2":"#4B4B66","on-background":"#1a1c1f","surface-container":"#ededf1","surface":"#FFFFFF","tertiary":"#7a3700","surface-container-lowest":"#ffffff","secondary-fixed":"#c7f24c","surface-bright":"#f9f9fd","line-strong":"#8B8BA6","on-primary-fixed":"#140067","error-container":"#ffdad6","surface-container-highest":"#e2e2e6","on-tertiary":"#ffffff","primary-container":"#5a4bdb","tertiary-fixed":"#ffdbc8","on-iris":"#FFFFFF","success-bg":"#DDF7E8","iris":"#5A4BDB","danger-text":"#B4232F","line":"#E4E4EE","on-secondary":"#ffffff","canvas":"#F6F6FA","surface-sunken":"#EFEFF6","inverse-primary":"#c5c0ff","secondary-fixed-dim":"#acd530","danger-bg":"#FFE4E6","surface-raised":"#FFFFFF","on-primary-container":"#e0dbff","success-text":"#0F6B3E","on-primary-fixed-variant":"#3d28be","tertiary-container":"#9f4a00","on-secondary-container":"#536b00","surface-container-low":"#f3f3f7","ink-3":"#626280","on-tertiary-fixed":"#321300","primary-fixed-dim":"#c5c0ff","error":"#ba1a1a","primary-fixed":"#e4dfff","iris-hover":"#4A3CC4","surface-variant":"#e2e2e6","info-bg":"#DFEBFF","warning-text":"#8A4B00","lime":"#C5F04A","on-error-container":"#93000a","outline-variant":"#c8c4d7","secondary":"#4f6600","ink":"#16162A","outline":"#787586","primary":"#412ec2","on-secondary-fixed-variant":"#3b4d00","inverse-surface":"#2e3034","on-error":"#ffffff","inverse-on-surface":"#f0f0f4","on-surface-variant":"#474554","on-tertiary-fixed-variant":"#743400","surface-container-high":"#e8e8ec","info-text":"#1D55B8","background":"#f9f9fd","tertiary-fixed-dim":"#ffb68b","secondary-container":"#c4ef49","iris-tint":"#EEECFD"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-md":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","space-3xl":"4rem","space-2xl":"3rem","space-xl":"2rem",gutter:"1.5rem","space-lg":"1.5rem",margin:"2rem"},fontFamily:{"body-sm":["Inter"],h1:["Plus Jakarta Sans"],h3:["Plus Jakarta Sans"],overline:["Inter"],label:["Inter"],body:["Inter"],stat:["Plus Jakarta Sans"],h2:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"]},fontSize:{"body-sm":["14px",{lineHeight:"20px",fontWeight:"400"}],h1:["24px",{lineHeight:"32px",letterSpacing:"-0.015em",fontWeight:"700"}],h3:["16px",{lineHeight:"24px",letterSpacing:"-0.015em",fontWeight:"600"}],overline:["12px",{lineHeight:"16px",letterSpacing:"0.06em",fontWeight:"600"}],label:["14px",{lineHeight:"20px",fontWeight:"500"}],body:["16px",{lineHeight:"24px",fontWeight:"400"}],stat:["30px",{lineHeight:"36px",fontWeight:"700"}],h2:["18px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"600"}],display:["32px",{lineHeight:"40px",letterSpacing:"-0.015em",fontWeight:"700"}]}}}}</script></head><body class="bg-canvas font-body text-body text-on-surface"><aside class="fixed left-0 top-0 h-full w-72 bg-surface z-50 flex flex-col shadow-[0_1px_8px_rgba(22,22,42,0.06)]"><div class="p-space-lg flex flex-col gap-space-xs"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">token</span></div><div class="flex flex-col"><span class="font-h2 text-h2 text-ink tracking-tight">Kxmeleon</span><span class="font-overline text-overline uppercase text-ink-3 -mt-1">Enterprise ERP</span></div></div><div class="mt-space-sm p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="w-6 h-6 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">corporate_fare</span></div><div class="truncate"><p class="font-label text-label text-ink truncate">Adeyemi Holdings Ltd.</p><p class="font-overline text-overline text-ink-3">Enterprise Org</p></div></div><span class="material-symbols-outlined text-ink-3 text-[18px]">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-md py-space-xs space-y-1" data-active-classes="bg-secondary-container text-on-secondary-container font-semibold"><div class="px-space-sm py-space-xs font-overline text-overline uppercase text-ink-3">Core Modules</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span>Home</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hr-and-people" href="#"><span class="material-symbols-outlined text-[20px]">groups</span><span>HR &amp; People</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">calendar_today</span><span>Leave</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span>Attendance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Expenses</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Payroll</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span>Finance</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span>Inventory</span></a><div class="space-y-1 pt-space-xs"><div class="flex items-center justify-between px-space-sm py-2 rounded-lg bg-surface-container-low text-secondary font-label text-label"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span>Procurement</span></div><span class="material-symbols-outlined text-[18px]">expand_more</span></div><div class="pl-6 pr-space-xs py-1 space-y-1"><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="requisitions" href="#">Requisitions</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="requests-for-quotation" href="#">Requests for Quotation</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="purchase-orders" href="#">Purchase Orders</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="suppliers" href="#">Suppliers</a><a aria-current="page" class="flex items-center px-space-sm py-1.5 rounded-lg transition-colors bg-secondary-container text-on-secondary-container font-semibold" data-path="supplier-performance" href="#">Supplier performance</a><a class="flex items-center px-space-sm py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement-settings" href="#">Settings</a></div></div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">tactic</span><span>Projects</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label text-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="administration" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Administration</span></a></nav><div class="p-space-md bg-surface-container-low mx-space-md mb-space-md rounded-xl flex items-center gap-space-sm"><div class="w-2.5 h-2.5 rounded-full bg-secondary"></div><div class="flex-1 truncate"><p class="font-label text-label text-ink truncate">Chameleon Accent</p><p class="font-overline text-overline text-ink-3">Procurement Mode</p></div><span class="material-symbols-outlined text-ink-3 text-[18px]">palette</span></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] z-40 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-sm"><span class="font-label text-label text-ink-3">Procurement</span><span class="material-symbols-outlined text-ink-3 text-[16px]">chevron_right</span><span class="font-label text-label text-ink font-semibold">Supplier performance</span></div><div class="flex items-center gap-space-lg"><div class="relative flex items-center"><div class="flex items-center gap-space-sm w-72 h-10 px-space-md rounded-lg bg-surface-sunken text-ink-3 focus-within:bg-surface focus-within:text-ink focus-within:ring-2 focus-within:ring-secondary transition-all"><span class="material-symbols-outlined text-[18px]">search</span><input class="w-full bg-transparent border-none outline-none font-body-sm text-body-sm text-ink placeholder:text-ink-3" placeholder="Search anything..." type="text"/><kbd class="font-overline text-overline px-1.5 py-0.5 rounded bg-surface text-ink-3 shadow-sm border border-line">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 px-space-md py-1.5 rounded-full bg-warning-bg text-warning-text font-label text-label font-medium"><span class="material-symbols-outlined text-[16px]">pending_actions</span><span>Approvals</span><span class="w-5 h-5 rounded-full bg-surface text-warning-text flex items-center justify-center font-overline text-overline font-bold ml-0.5">4</span></div><button class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-destructive"></span></button><button class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button></div><div class="h-6 w-px bg-line"></div><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label text-label text-ink font-semibold leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Finance &amp; Ops Manager</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Subtle Chameleon Procurement Ambient Background Glow (Non-blocking, constrained) -->
+<div class="absolute top-0 right-1/4 w-96 h-96 bg-lime/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-48 left-12 w-80 h-80 bg-iris/5 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- Main Container -->
+<div class="p-space-lg lg:p-margin max-w-[1440px] w-full mx-auto space-y-space-lg">
+<!-- Page Header & Action Controls -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="space-y-space-xs max-w-2xl">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-overline text-overline uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            Supplier Quality Analytics
+          </span>
+<span class="font-overline text-overline text-ink-3">Live Feed · FY2024</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Supplier performance</h1>
+<p class="font-body-sm text-body-sm text-ink-3 leading-relaxed">
+          Vendor fulfillment reliability, delivery precision, quality acceptance, and competitive quote win rates across operating entities.
+        </p>
+</div>
+<!-- Action Group -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Period Dropdown -->
+<div class="relative" id="period-dropdown-container">
+<button class="h-10 px-3.5 rounded-xl bg-surface shadow-sm text-ink font-label text-label flex items-center gap-2 hover:bg-surface-container transition-all" id="period-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">calendar_month</span>
+<span id="selected-period">Last 12 months</span>
+<span class="material-symbols-outlined text-[16px] text-ink-3 ml-0.5">expand_more</span>
+</button>
+<!-- Dropdown Menu -->
+<div class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-surface-raised shadow-[0_8px_24px_-6px_rgba(22,22,42,0.14)] py-1.5 z-30" id="period-menu">
+<button class="w-full text-left px-4 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low transition-colors" data-val="Last 30 days" type="button">Last 30 days</button>
+<button class="w-full text-left px-4 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low transition-colors" data-val="Last 90 days" type="button">Last 90 days</button>
+<button class="w-full text-left px-4 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low transition-colors" data-val="Year to Date" type="button">Year to Date</button>
+<button class="w-full text-left px-4 py-2 font-body-sm text-body-sm font-semibold text-secondary hover:bg-surface-container-low transition-colors bg-surface-container-lowest" data-val="Last 12 months" type="button">Last 12 months</button>
+<div class="h-px bg-surface-container my-1"></div>
+<button class="w-full text-left px-4 py-2 font-body-sm text-body-sm text-ink-2 hover:bg-surface-container-low transition-colors" data-val="Custom range..." type="button">Custom range...</button>
+</div>
+</div>
+<!-- Category Filter Pill -->
+<button class="h-10 px-3.5 rounded-xl bg-surface shadow-sm text-ink-2 hover:text-ink font-label text-label flex items-center gap-2 hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">category</span>
+<span>All categories (7)</span>
+<span class="material-symbols-outlined text-[16px] text-ink-3">unfold_more</span>
+</button>
+<!-- Export CSV Button -->
+<button class="h-10 px-4 rounded-xl bg-secondary-container text-on-secondary-container hover:bg-lime font-label text-label font-semibold flex items-center gap-2 shadow-sm transition-all active:scale-[0.98]" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export CSV</span>
+</button>
+</div>
+</div>
+<!-- KPI Summary Row: 4 Modern Structured Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- KPI 1: On-Time Delivery -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Average On-Time Delivery</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">local_shipping</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink font-bold [font-variant-numeric:tabular-nums]">91.4%</span>
+<span class="inline-flex items-center text-success-text font-label text-label font-semibold">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+              2.8%
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">vs. prior 12m rolling average</p>
+</div>
+<!-- Trend spark bar -->
+<div class="mt-space-md pt-space-xs flex items-center gap-1.5">
+<div class="flex-1 h-1.5 rounded-full bg-surface-sunken overflow-hidden flex">
+<div class="bg-secondary h-full rounded-full" style="width: 91.4%"></div>
+</div>
+<span class="font-overline text-overline text-secondary font-semibold">Bench: 90%</span>
+</div>
+</div>
+<!-- KPI 2: Order Fulfillment Rate -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Order Fulfillment Rate</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">inventory</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink font-bold [font-variant-numeric:tabular-nums]">96.2%</span>
+<span class="px-2 py-0.5 rounded-full bg-success-bg text-success-text font-overline text-overline font-semibold uppercase tracking-wider">Optimal</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Dispatched &amp; received in full</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-ink-3 font-overline text-overline">
+<span>78 line-item variances</span>
+<span class="text-ink font-semibold">3.8% partial</span>
+</div>
+</div>
+<!-- KPI 3: Quality Acceptance -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Quality Acceptance</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink font-bold [font-variant-numeric:tabular-nums]">98.9%</span>
+<span class="font-overline text-overline text-ink-3 font-medium">passed QA inspection</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">0.9% overall return rate logged</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center gap-2">
+<span class="inline-flex w-2 h-2 rounded-full bg-success-text"></span>
+<span class="font-overline text-overline text-ink-3">Zero quarantine rejections this cycle</span>
+</div>
+</div>
+<!-- KPI 4: Active Vendors Evaluated -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-overline text-overline uppercase text-ink-3 tracking-wider">Active Vendors Evaluated</span>
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-ink-2">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+</div>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-stat text-stat text-ink font-bold [font-variant-numeric:tabular-nums]">24</span>
+<span class="font-label text-label text-ink-3 font-medium">suppliers</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">82 purchase orders in evaluation window</p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-overline text-overline text-ink-3">
+<span>8 Tier-1 Strategic</span>
+<span class="text-warning-text font-semibold">3 Under Watch</span>
+</div>
+</div>
+</div>
+<!-- Table Toolbar: Search, Filter Tabs, and Sorting -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pt-space-xs">
+<!-- Search Input -->
+<div class="relative w-full md:w-96">
+<div class="flex items-center gap-space-sm h-11 px-3.5 rounded-xl bg-surface shadow-sm focus-within:ring-2 focus-within:ring-secondary transition-all">
+<span class="material-symbols-outlined text-ink-3 text-[20px]">search</span>
+<input class="w-full bg-transparent border-none outline-none font-body-sm text-body-sm text-ink placeholder:text-ink-3" id="vendor-search-input" placeholder="Search supplier name, code, or category..." type="text"/>
+<kbd class="hidden sm:inline-block font-overline text-overline px-1.5 py-0.5 rounded bg-surface-sunken text-ink-3 uppercase shadow-sm">Ctrl K</kbd>
+</div>
+</div>
+<!-- Quick Filter Chips & Sorter -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center p-1 rounded-xl bg-surface shadow-sm" id="status-filter-group">
+<button class="filter-chip px-3 py-1.5 rounded-lg font-label text-label font-semibold bg-secondary-container text-on-secondary-container transition-all" data-filter="all" type="button">All (24)</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg font-label text-label text-ink-3 hover:text-ink transition-all" data-filter="tier1" type="button">Tier 1 Strategic (8)</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg font-label text-label text-ink-3 hover:text-ink transition-all" data-filter="review" type="button">Needs review (3)</button>
+<button class="filter-chip px-3 py-1.5 rounded-lg font-label text-label text-ink-3 hover:text-ink transition-all" data-filter="highwin" type="button">High win rate (6)</button>
+</div>
+<div class="relative">
+<button class="h-10 px-3.5 rounded-xl bg-surface shadow-sm text-ink-2 hover:text-ink font-label text-label flex items-center gap-1.5 hover:bg-surface-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">swap_vert</span>
+<span>Sort: <strong class="text-ink font-semibold">Orders (High to Low)</strong></span>
+<span class="material-symbols-outlined text-[16px] text-ink-3">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Supplier Performance Data Table with Floating Inspector Split View -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- Primary Data Table Container (8 or 12 Cols depending on selection) -->
+<div class="lg:col-span-8 xl:col-span-8 flex flex-col bg-surface rounded-xl shadow-sm overflow-hidden">
+<!-- Table Header Description & Count -->
+<div class="px-space-md py-3.5 bg-surface-sunken flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-label text-label text-ink font-semibold">Supplier Scorecard Directory</span>
+<span class="px-2 py-0.5 rounded-full bg-surface text-ink-3 font-overline text-overline font-semibold shadow-xs">8 displaying</span>
+</div>
+<span class="font-overline text-overline text-ink-3">Select a vendor row to inspect SLA audit trail</span>
+</div>
+<!-- Dense Enterprise Responsive Table -->
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken text-ink-3 font-overline text-overline uppercase tracking-wider">
+<th class="py-3 px-4 min-w-[220px]" scope="col">Supplier</th>
+<th class="py-3 px-3 text-right" scope="col">Orders</th>
+<th class="py-3 px-3 min-w-[150px]" scope="col">On-Time Delivery</th>
+<th class="py-3 px-3 text-right" scope="col">Received In Full</th>
+<th class="py-3 px-3 text-right" scope="col">Returned</th>
+<th class="py-3 px-3 text-right" scope="col">Within Price Tol.</th>
+<th class="py-3 px-3 text-right min-w-[110px]" scope="col">Quote Win Rate</th>
+<th class="py-3 px-4 min-w-[130px]" scope="col">Rating</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm text-ink" id="vendor-table-body">
+<!-- Row 1: Lagos Office Supplies Ltd -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('Lagos Office Supplies Ltd', 'S-0007', 'Stationery &amp; Office', '95%', '21 of 22', '98%', '0.4% of quantity', '100%', '7 of 8 (88%)', '4.7', '11 ratings', 'Tier-1 Preferred')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-secondary">
+                      LO
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">Lagos Office Supplies Ltd</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0007</span>
+<span>·</span>
+<span>Stationery &amp; Office</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">22</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">95%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">21 of 22</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 95%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">98%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">0.4% <span class="hidden xl:inline text-[10px] text-ink-3 font-normal">of qty</span></td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink">7 of 8 <span class="text-xs text-ink-3">(88%)</span></td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.7</span>
+<span class="font-overline text-overline text-ink-3">(11)</span>
+</div>
+</td>
+</tr>
+<!-- Row 2: TotalEnergies Marketing Nigeria -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('TotalEnergies Marketing Nig.', 'S-0024', 'Petroleum &amp; Lubricants', '94%', '15 of 16', '99%', '0.0%', '100%', '—', '4.6', '8 ratings', 'Strategic Partner')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-ink-2">
+                      TE
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">TotalEnergies Marketing Nig.</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0024</span>
+<span>·</span>
+<span>Petroleum &amp; Lubricants</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">16</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">94%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">15 of 16</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 94%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">99%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">0.0%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono text-ink-3">—</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.6</span>
+<span class="font-overline text-overline text-ink-3">(8)</span>
+</div>
+</td>
+</tr>
+<!-- Row 3: Kano Grains Ltd (Explicit User Requirement - Highlighted / Active) -->
+<tr class="bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group ring-1 ring-inset ring-lime-ink/20" id="row-kano-grains" onclick="selectVendor('Kano Grains Ltd', 'S-0018', 'Agro &amp; Food Commodities', '86%', '12 of 14', '93%', '1.2% of quantity', '100%', '5 of 9 (56%)', '4.3', '6 ratings', 'Agricultural Tier-1')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-label font-bold shadow-xs">
+                      KG
+                    </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-label text-ink font-bold group-hover:text-primary transition-colors">Kano Grains Ltd</span>
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse" title="Active selection"></span>
+</div>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container px-1 rounded font-semibold text-ink-2">S-0018</span>
+<span>·</span>
+<span>Agro &amp; Commodities</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-bold [font-variant-numeric:tabular-nums] text-ink">14</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">86%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">12 of 14 deliveries</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 86%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-semibold">93%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-warning-text font-medium text-xs">1.2% <span class="hidden xl:inline text-[10px] text-ink-3 font-normal">of qty</span></td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">5 of 9 <span class="text-xs text-ink-3">(56%)</span></td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.3</span>
+<span class="font-overline text-overline text-ink-3">(6 ratings)</span>
+</div>
+</td>
+</tr>
+<!-- Row 4: Dangote Sugar Refinery Plc -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('Dangote Sugar Refinery Plc', 'S-0003', 'Industrial Ingredients', '91%', '10 of 11', '95%', '0.8% of quantity', '100%', '4 of 6 (67%)', '4.5', '7 ratings', 'Strategic Agro-Industrial')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-ink-2">
+                      DS
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">Dangote Sugar Refinery Plc</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0003</span>
+<span>·</span>
+<span>Industrial Ingredients</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">11</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">91%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">10 of 11</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 91%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">95%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">0.8% <span class="hidden xl:inline text-[10px] text-ink-3 font-normal">of qty</span></td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink">4 of 6 <span class="text-xs text-ink-3">(67%)</span></td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.5</span>
+<span class="font-overline text-overline text-ink-3">(7)</span>
+</div>
+</td>
+</tr>
+<!-- Row 5: MainOne Cable Ltd -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('MainOne Cable Ltd', 'S-0012', 'IT &amp; Connectivity', '100%', '8 of 8', '100%', '0.0%', '100%', '4 of 4 (100%)', '4.9', '5 ratings', 'Tier-1 Infrastructure')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-primary">
+                      MO
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">MainOne Cable Ltd</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0012</span>
+<span>·</span>
+<span>IT &amp; Connectivity</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">8</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">100%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">8 of 8</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">0.0%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink">4 of 4 <span class="text-xs text-ink-3">(100%)</span></td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.9</span>
+<span class="font-overline text-overline text-ink-3">(5)</span>
+</div>
+</td>
+</tr>
+<!-- Row 6: Innoson Vehicle Mfg Ltd -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('Innoson Vehicle Mfg Ltd', 'S-0011', 'Fleet &amp; Heavy Equipment', '80%', '4 of 5', '89%', '2.1% of quantity', '92%', '3 of 5 (60%)', '4.1', '3 ratings', 'Specialized Fleet OEM')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-ink-2">
+                      IV
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">Innoson Vehicle Mfg Ltd</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0011</span>
+<span>·</span>
+<span>Fleet &amp; Heavy Equip.</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">5</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-warning-text font-mono">80%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">4 of 5</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-warning-text rounded-full" style="width: 80%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">89%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-warning-text text-xs">2.1% <span class="hidden xl:inline text-[10px] text-ink-3 font-normal">of qty</span></td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">92%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink">3 of 5 <span class="text-xs text-ink-3">(60%)</span></td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.1</span>
+<span class="font-overline text-overline text-ink-3">(3)</span>
+</div>
+</td>
+</tr>
+<!-- Row 7: Julius Berger Nigeria Plc -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('Julius Berger Nigeria Plc', 'S-0031', 'Facilities &amp; Construction', '75%', '3 of 4', '92%', '1.8% of quantity', '95%', '2 of 3 (67%)', '4.0', '2 ratings', 'Civil Engineering')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-destructive">
+                      JB
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">Julius Berger Nigeria Plc</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0031</span>
+<span>·</span>
+<span>Facilities &amp; Const.</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">4</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-destructive font-mono">75%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">3 of 4</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-destructive rounded-full" style="width: 75%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">92%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">1.8%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink font-medium">95%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink">2 of 3</td>
+<td class="py-3 px-4">
+<div class="flex items-center gap-1.5 whitespace-nowrap">
+<span class="material-symbols-outlined text-[16px] text-warning-text" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label text-label font-semibold text-ink [font-variant-numeric:tabular-nums]">4.0</span>
+<span class="font-overline text-overline text-ink-3">(2)</span>
+</div>
+</td>
+</tr>
+<!-- Row 8: Beta Glass Plc (Muted dashes requirement) -->
+<tr class="hover:bg-surface-container-low transition-colors cursor-pointer group" onclick="selectVendor('Beta Glass Plc', 'S-0042', 'Packaging &amp; Bottles', '100%', '2 of 2', '100%', '0.0%', '100%', '—', '—', '0 ratings', 'Industrial Packaging')">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center font-label text-label font-bold text-ink-3">
+                      BG
+                    </div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-semibold group-hover:text-primary transition-colors">Beta Glass Plc</span>
+<div class="flex items-center gap-1.5 font-overline text-overline text-ink-3">
+<span class="font-mono text-[11px] bg-surface-container-low px-1 rounded">S-0042</span>
+<span>·</span>
+<span>Packaging &amp; Bottles</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono font-medium [font-variant-numeric:tabular-nums]">2</td>
+<td class="py-3 px-3">
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label text-label font-semibold [font-variant-numeric:tabular-nums]">
+<span class="text-secondary font-mono">100%</span>
+<span class="font-overline text-overline text-ink-3 font-normal">2 of 2</span>
+</div>
+<div class="h-1.5 w-full bg-surface-sunken rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-ink-3 text-xs">0.0%</td>
+<td class="py-3 px-3 text-right font-mono [font-variant-numeric:tabular-nums] text-success-text font-semibold">100%</td>
+<td class="py-3 px-3 text-right font-mono text-ink-3">—</td>
+<td class="py-3 px-4">
+<span class="font-mono text-ink-3">—</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Bar -->
+<div class="p-space-md bg-surface flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="font-body-sm text-body-sm text-ink-3">
+            Showing <span class="font-semibold text-ink">1 to 8</span> of <span class="font-semibold text-ink">24</span> verified enterprise suppliers
+          </div>
+<div class="flex items-center gap-1">
+<button class="h-9 px-3 rounded-lg bg-surface-sunken text-ink-3 font-label text-label cursor-not-allowed flex items-center gap-1 opacity-60" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+<span>Previous</span>
+</button>
+<button class="h-9 w-9 rounded-lg bg-secondary-container text-on-secondary-container font-label text-label font-bold flex items-center justify-center" type="button">1</button>
+<button class="h-9 w-9 rounded-lg hover:bg-surface-container font-label text-label text-ink-2 flex items-center justify-center" type="button">2</button>
+<button class="h-9 w-9 rounded-lg hover:bg-surface-container font-label text-label text-ink-2 flex items-center justify-center" type="button">3</button>
+<button class="h-9 px-3 rounded-lg bg-surface hover:bg-surface-container text-ink font-label text-label flex items-center gap-1 shadow-xs" type="button">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Inspection / Vendor Audit Panel (Active context: Kano Grains Ltd) -->
+<div class="lg:col-span-4 xl:col-span-4 bg-surface rounded-xl p-space-lg shadow-sm space-y-space-md sticky top-20" id="vendor-inspector">
+<!-- Inspector Title with Badge -->
+<div class="flex items-start justify-between pb-space-sm">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-overline text-overline font-bold uppercase" id="inspect-tag">Agricultural Tier-1</span>
+<span class="font-mono text-xs text-ink-3" id="inspect-code">S-0018</span>
+</div>
+<h3 class="font-h2 text-h2 text-ink font-bold tracking-tight" id="inspect-name">Kano Grains Ltd</h3>
+<p class="font-body-sm text-body-sm text-ink-3" id="inspect-category">Agro &amp; Food Commodities · Northern Hub</p>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-container hover:text-ink transition-colors" title="Download vendor file" type="button">
+<span class="material-symbols-outlined text-[20px]">file_open</span>
+</button>
+</div>
+<!-- Supplier KPI Snapshot Grid inside Inspector -->
+<div class="grid grid-cols-2 gap-2.5">
+<div class="bg-surface-sunken p-3 rounded-lg">
+<span class="font-overline text-overline uppercase text-ink-3">On-Time Index</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-h3 text-h3 text-secondary font-bold font-mono" id="inspect-ontime">86%</span>
+<span class="font-overline text-overline text-ink-3" id="inspect-ontime-sub">12 / 14</span>
+</div>
+</div>
+<div class="bg-surface-sunken p-3 rounded-lg">
+<span class="font-overline text-overline uppercase text-ink-3">Quantity Accuracy</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-h3 text-h3 text-ink font-bold font-mono" id="inspect-infull">93%</span>
+<span class="font-overline text-overline text-ink-3">Fulfilled</span>
+</div>
+</div>
+<div class="bg-surface-sunken p-3 rounded-lg">
+<span class="font-overline text-overline uppercase text-ink-3">Quote Win Ratio</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-h3 text-h3 text-ink font-bold font-mono" id="inspect-winrate">5 of 9</span>
+<span class="font-overline text-overline text-ink-3 font-mono">56%</span>
+</div>
+</div>
+<div class="bg-surface-sunken p-3 rounded-lg">
+<span class="font-overline text-overline uppercase text-ink-3">Peer Evaluation</span>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-h3 text-h3 text-ink font-bold font-mono" id="inspect-rating">4.3 ★</span>
+<span class="font-overline text-overline text-ink-3" id="inspect-reviews">6 logs</span>
+</div>
+</div>
+</div>
+<!-- Section: Invoice Price Tolerance & Variances -->
+<div class="space-y-space-xs pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label text-label font-semibold text-ink">Invoice Price Variance</span>
+<span class="font-overline text-overline font-bold text-success-text bg-success-bg px-2 py-0.5 rounded-full" id="inspect-tolerance">100% within tolerance</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Zero unapproved price deviations on ₦142.8M cumulative invoiced orders in 2024.</p>
+</div>
+<!-- Section: Recent Orders & Fulfillment Audit -->
+<div class="space-y-space-xs pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label text-label font-semibold text-ink">Recent Fulfillment Logs</span>
+<span class="font-overline text-overline text-ink-3">Audit verified</span>
+</div>
+<div class="space-y-2" id="inspect-fulfillment-list">
+<div class="p-2.5 rounded-lg bg-surface-sunken flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-success-bg text-success-text flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div>
+<p class="font-label text-label text-ink font-medium">PO-2024-0982 · White Sorghum (40T)</p>
+<p class="font-overline text-overline text-ink-3">Delivered 14 Oct 2024 · Kano Silos</p>
+</div>
+</div>
+<span class="font-mono text-xs font-semibold text-secondary">On-time</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-sunken flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-warning-bg text-warning-text flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+</span>
+<div>
+<p class="font-label text-label text-ink font-medium">PO-2024-0814 · Soybeans Grade A (25T)</p>
+<p class="font-overline text-overline text-ink-3">Delivered 28 Sep 2024 · 2 days late</p>
+</div>
+</div>
+<span class="font-mono text-xs font-semibold text-warning-text">Delayed</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-sunken flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-success-bg text-success-text flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<div>
+<p class="font-label text-label text-ink font-medium">PO-2024-0731 · Yellow Maize (60T)</p>
+<p class="font-overline text-overline text-ink-3">Delivered 04 Sep 2024 · On schedule</p>
+</div>
+</div>
+<span class="font-mono text-xs font-semibold text-secondary">On-time</span>
+</div>
+</div>
+</div>
+<!-- Supplier Actions in Drawer -->
+<div class="pt-space-sm flex items-center gap-2">
+<button class="flex-1 h-10 px-3 rounded-lg bg-secondary text-on-secondary hover:bg-lime-ink font-label text-label font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">request_quote</span>
+<span>Issue RFQ</span>
+</button>
+<button class="h-10 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container text-ink font-label text-label font-medium flex items-center justify-center transition-colors" type="button">
+<span>Log Evaluation</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Procurement Policy Notice Banner -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+<div>
+<h4 class="font-label text-label font-semibold text-ink">Procurement Vendor Evaluation Policy (POL-PROC-04)</h4>
+<p class="font-body-sm text-body-sm text-ink-3">
+            Automatic corrective action review triggered if on-time delivery falls below 80% or returned items exceed 3.0% over any rolling 90-day window.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<a class="font-label text-label text-secondary hover:underline font-semibold flex items-center gap-1" href="#">
+<span>Read Governance PDF</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Interactive State Handling Script -->
+<script>
+    // Period Dropdown toggle
+    const periodBtn = document.getElementById('period-btn');
+    const periodMenu = document.getElementById('period-menu');
+    const selectedPeriodText = document.getElementById('selected-period');
+
+    if (periodBtn && periodMenu) {
+      periodBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        periodMenu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!periodMenu.contains(e.target) && e.target !== periodBtn) {
+          periodMenu.classList.add('hidden');
+        }
+      });
+
+      periodMenu.querySelectorAll('button').forEach(item => {
+        item.addEventListener('click', () => {
+          const val = item.getAttribute('data-val');
+          if (val) {
+            selectedPeriodText.textContent = val;
+            periodMenu.querySelectorAll('button').forEach(b => {
+              b.classList.remove('font-semibold', 'text-secondary', 'bg-surface-container-lowest');
+              b.classList.add('text-ink-2');
+            });
+            item.classList.add('font-semibold', 'text-secondary', 'bg-surface-container-lowest');
+            item.classList.remove('text-ink-2');
+          }
+          periodMenu.classList.add('hidden');
+        });
+      });
+    }
+
+    // Filter Chips Interactive Toggle
+    const filterGroup = document.getElementById('status-filter-group');
+    if (filterGroup) {
+      const chips = filterGroup.querySelectorAll('.filter-chip');
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          chips.forEach(c => {
+            c.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+            c.classList.add('text-ink-3');
+          });
+          chip.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+          chip.classList.remove('text-ink-3');
+        });
+      });
+    }
+
+    // Realtime Search Filter on Table Rows
+    const searchInput = document.getElementById('vendor-search-input');
+    const tableBody = document.getElementById('vendor-table-body');
+    if (searchInput && tableBody) {
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        const rows = tableBody.querySelectorAll('tr');
+        rows.forEach(row => {
+          const text = row.innerText.toLowerCase();
+          if (text.includes(query)) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+      });
+
+      // Shortcut support: Ctrl+K or Cmd+K focuses search
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
+
+    // Row selection inspector updater
+    function selectVendor(name, code, category, ontime, ontimeSub, infull, returned, priceTol, winrate, rating, reviews, tag) {
+      // Update UI texts
+      document.getElementById('inspect-name').textContent = name;
+      document.getElementById('inspect-code').textContent = code;
+      document.getElementById('inspect-category').textContent = category;
+      document.getElementById('inspect-ontime').textContent = ontime;
+      document.getElementById('inspect-ontime-sub').textContent = ontimeSub;
+      document.getElementById('inspect-infull').textContent = infull;
+      document.getElementById('inspect-winrate').textContent = winrate.split(' ')[0] || '—';
+      document.getElementById('inspect-rating').textContent = rating !== '—' ? rating + ' ★' : '—';
+      document.getElementById('inspect-reviews').textContent = reviews;
+      document.getElementById('inspect-tag').textContent = tag;
+      document.getElementById('inspect-tolerance').textContent = priceTol === '100%' ? '100% within tolerance' : priceTol + ' within tolerance';
+
+      // Visual row indicator reset
+      const allRows = document.querySelectorAll('#vendor-table-body tr');
+      allRows.forEach(r => {
+        r.classList.remove('bg-surface-container-low', 'ring-1', 'ring-inset', 'ring-lime-ink/20');
+      });
+      // Highlight the targeted row
+      if (window.event && window.event.currentTarget) {
+        window.event.currentTarget.classList.add('bg-surface-container-low', 'ring-1', 'ring-inset', 'ring-lime-ink/20');
+      }
+    }
+  </script>
+</div></main></div></body></html>
