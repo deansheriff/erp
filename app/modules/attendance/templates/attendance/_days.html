@@ -11,6 +11,7 @@
   {% if d.left_early %}{{ ui.badge("warning", "Left " ~ (d.early_minutes | minutes) ~ " early") }}{% endif %}
   {% if d.leave and d.leave_part != "full" %}{{ ui.badge("neutral", "Half day: " ~ d.leave) }}{% endif %}
   {% if d.overtime_minutes %}{{ ui.badge({"pending": "info", "approved": "success", "rejected": "neutral"}[d.overtime_status], "Overtime " ~ (d.overtime_minutes | minutes) ~ " · " ~ {"pending": "waiting", "approved": "approved", "rejected": "not approved"}[d.overtime_status]) }}{% endif %}
+  {% if d.offline %}<span class="kx-badge-info">{{ ui.icon("wifi-off", "sm") }} {{ "Recorded offline" if d.offline_in and d.offline_out else ("Clock-in recorded offline" if d.offline_in else "Clock-out recorded offline") }}</span>{% endif %}
   {% if d.corrected %}<span class="kx-badge-neutral">{{ ui.icon("pencil", "sm") }} Corrected</span>{% endif %}
   {% if d.pending_correction %}{{ ui.badge("warning", "Correction waiting") }}{% endif %}
 </span>

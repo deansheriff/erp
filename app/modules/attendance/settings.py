@@ -17,7 +17,10 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.identity.schemas import Actor
 from app.modules.attendance import schedule
 from app.modules.attendance.models import (
+    OFFLINE_LIMIT_HOURS,
+    REMINDER_MINUTES,
     AttendanceLocation,
+    AttendanceSettings,
     RosterEntry,
     ShiftAssignment,
     ShiftPattern,
@@ -147,6 +150,72 @@ def save_pattern(
         changes=diff_changes(before, _pattern_values(pattern)),
     )
     return pattern.id
+
+
+# ------------------------------------------------------------------ the phone app
+
+
+def general(db: Session) -> AttendanceSettings:
+    """Offline clock-in and the clock-in reminder (one row; the defaults if missing)."""
+    row = db.get(AttendanceSettings, 1)
+    if row is None:
+        row = AttendanceSettings(
+            id=1, offline_clock_in=False, offline_limit_hours=24, reminder_minutes=15
+        )
+        db.add(row)
+        db.flush()
+    return row
+
+
+def _general_values(row: AttendanceSettings) -> dict[str, object]:
+    return {
+        "offline_clock_in": row.offline_clock_in,
+        "offline_limit_hours": row.offline_limit_hours,
+        "reminder_minutes": row.reminder_minutes,
+    }
+
+
+def save_general(
+    db: Session,
+    actor: Actor,
+    *,
+    offline_clock_in: bool,
+    offline_limit_hours: str,
+    reminder_on: bool,
+    reminder_minutes: str,
+) -> None:
+    _require(db, actor, SETTINGS)
+    low, high = OFFLINE_LIMIT_HOURS
+    hours = _int(
+        offline_limit_hours or "24",
+        "offline_limit_hours",
+        low,
+        high,
+        f"Enter {low} to {high} hours.",
+    )
+    minutes = None
+    if reminder_on:
+        low, high = REMINDER_MINUTES
+        minutes = _int(
+            reminder_minutes or "15",
+            "reminder_minutes",
+            low,
+            high,
+            f"Enter {low} to {high} minutes.",
+        )
+    row = general(db)
+    before = _general_values(row)
+    row.offline_clock_in, row.offline_limit_hours = offline_clock_in, hours
+    row.reminder_minutes = minutes
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "attendance.settings.update",
+        entity_type="attendance_settings",
+        entity_id="1",
+        changes=diff_changes(before, _general_values(row)),
+    )
 
 
 # ------------------------------------------------------------------ branch locations

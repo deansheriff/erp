@@ -17,6 +17,15 @@ class Position:
 
 
 @dataclass(frozen=True, slots=True)
+class OfflineEvent:
+    """A clock event a phone stored without signal (ADR 0036): the id the phone gave it,
+    so a resend is recognised, and the phone's time."""
+
+    event_id: uuid.UUID
+    recorded_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class DayView:
     employee_id: uuid.UUID
     day: date
@@ -42,6 +51,9 @@ class DayView:
     in_distance_m: int | None = None
     corrected: bool = False
     pending_correction: bool = False
+    # Recorded on a phone without signal and sent later (ADR 0036).
+    offline_in: bool = False
+    offline_out: bool = False
 
     @property
     def present(self) -> bool:
@@ -58,6 +70,10 @@ class DayView:
     @property
     def scheduled(self) -> bool:
         return self.scheduled_start is not None
+
+    @property
+    def offline(self) -> bool:
+        return self.offline_in or self.offline_out
 
 
 @dataclass(frozen=True, slots=True)

@@ -59,8 +59,8 @@ shows a count when something is waiting. Everything else opens from Today or Mor
 
 ## Settings (confirm)
 
-- Offline clock-in: off by default; time limit 24 hours (confirm).
-- Clock-in reminder: shortly before shift start (lead time to confirm).
+- Offline clock-in: off by default; time limit 24 hours (confirm), at most 72.
+- Clock-in reminder: 15 minutes before shift start (confirm); 1 to 120, or off.
 - Quiet hours: per person, off by default.
 
 ## Built so far
@@ -105,3 +105,25 @@ shows a count when something is waiting. Everything else opens from Today or Mor
   `/announcements/{id}`.
 - **API for the app:** `/api/v1/announcements` (feed and post), `/audience` (what the
   poster may choose), `/{id}`, `/{id}/acknowledge` and `/{id}/acknowledgements`.
+
+### 14c: offline clock-in and the clock-in reminder
+
+- **Setting:** Attendance → Settings → Phone app. "Allow offline clock-in" is off by
+  default; when on, a clock event stored on the phone is accepted within the limit the
+  admin sets (24 hours by default, 1 to 72, confirm). Later than that, the person is
+  told to request a correction.
+- **What's kept:** the phone's time (a phone up to 5 minutes fast is taken as now,
+  confirm), marked "recorded offline" on the timesheet, Team today and in the app. The
+  geofence is checked when the phone had a location and skipped when it didn't. A photo
+  is still needed where the branch asks for one.
+- **Sent twice:** each stored event carries an id the phone chooses, so a resend returns
+  the same record instead of clocking twice. A stored clock-in can't land before a
+  clock-out already made that day; the person requests a correction instead.
+- **Reminder:** a push "Time to clock in" (with the shift and its start) goes 15 minutes
+  before the shift (1 to 120, confirm; can be switched off), once per person and day, only
+  to people with a sign-in who haven't clocked in and aren't on leave or a public holiday.
+  The worker checks every minute.
+- **API for the app:** `/api/v1/attendance/today` (the day, the branch's geofence, whether
+  offline clock-in is allowed), `/clock` (multipart: `action`, location, `photo`, and
+  `recorded_at` with `event_id` for a stored event), `/days?month=YYYY-MM`,
+  `/corrections` and `/team`.

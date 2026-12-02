@@ -26,7 +26,8 @@ from app.core.db import Base, IdMixin
 
 DECISION_STATUSES = ("pending", "approved", "rejected")
 CORRECTION_STATUSES = (*DECISION_STATUSES, "cancelled")
-SOURCES = ("clock", "correction")
+# offline: the clock-in was recorded on a phone without signal and sent later (ADR 0036).
+SOURCES = ("clock", "correction", "offline")
 
 Degrees = Numeric(9, 6)
 
@@ -145,6 +146,8 @@ class AttendanceRecord(IdMixin, Base):
     out_longitude: Mapped[Decimal | None] = mapped_column(Degrees)
     out_accuracy_m: Mapped[int | None] = mapped_column(Integer)
     out_distance_m: Mapped[int | None] = mapped_column(Integer)
+    # The clock-out was recorded on a phone without signal and sent later (ADR 0036).
+    out_offline: Mapped[bool] = mapped_column(Boolean, server_default="false")
     # The photo is deleted after its retention period; photo_taken stays true.
     photo_file_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("files.id", ondelete="SET NULL")
@@ -228,3 +231,63 @@ class OvertimeEntry(IdMixin, Base):
 
 
 OvertimeEntry.__authz__ = AuthzColumns(owner_employee=OvertimeEntry.employee_id)
+
+
+# The longest an admin may allow for an offline clock-in, and the reminder range
+# (ADR 0036; confirmed 2026-12-02).
+OFFLINE_LIMIT_HOURS = (1, 72)
+REMINDER_MINUTES = (1, 120)
+
+
+class AttendanceSettings(Base):
+    """One row (id 1): offline clock-in (off by default; accepted within
+    `offline_limit_hours`, 24 by default, confirm) and the clock-in reminder sent
+    `reminder_minutes` before a shift starts (15 by default, confirm; NULL is off)."""
+
+    __tablename__ = "attendance_settings"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="one_row"),
+        CheckConstraint(
+            f"offline_limit_hours BETWEEN {OFFLINE_LIMIT_HOURS[0]} AND {OFFLINE_LIMIT_HOURS[1]}",
+            name="offline_limit",
+        ),
+        CheckConstraint(
+            "reminder_minutes IS NULL OR reminder_minutes BETWEEN "
+            f"{REMINDER_MINUTES[0]} AND {REMINDER_MINUTES[1]}",
+            name="reminder",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    offline_clock_in: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    offline_limit_hours: Mapped[int] = mapped_column(SmallInteger, server_default="24")
+    reminder_minutes: Mapped[int | None] = mapped_column(SmallInteger)
+
+
+class ClockInReminder(Base):
+    """A clock-in reminder already sent: one per person and work day."""
+
+    __tablename__ = "attendance_reminders"
+
+    employee_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("employees.id", ondelete="CASCADE"), primary_key=True
+    )
+    work_date: Mapped[date] = mapped_column(primary_key=True)
+    sent_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class OfflineClockEvent(Base):
+    """A clock-in or clock-out a phone stored without signal and sent later (ADR 0036).
+    The phone chooses the id, so a resend is recognised instead of counted twice."""
+
+    __tablename__ = "attendance_offline_events"
+    __table_args__ = (CheckConstraint("action IN ('in', 'out')", name="action"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    employee_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("employees.id", ondelete="CASCADE"))
+    record_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("attendance_records.id", ondelete="CASCADE")
+    )
+    action: Mapped[str] = mapped_column(String(3))
+    recorded_at: Mapped[datetime]
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())

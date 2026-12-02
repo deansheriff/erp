@@ -14,22 +14,28 @@ from app.audit.service import record_by
 from app.authz import catalogue, engine, sod
 from app.authz.engine import Resource
 from app.core import clock
+from app.core.config import get_settings
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.core.formatting import format_clock
 from app.files import service as files
 from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.attendance import evidence, schedule
+from app.modules.attendance import settings as attendance_settings
 from app.modules.attendance.files import ATTENDANCE_PHOTO
 from app.modules.attendance.models import (
     AttendanceCorrection,
     AttendanceLocation,
     AttendanceRecord,
+    ClockInReminder,
+    OfflineClockEvent,
     OvertimeEntry,
 )
 from app.modules.attendance.schedule import Shift
 from app.modules.attendance.schemas import (
     CorrectionView,
     DayView,
+    OfflineEvent,
     OvertimeView,
     PersonDay,
     Position,
@@ -47,6 +53,9 @@ UNSCHEDULED_OPEN = timedelta(hours=16)
 MIN_NOTE = 5
 EARTH_RADIUS_M = 6_371_000
 LIST_SIZE = 500
+# A phone's clock may run a little fast: an offline time up to this far ahead of the
+# server's is taken as now (confirm).
+CLOCK_SKEW = timedelta(minutes=5)
 
 APPROVE = "attendance.record.approve"
 
@@ -98,19 +107,23 @@ def _me(db: Session, actor: Actor) -> uuid.UUID:
     return employee_id
 
 
-def open_record(db: Session, employee_id: uuid.UUID) -> AttendanceRecord | None:
-    """The record they are clocked in on, if any (not yet flagged as missing a clock-out)."""
-    now = clock.now()
+def open_record(
+    db: Session, employee_id: uuid.UUID, at: datetime | None = None
+) -> AttendanceRecord | None:
+    """The record they are clocked in on at `at` (now by default), if any: not yet
+    flagged as missing a clock-out at that time."""
+    at = at or clock.now()
     rows = db.scalars(
         select(AttendanceRecord)
         .where(
             AttendanceRecord.employee_id == employee_id,
             AttendanceRecord.clock_out_at.is_(None),
-            AttendanceRecord.work_date >= clock.local_date(now) - timedelta(days=2),
+            AttendanceRecord.clock_in_at <= at,
+            AttendanceRecord.work_date >= clock.local_date(at) - timedelta(days=2),
         )
         .order_by(AttendanceRecord.work_date.desc())
     )
-    return next((r for r in rows if now <= _open_until(r)), None)
+    return next((r for r in rows if at <= _open_until(r)), None)
 
 
 def _work_day(db: Session, employee_id: uuid.UUID, now: datetime) -> tuple[date, Shift | None]:
@@ -164,48 +177,118 @@ def _check_geofence(db: Session, employee_id: uuid.UUID, position: Position | No
     return distance
 
 
+def _offline_time(db: Session, event: OfflineEvent) -> datetime:
+    """The time of a clock event stored on a phone without signal (ADR 0036): accepted
+    only while offline clock-in is on and within the limit the admin set."""
+    rules = attendance_settings.general(db)
+    if not rules.offline_clock_in:
+        raise Conflict(
+            "Offline clock-in is switched off. Clock in again now, or request a correction."
+        )
+    at, now = event.recorded_at, clock.now()
+    if at.tzinfo is None:
+        raise ValidationFailed(field_errors={"recorded_at": "Send the time with its offset."})
+    if at > now + CLOCK_SKEW:
+        raise ValidationFailed(
+            field_errors={"recorded_at": "That time is in the future. Check the phone's clock."}
+        )
+    if now - at > timedelta(hours=rules.offline_limit_hours):
+        raise Conflict(
+            f"This was recorded more than {rules.offline_limit_hours} hours ago, so it can't "
+            "be accepted. Request a correction instead."
+        )
+    return min(at, now)
+
+
+def _already_received(
+    db: Session, employee_id: uuid.UUID, event: OfflineEvent | None, action: str
+) -> uuid.UUID | None:
+    """The record an offline event was applied to, when the phone sends it again."""
+    if event is None:
+        return None
+    row = db.get(OfflineClockEvent, event.event_id)
+    if row is None:
+        return None
+    if row.employee_id != employee_id or row.action != action:
+        raise Conflict("This clock event has already been used.")
+    return row.record_id
+
+
+def _keep_event(
+    db: Session, employee_id: uuid.UUID, event: OfflineEvent, action: str, record_id: uuid.UUID
+) -> None:
+    db.add(
+        OfflineClockEvent(
+            id=event.event_id,
+            employee_id=employee_id,
+            record_id=record_id,
+            action=action,
+            recorded_at=event.recorded_at,
+        )
+    )
+    db.flush()
+
+
+def _resume(db: Session, actor: Actor, record: AttendanceRecord, at: datetime) -> uuid.UUID:
+    """Clock back in on a day already clocked out: the first clock-in stays."""
+    if record.clock_out_at is None:
+        raise Conflict("This day is waiting for a clock-out correction.")
+    if at <= record.clock_out_at:
+        raise Conflict("You clocked out after that time. Request a correction instead.")
+    record.clock_out_at = None
+    record.out_latitude = record.out_longitude = None
+    record.out_accuracy_m = record.out_distance_m = None
+    record.out_offline = False
+    _sync_overtime(db, record)
+    record_by(
+        db,
+        actor,
+        "attendance.clock.resume",
+        entity_type="attendance_record",
+        entity_id=str(record.id),
+    )
+    return record.id
+
+
 def clock_in(
     db: Session,
     actor: Actor,
     *,
     position: Position | None,
     photo: tuple[str | None, str | None, bytes] | None = None,
+    offline: OfflineEvent | None = None,
 ) -> uuid.UUID:
     """Clock in (or back in, on a day already clocked out: the first clock-in stays).
-    `photo` is (filename, declared type, bytes)."""
+    `photo` is (filename, declared type, bytes). `offline` is a clock-in a phone stored
+    without signal: it keeps the phone's time, is marked "recorded offline", and is
+    checked against the geofence only when it came with a location (ADR 0036)."""
     employee_id = _me(db, actor)
-    if open_record(db, employee_id) is not None:
+    repeat = _already_received(db, employee_id, offline, "in")
+    if repeat is not None:
+        return repeat
+    now = _offline_time(db, offline) if offline else clock.now()
+    if open_record(db, employee_id, now) is not None:
         raise Conflict("You're already clocked in.")
-    now = clock.now()
     day, shift = _work_day(db, employee_id, now)
-    distance = _check_geofence(db, employee_id, position)
     rules, _ = location_rules(db, employee_id)
+    distance = None if offline and position is None else _check_geofence(db, employee_id, position)
     record = db.scalars(
         select(AttendanceRecord)
         .where(AttendanceRecord.employee_id == employee_id, AttendanceRecord.work_date == day)
         .with_for_update()
     ).one_or_none()
     if record is not None:
-        if record.clock_out_at is None:
-            raise Conflict("This day is waiting for a clock-out correction.")
-        record.clock_out_at = None
-        record.out_latitude = record.out_longitude = None
-        record.out_accuracy_m = record.out_distance_m = None
-        _sync_overtime(db, record)
-        record_by(
-            db,
-            actor,
-            "attendance.clock.resume",
-            entity_type="attendance_record",
-            entity_id=str(record.id),
-        )
-        return record.id
+        record_id = _resume(db, actor, record, now)
+        if offline:
+            _keep_event(db, employee_id, offline, "in", record_id)
+        return record_id
     if rules is not None and rules.require_photo and not (photo and photo[2]):
         raise ValidationFailed(field_errors={"photo": "Take a photo to clock in."})
     record = AttendanceRecord(
         employee_id=employee_id,
         work_date=day,
         clock_in_at=now,
+        source="offline" if offline else "clock",
         in_latitude=position.latitude if position else None,
         in_longitude=position.longitude if position else None,
         in_accuracy_m=position.accuracy_m if position else None,
@@ -234,21 +317,34 @@ def clock_in(
         changes={
             "work_date": {"from": None, "to": day.isoformat()},
             "distance_m": {"from": None, "to": distance},
+            "offline": {"from": None, "to": offline is not None},
         },
     )
+    if offline:
+        _keep_event(db, employee_id, offline, "in", record.id)
     return record.id
 
 
-def clock_out(db: Session, actor: Actor, *, position: Position | None) -> uuid.UUID:
+def clock_out(
+    db: Session,
+    actor: Actor,
+    *,
+    position: Position | None,
+    offline: OfflineEvent | None = None,
+) -> uuid.UUID:
     """Clock out. The location is recorded but not enforced: the geofence applies to
-    clocking in."""
+    clocking in. `offline` is a clock-out a phone stored without signal (ADR 0036)."""
     employee_id = _me(db, actor)
-    record = open_record(db, employee_id)
+    repeat = _already_received(db, employee_id, offline, "out")
+    if repeat is not None:
+        return repeat
+    now = _offline_time(db, offline) if offline else clock.now()
+    record = open_record(db, employee_id, now)
     if record is None:
         raise Conflict("You're not clocked in.")
     rules, _ = location_rules(db, employee_id)
-    now = clock.now()
     record.clock_out_at = max(now, record.clock_in_at + timedelta(seconds=1))
+    record.out_offline = offline is not None
     if position is not None:
         record.out_latitude, record.out_longitude = position.latitude, position.longitude
         record.out_accuracy_m = position.accuracy_m
@@ -260,7 +356,10 @@ def clock_out(db: Session, actor: Actor, *, position: Position | None) -> uuid.U
         "attendance.clock.out",
         entity_type="attendance_record",
         entity_id=str(record.id),
+        changes={"offline": {"from": None, "to": offline is not None}},
     )
+    if offline:
+        _keep_event(db, employee_id, offline, "out", record.id)
     return record.id
 
 
@@ -289,6 +388,59 @@ def _sync_overtime(db: Session, record: AttendanceRecord) -> None:
     elif entry.minutes != minutes:
         entry.minutes, entry.status = minutes, "pending"
         entry.decided_by = entry.decided_at = entry.decision_note = None
+
+
+# ------------------------------------------------------------------ the clock-in reminder
+
+
+def send_clock_in_reminders(db: Session) -> int:
+    """Remind people to clock in shortly before their shift (ADR 0036): once per person
+    and work day, only to those with a sign-in who haven't clocked in, and not on a
+    public holiday or a day (or morning) of leave. Returns how many were sent."""
+    lead = attendance_settings.general(db).reminder_minutes
+    if lead is None:
+        return 0
+    now = clock.now()
+    today = clock.local_date(now)
+    accounts = people.accounts_of(db, set(people.current_ids(db)))
+    if not accounts:
+        return 0
+    sent = {
+        (employee_id, day)
+        for employee_id, day in db.execute(
+            select(ClockInReminder.employee_id, ClockInReminder.work_date).where(
+                ClockInReminder.work_date >= today
+            )
+        ).all()
+    }
+    timezone = get_settings().timezone
+    count = 0
+    upcoming = days_for(db, list(accounts), today, today + timedelta(days=1))
+    for employee_id, days in upcoming.items():
+        for day in days:
+            start = day.scheduled_start
+            if (
+                day.status != "upcoming"
+                or start is None
+                or day.leave_part == "morning"
+                or (employee_id, day.day) in sent
+                or now < start - timedelta(minutes=lead)
+            ):
+                continue
+            db.add(ClockInReminder(employee_id=employee_id, work_date=day.day))
+            notifications.notify(
+                db,
+                [accounts[employee_id]],
+                "reminder",
+                "Time to clock in",
+                context=f"{day.shift_name} starts at {format_clock(start, timezone)}",
+                link="/attendance",
+                entity_type="attendance_day",
+                entity_id=f"{employee_id}:{day.day.isoformat()}",
+            )
+            count += 1
+    db.flush()
+    return count
 
 
 # ------------------------------------------------------------------ a day's status
@@ -377,6 +529,8 @@ def _day(
         photo_file_id=record.photo_file_id,
         in_distance_m=record.in_distance_m,
         corrected=record.corrected_at is not None,
+        offline_in=record.source == "offline",
+        offline_out=record.out_offline,
     )
 
 

@@ -26,6 +26,7 @@ from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
 from app.modules.attendance import schedule, service, settings
 from app.modules.attendance.files import ATTENDANCE_PHOTO, PHOTO_DAYS
+from app.modules.attendance.models import OFFLINE_LIMIT_HOURS, REMINDER_MINUTES
 from app.modules.attendance.schemas import Position
 from app.modules.hr import service as people
 from app.web.access import require_actor
@@ -676,6 +677,11 @@ def _settings_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]
         "locations": settings.locations(db),
         "weekdays": list(enumerate(settings.WEEKDAYS)),
         "default_radius": settings.DEFAULT_RADIUS_M,
+        "general": settings.general(db),
+        "offline_low": OFFLINE_LIMIT_HOURS[0],
+        "offline_high": OFFLINE_LIMIT_HOURS[1],
+        "reminder_low": REMINDER_MINUTES[0],
+        "reminder_high": REMINDER_MINUTES[1],
         "editing": "",
         "values": {},
         "errors": {},
@@ -746,6 +752,40 @@ def save_pattern(
         )
         return _render(request, "attendance/settings.html", context, 422)
     return _see_other("/attendance/settings?notice=1#patterns")
+
+
+@router.post("/attendance/settings/app", response_class=HTMLResponse)
+@requires("attendance.settings.manage")
+@screen("attendance.settings")
+def save_app_settings(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    offline_clock_in: FormStr = "",
+    offline_limit_hours: FormStr = "",
+    reminder_on: FormStr = "",
+    reminder_minutes: FormStr = "",
+) -> Response:
+    try:
+        with db.begin_nested():
+            settings.save_general(
+                db,
+                actor,
+                offline_clock_in=bool(offline_clock_in),
+                offline_limit_hours=offline_limit_hours,
+                reminder_on=bool(reminder_on),
+                reminder_minutes=reminder_minutes,
+            )
+    except (ValidationFailed, Conflict) as exc:
+        values = {
+            "offline_clock_in": offline_clock_in,
+            "offline_limit_hours": offline_limit_hours,
+            "reminder_on": reminder_on,
+            "reminder_minutes": reminder_minutes,
+        }
+        context = _settings_context(db, actor, errors=_errors(exc), values=values, editing="app")
+        return _render(request, "attendance/settings.html", context, 422)
+    return _see_other("/attendance/settings?notice=1#app")
 
 
 @router.post("/attendance/settings/locations/{branch_id}", response_class=HTMLResponse)

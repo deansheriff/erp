@@ -817,6 +817,8 @@ screens:
     title: Attendance settings
     route: GET /attendance/settings
     template: app/modules/attendance/templates/attendance/settings.html
+    # Phase 14c adds the "Phone app" section (offline clock-in, clock-in reminder);
+    # its Stitch edit was requested 2026-12-02.
     stitch_screens:
       desktop: 250c0e80f65e4b35935b8c41ba423592
     exports:
@@ -825,6 +827,7 @@ screens:
     actions:
       save_pattern: attendance.settings.manage
       save_location: attendance.settings.manage
+      save_app_settings: attendance.settings.manage
     field_classes: []
     approved_by: Dean Sheriff (2026-11-20)
 

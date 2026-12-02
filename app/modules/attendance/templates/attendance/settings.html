@@ -1,4 +1,5 @@
-{# Attendance → Settings: shift patterns and branch locations (ADR 0019).
+{# Attendance → Settings: shift patterns, branch locations (ADR 0019), and the phone
+   app's offline clock-in and clock-in reminder (ADR 0036).
    Design: design/stitch/exports/attendance.settings.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
@@ -40,7 +41,7 @@
 {%- endmacro %}
 
 {% block content %}
-{% call ui.page_header("Attendance settings", "Shift patterns, and how people clock in at each branch.") %}{% endcall %}
+{% call ui.page_header("Attendance settings", "Shift patterns, how people clock in at each branch, and the phone app.") %}{% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 
 <section id="patterns" class="mt-6 space-y-3" aria-labelledby="h-patterns">
@@ -67,6 +68,28 @@
     <summary class="flex cursor-pointer list-none items-center gap-2 text-label text-iris">{{ ui.icon("plus", "sm") }} New shift pattern</summary>
     {{ pattern_form() }}
   </details>
+</section>
+
+{% set errs = errors if editing == "app" else {} %}
+{% set v = values if editing == "app" else {} %}
+<section id="app" class="mt-8 space-y-3" aria-labelledby="h-app">
+  <div>
+    <h2 id="h-app" class="font-h3 text-h3">Phone app</h2>
+    <p class="text-body-sm text-ink-3">Clocking in without signal, and the reminder before a shift starts.</p>
+  </div>
+  <form method="post" action="/attendance/settings/app" class="kx-card kx-enter space-y-5 p-5" novalidate>
+    {{ ui.csrf_field() }}
+    {% if errs.get("form") %}{{ ui.alert("danger", errs["form"]) }}{% endif %}
+    <div class="space-y-3">
+      <label class="flex items-start gap-3 text-body-sm"><input type="checkbox" name="offline_clock_in" value="1" class="kx-check mt-0.5" {% if v.get("offline_clock_in") or (not v and general.offline_clock_in) %}checked{% endif %}> <span><span class="font-semibold text-ink">Allow offline clock-in</span><span class="block text-ink-3">The app keeps a clock-in or clock-out made without signal and sends it when the phone is back online. It's marked "recorded offline", and the geofence is checked when the phone had a location.</span></span></label>
+      <div class="max-w-[280px] pl-7">{{ ui.text_field("offline_limit_hours", "Accept it within (hours)", value=v.get("offline_limit_hours", general.offline_limit_hours), errors=errs, inputmode="numeric", hint=offline_low ~ " to " ~ offline_high ~ " hours; later than that, the person requests a correction. 24 by default (confirm).") }}</div>
+    </div>
+    <div class="space-y-3">
+      <label class="flex items-start gap-3 text-body-sm"><input type="checkbox" name="reminder_on" value="1" class="kx-check mt-0.5" {% if v.get("reminder_on") or (not v and general.reminder_minutes) %}checked{% endif %}> <span><span class="font-semibold text-ink">Remind people to clock in</span><span class="block text-ink-3">A notification on their phone before their shift, if they haven't clocked in. Not on leave days or public holidays.</span></span></label>
+      <div class="max-w-[280px] pl-7">{{ ui.text_field("reminder_minutes", "Minutes before the shift", value=v.get("reminder_minutes", general.reminder_minutes or 15), errors=errs, inputmode="numeric", hint=reminder_low ~ " to " ~ reminder_high ~ " minutes. 15 by default (confirm).") }}</div>
+    </div>
+    <div class="flex justify-end"><button type="submit" class="kx-btn-secondary">Save</button></div>
+  </form>
 </section>
 
 <section id="locations" class="mt-8 space-y-3" aria-labelledby="h-locations">

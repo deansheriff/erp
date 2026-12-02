@@ -21,6 +21,7 @@ from app.identity import routes_web as identity_web
 from app.identity import service as identity
 from app.modules.announcements import routes_web as announcements_web
 from app.modules.assistant import routes_web as assistant_web
+from app.modules.attendance import routes_api as attendance_api
 from app.modules.attendance import routes_web as attendance_web
 from app.modules.chat import routes_socket as chat_socket
 from app.modules.chat import routes_web as chat_web
@@ -132,6 +133,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         hr_self_web.router,
         leave_web.router,
         attendance_web.router,
+        attendance_api.api,
         expenses_web.router,
         payroll_web.router,
         payroll_outputs_web.router,

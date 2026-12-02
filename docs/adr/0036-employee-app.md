@@ -23,7 +23,9 @@ The product owner settled the rules on 2026-12-01:
 - **Offline clock-in:** switched on or off in the attendance settings. When on, a
   clock-in stored on the phone is accepted if it arrives within a limit the admin sets
   (default 24 hours, confirm) and is marked "recorded offline" for the manager. The
-  location is checked when the phone had one.
+  location is checked when the phone had one. On 2026-12-02 the owner capped the limit
+  at 72 hours and set the clock-in reminder to 15 minutes before the shift by default
+  (editable, can be switched off).
 - **Announcements:** posted by employees who hold the permission, addressed to everyone
   or to chosen departments or branches within the poster's scope. The poster decides per
   post whether employees must acknowledge it, and sees who has and hasn't.
