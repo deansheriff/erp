@@ -66,6 +66,16 @@ function Routes() {
         <Stack.Screen name="announcements/[id]" options={{ title: 'Announcement' }} />
         <Stack.Screen name="announcements/new" options={{ title: 'Post an announcement' }} />
         <Stack.Screen name="announcements/acks/[id]" options={{ title: 'Acknowledgements' }} />
+        <Stack.Screen name="approval/[kind]/[id]" options={{ title: 'Approval' }} />
+        <Stack.Screen name="leave/index" options={{ title: 'Leave' }} />
+        <Stack.Screen name="leave/new" options={{ title: 'Request leave' }} />
+        <Stack.Screen name="payslips/index" options={{ title: 'Payslips' }} />
+        <Stack.Screen name="payslips/[id]" options={{ title: 'Payslip' }} />
+        <Stack.Screen name="expenses/index" options={{ title: 'My expenses' }} />
+        <Stack.Screen name="expenses/new" options={{ title: 'New claim' }} />
+        <Stack.Screen name="expenses/[id]" options={{ title: 'Claim' }} />
+        <Stack.Screen name="people/index" options={{ title: 'People' }} />
+        <Stack.Screen name="people/[id]" options={{ title: 'Colleague' }} />
         <Stack.Screen name="me" options={{ title: 'Me' }} />
         <Stack.Screen name="security" options={{ title: 'Security' }} />
         <Stack.Screen name="notification-settings" options={{ title: 'Notifications' }} />

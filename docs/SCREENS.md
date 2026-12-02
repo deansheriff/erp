@@ -237,3 +237,13 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Security** (`app.security`) | `app /security` | signed in (own sessions) | directory | Dean Sheriff (2026-12-02) |
 | **Notifications** (`app.notification_settings`) | `app /notification-settings` | signed in | directory | Dean Sheriff (2026-12-02) |
 | **More** (`app.more`) | `app /more` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **Approval** (`app.approval`) | `app /approval/{kind}/{id}` | signed in (the request's decider) | directory | Dean Sheriff (2026-12-02) |
+| **Leave** (`app.leave`) | `app /leave` | leave.request.read | directory | Dean Sheriff (2026-12-02) |
+| **Request leave** (`app.leave_new`) | `app /leave/new` | leave.request.create | directory | Dean Sheriff (2026-12-02) |
+| **Payslips** (`app.payslips`) | `app /payslips` | payroll.payslip.read | directory | Dean Sheriff (2026-12-02) |
+| **Payslip** (`app.payslip`) | `app /payslips/{id}` | payroll.payslip.read | directory | Dean Sheriff (2026-12-02) |
+| **My expenses** (`app.expenses`) | `app /expenses` | expenses.claim.read | directory | Dean Sheriff (2026-12-02) |
+| **New claim** (`app.expense_new`) | `app /expenses/new` | expenses.claim.create | directory | Dean Sheriff (2026-12-02) |
+| **Claim** (`app.expense`) | `app /expenses/{id}` | expenses.claim.read | directory | Dean Sheriff (2026-12-02) |
+| **People** (`app.directory`) | `app /people` | hr.employee.read | directory | Dean Sheriff (2026-12-02) |
+| **Colleague** (`app.person`) | `app /people/{id}` | hr.employee.read | directory | Dean Sheriff (2026-12-02) |

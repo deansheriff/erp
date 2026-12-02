@@ -121,6 +121,10 @@ def search(
             .limit(PAGE_SIZE)
         )
     )
+    return DirectoryPage(_entries(db, rows), total, page, pages)
+
+
+def _entries(db: Session, rows: list[Employee]) -> list[DirectoryEntry]:
     positions = _current_positions(db, [r.id for r in rows])
     departments = {d.id: d.name for d in db.scalars(select(Department))}
     branches = people.branch_names(db)
@@ -139,4 +143,16 @@ def search(
                 work_email=r.work_email,
             )
         )
-    return DirectoryPage(entries, total, page, pages)
+    return entries
+
+
+def entry(db: Session, actor: Actor, employee_id: uuid.UUID) -> DirectoryEntry | None:
+    """One colleague as the directory shows them, if the actor may see them."""
+    row = db.scalars(
+        select(Employee).where(
+            engine.scope_filter(db, actor.user_id, "hr.employee.read", Employee),
+            Employee.status != "terminated",
+            Employee.id == employee_id,
+        )
+    ).one_or_none()
+    return _entries(db, [row])[0] if row is not None else None

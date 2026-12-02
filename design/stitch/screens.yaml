@@ -2597,7 +2597,7 @@ screens:
     template: "mobile/src/app/approvals.tsx"
     stitch_screens:
       mobile: 6b20e9d2c4af4d01b5fd0f22408becb1
-    stitch_pending: true  # export saved with 14e
+    stitch_pending: true  # export to save
     permission: signed in (decisions waiting for them)
     actions: {}
     field_classes: [directory]
@@ -2716,6 +2716,154 @@ screens:
       mobile: b0d50f09c6ae44de8f5c2d34fd542463
     stitch_pending: true  # export to save
     permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  # ---- Phase 14e: leave, approving, payslips, expenses and people in the app.
+
+  - id: app.approval
+    phase: 14
+    module: app
+    title: Approval
+    route: "app /approval/{kind}/{id}"
+    template: "mobile/src/app/approval/[kind]/[id].tsx"
+    stitch_screens:
+      mobile: d3b46f97d36743548ee65ac5b9d0b1aa
+    exports:
+      - design/stitch/exports/app.approval.html
+    permission: signed in (the request's decider)
+    actions:
+      decide: the module's approve permission for that step
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.leave
+    phase: 14
+    module: app
+    title: Leave
+    route: "app /leave"
+    template: "mobile/src/app/leave/index.tsx"
+    stitch_screens:
+      mobile: 1d9888c62c43473b998fdb24acd79999
+    exports:
+      - design/stitch/exports/app.leave.html
+    permission: leave.request.read
+    actions:
+      cancel: leave.request.create
+      sick_note: leave.request.create
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.leave_new
+    phase: 14
+    module: app
+    title: Request leave
+    route: "app /leave/new"
+    template: "mobile/src/app/leave/new.tsx"
+    stitch_screens:
+      mobile: 177101fc442f4629a2e79ad4540f4cbf
+    stitch_pending: true  # export to save
+    permission: leave.request.create
+    actions:
+      send: leave.request.create
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.payslips
+    phase: 14
+    module: app
+    title: Payslips
+    route: "app /payslips"
+    template: "mobile/src/app/payslips/index.tsx"
+    stitch_screens:
+      mobile: d773308e9947488aaaed0ff231383d2f
+    stitch_pending: true  # export to save
+    permission: payroll.payslip.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.payslip
+    phase: 14
+    module: app
+    title: Payslip
+    route: "app /payslips/{id}"
+    template: "mobile/src/app/payslips/[id].tsx"
+    stitch_screens:
+      mobile: 08fcd0fb4ff447219c13adde1c880c1b
+    stitch_pending: true  # export to save
+    permission: payroll.payslip.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.expenses
+    phase: 14
+    module: app
+    title: My expenses
+    route: "app /expenses"
+    template: "mobile/src/app/expenses/index.tsx"
+    stitch_screens:
+      mobile: 90c3b7c690244c40b1cc0c8ea22b9848
+    stitch_pending: true  # export to save
+    permission: expenses.claim.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.expense_new
+    phase: 14
+    module: app
+    title: New claim
+    route: "app /expenses/new"
+    template: "mobile/src/app/expenses/new.tsx"
+    stitch_screens:
+      mobile: 94a30cb6999d4866a7aaf7ef8aeae81f
+    stitch_pending: true  # export to save
+    permission: expenses.claim.create
+    actions:
+      send: expenses.claim.create
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.expense
+    phase: 14
+    module: app
+    title: Claim
+    route: "app /expenses/{id}"
+    template: "mobile/src/app/expenses/[id].tsx"
+    stitch_pending: true  # requested 2026-12-02
+    permission: expenses.claim.read
+    actions:
+      cancel: expenses.claim.create
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.directory
+    phase: 14
+    module: app
+    title: People
+    route: "app /people"
+    template: "mobile/src/app/people/index.tsx"
+    stitch_screens:
+      mobile: 9f74a01a61b5480b9eccd35cc8c823b3
+    stitch_pending: true  # export to save
+    permission: hr.employee.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.person
+    phase: 14
+    module: app
+    title: Colleague
+    route: "app /people/{id}"
+    template: "mobile/src/app/people/[id].tsx"
+    stitch_screens:
+      mobile: bccea6f106de4c38be21450710b4d384
+    stitch_pending: true  # export to save
+    permission: hr.employee.read
     actions: {}
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-02)

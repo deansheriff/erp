@@ -8,7 +8,8 @@ import { useFocusEffect } from 'expo-router';
 import { ClockCard } from '../../components/ClockCard';
 import { Badge, Icon, ListRow, Screen, SectionTitle, styles, type IconName } from '../../components/ui';
 import { useClock } from '../../lib/clock';
-import { firstName, greeting, longToday, orgInitials } from '../../lib/format';
+import { firstName, greeting, longToday, orgInitials, shortDay } from '../../lib/format';
+import { dateSpan, dayCount, type MyLeave } from '../../lib/leave';
 import { useSession } from '../../lib/session';
 import { colors, radius, shadow, type Tone } from '../../lib/theme';
 
@@ -20,16 +21,20 @@ export default function TodayScreen() {
   const { refresh } = useClock();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [feed, setFeed] = useState<Feed | null>(null);
+  const [leave, setLeave] = useState<MyLeave | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, f] = await Promise.allSettled([
+    const results = await Promise.allSettled([
       api<Summary>('GET', '/notifications/summary'),
       api<Feed>('GET', '/announcements?tab=to_acknowledge'),
       refresh(),
+      api<MyLeave>('GET', '/leave'),
     ]);
-    if (s.status === 'fulfilled') setSummary(s.value);
-    if (f.status === 'fulfilled') setFeed(f.value);
+    const [s, f, , l] = results;
+    if (s.status === 'fulfilled') setSummary(s.value as Summary);
+    if (f.status === 'fulfilled') setFeed(f.value as Feed);
+    if (l.status === 'fulfilled') setLeave(l.value as MyLeave);
   }, [api, refresh]);
 
   useFocusEffect(
@@ -44,6 +49,7 @@ export default function TodayScreen() {
     setRefreshing(false);
   };
 
+  const annual = leave?.balances.find((b) => b.has_balance);
   const unacknowledged = feed?.announcements.filter((a) => a.requires_ack && !a.acknowledged) ?? [];
   const waiting: { key: string; icon: IconName; tone: Tone; title: string; subtitle: string; badge: [Tone, string]; go: () => void }[] = [];
   if (summary?.approvals_waiting) {
@@ -66,6 +72,20 @@ export default function TodayScreen() {
       subtitle: `From ${a.poster} · please acknowledge`,
       badge: ['warning', 'Acknowledge'],
       go: () => router.push(`/announcements/${a.id}`),
+    });
+  }
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 7);
+  const soonIso = `${soon.getFullYear()}-${String(soon.getMonth() + 1).padStart(2, '0')}-${String(soon.getDate()).padStart(2, '0')}`;
+  for (const r of leave?.upcoming.filter((x) => x.status === 'approved' && x.start <= soonIso) ?? []) {
+    waiting.push({
+      key: r.id,
+      icon: 'beach-access',
+      tone: 'info',
+      title: `Your ${r.type.toLowerCase()} starts ${shortDay(r.start)}`,
+      subtitle: `${dayCount(r.days)} · ${dateSpan(r.start, r.end)}`,
+      badge: ['info', 'Upcoming'],
+      go: () => router.push('/leave'),
     });
   }
   if (summary?.unread) {
@@ -133,10 +153,10 @@ export default function TodayScreen() {
       <View style={{ gap: 12 }}>
         <SectionTitle title="Quick actions" />
         <View style={s.grid}>
-          <Quick icon="edit-calendar" tone="iris" title="Request a correction" hint="A day you missed" onPress={() => router.push('/correction')} />
-          <Quick icon="campaign" tone="warning" title="Announcements" hint={feed?.to_acknowledge ? `${feed.to_acknowledge} to acknowledge` : 'Company news'} onPress={() => router.push('/announcements')} />
-          <Quick icon="groups" tone="info" title="Team today" hint="Who's in" onPress={() => router.push('/team')} />
-          <Quick icon="history" tone="success" title="My attendance" hint="Times and hours" onPress={() => router.push('/attendance')} />
+          <Quick icon="beach-access" tone="iris" title="Request leave" hint={annual ? `${annual.available} days left` : 'Time off'} onPress={() => router.push('/leave/new')} />
+          <Quick icon="receipt-long" tone="warning" title="Claim expense" hint="From a receipt photo" onPress={() => router.push('/expenses/new')} />
+          <Quick icon="campaign" tone="info" title="Announcements" hint={feed?.to_acknowledge ? `${feed.to_acknowledge} to acknowledge` : 'Company news'} onPress={() => router.push('/announcements')} />
+          <Quick icon="edit-calendar" tone="success" title="Request a correction" hint="A day you missed" onPress={() => router.push('/correction')} />
         </View>
       </View>
     </Screen>

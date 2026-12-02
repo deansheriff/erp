@@ -157,3 +157,28 @@ is in [mobile/README.md](../mobile/README.md).
 - **Not yet:** posting attachments from the app (post on the web), deciding approvals,
   leave, payslips, expenses and people (14e), chat and the assistant (14f). The app icon
   and splash are still Expo's placeholders.
+
+### 14e: leave, approving, payslips, expenses and people
+
+- **Leave:** this year's balances, my requests with their status and who has them, and
+  cancelling (as on the web, leave that has started is cancelled by HR). Requesting shows
+  the days it uses as the dates are chosen, with public holidays that aren't counted and
+  whether a sick note is needed; the sick note can be photographed afterwards.
+- **Approving:** each item in Approvals opens with what the module says about it (dates
+  and days, claim lines with their receipts, timesheet entries, the times asked for
+  against those recorded) and Approve / Reject, plus Send back for expenses. Each module's
+  own rules apply, including whether a note is needed and who may decide.
+- **Payslips:** by month from paid payroll runs, each with earnings and deductions as
+  printed on the PDF, the year so far, and the PDF; tax certificates by year.
+- **Expenses:** my claims and advances with their status and lines. A quick claim is one
+  line from a receipt photo (camera or photos): amount, category, date and what it was,
+  sent for approval at once, or a reason when there's no receipt above the category's
+  amount. Claims with several lines, drafts and advances are made on the web.
+- **People:** the colleague directory with the same fields and scope as on the web (name,
+  position, department, branch, work email), searchable, with an email button.
+- **Today:** quick actions for requesting leave and claiming an expense, and approved
+  leave starting in the next week under "Waiting for you".
+- **API for the app:** `/api/v1/leave` (and `/preview`, `/{id}/cancel`,
+  `/{id}/certificate`), `/api/v1/approvals/{kind}/{id}` (GET the request, POST the
+  decision), `/api/v1/payslips` (and `/{id}`), `/api/v1/expenses` (and `/categories`,
+  `/claims`, `/{id}`, `/{id}/cancel`) and `/api/v1/people` (and `/{id}`).

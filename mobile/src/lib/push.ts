@@ -54,9 +54,15 @@ export async function unregisterPush(client: Client): Promise<void> {
 /** Where a tapped notification leads in the app, from the server's web link. */
 export function appPathFor(link: string | null | undefined): string | null {
   if (!link) return null;
-  if (link.startsWith('/announcements/')) return link.split('?')[0];
-  if (link.startsWith('/announcements')) return '/announcements';
-  if (link.startsWith('/attendance')) return '/attendance';
-  if (link.startsWith('/approvals')) return '/approvals';
+  const path = link.split('?')[0];
+  if (/^\/(leave|expenses|projects)\/approvals/.test(path) || path === '/attendance/team') return '/approvals';
+  if (path.startsWith('/approvals')) return '/approvals';
+  if (path.startsWith('/announcements/')) return path;
+  if (path.startsWith('/announcements')) return '/announcements';
+  if (path.startsWith('/attendance')) return '/attendance';
+  if (path.startsWith('/leave')) return '/leave';
+  if (/^\/expenses\/[0-9a-f-]{36}$/.test(path)) return path;
+  if (path.startsWith('/expenses')) return '/expenses';
+  if (path.startsWith('/payslips')) return '/payslips';
   return '/inbox';
 }

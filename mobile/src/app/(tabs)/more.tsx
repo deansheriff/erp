@@ -1,5 +1,5 @@
-/** More (design: app.more): me, the rest of the app, settings and sign out. Leave, pay,
- * expenses and people arrive in Phase 14e; chat and the assistant in 14f. */
+/** More (design: app.more): me, the rest of the app, settings and sign out. Chat and the
+ * assistant arrive in Phase 14f. */
 
 import Constants from 'expo-constants';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -7,7 +7,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Badge, Icon, ListRow, PageHeader, Screen, styles, type IconName } from '../../components/ui';
+import { Badge, Icon, ListRow, PageHeader, Screen, styles } from '../../components/ui';
 import { initials } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { colors, radius, shadow } from '../../lib/theme';
@@ -61,19 +61,11 @@ export default function More() {
         <ListRow icon="fact-check" tone="iris" title="Approvals" badge={waiting ? <Badge tone="danger" label={`${waiting}`} /> : undefined} onPress={() => router.push('/approvals')} />
       </Group>
 
-      <Group title="Coming soon">
-        {(
-          [
-            ['beach-access', 'Leave'],
-            ['receipt', 'Payslips'],
-            ['receipt-long', 'Expenses'],
-            ['people', 'People'],
-          ] as [IconName, string][]
-        ).map(([icon, label]) => (
-          <View key={label} style={{ opacity: 0.55 }}>
-            <ListRow icon={icon} tone="neutral" title={label} badge={<Badge label="Soon" />} />
-          </View>
-        ))}
+      <Group title="My HR">
+        <ListRow icon="beach-access" tone="info" title="Leave" subtitle="Balances and requests" onPress={() => router.push('/leave')} />
+        <ListRow icon="receipt" tone="success" title="Payslips" subtitle="By month, and tax certificates" onPress={() => router.push('/payslips')} />
+        <ListRow icon="receipt-long" tone="warning" title="Expenses" subtitle="Claims and their status" onPress={() => router.push('/expenses')} />
+        <ListRow icon="people" tone="iris" title="People" subtitle="Find a colleague" onPress={() => router.push('/people')} />
       </Group>
 
       <Group title="Settings">

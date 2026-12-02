@@ -27,4 +27,11 @@ def timesheets_waiting(db: Session, actor: Actor) -> list[timesheets.Pending]:
     return timesheets.pending(db, actor)
 
 
-__all__ = ["LINK", "evidence_facts", "timesheets_waiting"]
+def decide_timesheet(
+    db: Session, actor: Actor, sheet_id: uuid.UUID, *, approve: bool, note: str
+) -> None:
+    """Approve or reject a submitted timesheet (the phone app's approvals, ADR 0036)."""
+    timesheets.decide(db, actor, sheet_id, approve=approve, note=note)
+
+
+__all__ = ["LINK", "decide_timesheet", "evidence_facts", "timesheets_waiting"]

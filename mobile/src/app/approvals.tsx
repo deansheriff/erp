@@ -1,14 +1,12 @@
 /** Approvals waiting for me (design: app.approvals): leave, expenses, timesheets and
- * corrections in one list. Deciding in the app comes with Phase 14e; until then each
- * opens on the web. */
+ * corrections in one list; each opens to be decided. */
 
-import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Alert, Badge, Empty, ListRow, Loading, Screen, Segments, styles, type IconName } from '../components/ui';
 import { ago } from '../lib/format';
-import { useSession } from '../lib/session';
 import type { Tone } from '../lib/theme';
 import { useApi } from '../lib/useApi';
 
@@ -23,7 +21,6 @@ const KIND: Record<string, { icon: IconName; tone: Tone; label: string }> = {
 };
 
 export default function Approvals() {
-  const { server } = useSession();
   const { data, error, refreshing, reload, loading } = useApi<Approvals>('/approvals');
   const [kind, setKind] = useState('all');
   const items = (data?.items ?? []).filter((i) => kind === 'all' || i.kind === kind);
@@ -61,7 +58,7 @@ export default function Approvals() {
                     title={i.person}
                     subtitle={`${i.summary}${i.since ? ` · ${ago(i.since)}` : ''}`}
                     badge={<Badge tone={k.tone} label={k.label} />}
-                    onPress={() => server && void Linking.openURL(`${server}${i.link}`)}
+                    onPress={() => router.push(`/approval/${i.kind}/${i.id}`)}
                   />
                 );
               })}
@@ -69,9 +66,6 @@ export default function Approvals() {
           ) : (
             <Empty icon="task-alt" title="Nothing to decide" text="Requests waiting for your decision appear here." />
           )}
-          {items.length ? (
-            <Text style={[styles.muted, { textAlign: 'center' }]}>Each opens on the web for now. Approving in the app is coming next.</Text>
-          ) : null}
         </>
       ) : null}
     </Screen>

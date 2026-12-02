@@ -179,6 +179,51 @@ def put_settings(db: Db, actor: CurrentActor, body: QuietHours) -> dict[str, str
     return {"status": "saved"}
 
 
+class Decision(BaseModel):
+    decision: str = Field(max_length=10)
+    note: str = Field(default="", max_length=2000)
+
+
+def _detail(d: approvals.Detail) -> dict[str, Any]:
+    return {
+        "kind": d.kind,
+        "kind_label": approvals.KIND_LABELS[d.kind],
+        "id": str(d.id),
+        "person": d.person,
+        "title": d.title,
+        "facts": [{"label": k, "value": v} for k, v in d.facts],
+        "text": d.text,
+        "lines": [
+            {
+                "title": li.title,
+                "subtitle": li.subtitle,
+                "amount": li.amount,
+                "file_url": li.file_url,
+            }
+            for li in d.lines
+        ],
+        "flags": d.flags,
+        "history": [{"label": k, "note": v} for k, v in d.history],
+        "decisions": list(d.decisions) if d.can_decide else [],
+    }
+
+
+@api.get("/approvals/{kind}/{item_id}")
+@requires_login
+def approval(db: Db, actor: CurrentActor, kind: str, item_id: uuid.UUID) -> dict[str, Any]:
+    """One request waiting for a decision, with what's needed to decide it."""
+    return _detail(approvals.detail(db, actor, kind, item_id))
+
+
+@api.post("/approvals/{kind}/{item_id}")
+@requires_login
+def decide_approval(
+    db: Db, actor: CurrentActor, kind: str, item_id: uuid.UUID, body: Decision
+) -> dict[str, str]:
+    approvals.decide(db, actor, kind, item_id, decision=body.decision, note=body.note)
+    return {"status": body.decision}
+
+
 @api.get("/approvals")
 @requires_login
 def list_approvals(db: Db, actor: CurrentActor) -> dict[str, Any]:
