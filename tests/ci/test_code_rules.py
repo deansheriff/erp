@@ -141,3 +141,15 @@ def test_services_never_import_the_web_layer() -> None:
             if mods & (banned | {"app.web"}):
                 offenders.append(f"{_rel(p)}:{node.lineno}")
     assert offenders == []
+
+
+def test_the_worker_loads_every_tasks_module() -> None:
+    """A tasks module the worker doesn't import never registers its tasks or beat
+    schedule, so its work silently never runs (queued mail sat unsent this way)."""
+    worker = (APP / "worker.py").read_text(encoding="utf-8")
+    missing = []
+    for p in APP.rglob("tasks.py"):
+        package = ".".join(p.relative_to(ROOT).with_suffix("").parts[:-1])
+        if f"from {package} import tasks" not in worker:
+            missing.append(package)
+    assert missing == [], f"Import these in app/worker.py: {missing}"
