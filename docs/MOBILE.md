@@ -85,3 +85,23 @@ shows a count when something is waiting. Everything else opens from Today or Mor
 - **API for the app:** `/api/v1/me`, `/me/sessions` (and revoke), `/me/push-token`,
   `/notifications` (list, summary, read, read all), `/me/notification-settings`
   (quiet hours) and `/approvals`.
+
+### 14b: announcements
+
+- **Who may post:** anyone with `announcements.announcement.post`. HR officers, HR
+  managers, directors and organisation admins get it for the whole organisation; a role
+  granted it at department scope may address only the poster's own departments and those
+  under them.
+- **Audience:** everyone, or chosen departments and branches (a department includes the
+  departments under it). The recipients are fixed when it is posted, so someone who joins
+  later doesn't receive older announcements. The poster isn't a recipient.
+- **Acknowledgement:** the poster decides per post. Recipients see "Acknowledge" in the
+  feed and on the announcement; only the poster sees who has and hasn't acknowledged.
+- **Notifications:** each recipient gets "Announcement: <title>" from the poster (with
+  "please acknowledge" when asked), in the inbox and as a push.
+- **Attachments:** optional, PDF, image or Office document up to 25 MB, visible to the
+  poster and the recipients. A withdrawn announcement disappears for recipients.
+- **Web:** `/announcements` (all, to acknowledge, mine), `/announcements/new` and
+  `/announcements/{id}`.
+- **API for the app:** `/api/v1/announcements` (feed and post), `/audience` (what the
+  poster may choose), `/{id}`, `/{id}/acknowledge` and `/{id}/acknowledgements`.

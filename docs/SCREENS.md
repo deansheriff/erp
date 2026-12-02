@@ -215,3 +215,6 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 |---|---|---|---|---|
 | **Inbox (notifications)** (`core.inbox`) | `GET /notifications` | signed in (own notifications only) | — | Dean Sheriff (2026-12-01) |
 | **Approvals inbox** (`core.approvals`) | `GET /approvals` | signed in (lists only what the person may decide) | — | Dean Sheriff (2026-12-01) |
+| **Announcements** (`announcements.list`) | `GET /announcements` | signed in (what was sent to you, and what you posted) | directory | Dean Sheriff (2026-12-02) |
+| **Post an announcement** (`announcements.post`) | `GET /announcements/new` | announcements.announcement.post | directory | Dean Sheriff (2026-12-02) |
+| **Announcement** (`announcements.detail`) | `GET /announcements/{id}` | signed in (a recipient, or the poster) | directory | Dean Sheriff (2026-12-02) |

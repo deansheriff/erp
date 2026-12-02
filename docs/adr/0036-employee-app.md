@@ -52,7 +52,7 @@ The product owner settled the rules on 2026-12-01:
    commits, with the who-and-what text only. Quiet hours hold the push; the inbox entry
    is still created. Failed or revoked push tokens are dropped.
 5. **Announcements**, a new small module: title, body, audience, require-acknowledgement
-   switch, attachments through the files service. Posting needs `announcements.post`;
+   switch, attachments through the files service. Posting needs `announcements.announcement.post`;
    its scope (organisation, department, branch) limits the audiences offered. Each
    recipient's read and acknowledged times are recorded.
 6. **Offline clock-in.** The app stores a clock event with the phone's time and location

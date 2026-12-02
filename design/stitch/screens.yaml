@@ -84,6 +84,51 @@ screens:
     field_classes: []
     approved_by: Dean Sheriff (2026-12-01)
 
+  - id: announcements.list
+    phase: 14
+    module: announcements
+    title: Announcements
+    route: GET /announcements
+    template: app/modules/announcements/templates/announcements/list.html
+    stitch_screens:
+      desktop: 32d3ccb75e1a46f88544a77871a66033
+    exports:
+      - design/stitch/exports/announcements.list.html
+    permission: signed in (what was sent to you, and what you posted)
+    actions:
+      post: announcements.announcement.post
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: announcements.post
+    phase: 14
+    module: announcements
+    title: Post an announcement
+    route: GET /announcements/new
+    template: app/modules/announcements/templates/announcements/post.html
+    stitch_screens:
+      desktop: ef4508b539f343efa7a66816f6a6e1f6
+    exports:
+      - design/stitch/exports/announcements.post.html
+    permission: announcements.announcement.post
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: announcements.detail
+    phase: 14
+    module: announcements
+    title: Announcement
+    route: GET /announcements/{id}
+    template: app/modules/announcements/templates/announcements/detail.html
+    stitch_pending: true  # requested 2026-12-01; add ids and exports on arrival
+    permission: signed in (a recipient, or the poster)
+    actions:
+      acknowledge: signed in (a recipient)
+      withdraw: the poster
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
   - id: core.settings
     phase: 13
     module: core

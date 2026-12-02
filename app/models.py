@@ -25,6 +25,11 @@ from app.identity.models import (
     UserToken,
 )
 from app.mail.models import MailOutbox, MailSettings
+from app.modules.announcements.models import (
+    Announcement,
+    AnnouncementAttachment,
+    AnnouncementRecipient,
+)
 from app.modules.assistant.models import (
     AssistantRequest,
     AssistantSettings,
@@ -240,6 +245,9 @@ __all__ = [
     "Account",
     "AdvanceRepayment",
     "Allocation",
+    "Announcement",
+    "AnnouncementAttachment",
+    "AnnouncementRecipient",
     "ApiKey",
     "ApprovalTier",
     "AssetCategory",

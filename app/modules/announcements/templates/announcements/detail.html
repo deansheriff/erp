@@ -1,0 +1,60 @@
+{# Announcement (ADR 0036): the full text and files, the Acknowledge button for
+   recipients, and for the poster who has and hasn't acknowledged it.
+   Built from the design system; Stitch design pending (announcements.detail). #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = a.view %}
+{% if notice %}<div class="mb-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+<div class="grid gap-6 {{ 'lg:grid-cols-[1fr_340px]' if acks }}">
+  <article class="kx-card p-6">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-3">
+      <span class="font-semibold text-ink-2">{{ v.poster }}</span><span>·</span><span>{{ v.posted_at | datetime }}</span>
+      {% for place in v.audience %}<span class="rounded-full bg-surface-sunken px-2 py-0.5 text-ink-2">{{ place }}</span>{% endfor %}
+      {% if v.withdrawn %}{{ ui.badge("neutral", "Withdrawn") }}{% endif %}
+    </div>
+    <h1 class="mt-2 font-h1 text-h1">{{ v.title }}</h1>
+    <div class="mt-4 whitespace-pre-line text-body text-ink">{{ a.body }}</div>
+    {% if a.attachments %}
+    <ul class="mt-5 space-y-2">
+      {% for f in a.attachments %}
+      <li><a href="/files/{{ f.file_id }}" hx-boost="false" class="flex items-center gap-3 rounded-xl bg-surface-sunken px-4 py-3 text-body-sm hover:bg-surface-container">{{ ui.icon("paperclip", "sm", "text-iris") }}<span class="font-medium text-ink">{{ f.name }}</span><span class="text-xs text-ink-3">{{ f.size_bytes | filesize }}</span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+      {% if v.requires_ack and not v.mine %}
+        {% if v.acknowledged %}{{ ui.badge("success", "You've acknowledged this") }}
+        {% else %}
+        <form method="post" action="/announcements/{{ v.id }}/acknowledge">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-primary">{{ ui.icon("check", "sm") }} I've read this</button></form>
+        {% endif %}
+      {% else %}<span></span>{% endif %}
+      {% if v.mine and not v.withdrawn %}
+      <form method="post" action="/announcements/{{ v.id }}/withdraw">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary text-danger-text">Withdraw</button></form>
+      {% endif %}
+    </div>
+  </article>
+
+  {% if acks %}
+  {% set done, waiting = acks %}
+  {% set total = (done | length) + (waiting | length) %}
+  <aside class="kx-card h-fit p-5" aria-labelledby="acks-h">
+    <h2 id="acks-h" class="font-h3 text-h3">Acknowledgements</h2>
+    <p class="mt-1 text-body-sm text-ink-3"><span class="tnum font-semibold text-ink">{{ done | length }}</span> of {{ total }} acknowledged</p>
+    <progress class="kx-meter mt-2 w-full" value="{{ done | length }}" max="{{ [total, 1] | max }}" aria-label="{{ done | length }} of {{ total }} acknowledged"></progress>
+    <nav class="kx-segment mt-4" aria-label="Who">
+      <a href="?who=waiting" class="flex min-h-[32px] items-center rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if who == 'waiting' else 'text-ink-2' }}">Not yet ({{ waiting | length }})</a>
+      <a href="?who=done" class="flex min-h-[32px] items-center rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if who == 'done' else 'text-ink-2' }}">Acknowledged ({{ done | length }})</a>
+    </nav>
+    <ul class="mt-3 max-h-[420px] divide-y divide-line overflow-y-auto">
+      {% for p in (done if who == "done" else waiting) %}
+      <li class="flex items-center justify-between py-2 text-body-sm"><span>{{ p.name }}</span>{% if p.at %}<span class="text-xs text-ink-3">{{ p.at | datetime }}</span>{% endif %}</li>
+      {% else %}
+      <li class="py-2 text-body-sm text-ink-3">{{ "Nobody yet." if who == "done" else "Everyone has acknowledged it." }}</li>
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

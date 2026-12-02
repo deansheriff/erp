@@ -30,6 +30,7 @@ POLICY_MODULES = (
     "app.modules.fleet.policies",
     "app.modules.chat.policies",
     "app.modules.assistant.policies",
+    "app.modules.announcements.policies",
 )
 
 

@@ -6,6 +6,12 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 ## Catalogue
 
+### announcements
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `announcements.announcement.post` | Post announcements | Department, Organisation |  | Post announcements to everyone or to chosen departments or branches, and see who has acknowledged them. |
+
 ### assistant
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -260,6 +266,7 @@ Everything, including technical settings. Can't be edited or removed.
 
 | Permission | Scope |
 |---|---|
+| `announcements.announcement.post` | O |
 | `assistant.evidence.summarise` | O |
 | `assistant.hiring.draft` | O |
 | `assistant.policy.ask` | O |
@@ -416,6 +423,7 @@ Everything except technical settings such as mail, branding and security.
 
 | Permission | Scope |
 |---|---|
+| `announcements.announcement.post` | O |
 | `assistant.evidence.summarise` | O |
 | `assistant.hiring.draft` | O |
 | `assistant.policy.ask` | O |
@@ -672,6 +680,7 @@ Day-to-day HR records and requests.
 
 | Permission | Scope |
 |---|---|
+| `announcements.announcement.post` | O |
 | `assistant.hiring.draft` | O |
 | `assistant.policy.manage` | O |
 | `attendance.correction.request` | O |
@@ -704,6 +713,7 @@ All HR records, including sensitive ones.
 
 | Permission | Scope |
 |---|---|
+| `announcements.announcement.post` | O |
 | `assistant.evidence.summarise` | O |
 | `assistant.hiring.draft` | O |
 | `assistant.policy.manage` | O |
@@ -807,6 +817,7 @@ Approves and posts finance documents.
 
 | Permission | Scope |
 |---|---|
+| `announcements.announcement.post` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
 | `expenses.claim.read` | O |

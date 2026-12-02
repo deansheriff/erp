@@ -19,6 +19,7 @@ from app.files import scanner
 from app.identity import routes_api as identity_api
 from app.identity import routes_web as identity_web
 from app.identity import service as identity
+from app.modules.announcements import routes_web as announcements_web
 from app.modules.assistant import routes_web as assistant_web
 from app.modules.attendance import routes_web as attendance_web
 from app.modules.chat import routes_socket as chat_socket
@@ -115,6 +116,8 @@ def routers(settings: Settings) -> list[APIRouter]:
         routes_home.router,
         inbox_web.router,
         inbox_web.api,
+        announcements_web.router,
+        announcements_web.api,
         # Before identity: its POST /admin/users/{id}/{action} would otherwise catch
         # /admin/users/{id}/access.
         authz_web.router,

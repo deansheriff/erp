@@ -249,6 +249,16 @@ MODULES: tuple[NavModule, ...] = (
         ),
     ),
     NavModule(
+        "announcements",
+        "Announcements",
+        "megaphone",
+        "/announcements",
+        (
+            NavSection("Announcements", "/announcements"),
+            NavSection("Post", "/announcements/new", permission="announcements.announcement.post"),
+        ),
+    ),
+    NavModule(
         "chat",
         "Chat",
         "messages-square",

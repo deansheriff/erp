@@ -1,0 +1,41 @@
+{# Announcements (ADR 0036): company notices, newest first; some ask to be acknowledged.
+   Design: design/stitch/exports/announcements.list.html #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Announcements", "Company notices. Some ask you to acknowledge them.") %}
+  {% if can_post %}<a href="/announcements/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Post an announcement</a>{% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<nav class="kx-segment mt-6" aria-label="Announcements">
+  {% for key, label in tabs %}
+  {% if key != "mine" or can_post %}
+  <a href="/announcements?tab={{ key }}" class="flex min-h-[32px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if tab == key else 'text-ink-2 hover:text-ink' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}{% if key == "to_acknowledge" and to_ack %} <span class="tnum">({{ to_ack }})</span>{% endif %}</a>
+  {% endif %}
+  {% endfor %}
+</nav>
+
+<div class="mt-4 space-y-3">
+  {% for a in rows %}
+  <a href="/announcements/{{ a.id }}" class="kx-card block p-5 hover:shadow-raised">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-3">
+      <span class="font-semibold text-ink-2">{{ a.poster }}</span><span>·</span><span>{{ a.posted_at | datetime }}</span>
+      {% for place in a.audience %}<span class="rounded-full bg-surface-sunken px-2 py-0.5 text-ink-2">{{ place }}</span>{% endfor %}
+      {% if a.withdrawn %}{{ ui.badge("neutral", "Withdrawn") }}{% endif %}
+    </div>
+    <h2 class="mt-2 font-h3 text-h3 text-ink {{ 'font-bold' if not a.read }}">{{ a.title }}{% if not a.read %}<span class="sr-only"> (new)</span>{% endif %}</h2>
+    <p class="mt-1 text-body-sm text-ink-2">{{ a.excerpt }}</p>
+    <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-ink-3">
+      {% if a.attachments %}<span class="inline-flex items-center gap-1">{{ ui.icon("paperclip", "sm") }} {{ a.attachments }} file{{ "s" if a.attachments != 1 }}</span>{% endif %}
+      {% if a.mine and a.requires_ack %}<span>{{ a.acknowledged_count }} of {{ a.recipient_count }} acknowledged</span>
+      {% elif a.requires_ack and a.acknowledged %}{{ ui.badge("success", "Acknowledged") }}
+      {% elif a.requires_ack %}{{ ui.badge("warning", "Please acknowledge") }}{% endif %}
+    </div>
+  </a>
+  {% else %}
+  <div class="kx-card">{% call ui.empty_state("megaphone", "No announcements", "Company notices appear here when they're posted.") %}{% endcall %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

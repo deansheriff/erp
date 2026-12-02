@@ -174,6 +174,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "payroll.relief.verify": ORG,
             "assistant.policy.manage": ORG,
             "assistant.hiring.draft": ORG,
+            "announcements.announcement.post": ORG,
         },
     ),
     RoleTemplate(
@@ -187,6 +188,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "assistant.policy.manage": ORG,
             "assistant.hiring.draft": ORG,
             "assistant.evidence.summarise": ORG,
+            "announcements.announcement.post": ORG,
         },
     ),
     RoleTemplate(
@@ -307,6 +309,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "projects.rate.manage": ORG,
             "projects.settings.manage": ORG,
             "fleet.cost.read": ORG,
+            "announcements.announcement.post": ORG,
         },
     ),
     RoleTemplate(

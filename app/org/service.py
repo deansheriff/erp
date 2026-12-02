@@ -683,6 +683,14 @@ def department_people(db: Session, on: date) -> dict[uuid.UUID, DepartmentPeople
     }
 
 
+def branch_employees(db: Session, branch_ids: set[uuid.UUID], on: date) -> set[uuid.UUID]:
+    """Current holders of positions at these branches (announcements, ADR 0036)."""
+    if not branch_ids:
+        return set()
+    at_branch = set(db.scalars(select(Position.id).where(Position.branch_id.in_(branch_ids))))
+    return {a.employee_id for a in _current_assignments(db, on) if a.position_id in at_branch}
+
+
 def position_choices(db: Session) -> list[tuple[uuid.UUID, str]]:
     """Active positions with their department, for pickers, in tree order."""
     return [(n.id, f"{'— ' * n.depth}{n.title} · {n.department}") for n in list_positions(db)]

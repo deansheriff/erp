@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#1a1c1f", "inverse-on-surface": "#f0f0f4", "on-secondary-fixed": "#161f00", "surface": "#FFFFFF", "line": "#E4E4EE", "on-primary-fixed-variant": "#3d28be", "info-text": "#1D55B8", "secondary-container": "#c4ef49", "surface-dim": "#d9dade", "iris": "#5A4BDB", "surface-container-highest": "#e2e2e6", "on-secondary": "#ffffff", "primary-fixed-dim": "#c5c0ff", "warning-text": "#8A4B00", "primary-fixed": "#e4dfff", "on-iris": "#FFFFFF", "info-bg": "#DFEBFF", "on-primary": "#ffffff", "success-bg": "#DDF7E8", "surface-container": "#ededf1", "canvas": "#F6F6FA", "secondary-fixed": "#c7f24c", "danger-text": "#B4232F", "iris-hover": "#4A3CC4", "surface-raised": "#FFFFFF", "on-tertiary-fixed-variant": "#743400", "on-primary-fixed": "#140067", "error-container": "#ffdad6", "on-error": "#ffffff", "primary": "#412ec2", "on-tertiary-container": "#ffd7c1", "on-primary-container": "#e0dbff", "outline-variant": "#c8c4d7", "error": "#ba1a1a", "on-tertiary-fixed": "#321300", "surface-container-lowest": "#ffffff", "tertiary-container": "#9f4a00", "on-surface-variant": "#474554", "ink-2": "#4B4B66", "surface-variant": "#e2e2e6", "on-error-container": "#93000a", "lime-ink": "#4D7A0A", "secondary": "#4f6600", "tertiary-fixed-dim": "#ffb68b", "ink": "#16162A", "danger-bg": "#FFE4E6", "surface-bright": "#f9f9fd", "tertiary-fixed": "#ffdbc8", "ink-3": "#626280", "on-secondary-container": "#536b00", "surface-sunken": "#EFEFF6", "inverse-primary": "#c5c0ff", "tertiary": "#7a3700", "inverse-surface": "#2e3034", "surface-container-high": "#e8e8ec", "on-surface": "#1a1c1f", "outline": "#787586", "lime": "#C5F04A", "iris-tint": "#EEECFD", "line-strong": "#8B8BA6", "on-tertiary": "#ffffff", "warning-bg": "#FFF1D6", "background": "#f9f9fd", "primary-container": "#5a4bdb", "secondary-fixed-dim": "#acd530", "destructive": "#C42836", "surface-container-low": "#f3f3f7", "on-secondary-fixed-variant": "#3b4d00", "success-text": "#0F6B3E", "surface-tint": "#5646d7" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "2rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-2xl": "3rem", "gutter": "1.5rem", "space-sm": "0.5rem", "space-xl": "2rem", "space-3xl": "4rem", "space-md": "1rem" }, "fontFamily": { "label": ["Inter"], "body-sm": ["Inter"], "display": ["Plus Jakarta Sans"], "overline": ["Inter"], "body": ["Inter"], "h3": ["Plus Jakarta Sans"], "h1": ["Plus Jakarta Sans"], "h2": ["Plus Jakarta Sans"], "stat": ["Plus Jakarta Sans"] }, "fontSize": { "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }] } } } };</script></head><body class="bg-canvas font-body text-body text-ink antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface z-50 flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary font-display font-h2 font-bold">A</div><div class="flex flex-col min-w-0"><span class="font-h3 text-h3 text-ink truncate leading-tight">Adeyemi Holdings</span><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Kxmeleon ERP</span></div></div><div class="px-space-md py-space-xs"><button class="w-full h-11 px-space-md flex items-center justify-between rounded-lg bg-surface-sunken text-ink-3 hover:text-ink hover:bg-surface-container-high transition-colors" type="button"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">terminal</span><span class="font-label text-label">Go to...</span></div><kbd class="font-overline text-overline px-space-xs py-0.5 rounded bg-surface text-ink-2 shadow-[0_1px_2px_rgba(22,22,42,0.04)]">⌘K</kbd></button></div><div class="flex-1 overflow-y-auto px-space-md py-space-sm space-y-space-xs"><div class="px-space-sm py-1"><span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Core Modules</span></div><nav class="space-y-0.5" data-active-classes="bg-primary-container text-on-iris font-semibold rounded-lg shadow-[0_1px_2px_rgba(22,22,42,0.04)]"><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label text-label">Dashboard</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md h-11 transition-colors bg-primary-container text-on-iris font-semibold rounded-lg shadow-[0_1px_2px_rgba(22,22,42,0.04)]" data-path="announcements" href="#"><span class="material-symbols-outlined text-[20px]">campaign</span><span class="font-label text-label flex-1">Announcements</span><span class="w-2 h-2 rounded-full bg-lime"></span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="hr-people" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label text-label">HR &amp; People</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="leave" href="#"><span class="material-symbols-outlined text-[20px]">event_available</span><span class="font-label text-label">Leave</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="font-label text-label">Attendance</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="expenses" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label text-label">Expenses</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="payroll" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span class="font-label text-label">Payroll</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="finance" href="#"><span class="material-symbols-outlined text-[20px]">account_balance</span><span class="font-label text-label">Finance</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label text-label">Inventory</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="procurement" href="#"><span class="material-symbols-outlined text-[20px]">shopping_cart</span><span class="font-label text-label">Procurement</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="projects" href="#"><span class="material-symbols-outlined text-[20px]">stacked_bar_chart</span><span class="font-label text-label">Projects</span></a><a class="flex items-center gap-space-md px-space-md h-11 rounded-lg text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="support" href="#"><span class="material-symbols-outlined text-[20px]">support_agent</span><span class="font-label text-label">Support</span></a></nav></div><div class="p-space-md bg-surface"><div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-sunken"><span class="material-symbols-outlined text-lime-ink text-[20px]">shield</span><div class="flex flex-col min-w-0"><span class="font-overline text-overline text-ink font-semibold">Audited Instance</span><span class="font-overline text-overline text-ink-3 truncate">Adeyemi Group HQ</span></div></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-96"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-[18px] text-ink-3">search</span><input class="w-full h-11 pl-10 pr-16 rounded-lg bg-surface-sunken text-ink placeholder:text-ink-3 font-body-sm text-body-sm outline-none focus:ring-2 focus:ring-iris transition-all" placeholder="Search people, claims, notices... Ctrl+K" type="text"/><kbd class="absolute right-3 font-overline text-overline px-1.5 py-0.5 rounded bg-surface text-ink-3 shadow-[0_1px_2px_rgba(22,22,42,0.04)]">Ctrl+K</kbd></div></div><div class="flex items-center gap-space-md"><a class="h-11 px-space-md flex items-center gap-space-xs rounded-lg bg-warning-bg text-warning-text hover:opacity-90 transition-opacity" data-path="approvals" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span class="font-label text-label">Approvals</span><span class="h-5 px-1.5 rounded-full bg-tertiary-container text-on-tertiary font-overline text-overline flex items-center justify-center">4</span></a><button aria-label="Notifications" class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container-high hover:text-on-surface relative transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-destructive"></span></button><button aria-label="Toggle theme" class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-right"><span class="font-label text-label text-ink leading-tight">Fatima Bello</span><span class="font-overline text-overline text-ink-3">Finance &amp; Ops Lead • Admin</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-canvas min-h-screen"><div class="flex flex-col w-full">
+<div class="px-space-xl py-space-lg max-w-[1440px] mx-auto w-full space-y-space-lg">
+<!-- Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-xs mb-1">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Adeyemi Corporate Governance</span>
+<span class="text-ink-3">•</span>
+<span class="font-overline text-overline text-lime-ink bg-success-bg px-2 py-0.5 rounded-full font-semibold">Instance Live</span>
+</div>
+<h1 class="font-h1 text-h1 text-ink tracking-tight">Announcements</h1>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Company notices, statutory directives, and audit-logged employee acknowledgements.</p>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="h-11 px-space-md rounded-lg bg-surface hover:bg-surface-sunken text-ink-2 hover:text-ink shadow-[0_1px_2px_rgba(22,22,42,0.04)] flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span class="font-label text-label">Export Audit Log</span>
+</button>
+<button class="h-11 px-space-md rounded-lg bg-surface hover:bg-surface-sunken text-ink-2 hover:text-ink shadow-[0_1px_2px_rgba(22,22,42,0.04)] flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+<span class="font-label text-label">View History</span>
+</button>
+<button class="h-11 px-space-md rounded-lg bg-iris hover:bg-iris-hover text-on-iris flex items-center gap-space-xs transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span class="font-label text-label font-semibold">Post an announcement</span>
+</button>
+</div>
+</div>
+<!-- KPI Metric Summary Bar -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- KPI 1: Pending Acknowledgement (Urgent Alert Style) -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)] relative overflow-hidden flex flex-col justify-between">
+<div class="absolute top-0 left-0 right-0 h-1 bg-tertiary-container"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-warning-text" style="font-variation-settings: 'FILL' 1;">error</span>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Action Required</span>
+</div>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink">1</span>
+<span class="font-label text-label text-ink-2">notice pending</span>
+</div>
+</div>
+<span class="w-9 h-9 rounded-lg bg-warning-bg flex items-center justify-center text-warning-text">
+<span class="material-symbols-outlined text-[20px]">pending_actions</span>
+</span>
+</div>
+<div class="mt-space-md pt-space-xs border-t-0 bg-surface-sunken/60 -mx-space-md -mb-space-md px-space-md py-2.5 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink truncate pr-2 font-medium">Year-end closing schedule FY2026</span>
+<span class="font-overline text-overline text-danger-text bg-danger-bg px-2 py-0.5 rounded-full shrink-0 font-semibold">Due 18 Dec</span>
+</div>
+</div>
+<!-- KPI 2: Notices Published this Quarter -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Notices This Quarter</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink">8</span>
+<span class="font-body-sm text-body-sm text-ink-3">bulletins live</span>
+</div>
+</div>
+<span class="w-9 h-9 rounded-lg bg-iris-tint flex items-center justify-center text-iris">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+</span>
+</div>
+<div class="mt-space-md flex items-center gap-2">
+<span class="font-overline text-overline text-success-text flex items-center font-semibold">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +3 vs Q3
+          </span>
+<span class="text-ink-3">•</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-xs">100% delivered to Lagos &amp; Abuja</span>
+</div>
+</div>
+<!-- KPI 3: Company-wide Acknowledgement Rate -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)] flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Staff Compliance Rate</span>
+<div class="flex items-baseline gap-2 mt-2">
+<span class="font-stat text-stat text-ink">94.2%</span>
+<span class="font-body-sm text-body-sm text-ink-3">overall ack rate</span>
+</div>
+</div>
+<span class="w-9 h-9 rounded-lg bg-success-bg flex items-center justify-center text-success-text">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<div class="mt-space-md space-y-1.5">
+<div class="w-full h-1.5 rounded-full bg-surface-sunken overflow-hidden">
+<div class="h-full rounded-full bg-lime-ink" style="width: 94.2%"></div>
+</div>
+<div class="flex justify-between items-center text-ink-3 font-overline text-overline">
+<span>Adeyemi Holdings Baseline: 90%</span>
+<span class="text-ink font-semibold">82 / 87 Staff</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs & Comprehensive Filter Toolbar -->
+<div class="bg-surface rounded-xl shadow-[0_1px_3px_rgba(22,22,42,0.05)] p-space-sm flex flex-col gap-space-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm border-b-0 pb-1">
+<!-- Sliding Nav Indicator Tabs -->
+<nav aria-label="Announcement view tabs" class="flex items-center gap-1 overflow-x-auto">
+<button class="px-space-md h-10 rounded-lg bg-primary-container text-on-iris font-semibold font-label text-label flex items-center gap-2 shadow-sm shrink-0" type="button">
+<span>All</span>
+<span class="px-1.5 py-0.5 rounded-full bg-white/20 text-xs font-mono">4</span>
+</button>
+<button class="px-space-md h-10 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-ink font-label text-label flex items-center gap-2 shrink-0 transition-colors" type="button">
+<span>To acknowledge</span>
+<span class="px-1.5 py-0.2 rounded-full bg-warning-bg text-warning-text font-overline text-overline font-bold">1</span>
+</button>
+<button class="px-space-md h-10 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-ink font-label text-label flex items-center gap-2 shrink-0 transition-colors" type="button">
+<span>Posted by me</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-3 font-overline text-overline">1</span>
+</button>
+<button class="px-space-md h-10 rounded-lg text-ink-2 hover:bg-surface-sunken hover:text-ink font-label text-label flex items-center gap-2 shrink-0 transition-colors" type="button">
+<span>Archived</span>
+</button>
+</nav>
+<span class="text-ink-3 font-overline text-overline tracking-wider uppercase px-2 hidden lg:inline-block">Sync: 2m ago</span>
+</div>
+<!-- Filters & Search Line -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center pt-1">
+<div class="md:col-span-5 relative">
+<span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-ink-3">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-sunken text-ink placeholder:text-ink-3 font-body-sm text-body-sm outline-none focus:bg-surface focus:shadow-[0_0_0_2px_#5A4BDB] transition-all" placeholder="Search announcements, topics, tags..." type="text"/>
+</div>
+<div class="md:col-span-7 flex items-center gap-space-xs flex-wrap md:justify-end">
+<div class="relative inline-block">
+<select class="h-10 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-label appearance-none cursor-pointer outline-none hover:bg-surface-container-high transition-colors text-xs">
+<option>Audience: All Offices</option>
+<option>Lagos HQ</option>
+<option>Abuja Regional</option>
+<option>Port Harcourt Facility</option>
+<option>Finance &amp; Accounts</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[16px] text-ink-3 pointer-events-none">expand_more</span>
+</div>
+<div class="relative inline-block">
+<select class="h-10 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-label appearance-none cursor-pointer outline-none hover:bg-surface-container-high transition-colors text-xs">
+<option>Status: Any Status</option>
+<option>Pending Acknowledgement</option>
+<option>Acknowledged</option>
+<option>Informational Only</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[16px] text-ink-3 pointer-events-none">expand_more</span>
+</div>
+<div class="relative inline-block">
+<select class="h-10 pl-3 pr-8 rounded-lg bg-surface-sunken text-ink font-label text-label appearance-none cursor-pointer outline-none hover:bg-surface-container-high transition-colors text-xs">
+<option>Date: Q4 FY2026</option>
+<option>Last 30 Days</option>
+<option>FY2026 Year-to-Date</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2.5 text-[16px] text-ink-3 pointer-events-none">calendar_month</span>
+</div>
+<button aria-label="Clear all filters" class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-3 hover:text-ink hover:bg-surface-sunken transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Main Content Grid: 2 Column Layout (Feed + Right Rail) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT: Announcement Feed (8 cols) -->
+<div class="lg:col-span-8 space-y-space-md">
+<!-- CARD 1: Action Required / To Acknowledge -->
+<article class="bg-surface rounded-xl p-space-lg shadow-[0_1px_4px_rgba(22,22,42,0.06)] relative overflow-hidden transition-all duration-200">
+<!-- Left accent indicator ribbon for mandatory notice -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-container"></div>
+<!-- Header -->
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-11 h-11 rounded-full bg-iris/10 text-iris flex items-center justify-center font-display font-h3 font-bold shrink-0">
+                FB
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-h3 text-h3 text-ink font-semibold">Fatima Bello</span>
+<span class="px-2 py-0.5 rounded bg-surface-sunken text-ink-2 font-overline text-overline">HR &amp; People Ops</span>
+<span class="text-ink-3 text-xs">• Lagos HQ</span>
+</div>
+<div class="flex items-center gap-1.5 text-ink-3 font-body-sm text-body-sm text-xs mt-0.5">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>30 Nov 2026, 09:15 WAT</span>
+</div>
+</div>
+</div>
+<!-- Due Date Badge -->
+<span class="px-2.5 py-1 rounded-full bg-warning-bg text-warning-text font-label text-label font-semibold text-xs flex items-center gap-1 shrink-0">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">alarm</span>
+              Please acknowledge by 18 Dec 2026
+            </span>
+</div>
+<!-- Audience Tags -->
+<div class="flex items-center gap-1.5 mt-space-md flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">groups</span>
+              Everyone in Adeyemi Holdings
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-danger-bg text-danger-text font-overline text-overline font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">emergency</span>
+              Mandatory Read
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-iris-tint text-iris font-overline text-overline">
+              FY26 Year-End
+            </span>
+</div>
+<!-- Title & Body -->
+<div class="mt-space-md">
+<h2 class="font-h1 text-h1 text-ink hover:text-iris cursor-pointer transition-colors">
+              Year-end closing schedule FY2026 &amp; Operational Wind-Down
+            </h2>
+<p class="font-body text-body text-ink-2 mt-2 leading-relaxed">
+              All departmental budget holders and individual personnel must submit expense claims, petty cash reconciliations, and external vendor invoices no later than Friday, 11 December 2026 at 17:00 WAT. Finance will strictly lock the reconciliation portal past this deadline. Staff are permitted to carry forward a maximum of 5 unused annual leave days into Q1 2027.
+            </p>
+</div>
+<!-- Key Dates Callout Card -->
+<div class="mt-space-md p-space-md rounded-xl bg-surface-sunken">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-iris text-[18px]">event_note</span>
+<span class="font-label text-label font-bold text-ink">Critical Deadlines &amp; Operational Dates</span>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase">West Africa Time (WAT)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-sm">
+<div class="p-2.5 rounded-lg bg-surface shadow-[0_1px_2px_rgba(22,22,42,0.03)]">
+<span class="font-overline text-overline text-warning-text font-bold block">11 Dec 2026</span>
+<span class="font-label text-label text-ink block mt-0.5">Financial Cut-off</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-xs">Strict 17:00 WAT Lock</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface shadow-[0_1px_2px_rgba(22,22,42,0.03)]">
+<span class="font-overline text-overline text-iris font-bold block">18 Dec 2026</span>
+<span class="font-label text-label text-ink block mt-0.5">Payroll &amp; 13th Month</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-xs">Batch CBN Direct Credit</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface shadow-[0_1px_2px_rgba(22,22,42,0.03)]">
+<span class="font-overline text-overline text-ink-2 font-bold block">23 Dec 2026</span>
+<span class="font-label text-label text-ink block mt-0.5">Office Closure</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-xs">All Facilities at 14:00</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface shadow-[0_1px_2px_rgba(22,22,42,0.03)]">
+<span class="font-overline text-overline text-lime-ink font-bold block">04 Jan 2027</span>
+<span class="font-label text-label text-ink block mt-0.5">Operations Resumption</span>
+<span class="font-body-sm text-body-sm text-ink-3 text-xs">FY27 Q1 Standup</span>
+</div>
+</div>
+</div>
+<!-- Attachments Row -->
+<div class="mt-space-md pt-space-xs">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3 block mb-2">Attached Policy Documentation (2 files)</span>
+<div class="flex items-center gap-space-sm flex-wrap">
+<a class="flex items-center gap-2 p-2 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container-high transition-colors text-ink max-w-xs group" href="#">
+<div class="w-8 h-8 rounded bg-danger-bg text-danger-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label text-label text-xs truncate group-hover:text-iris transition-colors font-medium">FY26_Closing_Schedule.pdf</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">420 KB • Adobe PDF</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3 group-hover:text-ink">download</span>
+</a>
+<a class="flex items-center gap-2 p-2 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container-high transition-colors text-ink max-w-xs group" href="#">
+<div class="w-8 h-8 rounded bg-success-bg text-success-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">table_chart</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label text-label text-xs truncate group-hover:text-iris transition-colors font-medium">Signoff_Checklist.xlsx</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">180 KB • MS Excel</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3 group-hover:text-ink">download</span>
+</a>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="mt-space-lg pt-space-md bg-canvas/70 -mx-space-lg -mb-space-lg p-space-lg flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1.5 min-w-[240px]">
+<div class="flex items-center justify-between font-label text-label text-xs">
+<span class="text-ink-2 font-medium">42 of 58 team members acknowledged</span>
+<span class="text-ink font-bold font-mono">72%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-iris" style="width: 72%"></div>
+</div>
+<button class="text-iris hover:underline font-label text-label text-xs text-left w-fit flex items-center gap-1 mt-0.5" type="button">
+<span>See who has acknowledged</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<button class="h-11 px-space-lg rounded-lg bg-iris hover:bg-iris-hover text-on-iris flex items-center justify-center gap-space-xs font-label text-label font-semibold transition-all shadow-[0_2px_8px_rgba(90,75,219,0.25)] shrink-0" id="ackButton" onclick="this.innerHTML='&lt;span class=\'material-symbols-outlined text-[18px]\'&gt;check_circle&lt;/span&gt; &lt;span class=\'font-label text-label font-semibold\'&gt;Acknowledged on ' + new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}) + '&lt;/span&gt;'; this.className='h-11 px-space-md rounded-lg bg-success-bg text-success-text flex items-center gap-2 transition-all cursor-default';" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">check</span>
+<span>I've read and acknowledge this notice</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: Acknowledged / Posted by Executive -->
+<article class="bg-surface rounded-xl p-space-lg shadow-[0_1px_3px_rgba(22,22,42,0.05)] relative overflow-hidden transition-all duration-200">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center font-display font-h3 font-bold shrink-0">
+                BA
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-h3 text-h3 text-ink font-semibold">Babatunde Adeyemi</span>
+<span class="px-2 py-0.5 rounded bg-surface-sunken text-ink-2 font-overline text-overline">Executive &amp; Legal</span>
+<span class="text-ink-3 text-xs">• Group MD / VP Ops</span>
+</div>
+<div class="flex items-center gap-1.5 text-ink-3 font-body-sm text-body-sm text-xs mt-0.5">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>17 Nov 2026, 11:30 WAT</span>
+</div>
+</div>
+</div>
+<!-- Acknowledged Stamp Pill -->
+<span class="px-3 py-1 rounded-full bg-success-bg text-success-text font-label text-label font-semibold text-xs flex items-center gap-1 shrink-0">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              Acknowledged by you on 17 Nov, 17:04 WAT
+            </span>
+</div>
+<div class="flex items-center gap-1.5 mt-space-md flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Everyone</span>
+<span class="px-2 py-0.5 rounded-full bg-info-bg text-info-text font-overline text-overline font-semibold">Statutory Policy</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-3 font-overline text-overline">PenCom / JTB</span>
+</div>
+<div class="mt-space-md">
+<h2 class="font-h2 text-h2 text-ink hover:text-iris cursor-pointer transition-colors">
+              Statutory PAYE &amp; Pension Harmonisation Update (Joint Tax Board / PenCom)
+            </h2>
+<p class="font-body text-body text-ink-2 mt-2 leading-relaxed">
+              In accordance with recent Joint Tax Board (JTB) guidelines and PenCom circular P-2026-08, all updated state tax identification records (LIRS, FCT-IRS, OGIRS) have been integrated into Kxmeleon Payroll. Employees can verify their RSA PIN mapping in My Profile.
+            </p>
+</div>
+<div class="mt-space-md">
+<a class="inline-flex items-center gap-2 p-2 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container-high transition-colors text-ink group" href="#">
+<div class="w-8 h-8 rounded bg-info-bg text-info-text flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div class="min-w-0 pr-2">
+<p class="font-label text-label text-xs truncate group-hover:text-iris transition-colors font-medium">JTB_Harmonisation_Memo.pdf</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">1.2 MB • Verified Document • Ref: JTB/26/APP-09</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3">download</span>
+</a>
+</div>
+<div class="mt-space-lg pt-space-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm border-t-0">
+<div class="flex items-center gap-2 text-ink-2 font-body-sm text-body-sm text-xs">
+<span class="material-symbols-outlined text-success-text text-[16px]" style="font-variation-settings: 'FILL' 1;">task_alt</span>
+<span><strong>84 of 86</strong> staff confirmed (97.7%)</span>
+<span class="text-ink-3">•</span>
+<button class="text-iris hover:underline font-label text-label text-xs" type="button">See who</button>
+</div>
+<span class="font-overline text-overline text-ink-3">Digital Audit Hash: #AK-8921-LAGOS</span>
+</div>
+</article>
+<!-- CARD 3: "Posted by me" Card (User is Fatima Bello) -->
+<article class="bg-surface rounded-xl p-space-lg shadow-[0_1px_3px_rgba(22,22,42,0.05)] relative overflow-hidden transition-all duration-200">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-11 h-11 rounded-full bg-lime text-ink flex items-center justify-center font-display font-h3 font-bold shrink-0">
+                FB
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-h3 text-h3 text-ink font-semibold">Fatima Bello <span class="text-iris font-normal text-xs">(You)</span></span>
+<span class="px-2 py-0.5 rounded bg-surface-sunken text-ink-2 font-overline text-overline">Finance &amp; Accounts</span>
+<span class="text-ink-3 text-xs">• Author</span>
+</div>
+<div class="flex items-center gap-1.5 text-ink-3 font-body-sm text-body-sm text-xs mt-0.5">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>12 Nov 2026, 14:20 WAT</span>
+</div>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-iris-tint text-iris font-label text-label font-semibold text-xs flex items-center gap-1 shrink-0">
+<span class="w-2 h-2 rounded-full bg-iris animate-pulse"></span>
+              Published • Active tracking
+            </span>
+</div>
+<div class="flex items-center gap-1.5 mt-space-md flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Finance &amp; Accounts</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Lagos HQ</span>
+<span class="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-overline text-overline font-semibold">Action Required</span>
+</div>
+<div class="mt-space-md">
+<h2 class="font-h2 text-h2 text-ink hover:text-iris cursor-pointer transition-colors">
+              November 2026 Month-End Sub-Ledger Close &amp; GTBank Reconciliation
+            </h2>
+<p class="font-body text-body text-ink-2 mt-2 leading-relaxed">
+              Direct bank feed synchronization for GTBank Operations account (1010) is slated for Friday 5pm. Please ensure all 142 matched items are posted to GL prior to cutoff to allow automated trial balance generation.
+            </p>
+</div>
+<div class="mt-space-md">
+<a class="inline-flex items-center gap-2 p-2 px-3 rounded-lg bg-surface-sunken hover:bg-surface-container-high transition-colors text-ink group" href="#">
+<div class="w-8 h-8 rounded bg-iris-tint text-iris flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+</div>
+<div class="min-w-0 pr-2">
+<p class="font-label text-label text-xs truncate group-hover:text-iris transition-colors font-medium">gtbank_nov_reconciliation_protocol.pdf</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">890 KB • Protocol Directive</p>
+</div>
+<span class="material-symbols-outlined text-[16px] text-ink-3">download</span>
+</a>
+</div>
+<!-- Author Governance Bar -->
+<div class="mt-space-lg p-space-md rounded-xl bg-surface-sunken space-y-space-sm">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label text-label text-ink font-semibold">12 of 14 team members acknowledged</span>
+<span class="text-ink-3 text-xs block font-body-sm text-body-sm">2 pending: Chidi Okafor (Treasury), Olumide Adeleke (AP)</span>
+</div>
+<div class="text-right">
+<span class="font-stat text-stat text-iris text-xl">85.7%</span>
+</div>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full rounded-full bg-iris" style="width: 85.7%"></div>
+</div>
+<div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+<button class="text-iris hover:underline font-label text-label text-xs flex items-center gap-1" type="button">
+<span>See who has acknowledged</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</button>
+<div class="flex items-center gap-2">
+<button class="h-8 px-2.5 rounded-lg bg-surface hover:bg-surface-container-high text-warning-text font-label text-label text-xs font-semibold flex items-center gap-1 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">notifications_active</span>
+<span>Send nudge to 2 pending staff</span>
+</button>
+<button class="h-8 px-2.5 rounded-lg bg-surface hover:bg-surface-container-high text-ink-2 font-label text-label text-xs flex items-center gap-1 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">edit</span>
+<span>Edit</span>
+</button>
+<button class="h-8 px-2.5 rounded-lg bg-surface hover:bg-surface-container-high text-ink-2 font-label text-label text-xs flex items-center gap-1 shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Audit log</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- CARD 4: General Informational Notice -->
+<article class="bg-surface rounded-xl p-space-lg shadow-[0_1px_3px_rgba(22,22,42,0.05)] relative overflow-hidden transition-all duration-200">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-11 h-11 rounded-full bg-surface-sunken text-ink flex items-center justify-center font-display font-h3 font-bold shrink-0">
+                AL
+              </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-h3 text-h3 text-ink font-semibold">Aisha Lawal</span>
+<span class="px-2 py-0.5 rounded bg-surface-sunken text-ink-2 font-overline text-overline">Facilities &amp; Admin</span>
+<span class="text-ink-3 text-xs">• Abuja Office</span>
+</div>
+<div class="flex items-center gap-1.5 text-ink-3 font-body-sm text-body-sm text-xs mt-0.5">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>08 Nov 2026, 10:00 WAT</span>
+</div>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-sunken text-ink-3 font-label text-label text-xs flex items-center gap-1 shrink-0">
+<span class="material-symbols-outlined text-[16px]">info</span>
+              General Notice
+            </span>
+</div>
+<div class="flex items-center gap-1.5 mt-space-md flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Lagos HQ</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Abuja Office</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-overline text-overline">Port Harcourt</span>
+</div>
+<div class="mt-space-md">
+<h2 class="font-h2 text-h2 text-ink hover:text-iris cursor-pointer transition-colors">
+              Public Holiday Observance &amp; Biometric Turnstile Maintenance
+            </h2>
+<p class="font-body text-body text-ink-2 mt-2 leading-relaxed">
+              Routine firmware updates on turnstiles and facial recognition terminals will run during the scheduled weekend maintenance window. Offline attendance buffering will stay active, so please badge normally upon arrival.
+            </p>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between text-ink-3 font-body-sm text-body-sm text-xs">
+<span class="flex items-center gap-1 text-ink-3">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+              Informational only • No acknowledgement required
+            </span>
+<span class="font-overline text-overline">362 views</span>
+</div>
+</article>
+</div>
+<!-- RIGHT: Contextual Governance & Compliance Panel (4 cols) -->
+<aside class="lg:col-span-4 space-y-space-md">
+<!-- Widget 1: Personal Compliance & Acknowledgment Status -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)]">
+<div class="flex items-center justify-between border-b-0 pb-space-sm mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded-lg bg-iris-tint text-iris flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">how_to_reg</span>
+</span>
+<h3 class="font-h3 text-h3 text-ink font-semibold">Your Acknowledgement Queue</h3>
+</div>
+<span class="w-5 h-5 rounded-full bg-tertiary-container text-on-tertiary text-xs flex items-center justify-center font-bold">1</span>
+</div>
+<!-- Pending notice card snippet -->
+<div class="p-3 rounded-lg bg-warning-bg/40 border-l-4 border-l-warning-text mb-space-sm">
+<div class="flex items-start justify-between gap-1">
+<span class="font-label text-label text-ink font-semibold text-xs leading-snug">FY2026 Year-End Wind-Down</span>
+<span class="text-danger-text font-overline text-overline font-bold shrink-0">18 Dec</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 text-xs mt-1">Requires digital signoff by departmental lead.</p>
+<button class="mt-2 text-iris hover:underline font-label text-label text-xs font-semibold flex items-center gap-1" type="button">
+<span>Review notice now</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<!-- Recently acknowledged history -->
+<div class="mt-space-md">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3 block mb-2">Recent Confirmation History</span>
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs p-2 rounded bg-surface-sunken">
+<div class="min-w-0 pr-2">
+<p class="font-label text-label text-ink truncate text-xs">JTB Tax Harmonisation Memo</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">Confirmed on 17 Nov, 17:04</p>
+</div>
+<span class="material-symbols-outlined text-success-text text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 rounded bg-surface-sunken">
+<div class="min-w-0 pr-2">
+<p class="font-label text-label text-ink truncate text-xs">Remote Work Security Policy v4</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">Confirmed on 03 Oct, 08:30</p>
+</div>
+<span class="material-symbols-outlined text-success-text text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 rounded bg-surface-sunken">
+<div class="min-w-0 pr-2">
+<p class="font-label text-label text-ink truncate text-xs">Kxmeleon ERP 2FA Policy Mandate</p>
+<p class="font-overline text-overline text-ink-3 text-[10px]">Confirmed on 15 Sep, 11:12</p>
+</div>
+<span class="material-symbols-outlined text-success-text text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Widget 2: Department Audience Breakdown -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)]">
+<div class="flex items-center justify-between mb-space-sm">
+<h3 class="font-h3 text-h3 text-ink font-semibold">Acknowledgement by Dept</h3>
+<span class="font-overline text-overline text-ink-3">Live Roster</span>
+</div>
+<div class="space-y-3">
+<div>
+<div class="flex justify-between items-center text-xs mb-1">
+<span class="font-label text-label text-ink text-xs">Executive Leadership</span>
+<span class="font-body-sm text-body-sm text-ink-2 font-mono">100% (8/8)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken">
+<div class="h-full rounded-full bg-lime-ink" style="width: 100%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center text-xs mb-1">
+<span class="font-label text-label text-ink text-xs">Finance &amp; Treasury</span>
+<span class="font-body-sm text-body-sm text-ink-2 font-mono">92.8% (13/14)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken">
+<div class="h-full rounded-full bg-iris" style="width: 92.8%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center text-xs mb-1">
+<span class="font-label text-label text-ink text-xs">Legal &amp; Regulatory Ops</span>
+<span class="font-body-sm text-body-sm text-ink-2 font-mono">100% (6/6)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken">
+<div class="h-full rounded-full bg-lime-ink" style="width: 100%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center text-xs mb-1">
+<span class="font-label text-label text-ink text-xs">Supply Chain &amp; Logistics</span>
+<span class="font-body-sm text-body-sm text-ink-2 font-mono">88.5% (23/26)</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-sunken">
+<div class="h-full rounded-full bg-iris" style="width: 88.5%"></div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-xs flex justify-between items-center">
+<span class="font-overline text-overline text-ink-3">Adeyemi Holdings Internal Audit</span>
+<button class="text-iris font-label text-label text-xs hover:underline" type="button">View matrix</button>
+</div>
+</div>
+<!-- Widget 3: Compliance & Legal Provenance Notice -->
+<div class="bg-surface rounded-xl p-space-md shadow-[0_1px_3px_rgba(22,22,42,0.05)] border-l-4 border-l-iris">
+<div class="flex items-center gap-2 mb-1">
+<span class="material-symbols-outlined text-iris text-[18px]">gavel</span>
+<h4 class="font-label text-label font-bold text-ink">ISO 27001 &amp; PITA Compliance</h4>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 text-xs leading-relaxed">
+            All acknowledgements captured via Kxmeleon ERP constitute legal electronic confirmations under the Nigerian Evidence Act (2023 Revision) and are timestamped with cryptographic SHA-256 ledger integrity.
+          </p>
+<div class="mt-3 flex items-center justify-between text-xs text-ink-3 font-mono">
+<span>Cert: ISO/IEC 27001:2022</span>
+<span class="text-lime-ink font-semibold">Active</span>
+</div>
+</div>
+<!-- Widget 4: Quick Help / Notice Publishing Guidelines -->
+<div class="p-space-md rounded-xl bg-surface-sunken/80 flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ink-2 text-[18px]">help_outline</span>
+<span class="font-label text-label font-semibold text-ink text-xs">Need to publish a group notice?</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 text-xs leading-normal">
+            Only users with Admin, HR Lead, or Department Head permissions can request mandatory employee acknowledgements.
+          </p>
+<a class="font-label text-label text-xs text-iris hover:underline font-medium mt-1 inline-flex items-center gap-1" href="#">
+<span>Read Announcement Governance Guide</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</a>
+</div>
+</aside>
+</div>
+</div>
+</div></main></div></body></html>

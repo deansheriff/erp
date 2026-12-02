@@ -26,6 +26,7 @@ PURPOSE_MODULES = (
     "app.modules.fleet.files",
     "app.modules.chat.files",
     "app.modules.assistant.files",
+    "app.modules.announcements.files",
 )
 
 KB = 1024
