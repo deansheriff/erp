@@ -79,12 +79,20 @@ def test_super_admin_must_finish_two_step_before_anything_else(
 
 
 def test_a_totp_code_cannot_be_replayed(installed: Installed, client: TestClient) -> None:
-    sign_in(client, installed.admin_email, installed.admin_password, installed.admin_secret)
+    # Sign in with one code and replay that same code. (Working the code out again from
+    # the clock could cross into the next 30-second step and give a different one.)
+    code = _fresh_code(pyotp.TOTP(installed.admin_secret))
+    response = client.post(
+        "/login", data={"email": installed.admin_email, "password": installed.admin_password}
+    )
+    used = client.post(
+        "/login/verify", data={"code": code, "next": "/", "csrf_token": _form_csrf(response.text)}
+    )
+    assert used.url.path == "/", used.text[:500]
     other = TestClient(client.app, base_url="http://localhost:8000")
     response = other.post(
         "/login", data={"email": installed.admin_email, "password": installed.admin_password}
     )
-    code = _fresh_code(pyotp.TOTP(installed.admin_secret))  # the code sign_in just used
     replay = other.post(
         "/login/verify", data={"code": code, "next": "/", "csrf_token": _form_csrf(response.text)}
     )
