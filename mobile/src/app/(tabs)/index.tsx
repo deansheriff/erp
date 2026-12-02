@@ -10,6 +10,7 @@ import { Badge, Icon, ListRow, Screen, SectionTitle, styles, type IconName } fro
 import { useClock } from '../../lib/clock';
 import { firstName, greeting, longToday, orgInitials, shortDay } from '../../lib/format';
 import { dateSpan, dayCount, type MyLeave } from '../../lib/leave';
+import type { Conversation } from '../../lib/chat';
 import { useSession } from '../../lib/session';
 import { colors, radius, shadow, type Tone } from '../../lib/theme';
 
@@ -22,6 +23,7 @@ export default function TodayScreen() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [feed, setFeed] = useState<Feed | null>(null);
   const [leave, setLeave] = useState<MyLeave | null>(null);
+  const [chats, setChats] = useState<Conversation[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -30,8 +32,10 @@ export default function TodayScreen() {
       api<Feed>('GET', '/announcements?tab=to_acknowledge'),
       refresh(),
       api<MyLeave>('GET', '/leave'),
+      api<{ conversations: Conversation[] }>('GET', '/chat'),
     ]);
-    const [s, f, , l] = results;
+    const [s, f, , l, c] = results;
+    if (c.status === 'fulfilled') setChats((c.value as { conversations: Conversation[] }).conversations.filter((x) => x.unread > 0));
     if (s.status === 'fulfilled') setSummary(s.value as Summary);
     if (f.status === 'fulfilled') setFeed(f.value as Feed);
     if (l.status === 'fulfilled') setLeave(l.value as MyLeave);
@@ -86,6 +90,17 @@ export default function TodayScreen() {
       subtitle: `${dayCount(r.days)} · ${dateSpan(r.start, r.end)}`,
       badge: ['info', 'Upcoming'],
       go: () => router.push('/leave'),
+    });
+  }
+  for (const c of chats.slice(0, 3)) {
+    waiting.push({
+      key: `chat-${c.id}`,
+      icon: 'forum',
+      tone: 'iris',
+      title: c.title,
+      subtitle: c.preview ?? 'New messages',
+      badge: ['iris', `${c.unread} unread`],
+      go: () => router.push(`/chat/${c.id}`),
     });
   }
   if (summary?.unread) {

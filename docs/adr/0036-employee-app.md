@@ -63,7 +63,11 @@ The product owner settled the rules on 2026-12-01:
    checks the geofence when a location came with it. Later than the limit, it is refused
    and the person is asked to request a correction.
 7. **Real-time chat** uses the existing `/ws/chat` socket with the bearer token instead of
-   the cookie; its origin and session checks are kept.
+   the cookie; its session checks (live session, two-step done, chat permission, re-checks
+   and closing on revocation) are kept. The Origin check stays for the cookie, which a
+   browser attaches by itself; a page can't put a header on a WebSocket, so it can't send
+   the token, and the phone's connection (whose platform may add its own Origin) isn't
+   checked against one. Amended 2026-12-02 in Phase 14f.
 
 ## Consequences
 

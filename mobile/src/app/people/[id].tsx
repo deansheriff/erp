@@ -1,11 +1,14 @@
-/** A colleague (design: app.person): name, position, department, branch and work email.
- * Starting a chat with them arrives with Phase 14f. */
+/** A colleague (design: app.person): name, position, department, branch and work email,
+ * with a direct message and an email. */
 
 import * as Linking from 'expo-linking';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Alert, Button, Card, Loading, Screen, styles } from '../../components/ui';
+import { messageOf } from '../../lib/api';
+import { useSession } from '../../lib/session';
 import { colors } from '../../lib/theme';
 import { useApi } from '../../lib/useApi';
 import type { Colleague } from './index';
@@ -13,6 +16,17 @@ import type { Colleague } from './index';
 export default function Person() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, loading } = useApi<Colleague>(`/people/${id}`);
+  const { api, me } = useSession();
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const message = async (userId: string) => {
+    try {
+      const chat = await api<{ id: string }>('POST', '/chat/direct', { json: { user_id: userId } });
+      router.push(`/chat/${chat.id}`);
+    } catch (e) {
+      setProblem(messageOf(e));
+    }
+  };
 
   return (
     <Screen edges={['bottom']}>
@@ -36,6 +50,10 @@ export default function Person() {
             <Fact label="Branch" value={data.branch} />
             <Fact label="Work email" value={data.work_email} />
           </Card>
+          {problem ? <Alert text={problem} /> : null}
+          {data.user_id && data.user_id !== me?.id ? (
+            <Button icon="chat-bubble-outline" label={`Message ${data.name.split(' ')[0]}`} onPress={() => void message(data.user_id as string)} />
+          ) : null}
           {data.work_email ? (
             <Button icon="mail-outline" variant="secondary" label={`Email ${data.name.split(' ')[0]}`} onPress={() => void Linking.openURL(`mailto:${data.work_email}`)} />
           ) : null}

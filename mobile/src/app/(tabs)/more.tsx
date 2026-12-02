@@ -1,5 +1,4 @@
-/** More (design: app.more): me, the rest of the app, settings and sign out. Chat and the
- * assistant arrive in Phase 14f. */
+/** More (design: app.more): me, the rest of the app, settings and sign out. */
 
 import Constants from 'expo-constants';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -66,6 +65,7 @@ export default function More() {
         <ListRow icon="receipt" tone="success" title="Payslips" subtitle="By month, and tax certificates" onPress={() => router.push('/payslips')} />
         <ListRow icon="receipt-long" tone="warning" title="Expenses" subtitle="Claims and their status" onPress={() => router.push('/expenses')} />
         <ListRow icon="people" tone="iris" title="People" subtitle="Find a colleague" onPress={() => router.push('/people')} />
+        <ListRow icon="auto-awesome" tone="success" title="Ask about a policy" subtitle="Answers from HR's policy documents" onPress={() => router.push('/assistant')} />
       </Group>
 
       <Group title="Settings">

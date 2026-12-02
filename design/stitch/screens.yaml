@@ -2867,3 +2867,87 @@ screens:
     actions: {}
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-02)
+
+  # ---- Phase 14f: chat and the policy assistant in the app.
+
+  - id: app.chat_list
+    phase: 14
+    module: app
+    title: Chats
+    route: "app /chat"
+    template: "mobile/src/app/(tabs)/chat.tsx"
+    stitch_screens:
+      mobile: bde2feb01135477e8260dc8d480fb993
+    stitch_pending: true  # export to save
+    permission: chat.conversation.use
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.chat_conversation
+    phase: 14
+    module: app
+    title: Conversation
+    route: "app /chat/{id}"
+    template: "mobile/src/app/chat/[id].tsx"
+    stitch_screens:
+      mobile: cd3ccbaee9be4badb69da55bdde1e8f5
+    exports:
+      - design/stitch/exports/app.chat_conversation.html
+    permission: chat.conversation.use (a member)
+    actions:
+      send: chat.conversation.use (a member)
+      react: chat.conversation.use (a member)
+      edit: the sender
+      delete: the sender, or a moderator
+      pin: chat.conversation.use (a member)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.chat_new
+    phase: 14
+    module: app
+    title: New chat
+    route: "app /chat/new"
+    template: "mobile/src/app/chat/new.tsx"
+    stitch_screens:
+      mobile: 089c38fb019b47bab27a79c9bd6089b5
+    stitch_pending: true  # export to save
+    permission: chat.conversation.use
+    actions:
+      direct: chat.conversation.use
+      group: chat.conversation.use
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.chat_details
+    phase: 14
+    module: app
+    title: Chat details
+    route: "app /chat/details/{id}"
+    template: "mobile/src/app/chat/details/[id].tsx"
+    stitch_screens:
+      mobile: 9bd07683deab4fd7ba61389aba9fe367
+    stitch_pending: true  # rendered at desktop width; export to save
+    permission: chat.conversation.use (a member)
+    actions:
+      rename: a group admin
+      remove: a group admin
+      leave: a member
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.assistant
+    phase: 14
+    module: app
+    title: Ask about a policy
+    route: "app /assistant"
+    template: "mobile/src/app/assistant.tsx"
+    stitch_screens:
+      mobile: 70f39f3af5ad47dd8ba180b4d7ff0916
+    stitch_pending: true  # export to save
+    permission: assistant.policy.ask
+    actions:
+      ask: assistant.policy.ask
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)

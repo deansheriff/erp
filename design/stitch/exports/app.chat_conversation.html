@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kxmeleon ERP — Chat: Month-end close</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F6F6FA',
+            surface: '#FFFFFF',
+            'surface-sunken': '#EFEFF6',
+            line: '#E4E4EE',
+            'line-strong': '#8B8BA6',
+            ink: '#16162A',
+            'ink-2': '#4B4B66',
+            'ink-3': '#626280',
+            iris: '#5A4BDB',
+            'iris-hover': '#4A3CC4',
+            'iris-tint': '#EEECFD',
+            lime: '#C5F04A',
+            'lime-ink': '#4D7A0A',
+            orchid: '#A21CAF',
+            'orchid-tint': '#FDF4FF',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgb(22 22 42 / 0.04), 0 1px 1px rgb(22 22 42 / 0.03)',
+            raised: '0 8px 24px -6px rgb(22 22 42 / 0.12), 0 2px 6px rgb(22 22 42 / 0.06)',
+            topbar: '0 2px 8px -2px rgba(22, 22, 42, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 20;
+    }
+    .material-symbols-outlined.fill-1 {
+      font-variation-settings: 'FILL' 1, 'wght' 450, 'GRAD' 0, 'opsz' 20;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Hide scrollbars but allow scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-ink antialiased flex justify-center items-start min-h-screen p-0 sm:py-6">
+
+  <!-- Mobile Screen Container (390px iPhone viewport simulation) -->
+  <div class="w-full max-w-[390px] h-[844px] bg-canvas flex flex-col relative overflow-hidden shadow-2xl sm:rounded-[40px] border border-line">
+    
+    <!-- Status Bar Area (simulated mobile notch/safe top) -->
+    <div class="h-11 w-full bg-surface/90 backdrop-blur-md shrink-0 flex items-center justify-between px-6 pt-1 select-none z-30">
+      <span class="text-[13px] font-semibold tracking-tight text-ink font-heading">09:41</span>
+      <div class="flex items-center gap-1.5 text-ink">
+        <span class="material-symbols-outlined text-[15px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[15px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Main Navigation Top Bar -->
+    <header class="bg-surface/95 backdrop-blur-md border-b border-line px-3.5 py-2.5 flex items-center justify-between shrink-0 z-20 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Back Arrow -->
+        <button class="w-9 h-9 rounded-full flex items-center justify-center text-ink hover:bg-surface-sunken active:scale-95 transition-all -ml-1" aria-label="Back to conversations">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+
+        <!-- Group Avatar Tile "MC" -->
+        <div class="relative shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-iris to-purple-700 text-white font-heading font-bold text-[13px] flex items-center justify-center tracking-tight shadow-sm">
+            MC
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-surface"></span>
+        </div>
+
+        <!-- Group Title & Member Info -->
+        <div class="min-w-0 flex flex-col justify-center">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-heading font-bold text-[15px] text-ink truncate leading-tight">Month-end close</h1>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 leading-none">Active</span>
+          </div>
+          <p class="text-[11px] text-ink-3 font-medium truncate mt-0.5 flex items-center gap-1">
+            <span>6 members</span>
+            <span class="text-[8px] opacity-60">•</span>
+            <span class="text-emerald-600 font-medium">3 online</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Trailing Action: Info / Details -->
+      <div class="flex items-center gap-1">
+        <button class="w-9 h-9 rounded-full flex items-center justify-center text-ink-2 hover:text-iris hover:bg-surface-sunken active:scale-95 transition-all" aria-label="Conversation details and pinned files">
+          <span class="material-symbols-outlined text-[21px]">info</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slim Pinned Notice Bar -->
+    <div class="bg-iris-tint/80 backdrop-blur-sm border-b border-iris/20 px-3.5 py-2 flex items-center justify-between shrink-0 z-10">
+      <div class="flex items-center gap-2 min-w-0 pr-2">
+        <span class="material-symbols-outlined text-iris text-[16px] shrink-0 fill-1">push_pin</span>
+        <p class="text-[11.5px] font-medium text-ink truncate">
+          <span class="font-semibold text-iris">Pinned:</span> Bank reconciliations due Friday 5pm WAT
+        </p>
+      </div>
+      <button class="shrink-0 text-iris hover:text-iris-hover text-[11px] font-semibold flex items-center gap-0.5 pl-1" aria-label="View all pinned items">
+        <span>View</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      </button>
+    </div>
+
+    <!-- Messages Scrollable Body -->
+    <main class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5 no-scrollbar bg-canvas">
+      
+      <!-- Day Separator: "Today" -->
+      <div class="flex items-center justify-center my-2">
+        <div class="h-px bg-line flex-1"></div>
+        <div class="px-3 py-1 bg-surface rounded-full border border-line shadow-2xs text-[11px] font-semibold text-ink-3 tracking-wide uppercase">
+          Today · 1 Dec 2026
+        </div>
+        <div class="h-px bg-line flex-1"></div>
+      </div>
+
+      <!-- Message 1: Tunde Bakare (Other - Left) -->
+      <div class="flex items-start gap-2 max-w-[85%]">
+        <!-- Avatar -->
+        <div class="w-7 h-7 rounded-full bg-slate-200 text-ink-2 font-heading font-semibold text-[11px] flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-line">
+          TB
+        </div>
+        <!-- Bubble Content -->
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-1.5 ml-1">
+            <span class="text-[11px] font-semibold text-ink">Tunde Bakare</span>
+            <span class="text-[9.5px] text-ink-3">Head of Finance • 09:12 WAT</span>
+          </div>
+          <div class="bg-surface text-ink text-[13.5px] leading-relaxed p-3 rounded-2xl rounded-tl-sm border border-line shadow-card">
+            Good morning team. We need all sub-ledger journals reconciled before the 5pm lock. <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[12px] font-semibold bg-iris-tint text-iris border border-iris/25">@Amaka Okafor</span> can you verify the GTBank statement and confirm the unpresented items?
+          </div>
+        </div>
+      </div>
+
+      <!-- Message 2: Deleted Message Placeholder -->
+      <div class="flex items-start gap-2 max-w-[85%]">
+        <div class="w-7 h-7 rounded-full bg-slate-200 text-ink-2 font-heading font-semibold text-[11px] flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-line">
+          TB
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-baseline gap-1.5 ml-1">
+            <span class="text-[11px] font-semibold text-ink">Tunde Bakare</span>
+            <span class="text-[9.5px] text-ink-3">09:13 WAT</span>
+          </div>
+          <div class="bg-surface/60 text-ink-3 italic text-[12.5px] px-3.5 py-2.5 rounded-2xl rounded-tl-sm border border-dashed border-line flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-ink-3">delete</span>
+            <span>Message deleted</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message 3: Chinedu Eze (Other - Left) with Document Attachment -->
+      <div class="flex items-start gap-2 max-w-[88%]">
+        <!-- Avatar -->
+        <div class="w-7 h-7 rounded-full bg-purple-100 text-purple-800 font-heading font-semibold text-[11px] flex items-center justify-center shrink-0 mt-0.5 ring-1 ring-purple-200">
+          CE
+        </div>
+        <!-- Bubble Content -->
+        <div class="space-y-1 w-full">
+          <div class="flex items-baseline gap-1.5 ml-1">
+            <span class="text-[11px] font-semibold text-ink">Chinedu Eze</span>
+            <span class="text-[9.5px] text-ink-3">Systems Lead • 09:18 WAT</span>
+          </div>
+          <div class="bg-surface text-ink text-[13.5px] leading-relaxed p-3 rounded-2xl rounded-tl-sm border border-line shadow-card space-y-2.5">
+            <p>Here is the signed bank statement download from the NIBSS feed for reference:</p>
+            
+            <!-- PDF Attachment Card -->
+            <div class="bg-surface-sunken/80 rounded-xl p-2.5 border border-line flex items-center justify-between gap-2.5 active:bg-surface-sunken transition-colors">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
+                  <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[12.5px] font-semibold text-ink truncate leading-tight">October bank statement.pdf</p>
+                  <p class="text-[11px] text-ink-3 font-mono mt-0.5">1.2 MB · Verified</p>
+                </div>
+              </div>
+              <button class="w-8 h-8 rounded-lg flex items-center justify-center bg-surface border border-line text-ink-2 hover:text-iris shadow-2xs shrink-0 active:scale-95" aria-label="Download attachment">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Reactions Row -->
+          <div class="flex items-center gap-1.5 ml-1 pt-0.5">
+            <button class="inline-flex items-center gap-1 bg-surface px-2 py-0.5 rounded-full border border-line shadow-2xs text-[11px] font-medium text-ink hover:border-iris/40 transition-colors">
+              <span>👍</span>
+              <span class="font-semibold text-ink-2">3</span>
+            </button>
+            <button class="inline-flex items-center gap-1 bg-surface px-2 py-0.5 rounded-full border border-line shadow-2xs text-[11px] font-medium text-ink hover:border-iris/40 transition-colors">
+              <span>🎯</span>
+              <span class="font-semibold text-ink-2">1</span>
+            </button>
+            <button class="w-5 h-5 rounded-full bg-surface border border-line flex items-center justify-center text-ink-3 hover:text-iris text-[13px] opacity-75 hover:opacity-100" title="Add reaction">
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message 4: Own Message (Amaka Okafor - Right in Iris Bubble) -->
+      <div class="flex flex-col items-end space-y-1 ml-auto max-w-[85%]">
+        <div class="bg-iris text-white text-[13.5px] leading-relaxed p-3.5 rounded-2xl rounded-tr-sm shadow-sm">
+          Working on it now. Reconciled 142 items so far. Only 2 unposted drafts left for Lagos Office Supplies before generating the JV.
+        </div>
+        <div class="flex items-center gap-1 mr-1">
+          <span class="text-[10px] text-ink-3 tabular-nums">09:24 WAT</span>
+          <span class="material-symbols-outlined text-[13px] text-iris fill-1">done_all</span>
+        </div>
+      </div>
+
+      <!-- Message 5: Own Last Message with "Seen by" indicators -->
+      <div class="flex flex-col items-end space-y-1 ml-auto max-w-[85%]">
+        <div class="bg-iris text-white text-[13.5px] leading-relaxed p-3.5 rounded-2xl rounded-tr-sm shadow-sm">
+          Everything will be ready for your sign-off well before the 2pm lunch window! 🚀
+        </div>
+        
+        <!-- Timestamp and Delivery/Read Receipts -->
+        <div class="flex items-center gap-1 mr-1">
+          <span class="text-[10px] text-ink-3 tabular-nums">09:27 WAT</span>
+          <span class="material-symbols-outlined text-[13px] text-iris fill-1">done_all</span>
+        </div>
+
+        <!-- Under own last message "Seen by Tunde, Chinedu" -->
+        <div class="flex items-center gap-1.5 mr-1 text-[10.5px] text-ink-3 font-medium bg-surface/70 px-2 py-0.5 rounded-full border border-line/60">
+          <span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+          <span>Seen by Tunde, Chinedu</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Chat Composer (Sticky at bottom, above keyboard area) -->
+    <footer class="bg-surface border-t border-line p-3 shrink-0 z-20 shadow-raised">
+      <div class="flex items-center gap-2">
+        <!-- Attachment Button -->
+        <button class="w-10 h-10 rounded-full flex items-center justify-center text-ink-2 hover:text-iris hover:bg-surface-sunken active:scale-95 transition-all shrink-0" aria-label="Attach file or photo">
+          <span class="material-symbols-outlined text-[22px]">attach_file</span>
+        </button>
+
+        <!-- Message Input Field -->
+        <div class="flex-1 relative flex items-center">
+          <input 
+            type="text" 
+            placeholder="Message Month-end close" 
+            class="w-full bg-surface-sunken border border-line focus:border-iris focus:ring-2 focus:ring-iris/20 rounded-full py-2.5 pl-4 pr-10 text-[13.5px] text-ink placeholder:text-ink-3 outline-none transition-all"
+          />
+          <button class="absolute right-2.5 w-6 h-6 rounded-full flex items-center justify-center text-ink-3 hover:text-iris transition-colors" aria-label="Insert emoji">
+            <span class="material-symbols-outlined text-[18px]">sentiment_satisfied</span>
+          </button>
+        </div>
+
+        <!-- Send Button (Iris) -->
+        <button class="w-10 h-10 rounded-full bg-iris hover:bg-iris-hover text-white flex items-center justify-center shadow-sm active:scale-95 transition-all shrink-0" aria-label="Send message">
+          <span class="material-symbols-outlined text-[19px] translate-x-0.5">send</span>
+        </button>
+      </div>
+
+      <!-- iOS Home Indicator / Bottom padding -->
+      <div class="w-32 h-1 bg-ink/20 rounded-full mx-auto mt-3"></div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

@@ -247,3 +247,8 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Claim** (`app.expense`) | `app /expenses/{id}` | expenses.claim.read | directory | Dean Sheriff (2026-12-02) |
 | **People** (`app.directory`) | `app /people` | hr.employee.read | directory | Dean Sheriff (2026-12-02) |
 | **Colleague** (`app.person`) | `app /people/{id}` | hr.employee.read | directory | Dean Sheriff (2026-12-02) |
+| **Chats** (`app.chat_list`) | `app /chat` | chat.conversation.use | directory | Dean Sheriff (2026-12-02) |
+| **Conversation** (`app.chat_conversation`) | `app /chat/{id}` | chat.conversation.use (a member) | directory | Dean Sheriff (2026-12-02) |
+| **New chat** (`app.chat_new`) | `app /chat/new` | chat.conversation.use | directory | Dean Sheriff (2026-12-02) |
+| **Chat details** (`app.chat_details`) | `app /chat/details/{id}` | chat.conversation.use (a member) | directory | Dean Sheriff (2026-12-02) |
+| **Ask about a policy** (`app.assistant`) | `app /assistant` | assistant.policy.ask | directory | Dean Sheriff (2026-12-02) |

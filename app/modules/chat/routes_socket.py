@@ -7,6 +7,10 @@ own checks:
 - **Origin:** the Origin header must be the site's own, or the connection is refused.
 - **Session:** the session cookie must resolve to a user with MFA satisfied and
   `chat.conversation.use`.
+- **The phone app** (ADR 0036) sends its device token as `Authorization: Bearer kxd_…`
+  instead of the cookie. The Origin check is for the cookie, which a browser attaches on
+  its own; a page elsewhere can't put a header on a WebSocket, so it can't present the
+  token, and the phone's Origin (if its platform adds one) isn't checked.
 - **Re-checks:** every `ws_recheck_seconds`, and at once on a "sessions revoked" notice.
   Re-checks don't count as activity, so an open tab doesn't keep an idle session alive.
   When the session has gone, the socket closes with code 4401.
@@ -39,13 +43,15 @@ UNAUTHORISED = 4401
 FORBIDDEN_ORIGIN = 4403
 
 
-def _allowed(raw: str | None, *, touch: bool) -> Actor | None:
-    """The actor if the session is live, MFA is satisfied and they may use chat."""
+def _allowed(raw: str | None, *, touch: bool, device: bool = False) -> Actor | None:
+    """The actor if the session is live, MFA is satisfied and they may use chat. `device`:
+    `raw` is the phone app's bearer token rather than the session cookie."""
     if not raw:
         return None
     engine.begin_request_cache()
     with session_scope() as db:
-        actor = identity.resolve_session(db, raw, touch=touch)
+        resolve = identity.resolve_device_session if device else identity.resolve_session
+        actor = resolve(db, raw, touch=touch)
         if actor is None:
             return None
         if not actor.mfa_satisfied and (actor.mfa_enabled or actor.mfa_required):
@@ -72,11 +78,20 @@ async def _until_disconnect(websocket: WebSocket) -> None:
         return
 
 
-async def _still_allowed(raw: str | None) -> bool:
-    return await anyio.to_thread.run_sync(lambda: _allowed(raw, touch=False)) is not None
+async def _still_allowed(raw: str | None, device: bool) -> bool:
+    found = await anyio.to_thread.run_sync(lambda: _allowed(raw, touch=False, device=device))
+    return found is not None
 
 
-async def _pump(websocket: WebSocket, raw: str | None, queue: asyncio.Queue[str]) -> None:
+def _bearer(websocket: WebSocket) -> str | None:
+    header = websocket.headers.get("authorization", "")
+    scheme, _, token = header.partition(" ")
+    return token.strip() if scheme.lower() == "bearer" and token.strip() else None
+
+
+async def _pump(
+    websocket: WebSocket, raw: str | None, queue: asyncio.Queue[str], *, device: bool = False
+) -> None:
     """Forward notices until the browser goes or the session ends."""
     every = get_settings().ws_recheck_seconds
     next_check = time.monotonic() + every
@@ -95,7 +110,7 @@ async def _pump(websocket: WebSocket, raw: str | None, queue: asyncio.Queue[str]
             message = getter.result() if getter in done else None
             revoked = message is not None and json.loads(message).get("type") == "sessions_revoked"
             if revoked or time.monotonic() >= next_check:
-                if not await _still_allowed(raw):
+                if not await _still_allowed(raw, device):
                     await websocket.close(code=UNAUTHORISED)
                     return
                 next_check = time.monotonic() + every
@@ -106,17 +121,20 @@ async def _pump(websocket: WebSocket, raw: str | None, queue: asyncio.Queue[str]
 
 
 async def chat_socket(websocket: WebSocket) -> None:
-    if not _same_origin(websocket.headers.get("origin")):
+    origin = websocket.headers.get("origin")
+    token = _bearer(websocket)
+    device = token is not None
+    if not device and not _same_origin(origin):
         await websocket.close(code=FORBIDDEN_ORIGIN)
         return
-    raw = websocket.cookies.get(SESSION_COOKIE)
-    actor = await anyio.to_thread.run_sync(lambda: _allowed(raw, touch=True))
+    raw = token if device else websocket.cookies.get(SESSION_COOKIE)
+    actor = await anyio.to_thread.run_sync(lambda: _allowed(raw, touch=True, device=device))
     if actor is None:
         await websocket.close(code=UNAUTHORISED)
         return
     await websocket.accept()
     async with realtime.get_broker().subscription(realtime.channel(actor.user_id)) as queue:
-        await _pump(websocket, raw, queue)
+        await _pump(websocket, raw, queue, device=device)
 
 
 router = APIRouter()

@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Loading } from '../components/ui';
+import { ChatProvider } from '../lib/chat';
 import { ClockProvider } from '../lib/clock';
 import { appPathFor } from '../lib/push';
 import { SessionProvider, useSession } from '../lib/session';
@@ -76,6 +77,10 @@ function Routes() {
         <Stack.Screen name="expenses/[id]" options={{ title: 'Claim' }} />
         <Stack.Screen name="people/index" options={{ title: 'People' }} />
         <Stack.Screen name="people/[id]" options={{ title: 'Colleague' }} />
+        <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
+        <Stack.Screen name="chat/new" options={{ title: 'New chat' }} />
+        <Stack.Screen name="chat/details/[id]" options={{ title: 'Chat details' }} />
+        <Stack.Screen name="assistant" options={{ title: 'Ask about a policy' }} />
         <Stack.Screen name="me" options={{ title: 'Me' }} />
         <Stack.Screen name="security" options={{ title: 'Security' }} />
         <Stack.Screen name="notification-settings" options={{ title: 'Notifications' }} />
@@ -91,7 +96,9 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <SessionProvider>
         <ClockProvider>
-          <Routes />
+          <ChatProvider>
+            <Routes />
+          </ChatProvider>
         </ClockProvider>
       </SessionProvider>
     </SafeAreaProvider>

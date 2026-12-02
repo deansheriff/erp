@@ -20,9 +20,11 @@ from app.identity import routes_api as identity_api
 from app.identity import routes_web as identity_web
 from app.identity import service as identity
 from app.modules.announcements import routes_web as announcements_web
+from app.modules.assistant import routes_api as assistant_api
 from app.modules.assistant import routes_web as assistant_web
 from app.modules.attendance import routes_api as attendance_api
 from app.modules.attendance import routes_web as attendance_web
+from app.modules.chat import routes_api as chat_api
 from app.modules.chat import routes_socket as chat_socket
 from app.modules.chat import routes_web as chat_web
 from app.modules.expenses import routes_api as expenses_api
@@ -158,7 +160,9 @@ def routers(settings: Settings) -> list[APIRouter]:
         fleet_web.router,
         chat_web.router,
         chat_socket.router,
+        chat_api.api,
         assistant_web.router,
+        assistant_api.api,
         payroll_self_web.router,
         files_web.router,
     ]

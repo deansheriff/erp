@@ -182,3 +182,33 @@ is in [mobile/README.md](../mobile/README.md).
   `/{id}/certificate`), `/api/v1/approvals/{kind}/{id}` (GET the request, POST the
   decision), `/api/v1/payslips` (and `/{id}`), `/api/v1/expenses` (and `/categories`,
   `/claims`, `/{id}`, `/{id}/cancel`) and `/api/v1/people` (and `/{id}`).
+
+### 14f: chat and the policy assistant
+
+- **Chat tab:** channels, groups and direct messages with unread counts, searchable and
+  filtered (unread, people, groups); the tab shows how many have unread messages.
+- **A conversation:** messages with mentions highlighted (yours stand out), attachments
+  that open on the phone, reactions, the pinned message, and "Seen by" under your last
+  message (a count in channels). Hold a message to react, edit it (within the edit
+  window), pin it or delete it, with the same rules as the web. Photos can be taken or
+  chosen and sent; other files are sent from the web. Read-only channels say so instead
+  of showing the composer.
+- **New chat and details:** a direct message to anyone who can use chat (one
+  conversation per pair), or a named group; details list members, pinned messages and
+  files, and let group admins rename the group and remove people; anyone can leave a
+  group. A colleague's page has a Message button.
+- **Live:** the app keeps one connection to `/ws/chat`, signed in with the device token
+  (`Authorization: Bearer kxd_…`). The Origin check stays for the browser's cookie; a page
+  elsewhere can't attach the token, so the phone's connection isn't checked against an
+  Origin. It still only carries "something changed in conversation X", never message text,
+  and closes when the session is revoked. The app reconnects after a drop, waiting longer
+  each time, and at once when it comes back to the foreground.
+- **Ask about a policy:** the same assistant as on the web, answering only from the policy
+  documents HR has added, with the quotes it relied on checked against them, a warning when
+  an answer couldn't be checked, this month's use against the cap, and past questions. It
+  says so when the assistant is switched off.
+- **API for the app:** `/api/v1/chat` (list, `/people`, `/direct`, `/groups`, `/{id}`,
+  `/{id}/messages` (GET with `before`/`after`, POST multipart), `/{id}/messages/{m}/react`,
+  `edit`, `delete`, `pin`, `/{id}/read`, `/{id}/rename`, `add`, `remove`, `admin`, `leave`)
+  and `/api/v1/assistant` (overview, ask, a past answer). `/api/v1/people` now includes
+  each colleague's `user_id`, to start a chat.

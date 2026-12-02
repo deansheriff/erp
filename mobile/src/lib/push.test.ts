@@ -14,7 +14,9 @@ describe('appPathFor', () => {
     expect(appPathFor('/expenses/0f8fad5b-d9cb-469f-a165-70867728950e')).toBe('/expenses/0f8fad5b-d9cb-469f-a165-70867728950e');
     expect(appPathFor('/announcements/abc?x=1')).toBe('/announcements/abc');
     expect(appPathFor('/attendance')).toBe('/attendance');
-    expect(appPathFor('/chat/c/1')).toBe('/inbox');
+    expect(appPathFor('/chat/0f8fad5b-d9cb-469f-a165-70867728950e')).toBe('/chat/0f8fad5b-d9cb-469f-a165-70867728950e');
+    expect(appPathFor('/chat')).toBe('/chat');
+    expect(appPathFor('/hr/people')).toBe('/inbox');
     expect(appPathFor(null)).toBeNull();
   });
 });

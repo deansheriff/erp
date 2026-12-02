@@ -64,5 +64,8 @@ export function appPathFor(link: string | null | undefined): string | null {
   if (/^\/expenses\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path.startsWith('/expenses')) return '/expenses';
   if (path.startsWith('/payslips')) return '/payslips';
+  if (/^\/chat\/[0-9a-f-]{36}$/.test(path)) return path;
+  if (path.startsWith('/chat')) return '/chat';
+  if (path.startsWith('/assistant')) return '/assistant';
   return '/inbox';
 }

@@ -12,6 +12,7 @@ import { colors, radius, shadow } from '../../lib/theme';
 
 export type Colleague = {
   id: string;
+  user_id: string | null;
   name: string;
   initials: string;
   position: string | null;
