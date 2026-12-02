@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "Kxmeleon",
+    "slug": "kxmeleon",
+    "scheme": "kxmeleon",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.sherpackage.kxmeleon",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.sherpackage.kxmeleon",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6F6FA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#5A4BDB"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kxmeleon checks you're at your branch when you clock in or out."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Kxmeleon takes a photo when your branch asks for one at clock-in.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Kxmeleon can use Face ID to open the app."
+        }
+      ],
+      "expo-sharing",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

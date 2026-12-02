@@ -127,3 +127,33 @@ shows a count when something is waiting. Everything else opens from Today or Mor
   offline clock-in is allowed), `/clock` (multipart: `action`, location, `photo`, and
   `recorded_at` with `event_id` for a stored event), `/days?month=YYYY-MM`,
   `/corrections` and `/team`.
+
+### 14d: the app (first part)
+
+The Expo app in `mobile/` (Expo SDK 58, Expo Router, TypeScript). How to run and build it
+is in [mobile/README.md](../mobile/README.md).
+
+- **First launch:** the person enters the organisation's address once (HTTPS is assumed;
+  plain HTTP only for a local development address). The app checks it against
+  `/api/v1/organisation` and shows the organisation's name and mark from then on.
+- **Sign-in:** email and password, then the two-step code (or a recovery code) when the
+  account uses it. The device session token is kept in the phone's secure store; a 401
+  from the server (revoked or expired) signs the app out.
+- **Unlock:** optional fingerprint or Face ID, switched on under More or Security. It is
+  asked for when the app opens, and again after more than a minute in the background.
+- **Push:** after sign-in the app asks for permission and sends its Expo push token to
+  `/me/push-token` (cleared on sign-out). A tapped notification opens what it's about.
+  Push needs the app linked to an Expo project (`eas init`), which adds the project id.
+- **Clocking:** the location is taken when the person clocks in or out and compared with
+  the branch's geofence on screen; the server decides. Where the branch asks for a photo,
+  the front camera opens. Without signal, and when offline clock-in is switched on, the
+  event is kept on the phone (time, location, photo, an id) and sent oldest first as soon
+  as the phone is back online; anything refused is shown with a link to request a
+  correction.
+- **Screens built:** setup, sign in, two-step, unlock, Today, Attendance (today and week
+  by week), clock in, request a correction, team today, Inbox, approvals (the list; each
+  opens on the web until 14e), announcements (feed, announcement with attachments and
+  Acknowledge, post, acknowledgements), Me, Security, Notifications (quiet hours), More.
+- **Not yet:** posting attachments from the app (post on the web), deciding approvals,
+  leave, payslips, expenses and people (14e), chat and the assistant (14f). The app icon
+  and splash are still Expo's placeholders.

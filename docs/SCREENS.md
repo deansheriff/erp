@@ -218,3 +218,22 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Announcements** (`announcements.list`) | `GET /announcements` | signed in (what was sent to you, and what you posted) | directory | Dean Sheriff (2026-12-02) |
 | **Post an announcement** (`announcements.post`) | `GET /announcements/new` | announcements.announcement.post | directory | Dean Sheriff (2026-12-02) |
 | **Announcement** (`announcements.detail`) | `GET /announcements/{id}` | signed in (a recipient, or the poster) | directory | Dean Sheriff (2026-12-02) |
+| **Connect to your organisation** (`app.server`) | `app /setup` | public (before sign-in) | directory | Dean Sheriff (2026-12-02) |
+| **Sign in** (`app.sign_in`) | `app /sign-in` | public | directory | Dean Sheriff (2026-12-02) |
+| **Two-step code** (`app.two_step`) | `app /two-step` | signed in, two-step pending | directory | Dean Sheriff (2026-12-02) |
+| **Unlock** (`app.unlock`) | `app /unlock` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **Today** (`app.today`) | `app /` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **Clock in** (`app.clock`) | `app /clock` | attendance.clock.use | directory | Dean Sheriff (2026-12-02) |
+| **My attendance** (`app.attendance_history`) | `app /attendance` | attendance.record.read | directory | Dean Sheriff (2026-12-02) |
+| **Request a correction** (`app.correction_new`) | `app /correction` | attendance.correction.request | directory | Dean Sheriff (2026-12-02) |
+| **Team today** (`app.team_today`) | `app /team` | attendance.record.read | directory | Dean Sheriff (2026-12-02) |
+| **Inbox** (`app.inbox`) | `app /inbox` | signed in (own notifications) | directory | Dean Sheriff (2026-12-02) |
+| **Approvals** (`app.approvals`) | `app /approvals` | signed in (decisions waiting for them) | directory | Dean Sheriff (2026-12-02) |
+| **Announcements** (`app.announcements`) | `app /announcements` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **Announcement** (`app.announcement`) | `app /announcements/{id}` | signed in (a recipient, or the poster) | directory | Dean Sheriff (2026-12-02) |
+| **Post an announcement** (`app.announcement_new`) | `app /announcements/new` | announcements.announcement.post | directory | Dean Sheriff (2026-12-02) |
+| **Acknowledgements** (`app.announcement_acks`) | `app /announcements/acks/{id}` | the poster | directory | Dean Sheriff (2026-12-02) |
+| **Me** (`app.me`) | `app /me` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **Security** (`app.security`) | `app /security` | signed in (own sessions) | directory | Dean Sheriff (2026-12-02) |
+| **Notifications** (`app.notification_settings`) | `app /notification-settings` | signed in | directory | Dean Sheriff (2026-12-02) |
+| **More** (`app.more`) | `app /more` | signed in | directory | Dean Sheriff (2026-12-02) |

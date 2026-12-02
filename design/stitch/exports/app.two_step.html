@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "outline-variant": "#c8c4d7", "success-bg": "#DDF7E8", "iris-hover": "#4A3CC4", "on-surface": "#1a1c1f", "surface-container-high": "#e8e8ec", "on-error": "#ffffff", "primary-fixed": "#e4dfff", "on-primary-fixed": "#140067", "surface-container-highest": "#e2e2e6", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#3b4d00", "on-primary-fixed-variant": "#3d28be", "info-bg": "#DFEBFF", "tertiary": "#7a3700", "on-tertiary-fixed": "#321300", "danger-bg": "#FFE4E6", "line-strong": "#8B8BA6", "surface-container-lowest": "#ffffff", "on-secondary-container": "#536b00", "on-iris": "#FFFFFF", "iris": "#5A4BDB", "on-tertiary-fixed-variant": "#743400", "inverse-surface": "#2e3034", "ink-3": "#626280", "secondary": "#4f6600", "ink": "#16162A", "primary-fixed-dim": "#c5c0ff", "on-tertiary-container": "#ffd7c1", "tertiary-fixed": "#ffdbc8", "success-text": "#0F6B3E", "warning-text": "#8A4B00", "on-tertiary": "#ffffff", "iris-tint": "#EEECFD", "destructive": "#C42836", "warning-bg": "#FFF1D6", "on-surface-variant": "#474554", "surface-dim": "#d9dade", "on-secondary-fixed": "#161f00", "tertiary-fixed-dim": "#ffb68b", "error-container": "#ffdad6", "secondary-fixed": "#c7f24c", "outline": "#787586", "inverse-on-surface": "#f0f0f4", "lime": "#C5F04A", "primary-container": "#5a4bdb", "surface-sunken": "#EFEFF6", "surface-container": "#ededf1", "secondary-fixed-dim": "#acd530", "surface-container-low": "#f3f3f7", "canvas": "#F6F6FA", "danger-text": "#B4232F", "surface-variant": "#e2e2e6", "inverse-primary": "#c5c0ff", "secondary-container": "#c4ef49", "ink-2": "#4B4B66", "surface-bright": "#f9f9fd", "info-text": "#1D55B8", "surface-tint": "#5646d7", "surface": "#FFFFFF", "surface-raised": "#FFFFFF", "lime-ink": "#4D7A0A", "error": "#ba1a1a", "on-background": "#1a1c1f", "tertiary-container": "#9f4a00", "line": "#E4E4EE", "background": "#f9f9fd", "on-secondary": "#ffffff", "on-primary": "#ffffff", "primary": "#412ec2", "on-primary-container": "#e0dbff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-2xl": "3rem", "gutter": "1.5rem", "margin": "2rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-md": "1rem", "space-xl": "2rem", "space-3xl": "4rem" }, fontFamily: { "overline": ["Inter"], "body-sm": ["Inter"], "stat": ["Plus Jakarta Sans"], "h2": ["Plus Jakarta Sans"], "h1": ["Plus Jakarta Sans"], "label": ["Inter"], "h3": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body": ["Inter"] }, fontSize: { "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{min-height:100%;margin:0;padding:0;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-canvas text-ink font-body text-body min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] pt-safe"><div class="h-14 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go back" class="w-11 h-11 -ml-space-xs rounded-full flex items-center justify-center text-ink hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><span class="font-h2 text-h2 text-ink select-none">Two Step Verification</span></div><div class="flex items-center"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-canvas"><div class="flex flex-col w-full px-gutter pb-space-xl">
+<!-- Top Context / Security Badge (Header handled by App Shell, auxiliary sub-bar) -->
+<div class="flex items-center justify-between py-space-sm mb-space-md">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-ink-2">
+<span class="material-symbols-outlined text-[14px] text-iris">lock</span>
+<span class="font-overline text-overline uppercase tracking-wider text-[11px] font-semibold">256-Bit TLS</span>
+</div>
+<div class="flex items-center gap-1.5 text-success-text bg-success-bg px-2.5 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse"></span>
+<span class="font-overline text-overline uppercase tracking-wider text-[11px] font-bold">Encrypted Session</span>
+</div>
+</div>
+<!-- Hero Visual Anchor & Titles -->
+<div class="flex flex-col items-center text-center mb-space-lg">
+<!-- Visual Shield Tile -->
+<div class="relative mb-space-md">
+<div class="w-16 h-16 rounded-2xl bg-iris-tint flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-iris text-[32px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-lime flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-ink text-[14px] font-bold">check</span>
+</div>
+</div>
+<!-- Screen Title -->
+<h1 class="font-h1 text-h1 text-ink mb-1.5 tracking-tight">Enter your code</h1>
+<p class="font-body-sm text-body-sm text-ink-2 max-w-[290px] mb-space-sm">
+      Open your authenticator app and type the 6-digit code for Kxmeleon.
+    </p>
+<!-- Signed-in Account Context Pill -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low max-w-full shadow-sm">
+<div class="w-4 h-4 rounded-full bg-iris/10 flex items-center justify-center text-iris">
+<span class="material-symbols-outlined text-[11px] font-bold">account_circle</span>
+</div>
+<span class="font-label text-overline text-ink-2 truncate max-w-[210px]">fatima.bello@adeyemiholdings.ng</span>
+<span class="material-symbols-outlined text-success-text text-[14px]">check_circle</span>
+</div>
+</div>
+<!-- OTP Code Input Display Container -->
+<div class="bg-surface rounded-2xl p-space-md shadow-sm mb-space-md">
+<!-- 6 Digit Boxes Split (3-3 pattern) -->
+<div class="flex items-center justify-center gap-2 mb-space-md">
+<!-- Slot 1 (Filled) -->
+<div class="w-12 h-14 rounded-xl bg-surface-sunken flex items-center justify-center">
+<span class="font-display text-h1 text-ink font-bold font-mono">4</span>
+</div>
+<!-- Slot 2 (Filled) -->
+<div class="w-12 h-14 rounded-xl bg-surface-sunken flex items-center justify-center">
+<span class="font-display text-h1 text-ink font-bold font-mono">8</span>
+</div>
+<!-- Slot 3 (Filled) -->
+<div class="w-12 h-14 rounded-xl bg-surface-sunken flex items-center justify-center">
+<span class="font-display text-h1 text-ink font-bold font-mono">2</span>
+</div>
+<!-- Center Divider Dash -->
+<div class="w-2.5 h-0.5 bg-line-strong rounded-full mx-0.5"></div>
+<!-- Slot 4 (Active / Focused with Iris indicator & cursor) -->
+<div class="w-12 h-14 rounded-xl bg-iris-tint shadow-[0_0_0_2px_#5A4BDB] flex items-center justify-center relative">
+<div class="w-0.5 h-6 bg-iris animate-pulse rounded-full"></div>
+</div>
+<!-- Slot 5 (Empty) -->
+<div class="w-12 h-14 rounded-xl bg-surface-sunken flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-line-strong/50"></div>
+</div>
+<!-- Slot 6 (Empty) -->
+<div class="w-12 h-14 rounded-xl bg-surface-sunken flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-line-strong/50"></div>
+</div>
+</div>
+<!-- Hidden Native Input for touch keyboard accessibility -->
+<input aria-label="6-digit authentication code" autofocus="" class="sr-only" id="otp-input" inputmode="numeric" maxlength="6" pattern="[0-9]*" type="text" value="482"/>
+<!-- Live Dynamic Countdown & Resend Options -->
+<div class="flex items-center justify-between pt-space-xs text-body-sm">
+<div class="flex items-center gap-1.5 text-ink-3">
+<div class="relative w-4 h-4 flex items-center justify-center">
+<svg class="w-4 h-4 transform -rotate-90 text-line" viewbox="0 0 36 36">
+<path class="stroke-current fill-none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="100, 100" stroke-width="4"></path>
+<path class="text-iris stroke-current fill-none stroke-linecap-round" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="68, 100" stroke-width="4.5"></path>
+</svg>
+</div>
+<span class="font-body-sm text-[13px] text-ink-2 font-medium" id="timer-text">Expires in <strong class="text-ink font-semibold">24s</strong></span>
+</div>
+<button class="font-label text-[13px] font-semibold text-iris hover:text-iris-hover transition-colors inline-flex items-center gap-0.5" type="button">
+<span>Resend via SMS</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Trust Toggle: Remember Device -->
+<label class="flex items-center gap-space-sm p-space-sm rounded-xl cursor-pointer select-none bg-surface/60 hover:bg-surface transition-all mb-space-md">
+<div class="relative flex items-center justify-center min-w-[24px] min-h-[24px]">
+<input checked="" class="peer sr-only" id="remember-device" type="checkbox"/>
+<div class="w-5 h-5 rounded-md bg-surface-sunken peer-checked:bg-iris flex items-center justify-center transition-all">
+<span class="material-symbols-outlined text-on-iris text-[16px] scale-0 peer-checked:scale-100 transition-transform font-bold">check</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label text-label text-ink font-medium leading-tight">Remember this device for 30 days</span>
+<span class="font-body-sm text-[12px] text-ink-3">Recommended only on your private company phone</span>
+</div>
+</label>
+<!-- Primary Action & Fallback -->
+<div class="flex flex-col gap-space-sm mb-space-lg">
+<button class="w-full h-12 rounded-xl bg-iris hover:bg-iris-hover active:scale-[0.99] text-on-iris font-label text-label font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" type="button">
+<span>Verify identity</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<button class="w-full h-11 rounded-xl text-ink-2 hover:text-ink font-label text-label font-medium flex items-center justify-center transition-colors" type="button">
+<span>Use a recovery code instead</span>
+</button>
+</div>
+<!-- Enterprise Security Footnote & Support Desk -->
+<div class="mt-auto pt-space-md flex flex-col items-center text-center">
+<div class="flex items-center gap-2 mb-2 text-ink-3">
+<span class="material-symbols-outlined text-[16px]">headset_mic</span>
+<span class="font-body-sm text-[12px]">Lost phone access?</span>
+<button class="text-iris font-semibold text-[12px] underline underline-offset-2" type="button">Contact IT Desk</button>
+</div>
+<!-- Compliance Badges -->
+<div class="flex items-center justify-center gap-3 py-2 text-ink-3 opacity-75">
+<span class="font-overline text-[10px] tracking-widest uppercase">ISO/IEC 27001</span>
+<span class="w-1 h-1 rounded-full bg-line-strong"></span>
+<span class="font-overline text-[10px] tracking-widest uppercase">NDPR Verified</span>
+<span class="w-1 h-1 rounded-full bg-line-strong"></span>
+<span class="font-overline text-[10px] tracking-widest uppercase">SOC2 TYPE II</span>
+</div>
+</div>
+</div>
+<script>
+  // Dynamic countdown micro-interaction
+  let timeLeft = 24;
+  const timerEl = document.getElementById('timer-text');
+  
+  const timerInterval = setInterval(() => {
+    if (timeLeft > 1) {
+      timeLeft--;
+      if (timerEl) {
+        timerEl.innerHTML = `Expires in <strong class="text-ink font-semibold">${timeLeft}s</strong>`;
+      }
+    } else {
+      clearInterval(timerInterval);
+      if (timerEl) {
+        timerEl.innerHTML = `<span class="text-destructive font-semibold">Code expired</span>`;
+      }
+    }
+  }, 1000);
+</script></main></body></html>

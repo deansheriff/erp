@@ -2435,3 +2435,287 @@ screens:
       turn_on: system.ai.manage
     field_classes: []
     approved_by: Dean Sheriff (2026-11-27)
+
+  # ---- Phase 14d: the employee app (mobile/, ADR 0036). Routes are Expo Router paths.
+
+  - id: app.server
+    phase: 14
+    module: app
+    title: Connect to your organisation
+    route: "app /setup"
+    template: "mobile/src/app/setup.tsx"
+    stitch_pending: true  # requested 2026-12-02
+    permission: public (before sign-in)
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.sign_in
+    phase: 14
+    module: app
+    title: Sign in
+    route: "app /sign-in"
+    template: "mobile/src/app/sign-in.tsx"
+    stitch_screens:
+      mobile: e7bd7d22f335485891eea41019d21764
+    exports:
+      - design/stitch/exports/app.sign_in.html
+    permission: public
+    actions:
+      sign_in: public
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.two_step
+    phase: 14
+    module: app
+    title: Two-step code
+    route: "app /two-step"
+    template: "mobile/src/app/two-step.tsx"
+    stitch_screens:
+      mobile: 305c980de2804b45a991a93267d1839e
+    exports:
+      - design/stitch/exports/app.two_step.html
+    permission: signed in, two-step pending
+    actions:
+      verify: signed in, two-step pending
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.unlock
+    phase: 14
+    module: app
+    title: Unlock
+    route: "app /unlock"
+    template: "mobile/src/app/unlock.tsx"
+    stitch_screens:
+      mobile: 003e1dff46804db2b41e7a424540af00
+    stitch_pending: true  # rendered at desktop width; to regenerate as mobile
+    permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.today
+    phase: 14
+    module: app
+    title: Today
+    route: "app /"
+    template: "mobile/src/app/(tabs)/index.tsx"
+    stitch_screens:
+      mobile: 7da33920dd32486e83ddcf8659b3f5cb
+    exports:
+      - design/stitch/exports/app.today.html
+    permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.clock
+    phase: 14
+    module: app
+    title: Clock in
+    route: "app /clock"
+    template: "mobile/src/app/clock.tsx"
+    stitch_screens:
+      mobile: fdf0f0e93a1b48be855965fee77b69c3
+    exports:
+      - design/stitch/exports/app.clock.html
+    permission: attendance.clock.use
+    actions:
+      clock: attendance.clock.use
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.attendance_history
+    phase: 14
+    module: app
+    title: My attendance
+    route: "app /attendance"
+    template: "mobile/src/app/(tabs)/attendance.tsx"
+    stitch_screens:
+      mobile: f1aba1f262fd41d3adb42ab78e8c0daf
+    exports:
+      - design/stitch/exports/app.attendance_history.html
+    permission: attendance.record.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.correction_new
+    phase: 14
+    module: app
+    title: Request a correction
+    route: "app /correction"
+    template: "mobile/src/app/correction.tsx"
+    stitch_screens:
+      mobile: 46282815d0f24db7b765b84e255d48d5
+    exports:
+      - design/stitch/exports/app.correction_new.html
+    permission: attendance.correction.request
+    actions:
+      send: attendance.correction.request
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.team_today
+    phase: 14
+    module: app
+    title: Team today
+    route: "app /team"
+    template: "mobile/src/app/team.tsx"
+    stitch_screens:
+      mobile: dc32af8003364e4e9df35f2ee622ed37
+    exports:
+      - design/stitch/exports/app.team_today.html
+    permission: attendance.record.read
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.inbox
+    phase: 14
+    module: app
+    title: Inbox
+    route: "app /inbox"
+    template: "mobile/src/app/(tabs)/inbox.tsx"
+    stitch_screens:
+      mobile: 7eb1353537534f20b4614dd04a14bad4
+    exports:
+      - design/stitch/exports/app.inbox.html
+    permission: signed in (own notifications)
+    actions:
+      read: signed in (own notifications)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.approvals
+    phase: 14
+    module: app
+    title: Approvals
+    route: "app /approvals"
+    template: "mobile/src/app/approvals.tsx"
+    stitch_screens:
+      mobile: 6b20e9d2c4af4d01b5fd0f22408becb1
+    stitch_pending: true  # export saved with 14e
+    permission: signed in (decisions waiting for them)
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.announcements
+    phase: 14
+    module: app
+    title: Announcements
+    route: "app /announcements"
+    template: "mobile/src/app/announcements/index.tsx"
+    stitch_screens:
+      mobile: dea9847a32e74243876cd59e820f9fdf
+    exports:
+      - design/stitch/exports/app.announcements.html
+    permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.announcement
+    phase: 14
+    module: app
+    title: Announcement
+    route: "app /announcements/{id}"
+    template: "mobile/src/app/announcements/[id].tsx"
+    stitch_screens:
+      mobile: 20c96bef42fe41c085ac32be6679f9d4
+    stitch_pending: true  # export to save
+    permission: signed in (a recipient, or the poster)
+    actions:
+      acknowledge: signed in (a recipient)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.announcement_new
+    phase: 14
+    module: app
+    title: Post an announcement
+    route: "app /announcements/new"
+    template: "mobile/src/app/announcements/new.tsx"
+    stitch_screens:
+      mobile: 33505594034e44fab680a5a85b7d8f93
+    stitch_pending: true  # export to save
+    permission: announcements.announcement.post
+    actions:
+      post: announcements.announcement.post
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.announcement_acks
+    phase: 14
+    module: app
+    title: Acknowledgements
+    route: "app /announcements/acks/{id}"
+    template: "mobile/src/app/announcements/acks/[id].tsx"
+    stitch_screens:
+      mobile: be843efa69864f96b432298cfdf41d38
+    stitch_pending: true  # export to save
+    permission: the poster
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.me
+    phase: 14
+    module: app
+    title: Me
+    route: "app /me"
+    template: "mobile/src/app/me.tsx"
+    stitch_screens:
+      mobile: e0da365fa93142e5861775141500d994
+    stitch_pending: true  # export to save
+    permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.security
+    phase: 14
+    module: app
+    title: Security
+    route: "app /security"
+    template: "mobile/src/app/security.tsx"
+    stitch_screens:
+      mobile: 1fcf83beed994538bef017eecc4e3c18
+    stitch_pending: true  # export to save
+    permission: signed in (own sessions)
+    actions:
+      revoke: signed in (own sessions)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.notification_settings
+    phase: 14
+    module: app
+    title: Notifications
+    route: "app /notification-settings"
+    template: "mobile/src/app/notification-settings.tsx"
+    stitch_screens:
+      mobile: 896ffaee02804cc2b1a8b2bbe9abc0ef
+    stitch_pending: true  # export to save
+    permission: signed in
+    actions:
+      save: signed in
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)
+
+  - id: app.more
+    phase: 14
+    module: app
+    title: More
+    route: "app /more"
+    template: "mobile/src/app/(tabs)/more.tsx"
+    stitch_screens:
+      mobile: b0d50f09c6ae44de8f5c2d34fd542463
+    stitch_pending: true  # export to save
+    permission: signed in
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-02)

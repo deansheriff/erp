@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-error": "#ffffff", "warning-bg": "#FFF1D6", "primary-fixed-dim": "#c5c0ff", "background": "#f9f9fd", "tertiary-fixed-dim": "#ffb68b", "on-error-container": "#93000a", "surface-container-lowest": "#ffffff", "on-surface-variant": "#474554", "lime": "#C5F04A", "outline": "#787586", "on-primary-container": "#e0dbff", "iris-tint": "#EEECFD", "surface-container": "#ededf1", "success-text": "#0F6B3E", "surface-tint": "#5646d7", "on-surface": "#1a1c1f", "on-secondary-container": "#536b00", "surface-container-high": "#e8e8ec", "danger-text": "#B4232F", "on-tertiary-container": "#ffd7c1", "secondary-fixed": "#c7f24c", "surface-raised": "#FFFFFF", "secondary-fixed-dim": "#acd530", "surface-dim": "#d9dade", "on-tertiary-fixed": "#321300", "error-container": "#ffdad6", "secondary": "#4f6600", "on-secondary-fixed-variant": "#3b4d00", "error": "#ba1a1a", "outline-variant": "#c8c4d7", "danger-bg": "#FFE4E6", "on-primary-fixed-variant": "#3d28be", "destructive": "#C42836", "ink-2": "#4B4B66", "surface-container-highest": "#e2e2e6", "on-tertiary": "#ffffff", "inverse-on-surface": "#f0f0f4", "on-secondary-fixed": "#161f00", "secondary-container": "#c4ef49", "surface-variant": "#e2e2e6", "primary": "#412ec2", "surface-container-low": "#f3f3f7", "tertiary": "#7a3700", "iris-hover": "#4A3CC4", "line-strong": "#8B8BA6", "ink-3": "#626280", "tertiary-fixed": "#ffdbc8", "surface-bright": "#f9f9fd", "primary-fixed": "#e4dfff", "inverse-primary": "#c5c0ff", "primary-container": "#5a4bdb", "surface-sunken": "#EFEFF6", "canvas": "#F6F6FA", "ink": "#16162A", "inverse-surface": "#2e3034", "surface": "#FFFFFF", "line": "#E4E4EE", "on-primary": "#ffffff", "success-bg": "#DDF7E8", "info-text": "#1D55B8", "warning-text": "#8A4B00", "on-tertiary-fixed-variant": "#743400", "iris": "#5A4BDB", "tertiary-container": "#9f4a00", "on-iris": "#FFFFFF", "on-background": "#1a1c1f", "on-primary-fixed": "#140067", "on-secondary": "#ffffff", "info-bg": "#DFEBFF", "lime-ink": "#4D7A0A" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-2xl": "3rem", "space-md": "1rem", "space-xl": "2rem", "space-sm": "0.5rem", "gutter": "1.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem", "space-3xl": "4rem", "margin": "2rem" }, "fontFamily": { "stat": ["Plus Jakarta Sans"], "overline": ["Inter"], "label": ["Inter"], "h2": ["Plus Jakarta Sans"], "h1": ["Plus Jakarta Sans"], "h3": ["Plus Jakarta Sans"], "body": ["Inter"], "body-sm": ["Inter"], "display": ["Plus Jakarta Sans"] }, "fontSize": { "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }], "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-canvas text-ink font-body min-h-screen flex flex-col antialiased"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)]"><div class="h-16 px-gutter flex items-center justify-between"><h1 class="font-h1 text-h1 text-ink tracking-tight select-none">Attendance</h1><div class="flex items-center gap-space-sm"><button aria-label="Notifications" class="relative w-11 h-11 flex items-center justify-center rounded-full text-ink-2 hover:text-ink hover:bg-surface-sunken transition-colors"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-destructive"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center select-none shadow-sm" title="Amaka Okafor"><span class="font-label text-overline font-semibold text-on-primary tracking-normal">AO</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-canvas"><div class="flex flex-col w-full pb-10">
+<!-- Top Segmented Controls & Week Navigator -->
+<div class="px-gutter pt-space-sm space-y-space-md">
+<!-- View Switcher Tabs -->
+<div class="p-1 rounded-xl bg-surface-sunken flex items-center shadow-inner">
+<button class="flex-1 py-2 rounded-lg font-label text-label text-ink-3 text-center transition-all duration-150 hover:text-ink min-h-[44px] flex items-center justify-center" type="button">
+        Today
+      </button>
+<button class="flex-1 py-2 rounded-lg bg-surface font-label text-label text-iris shadow-sm text-center font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 min-h-[44px]" type="button">
+<span class="material-symbols-outlined text-[18px]">history</span>
+        History
+      </button>
+</div>
+<!-- Week Selector Bar -->
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1">
+<button aria-label="Previous week" class="w-11 h-11 rounded-full flex items-center justify-center text-ink-2 bg-surface hover:bg-surface-sunken shadow-sm transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button aria-label="Next week" class="w-11 h-11 rounded-full flex items-center justify-center text-ink-3 bg-surface/50 opacity-40 cursor-not-allowed" type="button">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Center Date Range Info -->
+<div class="flex flex-col items-center select-none">
+<div class="flex items-center gap-1 text-ink font-h3 text-h3 leading-tight tracking-tight">
+<span class="material-symbols-outlined text-iris text-[18px]">calendar_today</span>
+<span>23 – 29 Nov 2026</span>
+</div>
+<span class="font-overline text-overline text-ink-3 uppercase tracking-wider">Week 48 • Pay Cycle 2</span>
+</div>
+<!-- Jump to Current Week Pill -->
+<button class="h-9 px-3 rounded-full bg-iris-tint text-iris font-label text-overline font-semibold flex items-center gap-1 shadow-sm hover:bg-iris hover:text-on-iris transition-colors active:scale-95 min-h-[44px]" type="button">
+<span>This week</span>
+</button>
+</div>
+<!-- Executive Metrics Card -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm space-y-3.5 relative overflow-hidden">
+<div class="absolute -right-12 -top-12 w-28 h-28 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
+<!-- Tri-stat Split -->
+<div class="grid grid-cols-3 gap-2 text-center divide-x divide-line">
+<div class="flex flex-col items-center">
+<span class="font-stat text-stat text-ink leading-tight">5 <span class="font-body-sm text-body-sm text-ink-3 font-normal">days</span></span>
+<span class="font-label text-overline text-ink-3 mt-0.5">Worked</span>
+</div>
+<div class="flex flex-col items-center px-1">
+<span class="font-stat text-stat text-ink leading-tight tabular-nums">44<span class="font-body-sm text-body-sm text-ink-3 font-normal">h</span> 10<span class="font-body-sm text-body-sm text-ink-3 font-normal">m</span></span>
+<span class="font-label text-overline text-ink-3 mt-0.5">Total recorded</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="flex items-center justify-center gap-1">
+<span class="w-2 h-2 rounded-full bg-warning-text animate-pulse"></span>
+<span class="font-stat text-stat text-warning-text leading-tight">1</span>
+</div>
+<span class="font-label text-overline text-ink-3 mt-0.5">Late entry</span>
+</div>
+</div>
+<!-- Punctuality / Compliance Rate Bar -->
+<div class="pt-2">
+<div class="flex items-center justify-between text-ink mb-1.5">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-lime"></span>
+<span class="font-label text-body-sm font-medium text-ink-2">Weekly Punctuality</span>
+</div>
+<span class="font-h3 text-h3 text-ink font-semibold tabular-nums">95.5%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-sunken overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-iris to-secondary-container transition-all duration-500" style="width: 95.5%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Attendance Daily Logs Section -->
+<div class="px-gutter mt-space-md space-y-3">
+<div class="flex items-center justify-between px-0.5">
+<h2 class="font-h2 text-h2 text-ink">Punch Records</h2>
+<span class="font-label text-overline text-ink-3 uppercase">5 shifts recorded</span>
+</div>
+<!-- DAY 1: MON 23 NOV -->
+<div class="rounded-xl bg-surface p- space-md shadow-sm transition-all active:scale-[0.99] cursor-pointer hover:shadow-md" onclick="toggleDetails('mon-detail')">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-semibold">Mon 23 Nov</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+              On time
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Shift: 08:00 – 17:00 • Standard</p>
+</div>
+<div class="text-right">
+<span class="font-h3 text-h3 text-ink font-semibold tabular-nums">9 h 07 m</span>
+<p class="font-label text-overline text-ink-3">Total paid</p>
+</div>
+</div>
+<!-- Time Stamps Row -->
+<div class="mt-3 pt-3 flex items-center justify-between bg-surface-sunken/60 rounded-lg px-3 py-2">
+<div class="flex items-center gap-4 text-ink-2 font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-success-text text-[18px]">login</span>
+<span class="tabular-nums font-medium text-ink">07:58</span>
+</div>
+<span class="text-line-strong font-light">/</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-ink-3 text-[18px]">logout</span>
+<span class="tabular-nums font-medium text-ink">17:05</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] transition-transform duration-200" id="mon-detail-arrow">expand_more</span>
+</div>
+<!-- Expandable Detail Inspection -->
+<div class="hidden mt-3 pt-3 space-y-2.5" id="mon-detail">
+<div class="grid grid-cols-2 gap-2 text-ink-2 font-body-sm text-body-sm">
+<div class="p-2 rounded-lg bg-surface-sunken">
+<span class="font-label text-overline text-ink-3 block">Check-in terminal</span>
+<span class="font-medium text-ink text-xs">HQ Kiosk Gate A (Biometric)</span>
+</div>
+<div class="p-2 rounded-lg bg-surface-sunken">
+<span class="font-label text-overline text-ink-3 block">GPS Geofence</span>
+<span class="font-medium text-ink text-xs">Adeyemi Tower, Lagos</span>
+</div>
+</div>
+<div class="flex items-center gap-2 text-ink-3 text-xs">
+<span class="material-symbols-outlined text-[16px] text-iris">verified_user</span>
+<span>Facial ID match score: 99.4% • IP 102.89.23.14</span>
+</div>
+</div>
+</div>
+<!-- DAY 2: TUE 24 NOV -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm transition-all active:scale-[0.99] cursor-pointer hover:shadow-md" onclick="toggleDetails('tue-detail')">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-semibold">Tue 24 Nov</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-overline font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-success-text"></span>
+              On time
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Shift: 08:00 – 17:00 • Standard</p>
+</div>
+<div class="text-right">
+<span class="font-h3 text-h3 text-ink font-semibold tabular-nums">9 h 06 m</span>
+<p class="font-label text-overline text-ink-3">Total paid</p>
+</div>
+</div>
+<div class="mt-3 pt-3 flex items-center justify-between bg-surface-sunken/60 rounded-lg px-3 py-2">
+<div class="flex items-center gap-4 text-ink-2 font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-success-text text-[18px]">login</span>
+<span class="tabular-nums font-medium text-ink">08:04</span>
+</div>
+<span class="text-line-strong font-light">/</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-ink-3 text-[18px]">logout</span>
+<span class="tabular-nums font-medium text-ink">17:10</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] transition-transform duration-200" id="tue-detail-arrow">expand_more</span>
+</div>
+<div class="hidden mt-3 pt-3 space-y-2.5" id="tue-detail">
+<div class="grid grid-cols-2 gap-2 text-ink-2 font-body-sm text-body-sm">
+<div class="p-2 rounded-lg bg-surface-sunken">
+<span class="font-label text-overline text-ink-3 block">Check-in terminal</span>
+<span class="font-medium text-ink text-xs">HQ Kiosk Gate B (Mobile NFC)</span>
+</div>
+<div class="p-2 rounded-lg bg-surface-sunken">
+<span class="font-label text-overline text-ink-3 block">GPS Geofence</span>
+<span class="font-medium text-ink text-xs">Adeyemi Tower, Lagos</span>
+</div>
+</div>
+</div>
+</div>
+<!-- DAY 3: WED 25 NOV (CORRECTION PENDING) -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm transition-all active:scale-[0.99] cursor-pointer hover:shadow-md" onclick="toggleDetails('wed-detail')">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-semibold">Wed 25 Nov</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[13px] animate-spin">sync</span>
+              Correction pending
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Shift: 08:00 – 17:00 • Missing punch</p>
+</div>
+<div class="text-right">
+<span class="font-h3 text-h3 text-warning-text font-semibold tabular-nums">4 h 15 m*</span>
+<p class="font-label text-overline text-ink-3">Unadjusted</p>
+</div>
+</div>
+<div class="mt-3 pt-3 flex items-center justify-between bg-warning-bg/30 rounded-lg px-3 py-2">
+<div class="flex items-center gap-4 text-ink-2 font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-success-text text-[18px]">login</span>
+<span class="tabular-nums font-medium text-ink">08:12</span>
+</div>
+<span class="text-line-strong font-light">/</span>
+<div class="flex items-center gap-1.5 text-danger-text">
+<span class="material-symbols-outlined text-[18px]">help_outline</span>
+<span class="tabular-nums font-semibold">—</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] transition-transform duration-200" id="wed-detail-arrow">expand_more</span>
+</div>
+<div class="hidden mt-3 pt-3 space-y-2.5" id="wed-detail">
+<div class="p-3 rounded-lg bg-warning-bg/40 text-warning-text font-body-sm text-body-sm space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-semibold text-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+              Request #CR-8821 Filed
+            </span>
+<span class="font-label text-overline">Awaiting Manager</span>
+</div>
+<p class="text-ink-2 text-xs leading-relaxed">
+            Requested clock-out at 17:15. Reason: Terminal reader maintenance outage during floor departure.
+          </p>
+</div>
+</div>
+</div>
+<!-- DAY 4: THU 26 NOV (LATE ENTRY) -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm transition-all active:scale-[0.99] cursor-pointer hover:shadow-md" onclick="toggleDetails('thu-detail')">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-semibold">Thu 26 Nov</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-danger-bg text-danger-text font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[13px]">alarm</span>
+              Late 08:35 (+20m grace)
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Shift: 08:00 – 17:00 • Standard</p>
+</div>
+<div class="text-right">
+<span class="font-h3 text-h3 text-ink font-semibold tabular-nums">9 h 05 m</span>
+<p class="font-label text-overline text-ink-3">Total recorded</p>
+</div>
+</div>
+<div class="mt-3 pt-3 flex items-center justify-between bg-surface-sunken/60 rounded-lg px-3 py-2">
+<div class="flex items-center gap-4 text-ink-2 font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-danger-text text-[18px]">login</span>
+<span class="tabular-nums font-semibold text-danger-text">08:35</span>
+</div>
+<span class="text-line-strong font-light">/</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-ink-3 text-[18px]">logout</span>
+<span class="tabular-nums font-medium text-ink">17:40</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] transition-transform duration-200" id="thu-detail-arrow">expand_more</span>
+</div>
+<div class="hidden mt-3 pt-3 space-y-2" id="thu-detail">
+<div class="p-2.5 rounded-lg bg-surface-sunken text-xs text-ink-2 flex items-center justify-between">
+<span>Tardiness incident #1 of current billing quarter.</span>
+<button class="text-iris font-semibold hover:underline" type="button">Explain</button>
+</div>
+</div>
+</div>
+<!-- DAY 5: FRI 27 NOV (OFFLINE CAPTURE SYNCED) -->
+<div class="rounded-xl bg-surface p-space-md shadow-sm transition-all active:scale-[0.99] cursor-pointer hover:shadow-md" onclick="toggleDetails('fri-detail')">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-h3 text-h3 text-ink font-semibold">Fri 27 Nov</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-label text-overline font-semibold">
+<span class="material-symbols-outlined text-[13px]">cloud_done</span>
+              Recorded offline
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">Shift: 08:00 – 17:00 • Biometric cached</p>
+</div>
+<div class="text-right">
+<span class="font-h3 text-h3 text-ink font-semibold tabular-nums">9 h 01 m</span>
+<p class="font-label text-overline text-ink-3">Total paid</p>
+</div>
+</div>
+<div class="mt-3 pt-3 flex items-center justify-between bg-surface-sunken/60 rounded-lg px-3 py-2">
+<div class="flex items-center gap-4 text-ink-2 font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-success-text text-[18px]">login</span>
+<span class="tabular-nums font-medium text-ink">08:01</span>
+</div>
+<span class="text-line-strong font-light">/</span>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-ink-3 text-[18px]">logout</span>
+<span class="tabular-nums font-medium text-ink">17:02</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-ink-3 text-[20px] transition-transform duration-200" id="fri-detail-arrow">expand_more</span>
+</div>
+<div class="hidden mt-3 pt-3 space-y-2" id="fri-detail">
+<div class="p-2.5 rounded-lg bg-surface-sunken text-xs text-ink-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-ink-2">sync_saved_locally</span>
+<span>Logged via offline terminal Kiosk-04 during Lagos fiber interruption. Synced at 19:42.</span>
+</div>
+</div>
+</div>
+<!-- WEEKEND: SAT 28 & SUN 29 NOV -->
+<div class="rounded-xl bg-surface-container-low/70 p-space-md shadow-none flex items-center justify-between opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-sunken flex items-center justify-center text-ink-3">
+<span class="material-symbols-outlined text-[20px]">weekend</span>
+</div>
+<div>
+<span class="font-h3 text-h3 text-ink-2 font-medium">Sat 28 Nov</span>
+<p class="font-body-sm text-body-sm text-ink-3">Rest day • Weekend scheduled off</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-sunken text-ink-3 font-label text-overline font-medium">Off</span>
+</div>
+<div class="rounded-xl bg-surface-container-low/70 p-space-md shadow-none flex items-center justify-between opacity-80">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-sunken flex items-center justify-center text-ink-3">
+<span class="material-symbols-outlined text-[20px]">hotel</span>
+</div>
+<div>
+<span class="font-h3 text-h3 text-ink-2 font-medium">Sun 29 Nov</span>
+<p class="font-body-sm text-body-sm text-ink-3">Rest day • Weekend scheduled off</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-sunken text-ink-3 font-label text-overline font-medium">Off</span>
+</div>
+</div>
+<!-- Regulatory & Corporate Policy Note -->
+<div class="px-gutter mt-space-lg mb-space-2xl">
+<div class="p-3.5 rounded-xl bg-info-bg/40 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-info-text text-[20px] shrink-0 mt-0.5">policy</span>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed text-xs">
+<strong class="font-semibold text-ink">Adeyemi &amp; Nigerian Labour Act:</strong> Standard grace period is 15 minutes past scheduled start (08:15 max). Corrections for missing clock-out punches must be submitted within 72 hours of shift completion.
+      </p>
+</div>
+</div>
+<!-- Floating Action Button for Attendance Correction -->
+<div class="fixed bottom-20 right-4 z-40">
+<button aria-label="Request attendance correction" class="h-12 px-5 rounded-full bg-iris text-on-iris font-label text-label font-semibold shadow-[0_8px_24px_-4px_rgba(90,75,219,0.45)] hover:bg-iris-hover transition-all duration-200 active:scale-95 flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+<span>Request correction</span>
+</button>
+</div>
+</div>
+<script>
+  function toggleDetails(id) {
+    const el = document.getElementById(id);
+    const arrow = document.getElementById(id + '-arrow');
+    if (!el) return;
+    
+    if (el.classList.contains('hidden')) {
+      el.classList.remove('hidden');
+      if (arrow) arrow.style.transform = 'rotate(180deg)';
+    } else {
+      el.classList.add('hidden');
+      if (arrow) arrow.style.transform = 'rotate(0deg)';
+    }
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-2px_12px_rgba(22,22,42,0.04)]" data-active-classes="text-iris font-semibold"><div class="h-16 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs text-ink-3 hover:text-ink transition-colors" data-path="today" href="#"><span class="material-symbols-outlined text-[24px]">calendar_today</span><span class="font-overline text-overline mt-1">Today</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs transition-colors text-iris font-semibold" data-path="attendance" href="#"><span class="material-symbols-outlined text-[24px]">schedule</span><span class="font-overline text-overline mt-1">Attendance</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs text-ink-3 hover:text-ink transition-colors" data-path="chat" href="#"><span class="material-symbols-outlined text-[24px]">forum</span><span class="font-overline text-overline mt-1">Chat</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs text-ink-3 hover:text-ink transition-colors" data-path="inbox" href="#"><span class="material-symbols-outlined text-[24px]">mail</span><span class="font-overline text-overline mt-1">Inbox</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-space-xs text-ink-3 hover:text-ink transition-colors" data-path="more" href="#"><span class="material-symbols-outlined text-[24px]">more_horiz</span><span class="font-overline text-overline mt-1">More</span></a></div></nav></body></html>

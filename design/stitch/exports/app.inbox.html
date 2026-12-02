@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-container-high": "#e8e8ec", "surface": "#FFFFFF", "on-surface-variant": "#474554", "surface-container-lowest": "#ffffff", "surface-tint": "#5646d7", "ink": "#16162A", "info-bg": "#DFEBFF", "on-error-container": "#93000a", "secondary": "#4f6600", "on-tertiary-container": "#ffd7c1", "primary-container": "#5a4bdb", "inverse-surface": "#2e3034", "surface-container": "#ededf1", "outline": "#787586", "inverse-on-surface": "#f0f0f4", "on-tertiary-fixed-variant": "#743400", "danger-text": "#B4232F", "warning-text": "#8A4B00", "error-container": "#ffdad6", "tertiary-fixed-dim": "#ffb68b", "tertiary-fixed": "#ffdbc8", "surface-sunken": "#EFEFF6", "primary": "#412ec2", "on-primary": "#ffffff", "success-bg": "#DDF7E8", "canvas": "#F6F6FA", "on-secondary": "#ffffff", "tertiary-container": "#9f4a00", "iris-hover": "#4A3CC4", "on-secondary-fixed": "#161f00", "error": "#ba1a1a", "on-secondary-fixed-variant": "#3b4d00", "on-primary-fixed-variant": "#3d28be", "lime-ink": "#4D7A0A", "iris-tint": "#EEECFD", "danger-bg": "#FFE4E6", "background": "#f9f9fd", "iris": "#5A4BDB", "surface-container-low": "#f3f3f7", "on-background": "#1a1c1f", "info-text": "#1D55B8", "secondary-container": "#c4ef49", "secondary-fixed-dim": "#acd530", "line-strong": "#8B8BA6", "ink-3": "#626280", "inverse-primary": "#c5c0ff", "on-tertiary-fixed": "#321300", "surface-container-highest": "#e2e2e6", "on-primary-container": "#e0dbff", "on-secondary-container": "#536b00", "surface-variant": "#e2e2e6", "primary-fixed": "#e4dfff", "outline-variant": "#c8c4d7", "success-text": "#0F6B3E", "on-iris": "#FFFFFF", "secondary-fixed": "#c7f24c", "on-primary-fixed": "#140067", "on-surface": "#1a1c1f", "surface-raised": "#FFFFFF", "lime": "#C5F04A", "on-error": "#ffffff", "destructive": "#C42836", "line": "#E4E4EE", "ink-2": "#4B4B66", "warning-bg": "#FFF1D6", "on-tertiary": "#ffffff", "surface-dim": "#d9dade", "surface-bright": "#f9f9fd", "primary-fixed-dim": "#c5c0ff", "tertiary": "#7a3700" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-lg": "1.5rem", "margin": "2rem", "space-sm": "0.5rem", "space-3xl": "4rem", "space-xl": "2rem", "space-2xl": "3rem", "gutter": "1.5rem", "space-md": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "label": ["Inter"], "stat": ["Plus Jakarta Sans"], "body": ["Inter"], "h3": ["Plus Jakarta Sans"], "h2": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "overline": ["Inter"], "h1": ["Plus Jakarta Sans"] }, "fontSize": { "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }], "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }], "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }], "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;min-height:100%;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-canvas text-ink font-body text-body min-h-screen flex flex-col antialiased selection:bg-iris-tint selection:text-iris"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(22,22,42,0.04)] pt-safe"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><h1 class="font-h2 text-h2 text-ink">Inbox</h1></div><div class="flex items-center gap-space-sm"><button class="min-h-[44px] px-space-sm rounded-lg flex items-center justify-center font-label text-label text-iris hover:text-iris-hover transition-colors focus:outline-none" type="button">Mark all read</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-canvas min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Interactive Feedback Banner -->
+<div class="fixed top-16 left-4 right-4 z-40 transition-all duration-300 transform -translate-y-6 opacity-0 pointer-events-none" id="status-toast">
+<div class="bg-ink text-surface px-4 py-3 rounded-xl shadow-xl flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-lime text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-body-sm text-body-sm text-surface font-medium" id="toast-message">All notifications marked as read</span>
+</div>
+<button aria-label="Dismiss toast" class="text-ink-3 hover:text-surface transition-colors p-1" onclick="dismissToast()" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Subheader Overview & Profile Card -->
+<div class="px-4 pt-3 pb-2 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Recipient</span>
+<span class="w-1 h-1 rounded-full bg-line-strong"></span>
+<span class="font-label text-label font-semibold text-ink">Amaka Okafor</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-ink-3 font-overline text-[10px] tracking-normal font-mono font-medium">EMP-00042</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-lime text-lime-ink font-label text-label font-bold text-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-lime-ink animate-pulse"></span>
+<span id="unread-counter-badge">5 unread</span>
+</div>
+</div>
+<!-- Quick Micro Filter Strip -->
+<div class="relative -mx-4 px-4 overflow-x-auto no-scrollbar scroll-smooth">
+<div class="flex items-center gap-2 py-1 min-w-max" id="filter-container">
+<button class="filter-chip min-h-[40px] px-3.5 rounded-full bg-surface-container text-ink-2 hover:text-ink font-label text-label transition-all active:scale-95 flex items-center gap-1.5 shadow-sm" data-filter="all" onclick="setFilter('all', this)" type="button">
+<span>All</span>
+<span class="font-body-sm text-[12px] text-ink-3">7</span>
+</button>
+<button class="filter-chip active-chip min-h-[40px] px-3.5 rounded-full bg-iris text-on-iris font-label text-label font-semibold transition-all active:scale-95 flex items-center gap-1.5 shadow-md" data-filter="unread" onclick="setFilter('unread', this)" type="button">
+<span class="w-2 h-2 rounded-full bg-lime"></span>
+<span>Unread</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface/20 text-on-iris font-mono text-[11px]" id="filter-unread-count">5</span>
+</button>
+<button class="filter-chip min-h-[40px] px-3.5 rounded-full bg-surface-container text-ink-2 hover:text-ink font-label text-label transition-all active:scale-95 flex items-center gap-1.5 shadow-sm" data-filter="approvals" onclick="setFilter('approvals', this)" type="button">
+<span>Approvals</span>
+<span class="px-1.5 py-0.2 rounded-full bg-warning-bg text-warning-text font-mono text-[11px] font-semibold">2</span>
+</button>
+<button class="filter-chip min-h-[40px] px-3.5 rounded-full bg-surface-container text-ink-2 hover:text-ink font-label text-label transition-all active:scale-95 flex items-center gap-1.5 shadow-sm" data-filter="messages" onclick="setFilter('messages', this)" type="button">
+<span>Messages</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-sunken text-ink-2 font-mono text-[11px]">1</span>
+</button>
+<button class="filter-chip min-h-[40px] px-3.5 rounded-full bg-surface-container text-ink-2 hover:text-ink font-label text-label transition-all active:scale-95 flex items-center gap-1.5 shadow-sm" data-filter="announcements" onclick="setFilter('announcements', this)" type="button">
+<span>Announcements</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Feed Container -->
+<div class="px-4 flex flex-col gap-4 mt-2" id="feed-root">
+<!-- Section: Today -->
+<div class="flex flex-col gap-2.5" id="group-today">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Today</span>
+<span class="w-1.5 h-1.5 rounded-full bg-iris"></span>
+</div>
+<span class="font-overline text-overline text-ink-3">3 new</span>
+</div>
+<!-- Item 1: Leave Request Approval -->
+<article class="notification-card group relative bg-surface rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="approvals" data-status="unread">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-iris shadow-[0_0_8px_rgba(90,75,219,0.5)]"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-info-bg flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-info-text text-[22px]">event_available</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-bold">Leave request from Tunde Bakare</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">09:12</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate">Annual leave, 8–12 Dec · waiting for you</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-warning-bg text-warning-text font-overline text-[11px] font-semibold">
+              Approval required
+            </span>
+<div class="flex items-center gap-1.5">
+<button class="min-h-[32px] px-2.5 rounded-lg bg-iris text-on-iris font-label text-[12px] font-medium hover:bg-iris-hover transition-colors shadow-sm" onclick="handleQuickAction(event, 'Approve Tunde')" type="button">
+                Review
+              </button>
+</div>
+</div>
+</div>
+</article>
+<!-- Item 2: Message from Chinedu Eze -->
+<article class="notification-card group relative bg-surface rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="messages" data-status="unread">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-iris shadow-[0_0_8px_rgba(90,75,219,0.5)]"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">chat</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-bold">New message from Chinedu Eze</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">08:50</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate">Month-end close · “Can you review the bank reconciliation voucher...”</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-iris-tint text-iris font-overline text-[11px] font-semibold">
+              Chat
+            </span>
+<span class="material-symbols-outlined text-ink-3 text-[18px] group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+</div>
+</div>
+</article>
+<!-- Item 3: Attendance Shift Reminder -->
+<article class="notification-card group relative bg-surface rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="attendance" data-status="unread">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-iris shadow-[0_0_8px_rgba(90,75,219,0.5)]"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-secondary">
+<span class="material-symbols-outlined text-secondary text-[22px]">alarm</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-bold">Clock-in reminder</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">07:45</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate">Your shift starts at 08:00 · Lagos HQ (Adeola Odeku)</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-sunken text-ink-2 font-overline text-[11px] font-semibold">
+              Attendance
+            </span>
+<span class="font-label text-label text-iris font-medium text-xs flex items-center">
+              Clock in
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</span>
+</div>
+</div>
+</article>
+</div>
+<!-- Section: Earlier -->
+<div class="flex flex-col gap-2.5 mt-2" id="group-earlier">
+<div class="flex items-center justify-between px-1">
+<span class="font-overline text-overline uppercase tracking-wider text-ink-3">Earlier</span>
+<span class="font-overline text-overline text-ink-3">4 notifications</span>
+</div>
+<!-- Item 4: Announcement -->
+<article class="notification-card group relative bg-surface rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="announcements" data-status="unread">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-iris shadow-[0_0_8px_rgba(90,75,219,0.5)]"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-iris-tint flex items-center justify-center shrink-0 text-iris">
+<span class="material-symbols-outlined text-iris text-[22px]">campaign</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-bold">Announcement: Year-end closing schedule</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">Yesterday, 16:30</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate">Please acknowledge statutory payroll and vendor cutoff dates</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-ink-2 font-overline text-[11px] font-semibold">
+              HR &amp; Org
+            </span>
+<span class="material-symbols-outlined text-ink-3 text-[18px] group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+</div>
+</div>
+</article>
+<!-- Item 5: Expense Approved -->
+<article class="notification-card group relative bg-surface rounded-xl p-3.5 shadow-sm hover:shadow-md transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="approvals" data-status="unread">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-iris shadow-[0_0_8px_rgba(90,75,219,0.5)]"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-success-bg flex items-center justify-center shrink-0 text-success-text">
+<span class="material-symbols-outlined text-success-text text-[22px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-bold">Your expense claim was approved</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">Yesterday, 11:15</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate font-mono">EXP-00031 · ₦18,500.00 · Queued for Friday disbursement</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-success-bg text-success-text font-overline text-[11px] font-semibold">
+              Expenses
+            </span>
+<span class="material-symbols-outlined text-ink-3 text-[18px] group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+</div>
+</div>
+</article>
+<!-- Item 6: Payslip Ready (Read) -->
+<article class="notification-card group relative bg-surface-container-low rounded-xl p-3.5 opacity-90 hover:opacity-100 transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="payroll" data-status="read">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-sunken flex items-center justify-center shrink-0 text-ink-3">
+<span class="material-symbols-outlined text-ink-3 text-[22px]">receipt_long</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-medium">November 2026 payslip ready</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">Mon, 28 Nov</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">Net salary <span class="font-mono font-medium">₦284,350.00</span> disbursed to Zenith Bank</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-ink-3 font-overline text-[11px]">
+              Payroll
+            </span>
+<span class="font-label text-label text-iris font-medium text-xs flex items-center gap-0.5">
+              Download PDF
+              <span class="material-symbols-outlined text-[16px]">download</span>
+</span>
+</div>
+</div>
+</article>
+<!-- Item 7: Requisition Fulfilled (Read) -->
+<article class="notification-card group relative bg-surface-container-low rounded-xl p-3.5 opacity-90 hover:opacity-100 transition-all active:scale-[0.99] flex items-start gap-3 cursor-pointer" data-category="inventory" data-status="read">
+<div class="pt-2">
+<span class="unread-dot block w-2.5 h-2.5 rounded-full bg-transparent"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-sunken flex items-center justify-center shrink-0 text-ink-3">
+<span class="material-symbols-outlined text-ink-3 text-[22px]">shopping_bag</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 text-ink truncate font-medium">Material request MR-00008 fulfilled</h2>
+<span class="font-overline text-overline text-ink-3 shrink-0 font-mono">Mon, 28 Nov</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">Store voucher SI-00012 ready for pickup at Lagos Main Store</p>
+<div class="flex items-center justify-between mt-1 pt-1.5">
+<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-ink-3 font-overline text-[11px]">
+              Inventory
+            </span>
+<span class="material-symbols-outlined text-ink-3 text-[18px] group-hover:translate-x-0.5 transition-transform">chevron_right</span>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State for Filters -->
+<div class="hidden py-12 px-6 flex flex-col items-center justify-center text-center" id="filter-empty-state">
+<div class="w-16 h-16 rounded-full bg-iris-tint flex items-center justify-center text-iris mb-3">
+<span class="material-symbols-outlined text-[32px]">filter_list_off</span>
+</div>
+<h3 class="font-h3 text-h3 text-ink">No items in this filter</h3>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1 max-w-[240px]">All caught up with this view! Tap “All” to browse everything.</p>
+<button class="mt-4 px-4 py-2 rounded-xl bg-surface text-iris font-label text-label shadow-sm hover:shadow active:scale-95 transition-all" onclick="setFilter('all', document.querySelector('[data-filter=all]'))" type="button">
+        Reset to All
+      </button>
+</div>
+<!-- End of Feed Micro Delight -->
+<div class="pt-6 pb-2 text-center flex flex-col items-center justify-center gap-1 opacity-60">
+<div class="w-8 h-1 rounded-full bg-line-strong"></div>
+<span class="font-overline text-overline text-ink-3">End of activity archive</span>
+</div>
+</div>
+</div>
+<script>
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const toast = document.getElementById('status-toast');
+    const msgEl = document.getElementById('toast-message');
+    if (!toast || !msgEl) return;
+    
+    msgEl.textContent = msg;
+    toast.classList.remove('opacity-0', '-translate-y-6', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-0');
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      dismissToast();
+    }, 3200);
+  }
+
+  function dismissToast() {
+    const toast = document.getElementById('status-toast');
+    if (toast) {
+      toast.classList.add('opacity-0', '-translate-y-6', 'pointer-events-none');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }
+  }
+
+  function handleQuickAction(event, actionName) {
+    event.stopPropagation();
+    showToast(actionName + ' opened for review');
+  }
+
+  function markAllRead() {
+    const unreadDots = document.querySelectorAll('.unread-dot');
+    unreadDots.forEach(dot => {
+      dot.classList.remove('bg-iris', 'shadow-[0_0_8px_rgba(90,75,219,0.5)]');
+      dot.classList.add('bg-transparent');
+    });
+
+    const articles = document.querySelectorAll('article[data-status="unread"]');
+    articles.forEach(art => {
+      art.setAttribute('data-status', 'read');
+      art.classList.remove('bg-surface');
+      art.classList.add('bg-surface-container-low', 'opacity-90');
+      const h2 = art.querySelector('h2');
+      if (h2) {
+        h2.classList.remove('font-bold');
+        h2.classList.add('font-medium');
+      }
+    });
+
+    // Update Badges
+    const badge = document.getElementById('unread-counter-badge');
+    if (badge) {
+      badge.textContent = '0 unread';
+      badge.parentElement.classList.replace('bg-lime', 'bg-surface-container');
+      badge.parentElement.classList.replace('text-lime-ink', 'text-ink-3');
+    }
+
+    const unreadPill = document.getElementById('filter-unread-count');
+    if (unreadPill) unreadPill.textContent = '0';
+
+    // Update Global Shell Badge if accessible
+    const shellBadge = document.querySelector('[data-path="inbox"] .min-w-\\[16px\\]');
+    if (shellBadge) shellBadge.style.display = 'none';
+
+    showToast('All 5 notifications marked as read');
+  }
+
+  function setFilter(type, chipElement) {
+    const allChips = document.querySelectorAll('.filter-chip');
+    allChips.forEach(chip => {
+      chip.classList.remove('bg-iris', 'text-on-iris', 'font-semibold', 'shadow-md');
+      chip.classList.add('bg-surface-container', 'text-ink-2', 'shadow-sm');
+      const dot = chip.querySelector('.bg-lime');
+      if (dot && type !== 'unread') dot.classList.add('opacity-40');
+    });
+
+    if (chipElement) {
+      chipElement.classList.remove('bg-surface-container', 'text-ink-2', 'shadow-sm');
+      chipElement.classList.add('bg-iris', 'text-on-iris', 'font-semibold', 'shadow-md');
+      const dot = chipElement.querySelector('.bg-lime');
+      if (dot) dot.classList.remove('opacity-40');
+    }
+
+    const cards = document.querySelectorAll('.notification-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const status = card.getAttribute('data-status');
+      const category = card.getAttribute('data-category');
+
+      let matches = false;
+      if (type === 'all') matches = true;
+      else if (type === 'unread' && status === 'unread') matches = true;
+      else if (type === 'approvals' && (category === 'approvals')) matches = true;
+      else if (type === 'messages' && (category === 'messages')) matches = true;
+      else if (type === 'announcements' && (category === 'announcements')) matches = true;
+
+      if (matches) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    const emptyState = document.getElementById('filter-empty-state');
+    const groupToday = document.getElementById('group-today');
+    const groupEarlier = document.getElementById('group-earlier');
+
+    if (visibleCount === 0) {
+      if (emptyState) emptyState.classList.remove('hidden');
+      if (groupToday) groupToday.classList.add('hidden');
+      if (groupEarlier) groupEarlier.classList.add('hidden');
+    } else {
+      if (emptyState) emptyState.classList.add('hidden');
+      if (groupToday) groupToday.classList.remove('hidden');
+      if (groupEarlier) groupEarlier.classList.remove('hidden');
+    }
+  }
+
+  // Bind shell "Mark all read" button if present
+  document.addEventListener('DOMContentLoaded', () => {
+    const markReadBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent.trim().toLowerCase() === 'mark all read'
+    );
+    if (markReadBtn) {
+      markReadBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        markAllRead();
+      });
+    }
+
+    // Card click detail preview
+    document.querySelectorAll('.notification-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const title = card.querySelector('h2')?.textContent || 'Notification';
+        showToast('Viewing ' + title);
+      });
+    });
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-1px_12px_rgba(22,22,42,0.06)]" data-active-classes="text-iris font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex-1 min-h-[44px] flex flex-col items-center justify-center text-ink-3 hover:text-ink transition-colors" data-path="today" href="#"><span class="material-symbols-outlined text-[24px]">calendar_today</span><span class="font-overline text-overline mt-0.5">Today</span></a><a class="flex-1 min-h-[44px] flex flex-col items-center justify-center text-ink-3 hover:text-ink transition-colors" data-path="attendance" href="#"><span class="material-symbols-outlined text-[24px]">schedule</span><span class="font-overline text-overline mt-0.5">Attendance</span></a><a class="flex-1 min-h-[44px] flex flex-col items-center justify-center text-ink-3 hover:text-ink transition-colors" data-path="chat" href="#"><span class="material-symbols-outlined text-[24px]">forum</span><span class="font-overline text-overline mt-0.5">Chat</span></a><a aria-current="page" class="flex-1 min-h-[44px] flex flex-col items-center justify-center relative transition-colors text-iris font-semibold" data-path="inbox" href="#"><div class="relative flex items-center justify-center"><span class="material-symbols-outlined text-[24px]">inbox</span><span class="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-lime text-lime-ink font-overline text-[10px] leading-none flex items-center justify-center font-bold">5</span></div><span class="font-overline text-overline mt-0.5">Inbox</span></a><a class="flex-1 min-h-[44px] flex flex-col items-center justify-center text-ink-3 hover:text-ink transition-colors" data-path="more" href="#"><span class="material-symbols-outlined text-[24px]">more_horiz</span><span class="font-overline text-overline mt-0.5">More</span></a></div></nav></body></html>
