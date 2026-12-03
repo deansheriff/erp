@@ -6,6 +6,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Logo } from '../../components/Logo';
 import { Badge, Icon, ListRow, PageHeader, Screen, styles } from '../../components/ui';
 import { initials } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -77,7 +78,7 @@ export default function More() {
               <Icon name="fingerprint" color={colors.iris} />
             </View>
             <Text style={[styles.label, { flex: 1, fontWeight: '600' }]}>Unlock with fingerprint or face</Text>
-            <Switch value={biometric} onValueChange={(on) => void toggleBiometric(on)} trackColor={{ true: colors.iris, false: colors.line }} thumbColor={colors.surface} accessibilityLabel="Unlock with fingerprint or face" />
+            <Switch value={biometric} onValueChange={(on) => void toggleBiometric(on)} trackColor={{ true: colors.iris, false: colors.line }} thumbColor="#FFFFFF" accessibilityLabel="Unlock with fingerprint or face" />
           </View>
         ) : null}
       </Group>
@@ -86,9 +87,12 @@ export default function More() {
         <Icon name="logout" color={colors.dangerText} />
         <Text style={[styles.label, { color: colors.dangerText, fontWeight: '600' }]}>Sign out</Text>
       </Pressable>
-      <Text style={[styles.muted, { textAlign: 'center', fontSize: 12 }]}>
-        Connected to {server?.replace(/^https?:\/\//, '')} · Kxmeleon {Constants.expoConfig?.version ?? ''}
-      </Text>
+      <View style={{ alignItems: 'center', gap: 6, paddingTop: 8 }}>
+        <Logo height={24} />
+        <Text style={[styles.muted, { textAlign: 'center', fontSize: 12 }]}>
+          Connected to {server?.replace(/^https?:\/\//, '')} · version {Constants.expoConfig?.version ?? ''}
+        </Text>
+      </View>
     </Screen>
   );
 }

@@ -99,7 +99,7 @@ export default function NewAnnouncement() {
           <Text style={[styles.label, { fontWeight: '600' }]}>Ask people to acknowledge it</Text>
           <Text style={styles.muted}>You'll see who has and hasn't.</Text>
         </View>
-        <Switch value={ack} onValueChange={setAck} trackColor={{ true: colors.iris, false: colors.line }} thumbColor={colors.surface} accessibilityLabel="Ask people to acknowledge it" />
+        <Switch value={ack} onValueChange={setAck} trackColor={{ true: colors.iris, false: colors.line }} thumbColor="#FFFFFF" accessibilityLabel="Ask people to acknowledge it" />
       </View>
 
       <Text style={styles.muted}>To attach a file, post it from the web.</Text>

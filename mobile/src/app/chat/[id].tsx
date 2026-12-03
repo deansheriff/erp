@@ -438,7 +438,7 @@ const s = StyleSheet.create({
   mine: { backgroundColor: colors.iris, borderTopRightRadius: 6 },
   theirs: { backgroundColor: colors.surface, borderTopLeftRadius: 6, borderWidth: 1, borderColor: colors.line },
   mentioned: { borderColor: colors.limeInk },
-  deleted: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: 'rgba(255,255,255,0.6)' },
+  deleted: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.muted },
   mention: { fontWeight: '600', color: colors.iris, backgroundColor: colors.irisTint },
   mini: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.sunken, alignItems: 'center', justifyContent: 'center' },
   file: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: colors.sunken, minWidth: 220 },

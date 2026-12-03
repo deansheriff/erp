@@ -55,7 +55,7 @@ export default function NotificationSettings() {
             value={form.quiet_enabled}
             onValueChange={(on) => setForm({ ...form, quiet_enabled: on, quiet_start: form.quiet_start || '20:00', quiet_end: form.quiet_end || '07:00' })}
             trackColor={{ true: colors.iris, false: colors.line }}
-            thumbColor={colors.surface}
+            thumbColor="#FFFFFF"
             accessibilityLabel="Quiet hours"
           />
         </View>

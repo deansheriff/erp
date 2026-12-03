@@ -1,12 +1,17 @@
 /** The frame of the screens before sign-in (design: app.sign_in): the organisation's mark
- * and name over a white card, with a note under it. */
+ * and name over a white card, with a note and the Kxmeleon logo under it. Before an
+ * organisation is chosen, the Kxmeleon logo leads instead. */
 
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { orgInitials } from '../lib/format';
-import { colors, radius, space, type } from '../lib/theme';
+import { Logo } from './Logo';
+import { colors, radius, scheme, space, type } from '../lib/theme';
+
+// Faint glows behind the card; fainter still in dark, which relies on plain surfaces.
+const GLOW = scheme === 'dark' ? { iris: 'rgba(168,158,255,0.05)', lime: 'rgba(210,245,122,0.04)' } : { iris: 'rgba(90,75,219,0.08)', lime: 'rgba(197,240,74,0.18)' };
 
 export function AuthShell({
   organisation,
@@ -27,16 +32,22 @@ export function AuthShell({
       <View pointerEvents="none" style={s.glowLime} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-          <View style={s.brand}>
-            <View style={s.mark}>
-              <Text style={s.markText}>{orgInitials(organisation)}</Text>
+          {organisation ? (
+            <View style={s.brand}>
+              <View style={s.mark}>
+                <Text style={s.markText}>{orgInitials(organisation)}</Text>
+              </View>
+              <Text style={s.orgName}>{organisation}</Text>
             </View>
-            <Text style={s.orgName}>{organisation ?? 'Kxmeleon'}</Text>
-            <View style={s.pill}>
-              <View style={s.limeDot} />
-              <Text style={s.pillText}>{organisation ? 'Kxmeleon' : 'Employee app'}</Text>
+          ) : (
+            <View style={s.brand}>
+              <Logo height={44} />
+              <View style={s.pill}>
+                <View style={s.limeDot} />
+                <Text style={s.pillText}>Employee app</Text>
+              </View>
             </View>
-          </View>
+          )}
           <View style={s.card}>
             <View style={{ gap: space.xs }}>
               <Text style={s.title}>{title}</Text>
@@ -45,6 +56,11 @@ export function AuthShell({
             {children}
           </View>
           {note ? <Text style={s.note}>{note}</Text> : null}
+          {organisation ? (
+            <View style={{ alignItems: 'center' }}>
+              <Logo height={22} />
+            </View>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -70,7 +86,7 @@ const s = StyleSheet.create({
     width: 288,
     height: 288,
     borderRadius: 144,
-    backgroundColor: 'rgba(90,75,219,0.08)',
+    backgroundColor: GLOW.iris,
   },
   glowLime: {
     position: 'absolute',
@@ -79,7 +95,7 @@ const s = StyleSheet.create({
     width: 224,
     height: 224,
     borderRadius: 112,
-    backgroundColor: 'rgba(197,240,74,0.18)',
+    backgroundColor: GLOW.lime,
   },
   brand: { alignItems: 'center', gap: space.sm },
   mark: {

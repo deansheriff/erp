@@ -65,17 +65,23 @@ All text pairs are verified at **≥ 4.5:1**, and UI boundaries and focus indica
 
 ### 3.2 Dark mode
 
+Near-black neutral surfaces with a grey text scale, so colour is kept for meaning: iris
+for actions and selection, lime for highlights, and the status colours. Surfaces carry
+no violet cast; only the selected-row tint (`iris-tint`) does. (Changed 2026-12-02 from a
+violet-tinted dark set.)
+
 | Token | Hex |
 |---|---|
-| `canvas` | `#0B0B12` |
-| `surface` | `#14141F` |
-| `surface-sunken` | `#1C1C2B` |
-| `line` | `#262638` |
-| `line-strong` | `#6C6C88` |
-| `ink` / `ink-2` / `ink-3` | `#ECECF4` / `#B8B8CE` / `#9A9AB4` |
+| `canvas` | `#0A0A0B` |
+| `surface` | `#111113` |
+| `surface-sunken` | `#18181B` |
+| `surface-raised` | `#1C1C20` |
+| `line` | `#27272C` |
+| `line-strong` | `#6E6E7A` (3.4:1 or more on every surface) |
+| `ink` / `ink-2` / `ink-3` | `#F4F4F5` / `#B6B6BF` / `#8F8F9B` (ink-3 5.3:1 or more on every surface) |
 | `iris` | `#A89EFF` (text on it `#15122E`, 7.8:1) |
 | `iris-hover` | `#BDB5FF` |
-| `iris-tint` | `#221F44` |
+| `iris-tint` | `#1F1D2E` |
 | `lime` | `#D2F57A` |
 | `focus` | `#B4ABFF` |
 
@@ -88,11 +94,11 @@ Status is **always a word plus colour, never colour alone**.
 
 | Status | Light text / bg | Dark text / bg | Used for |
 |---|---|---|---|
-| success | `#0F6B3E` / `#DDF7E8` | `#6FE3A6` / `#11281D` | approved, paid, posted, ready, active |
-| warning | `#8A4B00` / `#FFF1D6` | `#FFC970` / `#2D2110` | pending, due soon, scanning, on leave |
-| danger | `#B4232F` / `#FFE4E6` | `#FF9AA6` / `#33151B` | rejected, overdue, virus found, terminated |
-| info | `#1D55B8` / `#DFEBFF` | `#94BBFF` / `#142240` | submitted, in review, notices |
-| neutral | `#4B4B66` / `#EFEFF6` | `#C4C4D8` / `#22222F` | draft, cancelled, closed, archived |
+| success | `#0F6B3E` / `#DDF7E8` | `#6FE3A6` / `#0F2018` | approved, paid, posted, ready, active |
+| warning | `#8A4B00` / `#FFF1D6` | `#FFC970` / `#2A1F0E` | pending, due soon, scanning, on leave |
+| danger | `#B4232F` / `#FFE4E6` | `#FF9AA6` / `#2E1418` | rejected, overdue, virus found, terminated |
+| info | `#1D55B8` / `#DFEBFF` | `#94BBFF` / `#13203A` | submitted, in review, notices |
+| neutral | `#4B4B66` / `#EFEFF6` | `#D4D4D8` / `#1F1F23` | draft, cancelled, closed, archived |
 
 Destructive buttons: `#C42836` with white text (5.7:1).
 
@@ -126,6 +132,20 @@ its hue.
 | AI Assistant | `#6D28D9` with an iris-to-lime gradient tile | `#DDD6FE` |
 
 All light hues are ≥ 5:1 on white, and all dark hues ≥ 9:1 on dark `surface`.
+
+### 3.5 The Kxmeleon logo
+
+From the brand sheet (KAMELEON - LOGO.pdf, 2026-12-02): the chameleon mark in six
+colours, and the mark with the "kxmeleon" lettering. The logo keeps its own colours; it
+doesn't change the interface's colours above.
+
+- **Files:** `app/web/static/img/logo.svg`, `logo-on-dark.svg` (lettering in dark mode's
+  ink, `#F4F4F5`, so it reads on dark), `mark.svg` (also the browser tab icon); the app's
+  PNGs in `mobile/assets/brand/`, and its icon, adaptive icon and splash in `mobile/assets/`.
+- **Where:** the sign-in and other system pages (web), the first-launch screen, under the
+  sign-in card and in More (app), the app icon and splash. The sidebar and the app's Today
+  header show the customer organisation's own logo or initials, not Kxmeleon's.
+- Don't recolour the mark, stretch it, or put it on a busy background.
 
 ## 4. Typography
 

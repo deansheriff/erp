@@ -207,7 +207,7 @@ function tile(tone: Tone): { bg: string; fg: string } {
 const s = StyleSheet.create({
   chip: { minHeight: 38, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.sunken, justifyContent: 'center' },
   card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.surface, ...shadow },
-  read: { backgroundColor: '#F3F3F7', shadowOpacity: 0, elevation: 0 },
+  read: { backgroundColor: colors.muted, shadowOpacity: 0, elevation: 0 },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 15 },
   tile: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

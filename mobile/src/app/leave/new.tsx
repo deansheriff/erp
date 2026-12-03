@@ -169,7 +169,7 @@ function Half({ label, value, onChange }: { label: string; value: boolean; onCha
   return (
     <View style={styles.row}>
       <Text style={[styles.label, { flex: 1 }]}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.iris, false: colors.line }} thumbColor={colors.surface} accessibilityLabel={label} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.iris, false: colors.line }} thumbColor="#FFFFFF" accessibilityLabel={label} />
     </View>
   );
 }

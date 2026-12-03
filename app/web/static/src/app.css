@@ -317,6 +317,15 @@
   }
   .kx-scroll-x::-webkit-scrollbar { display: none; }
   .kx-nudge { animation: kx-nudge 320ms ease-out 1; }
+  /* The Kxmeleon logo: its lettering is dark teal, so dark mode shows the light-lettered
+     version instead. */
+  .kx-logo-dark { display: none; }
+  [data-theme="dark"] .kx-logo-light { display: none; }
+  [data-theme="dark"] .kx-logo-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .kx-logo-light { display: none; }
+    :root:not([data-theme="light"]) .kx-logo-dark { display: block; }
+  }
 }
 
 @keyframes kx-rise {

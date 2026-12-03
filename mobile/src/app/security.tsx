@@ -77,7 +77,7 @@ export default function Security() {
             disabled={!canBiometric}
             onValueChange={(on) => void toggleBiometric(on)}
             trackColor={{ true: colors.iris, false: colors.line }}
-            thumbColor={colors.surface}
+            thumbColor="#FFFFFF"
             accessibilityLabel="Unlock with fingerprint or face"
           />
         </View>

@@ -1,10 +1,45 @@
 /** Colours and type from the Kxmeleon design system (design/stitch/DESIGN.md), as used in
- * the app's Stitch designs. */
+ * the app's Stitch designs, in light and dark. The app follows the phone's appearance
+ * setting when it starts. */
 
-export const colors = {
+import { Appearance } from 'react-native';
+
+type Palette = {
+  canvas: string;
+  surface: string;
+  sunken: string;
+  /** Between canvas and sunken: read inbox rows, deleted messages. */
+  muted: string;
+  line: string;
+  lineStrong: string;
+  ink: string;
+  ink2: string;
+  ink3: string;
+  iris: string;
+  irisHover: string;
+  irisTint: string;
+  onIris: string;
+  lime: string;
+  limeInk: string;
+  limeContainer: string;
+  successBg: string;
+  successText: string;
+  warningBg: string;
+  warningText: string;
+  dangerBg: string;
+  dangerText: string;
+  destructive: string;
+  infoBg: string;
+  infoText: string;
+  neutralBg: string;
+  neutralText: string;
+};
+
+const light: Palette = {
   canvas: '#F6F6FA',
   surface: '#FFFFFF',
   sunken: '#EFEFF6',
+  muted: '#F3F3F7',
   line: '#E4E4EE',
   lineStrong: '#8B8BA6',
   ink: '#16162A',
@@ -28,7 +63,43 @@ export const colors = {
   infoText: '#1D55B8',
   neutralBg: '#EFEFF6',
   neutralText: '#4B4B66',
-} as const;
+};
+
+/** Dark: near-black neutral surfaces and a grey text scale, with colour kept for meaning
+ * (DESIGN.md 3.2, the same values as the web). */
+const dark: Palette = {
+  canvas: '#0A0A0B',
+  surface: '#111113',
+  sunken: '#18181B',
+  muted: '#151517',
+  line: '#27272C',
+  lineStrong: '#6E6E7A',
+  ink: '#F4F4F5',
+  ink2: '#B6B6BF',
+  ink3: '#8F8F9B',
+  iris: '#A89EFF',
+  irisHover: '#BDB5FF',
+  irisTint: '#1F1D2E',
+  onIris: '#15122E',
+  lime: '#D2F57A',
+  limeInk: '#D2F57A',
+  limeContainer: '#2A3312',
+  successBg: '#0F2018',
+  successText: '#6FE3A6',
+  warningBg: '#2A1F0E',
+  warningText: '#FFC970',
+  dangerBg: '#2E1418',
+  dangerText: '#FF9AA6',
+  destructive: '#C42836',
+  infoBg: '#13203A',
+  infoText: '#94BBFF',
+  neutralBg: '#1F1F23',
+  neutralText: '#D4D4D8',
+};
+
+export const scheme: 'light' | 'dark' = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+
+export const colors: Palette = scheme === 'dark' ? dark : light;
 
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'iris';
 
@@ -56,10 +127,15 @@ export const type = {
   stat: { fontSize: 30, lineHeight: 36, fontWeight: '700' as const },
 };
 
-export const shadow = {
-  shadowColor: '#16162A',
-  shadowOpacity: 0.05,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 1 },
-  elevation: 1,
-} as const;
+/** A card's lift: a soft shadow in light; in dark, where shadows don't show, a hairline
+ * border instead (DESIGN.md). */
+export const shadow =
+  scheme === 'dark'
+    ? ({ borderWidth: 1, borderColor: dark.line } as const)
+    : ({
+        shadowColor: '#16162A',
+        shadowOpacity: 0.05,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 1 },
+        elevation: 1,
+      } as const);

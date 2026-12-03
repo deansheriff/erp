@@ -93,7 +93,7 @@ function Routes() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <SessionProvider>
         <ClockProvider>
           <ChatProvider>
