@@ -1,6 +1,8 @@
 /** Colours and type from the Kxmeleon design system (design/stitch/DESIGN.md), as used in
  * the app's Stitch designs, in light and dark. The app follows the phone's appearance
- * setting when it starts. */
+ * setting when it starts. The interface is black and white: the accent (still called
+ * iris here) is ink in light and white in dark; colour is kept for status, highlights
+ * and data. */
 
 import { Appearance } from 'react-native';
 
@@ -45,9 +47,9 @@ const light: Palette = {
   ink: '#16162A',
   ink2: '#4B4B66',
   ink3: '#626280',
-  iris: '#5A4BDB',
-  irisHover: '#4A3CC4',
-  irisTint: '#EEECFD',
+  iris: '#16162A',
+  irisHover: '#000000',
+  irisTint: '#EEEEF2',
   onIris: '#FFFFFF',
   lime: '#C5F04A',
   limeInk: '#4D7A0A',
@@ -77,10 +79,10 @@ const dark: Palette = {
   ink: '#F4F4F5',
   ink2: '#B6B6BF',
   ink3: '#8F8F9B',
-  iris: '#A89EFF',
-  irisHover: '#BDB5FF',
-  irisTint: '#1F1D2E',
-  onIris: '#15122E',
+  iris: '#F4F4F5',
+  irisHover: '#FFFFFF',
+  irisTint: '#26262B',
+  onIris: '#0A0A0B',
   lime: '#D2F57A',
   limeInk: '#D2F57A',
   limeContainer: '#2A3312',

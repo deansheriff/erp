@@ -1,9 +1,5 @@
 @import "./tokens.css";
 
-/* Administration shares the neutral Home hue. */
-.module-admin { --kx-hue: var(--kx-mod-home); }
-/* Announcements share the collaboration hue with chat. */
-.module-announcements { --kx-hue: var(--kx-mod-collaboration); }
 
 @tailwind base;
 @tailwind components;
@@ -195,10 +191,8 @@
     content: "";
     @apply absolute inset-[-20%] -z-10;
     background:
-      radial-gradient(40% 40% at 20% 25%, rgb(var(--kx-iris) / 0.10), transparent 70%),
-      radial-gradient(35% 35% at 80% 20%, rgb(var(--kx-lime) / 0.12), transparent 70%),
-      radial-gradient(45% 45% at 70% 85%, rgb(var(--kx-mod-payroll) / 0.07), transparent 70%),
-      radial-gradient(40% 40% at 15% 80%, rgb(var(--kx-mod-expenses) / 0.06), transparent 70%);
+      radial-gradient(40% 40% at 20% 25%, rgb(var(--kx-ink) / 0.05), transparent 70%),
+      radial-gradient(45% 45% at 70% 85%, rgb(var(--kx-ink) / 0.04), transparent 70%);
     animation: kx-drift 30s ease-in-out infinite alternate;
   }
 
