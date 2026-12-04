@@ -43,6 +43,13 @@ bursts on a phone (apply for leave, snap a receipt, check a payslip, approve a r
 All text pairs are verified at **≥ 4.5:1**, and UI boundaries and focus indicators at
 **≥ 3:1** (checked by script, WCAG 2.2 AA).
 
+**The interface is black and white** (decided 2026-12-04). Buttons, links, selection,
+tabs, toggles, focus rings, avatars and the sidebar use ink, white and greys only. Colour
+is kept for meaning: the status colours (3.3), lime highlights (new, unread, the current
+step, your own mentions), data such as charts, and the logo (3.5). The accent token is
+still called `iris` in code, so nothing else had to change; its values are now ink and
+white.
+
 ### 3.1 Light mode
 
 | Token | Hex | Use |
@@ -56,9 +63,9 @@ All text pairs are verified at **≥ 4.5:1**, and UI boundaries and focus indica
 | `ink` | `#16162A` | Primary text (16.5:1) |
 | `ink-2` | `#4B4B66` | Labels, secondary text (8.4:1) |
 | `ink-3` | `#626280` | Hints, timestamps, placeholders (5.9:1). Never lighter. |
-| `iris` | `#5A4BDB` | Primary buttons, links, selection, focus ring (6.1:1) |
-| `iris-hover` | `#4A3CC4` | Hover/pressed primary (7.7:1 with white) |
-| `iris-tint` | `#EEECFD` | Selected rows, active chips; text on it is `iris-hover` (6.6:1) |
+| `iris` | `#16162A` | Primary buttons, links, selection, focus ring (the ink, 17:1) |
+| `iris-hover` | `#000000` | Hover/pressed primary |
+| `iris-tint` | `#EEEEF2` | Selected rows, active chips; text on it is `iris-hover` |
 | `on-iris` | `#FFFFFF` | Text on iris |
 | `lime` | `#C5F04A` | Highlight fill only: "new" pills, the current step, the unread dot, the KPI spark. Text on lime is always `ink` (13.5:1). |
 | `lime-ink` | `#4D7A0A` | Lime used as text or icon on white (5.1:1) |
@@ -67,7 +74,7 @@ All text pairs are verified at **≥ 4.5:1**, and UI boundaries and focus indica
 
 Near-black neutral surfaces with a grey text scale, so colour is kept for meaning: iris
 for actions and selection, lime for highlights, and the status colours. Surfaces carry
-no violet cast; only the selected-row tint (`iris-tint`) does. (Changed 2026-12-02 from a
+no violet cast, and since 2026-12-04 neither does anything else (black and white). (Changed 2026-12-02 from a
 violet-tinted dark set.)
 
 | Token | Hex |
@@ -79,9 +86,9 @@ violet-tinted dark set.)
 | `line` | `#27272C` |
 | `line-strong` | `#6E6E7A` (3.4:1 or more on every surface) |
 | `ink` / `ink-2` / `ink-3` | `#F4F4F5` / `#B6B6BF` / `#8F8F9B` (ink-3 5.3:1 or more on every surface) |
-| `iris` | `#A89EFF` (text on it `#15122E`, 7.8:1) |
-| `iris-hover` | `#BDB5FF` |
-| `iris-tint` | `#1F1D2E` |
+| `iris` | `#F4F4F5` (white; text on it `#0A0A0B`) |
+| `iris-hover` | `#FFFFFF` |
+| `iris-tint` | `#26262B` |
 | `lime` | `#D2F57A` |
 | `focus` | `#B4ABFF` |
 
@@ -104,7 +111,10 @@ Destructive buttons: `#C42836` with white text (5.7:1).
 
 ### 3.4 Module hues (the "chameleon" layer)
 
-Each module has a hue. Within that module, the hue appears in:
+Since 2026-12-04 the module hues no longer tint the interface: `--kx-hue` is the ink, so
+the sidebar, avatars, page-header glow and progress bar are black and white. The hues
+below are kept for data (a module dashboard's chart series). Originally, within a module,
+the hue appeared in:
 - the sidebar's active-item indicator and module icon tile;
 - a soft radial **glow** behind the page header (hue at 10% opacity, fading to
   transparent over 480px);

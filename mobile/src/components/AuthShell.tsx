@@ -10,8 +10,8 @@ import { orgInitials } from '../lib/format';
 import { Logo } from './Logo';
 import { colors, radius, scheme, space, type } from '../lib/theme';
 
-// Faint glows behind the card; fainter still in dark, which relies on plain surfaces.
-const GLOW = scheme === 'dark' ? { iris: 'rgba(168,158,255,0.05)', lime: 'rgba(210,245,122,0.04)' } : { iris: 'rgba(90,75,219,0.08)', lime: 'rgba(197,240,74,0.18)' };
+// Faint neutral glows behind the card (the interface is black and white).
+const GLOW = scheme === 'dark' ? { iris: 'rgba(255,255,255,0.04)', lime: 'rgba(255,255,255,0.025)' } : { iris: 'rgba(22,22,42,0.05)', lime: 'rgba(22,22,42,0.03)' };
 
 export function AuthShell({
   organisation,
