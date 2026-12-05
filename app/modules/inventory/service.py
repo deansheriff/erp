@@ -157,6 +157,11 @@ class InventoryLink:
         item = db.get(Item, item_id)
         return stock.unit_cost_now(db, item, warehouse_id) if item else None
 
+    def on_hand(
+        self, db: Session, item_id: uuid.UUID, warehouse_id: uuid.UUID | None = None
+    ) -> Decimal:
+        return stock.on_hand(db, item_id, warehouse_id)
+
     def set_journal(
         self, db: Session, source: str, source_id: uuid.UUID, journal_id: uuid.UUID
     ) -> None:

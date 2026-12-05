@@ -1,0 +1,71 @@
+{# Point of sale → short stock (ADR 0037, 15d): ingredients sold without enough on hand.
+   Take one out once the stock is there (it posts cost of sales against inventory), or
+   dismiss it with a reason. Design: Stitch screen 83a0451a004542b68ff2ca1f2c6a7c4b
+   (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Short stock", "Ingredients sold when the till's warehouse didn't have enough.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-4 md:grid-cols-3">
+  {{ ui.kpi_tile("Open shortfalls", summary.open|string, tone="warning" if summary.open else None) }}
+  {{ ui.kpi_tile("Items short", summary.items|string) }}
+  {{ ui.kpi_tile("Branches", summary.branches|string) }}
+</div>
+
+<form method="get" class="mt-6 flex flex-wrap items-center gap-2" role="search">
+  <label class="sr-only" for="status">Status</label>
+  <select id="status" name="status" class="kx-input w-auto"><option value="">Any status</option>{% for k, label in status_labels.items() %}<option value="{{ k }}" {% if filters.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label class="sr-only" for="branch">Branch</label>
+  <select id="branch" name="branch" class="kx-input w-auto"><option value="">Every branch</option>{% for id, name in branches %}<option value="{{ id }}" {% if filters.branch_id == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <button type="submit" class="kx-btn-secondary">Filter</button>
+</form>
+
+<section class="kx-card mt-4 overflow-hidden" aria-label="Shortfalls">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[960px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-5 py-3 text-left font-semibold">Ingredient</th><th class="px-3 py-3 text-right font-semibold">Short</th><th class="px-3 py-3 text-left font-semibold">Where</th><th class="px-3 py-3 text-left font-semibold">Sold on</th><th class="px-3 py-3 text-right font-semibold">On hand now</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-5 py-3 text-right font-semibold"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        {% set sf = r.shortfall %}
+        <tr>
+          <td class="px-5 py-3"><span class="font-medium">{{ r.item.name if r.item else "" }}</span><span class="block font-mono text-xs text-ink-3">{{ r.item.code if r.item else "" }}</span></td>
+          <td class="px-3 py-3 text-right font-medium tnum">{{ sf.quantity|plain }} {{ r.item.unit if r.item else "" }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ r.branch }}<span class="block text-xs text-ink-3">{{ r.warehouse }}</span></td>
+          <td class="px-3 py-3 text-ink-2">{% if r.sale %}<a href="/pos/sales/{{ sf.sale_id }}" class="kx-link font-mono">{{ r.sale }}</a>{% endif %}<span class="block text-xs text-ink-3">{{ r.product or "" }} · {{ sf.created_at|datetime }}</span></td>
+          <td class="px-3 py-3 text-right tnum {{ 'text-ink-3' if sf.status != 'open' }}">{% if sf.status == "open" %}{{ r.on_hand|plain }}{% else %}—{% endif %}</td>
+          <td class="px-3 py-3">{{ ui.badge(status_tones[sf.status], status_labels[sf.status]) }}{% if sf.status != "open" %}<span class="mt-1 block text-xs text-ink-3">{{ r.resolved_by or "" }}{% if sf.cost is not none and sf.status == "taken" %} · {{ sf.cost|money }}{% if r.journal %} · <span class="font-mono">{{ r.journal }}</span>{% endif %}{% endif %}{% if sf.reason %} · {{ sf.reason }}{% endif %}</span>{% endif %}</td>
+          <td class="px-5 py-3 text-right">
+            {% if sf.status == "open" %}
+            <div class="flex justify-end gap-2">
+              <form method="post" action="/pos/shortfalls/{{ sf.id }}/take">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-primary" {% if not r.can_take %}disabled title="Not enough on hand yet"{% endif %}>Take out</button></form>
+              <a href="/pos/shortfalls?status={{ filters.status }}&branch={{ filters.branch_id or '' }}&dismiss={{ sf.id }}" class="kx-btn-ghost">Dismiss</a>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% if dismissing == sf.id %}
+        <tr class="bg-surface-sunken/60">
+          <td colspan="7" class="px-5 py-4">
+            <form method="post" action="/pos/shortfalls/{{ sf.id }}/dismiss" class="flex flex-wrap items-start gap-3" novalidate>
+              {{ ui.csrf_field() }}
+              <div class="min-w-[280px] flex-1"><label class="kx-label" for="f-reason">Why is it dismissed?</label><input id="f-reason" name="reason" class="kx-input" placeholder="Like: the stock count already corrected it" value="{{ values.get('reason', '') }}" {% if errors.get("reason") %}aria-invalid="true" aria-describedby="reason-error"{% endif %}>{{ ui.field_error(errors, "reason") }}</div>
+              <div class="flex gap-2 self-end"><a href="/pos/shortfalls" class="kx-btn-ghost">Cancel</a><button type="submit" class="kx-btn-primary">Dismiss</button></div>
+            </form>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="border-t border-line px-5 py-3 text-xs text-ink-3">Taking out posts cost of sales against inventory today, in an open month. Dismissing moves no stock.</p>
+  {% else %}
+  {{ ui.empty_state("package-check", "Nothing short", "Recipe sales that find too little on hand are listed here.") }}
+  {% endif %}
+</section>
+{% endblock %}

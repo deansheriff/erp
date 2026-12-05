@@ -198,6 +198,108 @@ from app.modules.payroll.models import (
     StructureComponent,
     TaxBand,
 )
+from app.modules.pos.models import (
+    Approval as PosApproval,
+)
+from app.modules.pos.models import (
+    Barcode as PosBarcode,
+)
+from app.modules.pos.models import (
+    BotOrder as PosBotOrder,
+)
+from app.modules.pos.models import (
+    BranchPrice as PosBranchPrice,
+)
+from app.modules.pos.models import (
+    BranchSettings as PosBranchSettings,
+)
+from app.modules.pos.models import (
+    ClosedDate as PosClosedDate,
+)
+from app.modules.pos.models import (
+    DeliveryZone as PosDeliveryZone,
+)
+from app.modules.pos.models import (
+    DiningTable as PosDiningTable,
+)
+from app.modules.pos.models import (
+    DiscountPreset as PosDiscountPreset,
+)
+from app.modules.pos.models import (
+    KitchenTicket as PosKitchenTicket,
+)
+from app.modules.pos.models import (
+    LoyaltyEntry as PosLoyaltyEntry,
+)
+from app.modules.pos.models import (
+    Modifier as PosModifier,
+)
+from app.modules.pos.models import (
+    ModifierGroup as PosModifierGroup,
+)
+from app.modules.pos.models import (
+    OfflineSale as PosOfflineSale,
+)
+from app.modules.pos.models import (
+    OpeningHours as PosOpeningHours,
+)
+from app.modules.pos.models import (
+    Order as PosOrder,
+)
+from app.modules.pos.models import (
+    OrderLine as PosOrderLine,
+)
+from app.modules.pos.models import (
+    Payment as PosPayment,
+)
+from app.modules.pos.models import (
+    PosSettings,
+)
+from app.modules.pos.models import (
+    Product as PosProduct,
+)
+from app.modules.pos.models import (
+    ProductModifierGroup as PosProductModifierGroup,
+)
+from app.modules.pos.models import (
+    RecipeLine as PosRecipeLine,
+)
+from app.modules.pos.models import (
+    Refund as PosRefund,
+)
+from app.modules.pos.models import (
+    RefundLine as PosRefundLine,
+)
+from app.modules.pos.models import (
+    RefundPayment as PosRefundPayment,
+)
+from app.modules.pos.models import (
+    Register as PosRegister,
+)
+from app.modules.pos.models import (
+    Sale as PosSale,
+)
+from app.modules.pos.models import (
+    SaleLine as PosSaleLine,
+)
+from app.modules.pos.models import (
+    Section as PosSection,
+)
+from app.modules.pos.models import (
+    Shift as PosShift,
+)
+from app.modules.pos.models import (
+    Shortfall as PosShortfall,
+)
+from app.modules.pos.models import (
+    Station as PosStation,
+)
+from app.modules.pos.models import (
+    SupervisorPin as PosSupervisorPin,
+)
+from app.modules.pos.models import (
+    Tender as PosTender,
+)
 from app.modules.procurement.models import (
     ApprovalTier,
     ProcurementSettings,
@@ -243,6 +345,7 @@ from app.org.models import (
     Position,
     PositionAssignment,
 )
+from app.sms.models import SmsOutbox
 
 __all__ = [
     "Account",
@@ -369,6 +472,40 @@ __all__ = [
     "Policy",
     "PolicyPassage",
     "PolicyVersion",
+    "PosApproval",
+    "PosBarcode",
+    "PosBotOrder",
+    "PosBranchPrice",
+    "PosBranchSettings",
+    "PosClosedDate",
+    "PosDeliveryZone",
+    "PosDiningTable",
+    "PosDiscountPreset",
+    "PosKitchenTicket",
+    "PosLoyaltyEntry",
+    "PosModifier",
+    "PosModifierGroup",
+    "PosOfflineSale",
+    "PosOpeningHours",
+    "PosOrder",
+    "PosOrderLine",
+    "PosPayment",
+    "PosProduct",
+    "PosProductModifierGroup",
+    "PosRecipeLine",
+    "PosRefund",
+    "PosRefundLine",
+    "PosRefundPayment",
+    "PosRegister",
+    "PosSale",
+    "PosSaleLine",
+    "PosSection",
+    "PosSettings",
+    "PosShift",
+    "PosShortfall",
+    "PosStation",
+    "PosSupervisorPin",
+    "PosTender",
     "Position",
     "PositionAssignment",
     "ProcurementSettings",
@@ -401,6 +538,7 @@ __all__ = [
     "ShiftAssignment",
     "ShiftPattern",
     "SlaTarget",
+    "SmsOutbox",
     "StaffLoan",
     "StampDutyType",
     "StatementLine",

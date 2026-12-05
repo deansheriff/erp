@@ -252,3 +252,32 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **New chat** (`app.chat_new`) | `app /chat/new` | chat.conversation.use | directory | Dean Sheriff (2026-12-02) |
 | **Chat details** (`app.chat_details`) | `app /chat/details/{id}` | chat.conversation.use (a member) | directory | Dean Sheriff (2026-12-02) |
 | **Ask about a policy** (`app.assistant`) | `app /assistant` | assistant.policy.ask | directory | Dean Sheriff (2026-12-02) |
+
+## Phase 15
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **POS setup (tills, tenders, branches, discount presets, accounts, loyalty, texts, the restaurant bot)** (`pos.setup`) | `GET /pos/setup` | pos.settings.manage | sensitive | Dean Sheriff (2026-12-05) |
+| **A branch's POS settings (restaurant, cash account, opening hours, closed dates, charges)** (`pos.branch`) | `GET /pos/setup/branches/{branch_id}` | pos.settings.manage | — | Dean Sheriff (2026-12-05) |
+| **Products (sections, prices, barcodes, availability per branch)** (`pos.products`) | `GET /pos/products` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
+| **Add or edit a product (stock, recipe or service; station and modifier groups from 15d)** (`pos.product_form`) | `GET /pos/products/new` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
+| **My supervisor PIN** (`pos.pin`) | `GET /pos/pin` | pos.till.supervise (own PIN) | — | Dean Sheriff (2026-12-05) |
+| **Tills and shifts (open a shift with a float, go to your till, the shifts)** (`pos.home`) | `GET /pos` | pos.sale.create or pos.report.read | directory | Dean Sheriff (2026-12-05) |
+| **The till (search and scan, cart, customer, payment dialog)** (`pos.till`) | `GET /pos/till/{register_id}` | pos.sale.create (the shift's cashier) | directory | Dean Sheriff (2026-12-05) |
+| **Sale complete, with the receipt (print, PDF, email)** (`pos.sale_complete`) | `GET /pos/sales/{sale_id}/done` | the sale's cashier, or pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+| **Close shift (blind cash count; waits for sales kept offline)** (`pos.shift_close`) | `GET /pos/shifts/{shift_id}/close` | pos.sale.create (the shift's cashier) | — | Dean Sheriff (2026-12-05) |
+| **A shift (cash, takings by tender, the journal, approval)** (`pos.shift`) | `GET /pos/shifts/{shift_id}` | the shift's cashier, or pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+| **Sales** (`pos.sales`) | `GET /pos/sales` | pos.report.read within scope, or pos.sale.create (your own) | directory | Dean Sheriff (2026-12-05) |
+| **A sale (lines, payments, receipt, shift, stock)** (`pos.sale`) | `GET /pos/sales/{sale_id}` | pos.report.read within scope, or the sale's cashier | directory | Dean Sheriff (2026-12-05) |
+| **Refund a sale (lines back, money back by tender, reason, supervisor PIN)** (`pos.refund`) | `GET /pos/sales/{sale_id}/refund` | pos.sale.create (with an open shift at the sale's branch) | directory | Dean Sheriff (2026-12-05) |
+| **Approvals (discounts, overrides, refunds, loyalty redemptions, wrong PINs)** (`pos.approvals`) | `GET /pos/approvals` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+| **Kitchen stations and modifier groups** (`pos.modifiers`) | `GET /pos/modifiers` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
+| **The floor (tables by area, open tabs, orders ready to serve)** (`pos.floor`) | `GET /pos/floor` | pos.order.take (your branch) | directory | Dean Sheriff (2026-12-05) |
+| **A tab (menu, options, rounds, send to the kitchen, bill, voids)** (`pos.tab`) | `GET /pos/orders/{order_id}` | pos.order.take (the order's branch) | directory | Dean Sheriff (2026-12-05) |
+| **A tab's bill, for printing** (`pos.bill`) | `GET /pos/orders/{order_id}/bill` | pos.order.take (the order's branch) | — | Dean Sheriff (2026-12-05) |
+| **The kitchen screen (tickets by station, new to preparing to ready to done)** (`pos.kitchen`) | `GET /pos/kitchen` | pos.kitchen.use (your branch) | — | Dean Sheriff (2026-12-05) |
+| **Short stock (take out once on hand, or dismiss with a reason)** (`pos.shortfalls`) | `GET /pos/shortfalls` | pos.shortfall.resolve | directory | Dean Sheriff (2026-12-05) |
+| **Late offline sales (accept or reject sales a till kept offline too long)** (`pos.offline_sales`) | `GET /pos/offline` | pos.settings.manage | directory | Dean Sheriff (2026-12-05) |
+| **Incoming bot orders at the till (accept to the kitchen, or reject with a reason)** (`pos.incoming`) | `GET /pos/till/{register_id}/incoming` | pos.sale.create (the till's open shift) | directory | Dean Sheriff (2026-12-05) |
+| **Today (the POS home for managers)** (`pos.today`) | `GET /pos/today` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+| **Reports (sales grouped, tax and charges, shift history; CSV)** (`pos.reports`) | `GET /pos/reports` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |

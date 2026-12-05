@@ -75,6 +75,10 @@ class StockLink(Protocol):
         self, db: Session, item_id: uuid.UUID, warehouse_id: uuid.UUID
     ) -> Decimal | None: ...
 
+    def on_hand(
+        self, db: Session, item_id: uuid.UUID, warehouse_id: uuid.UUID | None = None
+    ) -> Decimal: ...  # ADR 0037: what the till's warehouse holds
+
     def set_journal(
         self, db: Session, source: str, source_id: uuid.UUID, journal_id: uuid.UUID
     ) -> None: ...

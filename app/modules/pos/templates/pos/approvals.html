@@ -1,0 +1,59 @@
+{# Point of sale → approvals (ADR 0037): every discount, price override and refund a
+   supervisor approved at a till, loyalty redemptions (no PIN) and wrong PIN tries.
+   Design: Stitch screen 5319a83d012f4a358ed5846f1790417b (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Approvals", "Every discount, price override and refund approved at the tills, and failed PIN tries.") %}
+  <a href="/pos/approvals.csv{{ '?' ~ query if query }}" class="kx-btn-secondary">{{ ui.icon("download", "sm") }} Export CSV</a>
+{% endcall %}
+
+<form method="get" class="kx-card mt-6 flex flex-wrap items-center gap-2 p-3" role="search">
+  <label class="sr-only" for="q">Sale number</label>
+  <input id="q" name="q" type="search" value="{{ filters.q }}" class="kx-input min-w-[200px] flex-1" placeholder="Sale number">
+  <label class="sr-only" for="branch">Branch</label>
+  <select id="branch" name="branch" class="kx-input w-auto"><option value="">All branches</option>{% for b in branches %}<option value="{{ b.id }}" {% if filters.branch_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+  <label class="sr-only" for="kind">What</label>
+  <select id="kind" name="kind" class="kx-input w-auto"><option value="">Everything</option>{% for k, label in kinds.items() %}<option value="{{ k }}" {% if filters.kind == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label class="sr-only" for="start">From</label>
+  <input id="start" name="start" type="date" value="{{ start }}" class="kx-input w-auto">
+  <label class="sr-only" for="end">To</label>
+  <input id="end" name="end" type="date" value="{{ end }}" class="kx-input w-auto">
+  <button type="submit" class="kx-btn-secondary">Filter</button>
+</form>
+
+<div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+  {{ ui.kpi_tile("Discounts", summary.discounts|money, note=summary.discount_count ~ " approval" ~ ("" if summary.discount_count == 1 else "s")) }}
+  {{ ui.kpi_tile("Refunds", summary.refunds|money, note=summary.refund_count ~ " refund" ~ ("" if summary.refund_count == 1 else "s")) }}
+  {{ ui.kpi_tile("Voids", summary.voids|money, note="Sent to the kitchen, then voided") }}
+  {{ ui.kpi_tile("Wrong PIN tries", summary.wrong_pins|string, tone="danger" if summary.wrong_pins else None) }}
+</div>
+
+<section class="kx-card mt-4 overflow-hidden" aria-label="Approvals">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[1040px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Time</th><th class="px-3 py-3 text-left font-semibold">Till</th><th class="px-3 py-3 text-left font-semibold">Sale</th><th class="px-3 py-3 text-left font-semibold">What</th><th class="px-3 py-3 text-left font-semibold">Asked by</th><th class="px-3 py-3 text-left font-semibold">Approved by</th><th class="px-3 py-3 text-right font-semibold">Amount</th><th class="px-6 py-3 text-left font-semibold">Reason</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        {% set a = r.approval %}
+        <tr>
+          <td class="px-6 py-3 text-ink-2">{{ a.created_at|datetime }}</td>
+          <td class="px-3 py-3 font-mono">{{ r.till or "—" }}</td>
+          <td class="px-3 py-3">{% if a.sale_id %}<a href="/pos/sales/{{ a.sale_id }}" class="font-mono text-iris underline-offset-2 hover:underline">{{ r.sale }}</a>{% else %}—{% endif %}</td>
+          <td class="px-3 py-3">{% if a.kind == "wrong_pin" %}{{ ui.badge("danger", "Wrong PIN") }}{% else %}{{ r.what }}{% if a.kind == "loyalty" %} {{ ui.badge("neutral", "No PIN needed") }}{% elif not a.used_at %} {{ ui.badge("neutral", "Not used") }}{% endif %}{% endif %}</td>
+          <td class="px-3 py-3">{{ r.asked_by }}</td>
+          <td class="px-3 py-3">{{ r.approved_by or "—" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ a.amount|money if a.amount is not none else "—" }}</td>
+          <td class="px-6 py-3 text-ink-2">{{ a.reason or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("shield-check", "Nothing approved here", "Discounts, overrides and refunds approved at the tills appear here.") }}
+  {% endif %}
+</section>
+{% endblock %}

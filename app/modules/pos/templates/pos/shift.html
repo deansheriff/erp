@@ -1,0 +1,98 @@
+{# Point of sale → a shift (ADR 0037): takings and cash, the count against what was
+   expected, the journal it posts, and the supervisor's approval or recount. The cashier
+   sees no expected cash until the count is in.
+   Design: Stitch screen 810848aed3714763beee9ac88ee36853 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set s = view.shift %}
+{% set d = view.difference %}
+{% call ui.page_header("Shift " ~ view.register.code ~ " · " ~ s.business_day.strftime("%d %b %Y").lstrip("0"), view.cashier ~ " · " ~ view.branch ~ " · opened " ~ s.opened_at|clock ~ (", counted " ~ s.counted_at|clock if s.counted_at else ""), status_tones[s.status], status_labels[s.status]) %}
+  {% if view.can_count %}<a href="/pos/shifts/{{ s.id }}/close" class="kx-btn-primary">Count the cash</a>{% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if s.status == "counted" and s.counted_cash == view.expected %}<div class="mt-5">{{ ui.alert("warning", "The count matched but the shift couldn't post, usually because its month is closed. A supervisor approves it once the month is open.") }}</div>{% endif %}
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  {{ ui.kpi_tile("Sales", view.takings|money, note=view.sales ~ " sale" ~ ("" if view.sales == 1 else "s")) }}
+  {% if view.show_expected %}
+  {{ ui.kpi_tile("Expected cash", view.expected|money) }}
+  {{ ui.kpi_tile("Counted", s.counted_cash|money if s.counted_cash is not none else "—") }}
+  {% if d is not none and d != 0 %}{{ ui.kpi_tile("Short" if d < 0 else "Over", d|money, note="Short" if d < 0 else "Over", tone="danger" if d < 0 else None) }}{% else %}{{ ui.kpi_tile("Difference", d|money if d is not none else "—") }}{% endif %}
+  {% endif %}
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+  <div class="space-y-6">
+    {% if view.show_expected %}
+    <section class="kx-card p-6" aria-labelledby="cash-h">
+      <h2 id="cash-h" class="font-h2 text-h2">Cash</h2>
+      <dl class="mt-3 space-y-2 text-body-sm tnum">
+        <div class="flex justify-between"><dt class="text-ink-2">Opening float</dt><dd>{{ s.opening_float|money }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-2">Cash taken</dt><dd>{{ view.cash_taken|money }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-2">Change given</dt><dd>{{ (-view.change_given)|money }}</dd></div>
+        {% if view.cash_refunded %}<div class="flex justify-between"><dt class="text-ink-2">Cash refunded</dt><dd>{{ (-view.cash_refunded)|money }}</dd></div>{% endif %}
+        <div class="flex justify-between border-t border-line pt-2"><dt class="text-ink-2">Expected</dt><dd>{{ view.expected|money }}</dd></div>
+        <div class="flex justify-between"><dt class="text-ink-2">Counted</dt><dd>{{ s.counted_cash|money if s.counted_cash is not none else "—" }}</dd></div>
+        {% if d is not none %}<div class="flex justify-between {{ 'font-semibold text-danger-text' if d < 0 }}"><dt>Difference</dt><dd>{{ d|money }}{% if d %} {{ "Short" if d < 0 else "Over" }}{% endif %}</dd></div>{% endif %}
+      </dl>
+      {% if s.count %}
+      <details class="mt-4"><summary class="min-h-[44px] cursor-pointer py-2 text-label font-medium underline underline-offset-2">See the count by note</summary>
+        <ul class="mt-2 grid grid-cols-2 gap-1 text-body-sm tnum">{% for note in denominations %}<li>₦{{ "{:,}".format(note) }} × {{ s.count.get(note|string, 0) }}</li>{% endfor %}<li>Coins {{ s.count.get("coins", "0") }}</li></ul>
+      </details>
+      {% endif %}
+    </section>
+    {% endif %}
+    <section class="kx-card p-6" aria-labelledby="tenders-h">
+      <h2 id="tenders-h" class="font-h2 text-h2">Takings by tender</h2>
+      {% if view.tenders %}
+      <dl class="mt-3 space-y-2 text-body-sm tnum">
+        {% for t in view.tenders %}<div class="flex justify-between"><dt class="text-ink-2">{{ t.name }}</dt><dd>{{ t.amount|money }}</dd></div>{% endfor %}
+        <div class="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total tendered</dt><dd>{{ (view.tenders|sum(attribute="amount"))|money }}</dd></div>
+      </dl>
+      {% if view.change_given %}<p class="mt-2 text-xs text-ink-3">Includes {{ view.change_given|money }} handed back as change.</p>{% endif %}
+      {% else %}<p class="mt-2 text-body-sm text-ink-3">No sales on this shift.</p>{% endif %}
+      <a href="/pos/sales?till={{ view.register.id }}" class="mt-3 inline-flex min-h-[44px] items-center text-label font-medium underline-offset-2 hover:underline">See the sales</a>
+    </section>
+  </div>
+
+  {% if view.show_expected and view.journal %}
+  <section class="kx-card p-6" aria-labelledby="journal-h">
+    <h2 id="journal-h" class="font-h2 text-h2">{{ "What posted" if s.status == "posted" else "What will post" }}{% if view.journal_number %} <span class="font-mono text-body-sm text-ink-3">{{ view.journal_number }}</span>{% endif %}</h2>
+    <div class="kx-scroll-x mt-3 rounded-2xl border border-line">
+      <table class="w-full min-w-[440px] text-body-sm tnum">
+        <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-4 py-3 text-left font-semibold">Account</th><th class="px-3 py-3 text-right font-semibold">Debit (₦)</th><th class="px-4 py-3 text-right font-semibold">Credit (₦)</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for line in view.journal %}<tr><td class="px-4 py-2"><span class="font-mono text-ink-3">{{ line.code }}</span> {{ line.name }}</td><td class="px-3 py-2 text-right">{{ "{:,.2f}".format(line.debit) if line.debit else "—" }}</td><td class="px-4 py-2 text-right">{{ "{:,.2f}".format(line.credit) if line.credit else "—" }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-ink-3">{{ "Posted" if s.status == "posted" else "Posts" }} on {{ s.business_day|date }}, the day the shift opened.{% if view.decided_by %} Decided by {{ view.decided_by }}.{% endif %}{% if s.note %} Note: {{ s.note }}{% endif %}</p>
+  </section>
+  {% endif %}
+</div>
+
+{% if view.can_decide or view.decide_blocked %}
+<section class="kx-card mt-6 p-6" aria-labelledby="decide-h">
+  <h2 id="decide-h" class="font-h2 text-h2">Your decision</h2>
+  {% if view.can_decide %}
+  <form method="post" action="/pos/shifts/{{ s.id }}/approve" class="mt-3 max-w-2xl space-y-3" novalidate>
+    {{ ui.csrf_field() }}
+    <div>
+      <label class="kx-label" for="f-note">Note {% if d %}<span class="font-normal text-ink-3">(required for a difference)</span>{% endif %}</label>
+      <textarea id="f-note" name="note" rows="3" class="kx-input" placeholder="{{ 'Explain the ' ~ (d|abs)|money ~ ' ' ~ ('shortage' if d < 0 else 'overage') if d else '' }}" {% if errors.get("note") %}aria-invalid="true" aria-describedby="note-error"{% endif %}>{{ values.get("note", "") }}</textarea>
+      {{ ui.field_error(errors, "note") }}
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {% if s.recounts == 0 %}<button type="submit" formaction="/pos/shifts/{{ s.id }}/recount" class="kx-btn-secondary">Return for a recount (once)</button>{% endif %}
+      <button type="submit" class="kx-btn-primary">Approve and post</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="mt-2 text-body-sm text-ink-3">{{ view.decide_blocked }}</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

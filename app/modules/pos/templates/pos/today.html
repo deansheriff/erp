@@ -1,0 +1,105 @@
+{# Point of sale → Today (ADR 0037, 15g): today's figures against the same day last week,
+   sales by hour, the branches, top products, takings by tender, and what needs
+   attention. Supervisors see their own branch. Design: Stitch screen
+   326faf0c07dd449b838b82316268418e (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = view %}
+{% call ui.page_header("Today", v.day.strftime("%A %d %B %Y") ~ " · " ~ (branch_name or ("all branches" if not v.branch_id else "your branch"))) %}
+  {% if branches %}
+  <form method="get" class="flex items-center gap-2">
+    <label class="sr-only" for="branch">Branch</label>
+    <select id="branch" name="branch" class="kx-input w-auto"><option value="">All branches</option>{% for id, name in branches %}<option value="{{ id }}" {% if v.branch_id == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <button type="submit" class="kx-btn-secondary">Show</button>
+  </form>
+  {% endif %}
+  <a href="/pos/reports?range=today" class="kx-btn-secondary">{{ ui.icon("chart-column", "sm") }} Reports</a>
+{% endcall %}
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+  {{ ui.kpi_tile("Net sales", v.net|money, compact=true, note=("vs " ~ (v.net_last_week|money) ~ " last " ~ v.day.strftime("%A") ~ ((", " ~ ("+" if v.change > 0 else "") ~ v.change ~ "%") if v.change is not none else "")) if v.net_last_week else "Nothing on the same day last week") }}
+  {{ ui.kpi_tile("Sales", v.sales|string, note="Completed sales") }}
+  {{ ui.kpi_tile("Average sale", v.average|money, compact=true, note="Net, per sale") }}
+  {{ ui.kpi_tile("Refunds", v.refunds|money, compact=true, note=v.refund_count ~ " given today") }}
+  {{ ui.kpi_tile("Discounts", v.discounts|money, compact=true, note="Approved at the till") }}
+  {{ ui.kpi_tile("Cash difference", v.cash_difference|money, compact=true, tone="warning" if v.cash_difference else None, note="Counted shifts today" if not v.cash_difference else "Needs a supervisor's look") }}
+</div>
+
+<div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="space-y-6">
+    <section class="kx-card p-6" aria-labelledby="hours-h">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div><h2 id="hours-h" class="font-h2 text-h2">Sales by hour</h2><p class="text-body-sm text-ink-3">What customers paid, VAT and charges included</p></div>
+        {% if v.peak %}<p class="text-body-sm text-ink-2 tnum">Peak {{ "%02d"|format(v.peak[0]) }}:00 ({{ v.peak[1]|money }})</p>{% endif %}
+      </div>
+      {% set bars = v.hours|length %}
+      <svg viewBox="0 0 {{ bars * 40 }} 190" class="mt-4 h-52 w-full" role="img" aria-label="Sales by hour">
+        <line x1="0" y1="160" x2="{{ bars * 40 }}" y2="160" class="stroke-line" stroke-width="1"></line>
+        {% for h, amount in v.hours %}
+        {% set height = ((amount / peak) * 150)|float if peak else 0 %}
+        <rect x="{{ loop.index0 * 40 + 6 }}" y="{{ 160 - height }}" width="28" height="{{ height }}" rx="3" class="fill-ink"><title>{{ "%02d"|format(h) }}:00 {{ amount|money }}</title></rect>
+        <text x="{{ loop.index0 * 40 + 20 }}" y="182" text-anchor="middle" class="fill-ink-3 text-[11px]">{{ "%02d"|format(h) }}</text>
+        {% endfor %}
+      </svg>
+    </section>
+
+    <section class="kx-card overflow-hidden" aria-labelledby="branches-h">
+      <div class="flex items-center justify-between px-6 py-4"><h2 id="branches-h" class="font-h2 text-h2">Branches</h2><span class="text-body-sm text-ink-3">{{ v.branches|length }} selling today</span></div>
+      {% if v.branches %}
+      <div class="kx-scroll-x">
+        <table class="w-full min-w-[620px] text-body-sm tnum">
+          <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-right font-semibold">Sales</th><th class="px-3 py-3 text-right font-semibold">Net sales</th><th class="px-3 py-3 text-right font-semibold">Average</th><th class="px-3 py-3 text-right font-semibold">Open shifts</th><th class="px-6 py-3 text-right font-semibold">Waiting</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            {% for b in v.branches %}
+            <tr><td class="px-6 py-3 font-medium">{{ b.name }}</td><td class="px-3 py-3 text-right">{{ b.sales }}</td><td class="px-3 py-3 text-right">{{ b.net|money }}</td><td class="px-3 py-3 text-right">{{ b.average|money }}</td><td class="px-3 py-3 text-right">{{ b.open_shifts }}</td><td class="px-6 py-3 text-right">{% if b.to_approve %}{{ ui.badge("warning", b.to_approve ~ (" count" if b.to_approve == 1 else " counts") ~ " to approve") }}{% else %}—{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="px-6 pb-6 text-body-sm text-ink-3">No sales yet today.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section class="kx-card p-6" aria-labelledby="top-h">
+      <div class="flex items-center justify-between"><h2 id="top-h" class="font-h3 text-h3">Top products today</h2><span class="text-xs text-ink-3">Units</span></div>
+      {% if v.products %}
+      <ul class="mt-3 space-y-3">
+        {% for name, n in v.products %}
+        <li>
+          <p class="flex justify-between text-body-sm"><span>{{ name }}</span><span class="font-medium tnum">{{ n|plain }}</span></p>
+          <svg viewBox="0 0 100 4" preserveAspectRatio="none" class="mt-1 h-1.5 w-full" aria-hidden="true"><rect width="100" height="4" rx="2" class="fill-surface-sunken"></rect><rect width="{{ ((n / top) * 100)|float if top else 0 }}" height="4" rx="2" class="fill-ink"></rect></svg>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="mt-3 text-body-sm text-ink-3">Nothing sold yet.</p>
+      {% endif %}
+    </section>
+    <section class="kx-card p-6" aria-labelledby="tender-h">
+      <h2 id="tender-h" class="font-h3 text-h3">By tender</h2>
+      {% if v.tenders %}
+      <dl class="mt-3 divide-y divide-line text-body-sm tnum">
+        {% for t in v.tenders %}<div class="flex justify-between py-2"><dt class="text-ink-2">{{ t.label }}</dt><dd>{{ t.net|money }}</dd></div>{% endfor %}
+      </dl>
+      {% else %}
+      <p class="mt-3 text-body-sm text-ink-3">No takings yet.</p>
+      {% endif %}
+    </section>
+    <section class="kx-card overflow-hidden" aria-labelledby="attention-h">
+      <h2 id="attention-h" class="px-6 pt-5 font-h3 text-h3">Needs attention</h2>
+      {% if v.attention %}
+      <ul class="mt-3 divide-y divide-line border-t border-line">
+        {% for text, link, n in v.attention %}<li><a href="{{ link }}" class="flex min-h-[48px] items-center justify-between gap-3 px-6 py-2 text-body-sm hover:bg-surface-sunken"><span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-warning-text" aria-hidden="true"></span>{{ text }}</span>{{ ui.icon("chevron-right", "sm") }}</a></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="px-6 pb-5 pt-2 text-body-sm text-ink-3">Nothing waiting.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

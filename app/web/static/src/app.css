@@ -1,9 +1,5 @@
 @import "./tokens.css";
 
-/* Administration shares the neutral Home hue. */
-.module-admin { --kx-hue: var(--kx-mod-home); }
-/* Announcements share the collaboration hue with chat. */
-.module-announcements { --kx-hue: var(--kx-mod-collaboration); }
 
 @tailwind base;
 @tailwind components;
@@ -156,6 +152,21 @@
     @apply form-checkbox h-5 w-5 cursor-pointer rounded border-line-strong bg-surface text-iris
       focus:ring-4 focus:ring-iris/20 focus:ring-offset-0;
   }
+  /* Switch: a checkbox drawn as a toggle (ink when on; white in dark mode). The 24px
+     track sits in a label row, which gives it a 44px target. */
+  .kx-switch {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full
+      border-2 border-transparent bg-line-strong transition-colors duration-fast
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-iris focus-visible:ring-offset-2
+      focus-visible:ring-offset-surface;
+  }
+  .kx-switch::before {
+    content: "";
+    @apply absolute left-0 top-0 h-5 w-5 rounded-full bg-surface shadow-card transition-transform
+      duration-fast ease-standard;
+  }
+  .kx-switch:checked { @apply bg-iris; }
+  .kx-switch:checked::before { @apply translate-x-5; }
   .kx-field-error { @apply mt-1.5 flex items-center gap-1.5 text-body-sm text-danger-text; }
 
   /* Data table */
@@ -195,10 +206,8 @@
     content: "";
     @apply absolute inset-[-20%] -z-10;
     background:
-      radial-gradient(40% 40% at 20% 25%, rgb(var(--kx-iris) / 0.10), transparent 70%),
-      radial-gradient(35% 35% at 80% 20%, rgb(var(--kx-lime) / 0.12), transparent 70%),
-      radial-gradient(45% 45% at 70% 85%, rgb(var(--kx-mod-payroll) / 0.07), transparent 70%),
-      radial-gradient(40% 40% at 15% 80%, rgb(var(--kx-mod-expenses) / 0.06), transparent 70%);
+      radial-gradient(40% 40% at 20% 25%, rgb(var(--kx-ink) / 0.05), transparent 70%),
+      radial-gradient(45% 45% at 70% 85%, rgb(var(--kx-ink) / 0.04), transparent 70%);
     animation: kx-drift 30s ease-in-out infinite alternate;
   }
 
@@ -390,4 +399,14 @@
     animation: 120ms linear both kx-fade-out;
   }
   ::view-transition-new(root) { animation-name: none; }
+}
+
+/* POS receipts (ADR 0037): printed at the till's paper width, everything else hidden. */
+.kx-receipt-80 { width: 72mm; }
+.kx-receipt-58 { width: 48mm; font-size: 11px; }
+@media print {
+  @page { margin: 0; }
+  body * { visibility: hidden; }
+  .kx-print-area, .kx-print-area * { visibility: visible; }
+  .kx-print-area { position: absolute; inset: 0 auto auto 0; padding: 2mm; box-shadow: none; }
 }

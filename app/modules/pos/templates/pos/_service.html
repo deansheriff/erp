@@ -1,0 +1,26 @@
+{# The restaurant's own layout (ADR 0037, 15d): no sidebar, a slim bar with the branch and
+   the floor and kitchen, for a waiter's tablet or the kitchen's screen. #}
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block body_class %}bg-canvas text-ink{% endblock %}
+{% block body %}
+<header class="sticky top-0 z-30 flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-surface/80 px-4 py-2 backdrop-blur-md print:hidden">
+  <a href="/pos" class="inline-flex min-h-[44px] items-center gap-2" aria-label="Back to point of sale">
+    {{ ui.icon("arrow-left", "sm") }}<span class="font-h3 text-h3">{{ branch or "Point of sale" }}</span>
+  </a>
+  {% if branches %}
+  <form method="get" class="flex items-center gap-2">
+    <label class="sr-only" for="branch-switch">Branch</label>
+    <select id="branch-switch" name="branch" class="kx-input h-10 w-auto py-1">{% for id, name in branches %}<option value="{{ id }}" {% if id == branch_id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <button type="submit" class="kx-btn-ghost">Switch</button>
+  </form>
+  {% endif %}
+  <nav class="ml-auto flex items-center gap-1" aria-label="Restaurant">
+    {% block service_nav %}{% endblock %}
+  </nav>
+</header>
+<main id="main" class="{% block main_class %}p-4{% endblock %}">
+  {% block service %}{% endblock %}
+</main>
+{% endblock %}

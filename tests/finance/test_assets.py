@@ -227,7 +227,9 @@ def test_revaluation_then_disposal(finance: Finance) -> None:
     run = _run(f, date(2026, 5, 1))  # April, on the new value over the 45 months left
     assert run.month == date(2026, 4, 1) and run.total == D("111111.11")
 
-    bank = f.db.scalars(select(BankAccount)).one()
+    bank = f.db.scalars(
+        select(BankAccount).where(BankAccount.account_id == f.account("1010").id)
+    ).one()
     with pytest.raises(ValidationFailed):  # proceeds need a bank account
         assets.record_change(
             f.db,

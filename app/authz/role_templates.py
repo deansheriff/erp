@@ -310,6 +310,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "projects.settings.manage": ORG,
             "fleet.cost.read": ORG,
             "announcements.announcement.post": ORG,
+            "pos.report.read": ORG,
         },
     ),
     RoleTemplate(
@@ -345,6 +346,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "inventory.stock.approve": ORG,  # what someone else recorded
             "inventory.request.read": ORG,
             "inventory.request.approve_any": ORG,
+            "pos.shortfall.resolve": ORG,
         },
     ),
     RoleTemplate(
@@ -376,6 +378,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "projects.time.approve_any": ORG,
             "projects.settings.manage": ORG,
             "fleet.cost.read": ORG,
+            "pos.report.read": ORG,
         },
     ),
     RoleTemplate(
@@ -410,6 +413,56 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "fleet.cost.read": ORG,
             "fleet.vehicle.use": ORG,
         },
+    ),
+    RoleTemplate(
+        "pos_manager",
+        "POS Manager",
+        "Point of sale: tills, tenders, products, prices and branches.",
+        grants={
+            "pos.catalogue.manage": ORG,
+            "pos.settings.manage": ORG,
+            "pos.till.supervise": ORG,
+            "pos.sale.create": ORG,
+            "pos.report.read": ORG,
+            "pos.order.take": ORG,
+            "pos.kitchen.use": ORG,
+            "pos.shortfall.resolve": ORG,
+        },
+    ),
+    RoleTemplate(
+        "pos_supervisor",
+        "POS Supervisor",
+        "Approves at the till with a PIN.",
+        grants={
+            "pos.till.supervise": ORG,
+            "pos.sale.create": ORG,
+            "pos.report.read": ORG,
+            "pos.order.take": ORG,
+        },
+    ),
+    RoleTemplate(
+        "cashier",
+        "Cashier",
+        "Sells at a till: opens and closes their own shift.",
+        grants={"pos.sale.create": ORG, "pos.order.take": ORG},
+    ),
+    RoleTemplate(
+        "waiter",
+        "Waiter",
+        "Takes orders at the tables and sends them to the kitchen.",
+        grants={"pos.order.take": ORG},
+    ),
+    RoleTemplate(
+        "restaurant_bot",
+        "Restaurant Bot",
+        "The restaurant chat bot's service account: reads menus and sends orders.",
+        grants={"pos.api.read": ORG, "pos.api.order": ORG},
+    ),
+    RoleTemplate(
+        "kitchen_staff",
+        "Kitchen Staff",
+        "Works the kitchen screen.",
+        grants={"pos.kitchen.use": ORG},
     ),
 )
 

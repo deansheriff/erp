@@ -12,13 +12,13 @@
   --kx-ink: 22 22 42; /* #16162A */
   --kx-ink-2: 75 75 102; /* #4B4B66 */
   --kx-ink-3: 98 98 128; /* #626280 */
-  --kx-iris: 90 75 219; /* #5A4BDB */
-  --kx-iris-hover: 74 60 196; /* #4A3CC4 */
-  --kx-iris-tint: 238 236 253; /* #EEECFD */
+  --kx-iris: 22 22 42; /* #16162A */
+  --kx-iris-hover: 0 0 0; /* #000000 */
+  --kx-iris-tint: 238 238 242; /* #EEEEF2 */
   --kx-on-iris: 255 255 255; /* #FFFFFF */
   --kx-lime: 197 240 74; /* #C5F04A */
   --kx-lime-ink: 77 122 10; /* #4D7A0A */
-  --kx-focus: 90 75 219; /* #5A4BDB */
+  --kx-focus: 22 22 42; /* #16162A */
   --kx-destructive: 196 40 54; /* #C42836 */
   --kx-success-text: 15 107 62; /* #0F6B3E */
   --kx-success-bg: 221 247 232; /* #DDF7E8 */
@@ -44,7 +44,7 @@
   --kx-mod-fleet: 68 64 60; /* #44403C */
   --kx-mod-collaboration: 162 28 175; /* #A21CAF */
   --kx-mod-ai: 109 40 217; /* #6D28D9 */
-  --kx-hue: var(--kx-mod-home);
+  --kx-hue: var(--kx-ink);
   color-scheme: light;
 }
 
@@ -58,13 +58,13 @@
   --kx-ink: 244 244 245; /* #F4F4F5 */
   --kx-ink-2: 182 182 191; /* #B6B6BF */
   --kx-ink-3: 143 143 155; /* #8F8F9B */
-  --kx-iris: 168 158 255; /* #A89EFF */
-  --kx-iris-hover: 189 181 255; /* #BDB5FF */
-  --kx-iris-tint: 31 29 46; /* #1F1D2E */
-  --kx-on-iris: 21 18 46; /* #15122E */
+  --kx-iris: 244 244 245; /* #F4F4F5 */
+  --kx-iris-hover: 255 255 255; /* #FFFFFF */
+  --kx-iris-tint: 38 38 43; /* #26262B */
+  --kx-on-iris: 10 10 11; /* #0A0A0B */
   --kx-lime: 210 245 122; /* #D2F57A */
   --kx-lime-ink: 210 245 122; /* #D2F57A */
-  --kx-focus: 180 171 255; /* #B4ABFF */
+  --kx-focus: 244 244 245; /* #F4F4F5 */
   --kx-destructive: 196 40 54; /* #C42836 */
   --kx-success-text: 111 227 166; /* #6FE3A6 */
   --kx-success-bg: 15 32 24; /* #0F2018 */
@@ -104,13 +104,13 @@
     --kx-ink: 244 244 245; /* #F4F4F5 */
     --kx-ink-2: 182 182 191; /* #B6B6BF */
     --kx-ink-3: 143 143 155; /* #8F8F9B */
-    --kx-iris: 168 158 255; /* #A89EFF */
-    --kx-iris-hover: 189 181 255; /* #BDB5FF */
-    --kx-iris-tint: 31 29 46; /* #1F1D2E */
-    --kx-on-iris: 21 18 46; /* #15122E */
+    --kx-iris: 244 244 245; /* #F4F4F5 */
+    --kx-iris-hover: 255 255 255; /* #FFFFFF */
+    --kx-iris-tint: 38 38 43; /* #26262B */
+    --kx-on-iris: 10 10 11; /* #0A0A0B */
     --kx-lime: 210 245 122; /* #D2F57A */
     --kx-lime-ink: 210 245 122; /* #D2F57A */
-    --kx-focus: 180 171 255; /* #B4ABFF */
+    --kx-focus: 244 244 245; /* #F4F4F5 */
     --kx-destructive: 196 40 54; /* #C42836 */
     --kx-success-text: 111 227 166; /* #6FE3A6 */
     --kx-success-bg: 15 32 24; /* #0F2018 */
@@ -140,18 +140,6 @@
   }
 }
 
-/* The chameleon layer: each module page sets its hue on <body class="module-…">. */
-.module-home { --kx-hue: var(--kx-mod-home); }
-.module-hr { --kx-hue: var(--kx-mod-hr); }
-.module-payroll { --kx-hue: var(--kx-mod-payroll); }
-.module-leave { --kx-hue: var(--kx-mod-leave); }
-.module-attendance { --kx-hue: var(--kx-mod-attendance); }
-.module-expenses { --kx-hue: var(--kx-mod-expenses); }
-.module-finance { --kx-hue: var(--kx-mod-finance); }
-.module-inventory { --kx-hue: var(--kx-mod-inventory); }
-.module-procurement { --kx-hue: var(--kx-mod-procurement); }
-.module-projects { --kx-hue: var(--kx-mod-projects); }
-.module-support { --kx-hue: var(--kx-mod-support); }
-.module-fleet { --kx-hue: var(--kx-mod-fleet); }
-.module-collaboration { --kx-hue: var(--kx-mod-collaboration); }
-.module-ai { --kx-hue: var(--kx-mod-ai); }
+/* Module hues are kept for data (charts) but no longer tint the interface: the interface
+   is black and white (DESIGN.md 3.4), so the page's hue is the ink. */
+:root { --kx-hue: var(--kx-ink); }

@@ -38,6 +38,7 @@ SOURCES = (
     "tax",
     "asset",
     "stock",
+    "pos",
 )
 
 Money = Numeric(16, 2)

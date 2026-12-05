@@ -1,0 +1,14 @@
+{% extends "_layout.html" %}
+{% block body %}
+<p style="margin:0 0 16px;">Thank you for shopping with {{ organisation }}.</p>
+<p style="margin:0 0 16px;">Receipt <strong>{{ number }}</strong>, {{ when }}, {{ branch }}.</p>
+<table role="presentation" style="margin:0 0 16px;border-collapse:collapse;width:100%;">
+{% for line in lines %}<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #E4E4EE;">{{ line.description }} &times; {{ line.quantity }}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #E4E4EE;">{{ line.amount }}</td></tr>
+{% endfor %}{% for c in charges %}<tr><td style="padding:6px 12px 6px 0;border-bottom:1px solid #E4E4EE;">{{ c.name }}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #E4E4EE;">{{ c.amount }}</td></tr>
+{% endfor %}<tr><td style="padding:8px 12px 0 0;font-weight:700;">Total</td><td align="right" style="padding:8px 0 0;font-weight:700;">{{ total }}</td></tr>
+<tr><td style="padding:4px 12px 0 0;color:#4B4B66;">{{ vat_label }}</td><td align="right" style="padding:4px 0 0;">{{ vat }}</td></tr>
+{% for p in payments %}<tr><td style="padding:4px 12px 0 0;color:#4B4B66;">{{ p.name }}</td><td align="right" style="padding:4px 0 0;">{{ p.amount }}</td></tr>
+{% endfor %}{% if change %}<tr><td style="padding:4px 12px 0 0;color:#4B4B66;">Change</td><td align="right" style="padding:4px 0 0;">{{ change }}</td></tr>
+{% endif %}</table>
+{% if footer %}<p style="margin:0;color:#4B4B66;">{{ footer }}</p>{% endif %}
+{% endblock %}

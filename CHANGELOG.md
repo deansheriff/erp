@@ -5,6 +5,165 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15g: POS reports
+- **Today:** the day's net sales against the same day last week, sales and average,
+  refunds, discounts and cash difference; sales by hour; branches; top products;
+  takings by tender; and what needs attention.
+- **Reports:** sales grouped by day, branch, till, cashier, product, section, tender or
+  order type (with refunds off, cost and margin); VAT and the charges by branch; and
+  shift history with cash differences. Each downloads as CSV.
+- Supervisors see their own branch; other readers see every branch.
+
+### Added — Phase 15f: Delivery, platforms and the restaurant bot
+- **Delivery zones** per restaurant branch: areas, a fee (VAT inside, to confirm) and a
+  minimum order, which is enforced.
+- **At the till:** delivery orders (zone, address, the customer's phone matched to an
+  existing customer) and platform orders (the platform's order number, paid by its
+  tender).
+- **The restaurant bot:** a service account set up from POS Setup, with an API key shown
+  once and revocable; a new Restaurant Bot role.
+- **`/api/v1/pos`:** branches with hours, menus with availability and options, delivery
+  zones, sending orders (idempotent by the bot's id) and reading their status.
+- **The incoming queue** at the till: accept (a transfer with its reference, online with
+  the Online payment tender, pay on collection as an open takeaway order) or reject
+  with a reason the bot reads.
+- The delivery fee posts to 4310 with its VAT, and refunds return it in proportion.
+- An Online payment tender (1350) is seeded.
+
+### Added — Phase 15e: Offline selling
+- **The till keeps selling without the server:** a service worker keeps the till page,
+  its catalogue and the app's files.
+- **Offline sales:** counter and takeaway, walk-in customers, tenders allowed offline.
+  Each is queued in the browser with a till reference (`LAG-01-0007`), and its receipt
+  prints with that reference.
+- **Sending:** back online, the queue goes in order; a resend returns the same sale. On
+  the server the sale keeps the till's prices and time, VAT at the rate on its day,
+  flags prices that differ from today's, and lists stock that wasn't there as short.
+- **Late offline sales** (POS Managers): sales older than the limit (24 hours, a
+  setting to confirm) or that don't add up wait to be accepted onto the till's open
+  shift, marked late, or rejected with a reason.
+- **Closing a shift** waits until the till has sent every sale it kept.
+- A sale whose shift has closed joins the till's open shift, marked late.
+
+### Added — Phase 15d: The restaurant
+- **Menu setup** (Point of sale → Products → Kitchen and modifiers):
+  - Kitchen stations, shared by every branch; Kitchen and Bar are seeded.
+  - Modifier groups with the fewest and most choices; each choice has a price
+    (VAT included) and can add an ingredient.
+  - Products can be recipes: the ingredients one portion uses. Any product can have a
+    station and modifier groups.
+  - Tables per restaurant branch, with an area and seats, on the branch's settings.
+- **The floor** (`pos.order.take`): tables by area as free, open or bill printed, open
+  tabs, and orders ready to serve.
+- **Tabs:** open one on a table with its covers, add rounds with options and notes, and
+  send them to the kitchen as one ticket per station. Unsent lines change freely; the
+  bill prints with the charges.
+- **Voids:** a line or order that went to the kitchen needs a supervisor's PIN and a
+  reason. Voids show in the approvals log.
+- **The kitchen screen** (`pos.kitchen.use`): tickets as new, preparing and ready,
+  refreshed every 5 seconds, with optional printing of new tickets.
+- **At the till:** options for a product, takeaway orders, and paying a branch's open
+  tabs. Quick sales with kitchen items get an order number and go to the kitchen.
+- **Charges:** the service charge (VAT inside) and consumption tax are added on top for
+  the order types the branch chose. Refunds return them in proportion, and the shift
+  journal posts them to 4300 and 2230.
+- **Recipe stock:** ingredients are taken out as far as there is stock; the rest is
+  listed on the new Short stock page (`pos.shortfall.resolve`), where it's taken out
+  later (posting cost of sales) or dismissed with a reason.
+- **Roles:** Waiter and Kitchen Staff; Inventory Managers resolve short stock.
+
+### Changed — Phase 15d
+- Receipts show the order number, options, notes and charges.
+- The till's header links to the floor at a restaurant.
+
+### Added — Phase 15c: Supervision, refunds, loyalty and text receipts
+- **Supervisor approvals:** a supervisor approves on the cashier's till with their PIN.
+  - Never their own request, and only at their branch; POS Managers approve anywhere.
+  - Wrong PINs are refused, logged and lock the PIN.
+  - Each approval is used once.
+- **Discounts and price overrides:**
+  - On a line: a percentage, an amount, a preset, or a new price.
+  - On the whole sale: taken off the lines in proportion.
+  - VAT is worked out again on what's charged.
+- **Refunds** (`RF-00001`) from a sale's page, by someone with an open shift.
+  - Quantities per line, with stock back to the warehouse at cost unless switched off.
+  - Money back by the original tenders (card and transfer with a reference).
+  - A reason and a supervisor's PIN, asked only once the figures add up.
+  - Loyalty points taken back in proportion.
+  - Refunds post with the shift they were given on, and cash refunded comes off the
+    expected cash.
+- **Loyalty points:**
+  - Named customers earn 1 point per ₦100 spent on goods.
+  - They redeem points as a discount at ₦1 a point, with no PIN.
+  - Points expire 12 months after they're earned (a daily task).
+  - All of these are settings to confirm.
+- **Approvals log:**
+  - Discounts, overrides, refunds, redemptions and wrong PINs.
+  - Filters, totals and a CSV download.
+- **SMS outbox:**
+  - A new `sms_outbox` with a provider-neutral sender, swept every minute.
+  - Text receipts go to Nigerian mobile numbers.
+  - Until a provider is chosen, texts are logged rather than sent.
+- **Setup:** Loyalty and Text messages tabs.
+
+### Added — Phase 15b: Selling at the till
+- **Shifts:** a cashier opens a shift on a till at their HR branch with a float. There is
+  one live shift per till and per cashier.
+- **The till:** a full-screen page for a tablet or PC.
+  - Search and barcode scanning, section chips, product tiles that show out of stock.
+  - A cart with the VAT inside its total.
+  - Customers picked from finance or quick-added with a name and a phone or email.
+  - A payment dialog with a keypad, quick cash and split tenders.
+- **Paying:**
+  - Card and transfer need a reference, and only cash gives change.
+  - The sale goes to the server whole, with the till's own reference, so a resend can't
+    record it twice.
+  - The server prices it again at the branch price, with VAT worked out of each line.
+- **Stock:** stock products leave the till's warehouse at cost when the sale completes.
+  A short product stops the sale and says how many are on hand.
+- **Receipts:** printed at 80 or 58 mm from the browser, as a narrow PDF, or emailed.
+- **Closing:** a blind count by note and coin.
+  - With no difference, the shift posts at once.
+  - A difference waits for another supervisor at the branch, who approves it with a
+    note or returns it for one recount.
+- **The shift journal** (new source `pos`) posts tender takings, till cash less the
+  float, income net of VAT by account and the till's cost centre, VAT output, cost of
+  sales against inventory, and cash over or short.
+- **Pages:** tills and shifts, a shift, sales and a sale.
+- **Permissions:** `pos.sale.create` and `pos.report.read`, and the Cashier role
+  template. Finance Managers and Directors read POS reports.
+
+### Changed — Phase 15b
+- **Finance (`finance.service`):** finds customers for the till, quick-adds one, and
+  gives the VAT output account's code.
+
+### Added — Phase 15a: Point of sale setup and catalogue
+- The point-of-sale design (ADR 0037): retail and restaurant in one web till, decided
+  with the product owner on 2026-12-05, built in stages 15a to 15g (`docs/POS.md`).
+- **Setup:** tills (branch, the warehouse they sell from, cost centre, receipt width),
+  tenders (Cash, Card, Bank transfer seeded; the account each posts to; allowed
+  offline), discount presets, and the accounts charges and the cash difference post to.
+- **Branches:** per-branch POS settings: restaurant or not, the cash-at-till account,
+  weekly opening hours, closed dates, and a service charge and consumption tax added on
+  top of the bill for chosen order types.
+- **Products:** stock items and services with sections, VAT-inclusive prices (VAT is
+  worked back out at finance's rate), income accounts, barcodes (a scanner adds them on
+  Enter), and a price and availability per branch. Availability shows unavailable, out
+  of stock at the branch's tills' warehouses, or available.
+- **Supervisor PINs:** set by each supervisor (4 to 6 digits, argon2), checked only for
+  someone else's request, locked for 15 minutes after 5 wrong tries, every wrong try
+  audited.
+- **Defaults to confirm:** accounts 1030 Cash at tills (also a bank account, so till cash
+  is banked with a transfer), 1330, 1340, 1350, 2230, 4300, 4310 and 6920; service charge
+  10% and consumption tax 5%, both off until switched on.
+- Permissions `pos.catalogue.manage`, `pos.settings.manage` and `pos.till.supervise`;
+  role templates POS Manager and POS Supervisor.
+
+### Changed — Phase 15a
+- **Stock link:** finance's stock link gains `on_hand`, which inventory implements, so
+  POS reads what a warehouse holds without importing inventory.
+- **Switch:** a `kx-switch` toggle joins the shared components.
+
 ### Added — Phase 13: AI assistant
 - A read-only assistant (ADR 0035), off until a Super Administrator opts in.
 - **Opt-in:** choose Anthropic, OpenAI or Gemini, save an encrypted API key, and accept

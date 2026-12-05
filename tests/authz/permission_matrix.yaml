@@ -34,13 +34,19 @@ auditor:
   payroll.pay.read: organization
   payroll.payslip.read: organization
   payroll.run.read: organization
+  pos.api.read: organization
+  pos.report.read: organization
   procurement.requisition.read: organization
   procurement.rfq.read: organization
   projects.project.read: organization
   support.report.read: organization
   support.ticket.read: organization
+cashier:
+  pos.order.take: organization
+  pos.sale.create: organization
 director:
   fleet.cost.read: organization
+  pos.report.read: organization
   procurement.requisition.approve_any: organization
   procurement.requisition.approve_director: organization
   procurement.requisition.read: organization
@@ -133,6 +139,7 @@ finance_manager:
   payroll.run.read: organization
   payroll.run.review: organization
   payroll.settings.manage: organization
+  pos.report.read: organization
   procurement.requisition.approve_finance: organization
   procurement.requisition.read: organization
   procurement.rfq.read: organization
@@ -247,9 +254,12 @@ inventory_manager:
   inventory.request.read: organization
   inventory.stock.approve: organization
   inventory.stock.move: organization
+  pos.shortfall.resolve: organization
 it_support:
   hr.checklist.it: organization
   hr.employee.read: organization
+kitchen_staff:
+  pos.kitchen.use: organization
 line_manager:
   assistant.evidence.summarise: team
   attendance.record.approve: team
@@ -389,6 +399,16 @@ organization_administrator:
   payroll.run.review: organization
   payroll.settings.manage: organization
   payroll.structure.manage: organization
+  pos.api.order: organization
+  pos.api.read: organization
+  pos.catalogue.manage: organization
+  pos.kitchen.use: organization
+  pos.order.take: organization
+  pos.report.read: organization
+  pos.sale.create: organization
+  pos.settings.manage: organization
+  pos.shortfall.resolve: organization
+  pos.till.supervise: organization
   procurement.requisition.approve: organization
   procurement.requisition.approve_any: organization
   procurement.requisition.approve_director: organization
@@ -424,6 +444,20 @@ payroll_officer:
   payroll.run.read: organization
   payroll.run.review: organization
   payroll.structure.manage: organization
+pos_manager:
+  pos.catalogue.manage: organization
+  pos.kitchen.use: organization
+  pos.order.take: organization
+  pos.report.read: organization
+  pos.sale.create: organization
+  pos.settings.manage: organization
+  pos.shortfall.resolve: organization
+  pos.till.supervise: organization
+pos_supervisor:
+  pos.order.take: organization
+  pos.report.read: organization
+  pos.sale.create: organization
+  pos.till.supervise: organization
 procurement_officer:
   finance.purchase.create: organization
   finance.purchase.read: organization
@@ -440,6 +474,9 @@ project_manager:
 reimburser:
   expenses.claim.read: organization
   expenses.claim.reimburse: organization
+restaurant_bot:
+  pos.api.order: organization
+  pos.api.read: organization
 super_administrator:
   announcements.announcement.post: organization
   assistant.evidence.summarise: organization
@@ -564,6 +601,16 @@ super_administrator:
   payroll.run.review: organization
   payroll.settings.manage: organization
   payroll.structure.manage: organization
+  pos.api.order: organization
+  pos.api.read: organization
+  pos.catalogue.manage: organization
+  pos.kitchen.use: organization
+  pos.order.take: organization
+  pos.report.read: organization
+  pos.sale.create: organization
+  pos.settings.manage: organization
+  pos.shortfall.resolve: organization
+  pos.till.supervise: organization
   procurement.requisition.approve: organization
   procurement.requisition.approve_any: organization
   procurement.requisition.approve_director: organization
@@ -597,3 +644,5 @@ support_agent:
   support.report.read: organization
   support.ticket.read: organization
   support.ticket.work: organization
+waiter:
+  pos.order.take: organization

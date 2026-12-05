@@ -1,0 +1,354 @@
+{# Point of sale → setup (ADR 0037): tills, tenders, branches, discount presets and the
+   accounts sales post to. Adding or changing a till, tender or discount opens a drawer.
+   Design: Stitch screen 6298029069a84f6d990b9120522e6832 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro select(name, label, options, value, errors, blank=None, hint=None, required=false) -%}
+<div>
+  <label class="kx-label" for="f-{{ name }}">{{ label }}{% if required %} <span class="font-normal text-ink-3">(required)</span>{% endif %}</label>
+  <select id="f-{{ name }}" name="{{ name }}" class="kx-input" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% elif hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for id, text in options %}<option value="{{ id }}" {% if value == id|string %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+  {% if hint %}<span class="kx-hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {{ ui.field_error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro switch(name, label, checked, hint=None) -%}
+<label class="flex items-center justify-between gap-4">
+  <span><span class="block text-label font-medium">{{ label }}</span>{% if hint %}<span class="block text-xs text-ink-3">{{ hint }}</span>{% endif %}</span>
+  <input type="checkbox" role="switch" class="kx-switch" name="{{ name }}" value="1" {% if checked %}checked{% endif %}>
+</label>
+{%- endmacro %}
+
+{% set tab_labels = {"tills": "Tills", "tenders": "Tenders", "branches": "Branches", "discounts": "Discounts", "accounts": "Accounts", "loyalty": "Loyalty", "texts": "Text messages", "bot": "Restaurant bot"} %}
+{% set v = values %}
+
+{% block content %}
+{% call ui.page_header("POS setup", "Tills, payment types, branches and the accounts sales post to.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") and not drawer %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<nav class="mt-6 flex gap-6 overflow-x-auto border-b border-line" aria-label="Setup">
+  {% for t in tabs %}
+  <a href="/pos/setup?tab={{ t }}" class="-mb-px inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-0.5 text-label {{ 'border-iris font-semibold text-ink' if tab == t else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == t %}aria-current="page"{% endif %}>{{ tab_labels[t] }}</a>
+  {% endfor %}
+</nav>
+
+<div class="mt-6 flex flex-col items-start gap-6 xl:flex-row">
+  <div class="w-full min-w-0 flex-1">
+  {% if tab == "tills" %}
+  <section class="kx-card overflow-hidden" aria-labelledby="tills-h">
+    <div class="flex items-center justify-between border-b border-line px-6 py-4">
+      <h2 id="tills-h" class="font-h2 text-h2">Tills <span class="ml-1 rounded-full bg-surface-sunken px-2 py-0.5 text-xs text-ink-2 tnum">{{ registers|length }}</span></h2>
+      <a href="/pos/setup?tab=tills&drawer=till" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add till</a>
+    </div>
+    {% if registers %}
+    <div class="kx-scroll-x">
+      <table class="w-full min-w-[760px] text-body-sm">
+        <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Code</th><th class="px-3 py-3 text-left font-semibold">Name</th><th class="px-3 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-left font-semibold">Sells from warehouse</th><th class="px-3 py-3 text-left font-semibold">Receipt</th><th class="px-3 py-3 text-left font-semibold">Cost centre</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-6 py-3"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for r in registers %}
+          <tr>
+            <td class="px-6 py-3 font-mono">{{ r.register.code }}</td>
+            <td class="px-3 py-3 font-medium">{{ r.register.name }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ r.branch }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ r.warehouse }}</td>
+            <td class="px-3 py-3 text-ink-2 tnum">{{ r.register.receipt_width }} mm</td>
+            <td class="px-3 py-3 text-ink-2">{{ r.cost_centre or "—" }}</td>
+            <td class="px-3 py-3">{{ ui.badge("success", "Active") if r.register.is_active else ui.badge("neutral", "Inactive") }}</td>
+            <td class="px-6 py-2 text-right"><a href="/pos/setup?tab=tills&drawer=till&edit={{ r.register.id }}" class="kx-btn-ghost" aria-label="Change {{ r.register.code }}">Change</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {{ ui.empty_state("monitor", "No tills yet", "Add a till for each counter. It sells from one warehouse at one branch.") }}
+    {% endif %}
+  </section>
+
+  {% elif tab == "tenders" %}
+  <section class="kx-card overflow-hidden" aria-labelledby="tenders-h">
+    <div class="flex items-center justify-between border-b border-line px-6 py-4">
+      <h2 id="tenders-h" class="font-h2 text-h2">Tenders</h2>
+      <a href="/pos/setup?tab=tenders&drawer=tender" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add tender</a>
+    </div>
+    <div class="kx-scroll-x">
+      <table class="w-full min-w-[720px] text-body-sm">
+        <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Tender</th><th class="px-3 py-3 text-left font-semibold">Kind</th><th class="px-3 py-3 text-left font-semibold">Posts to</th><th class="px-3 py-3 text-left font-semibold">Offline</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-6 py-3"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for t in tenders %}
+          <tr>
+            <td class="px-6 py-3 font-medium">{{ t.tender.name }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ tender_labels[t.tender.kind] }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ t.account or "Each branch's cash-at-till account" }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ "Allowed" if t.tender.allowed_offline else "Online only" }}</td>
+            <td class="px-3 py-3">{{ ui.badge("success", "Active") if t.tender.is_active else ui.badge("neutral", "Inactive") }}</td>
+            <td class="px-6 py-2 text-right"><a href="/pos/setup?tab=tenders&drawer=tender&edit={{ t.tender.id }}" class="kx-btn-ghost" aria-label="Change {{ t.tender.name }}">Change</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="border-t border-line px-6 py-3 text-xs text-ink-3">Card and transfer payments are recorded with their reference; nothing talks to the terminal or the bank. Only cash gives change.</p>
+  </section>
+
+  {% elif tab == "branches" %}
+  <section class="kx-card overflow-hidden" aria-labelledby="branches-h">
+    <div class="border-b border-line px-6 py-4">
+      <h2 id="branches-h" class="font-h2 text-h2">Branches</h2>
+      <p class="text-body-sm text-ink-3">Branches come from Organisation. Each has its own POS settings.</p>
+    </div>
+    {% if branches %}
+    <ul class="divide-y divide-line">
+      {% for b in branches %}
+      <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <div>
+          <a href="/pos/setup/branches/{{ b.branch.id }}" class="font-semibold text-iris underline-offset-2 hover:underline">{{ b.branch.name }}</a>
+          {% if b.is_restaurant %}{{ ui.badge("neutral", "Restaurant") }}{% endif %}
+          {% if not b.is_set_up %}{{ ui.badge("warning", "Not set up") }}{% endif %}
+          <span class="block text-xs text-ink-3">{{ b.hours_summary }} · {{ b.tills }} till{{ "" if b.tills == 1 else "s" }} · Till cash to {{ b.cash_account or "—" }}</span>
+        </div>
+        <a href="/pos/setup/branches/{{ b.branch.id }}" class="kx-btn-secondary">Settings</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {{ ui.empty_state("store", "No branches yet", "Add branches in Organisation first.") }}
+    {% endif %}
+  </section>
+
+  {% elif tab == "discounts" %}
+  <section class="kx-card overflow-hidden" aria-labelledby="discounts-h">
+    <div class="flex items-center justify-between border-b border-line px-6 py-4">
+      <div><h2 id="discounts-h" class="font-h2 text-h2">Discount presets</h2><p class="text-body-sm text-ink-3">Ready-made discounts. Every discount still needs a supervisor's PIN at the till.</p></div>
+      {% if can_catalogue %}<a href="/pos/setup?tab=discounts&drawer=discount" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add discount</a>{% endif %}
+    </div>
+    {% if discounts %}
+    <div class="kx-scroll-x">
+      <table class="w-full min-w-[640px] text-body-sm">
+        <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Discount</th><th class="px-3 py-3 text-right font-semibold">Value</th><th class="px-3 py-3 text-left font-semibold">Applies to</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-6 py-3"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for d in discounts %}
+          <tr>
+            <td class="px-6 py-3 font-medium">{{ d.name }}</td>
+            <td class="px-3 py-3 text-right tnum">{{ d.value.normalize() ~ "%" if d.basis == "percent" else d.value|money }}</td>
+            <td class="px-3 py-3 text-ink-2">{{ scope_labels[d.scope] }}</td>
+            <td class="px-3 py-3">{{ ui.badge("success", "Active") if d.is_active else ui.badge("neutral", "Inactive") }}</td>
+            <td class="px-6 py-2 text-right">{% if can_catalogue %}<a href="/pos/setup?tab=discounts&drawer=discount&edit={{ d.id }}" class="kx-btn-ghost" aria-label="Change {{ d.name }}">Change</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    {{ ui.empty_state("percent", "No discount presets", "Add common discounts, like Staff 10%, so cashiers pick them instead of typing.") }}
+    {% endif %}
+  </section>
+
+  {% elif tab == "loyalty" %}
+  {% set s = settings %}
+  <form method="post" action="/pos/setup/loyalty" class="kx-card max-w-3xl space-y-5 p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <label class="flex items-center justify-between gap-4">
+      <span><span class="block font-h2 text-h2">Loyalty points</span><span class="block text-body-sm text-ink-3">Named customers earn points on what they pay for goods.</span></span>
+      <input type="checkbox" role="switch" class="kx-switch" name="loyalty_on" value="1" {% if (v.get("loyalty_on") if errors else s.loyalty_on) %}checked{% endif %}>
+    </label>
+    <div class="grid gap-4 border-t border-line pt-5">
+      {% for name, label, value in [("spend_per_point", "Spend for 1 point (₦)", s.loyalty_spend_per_point), ("point_value", "Worth of 1 point (₦)", s.loyalty_point_value), ("expiry_months", "Points expire after (months)", s.loyalty_expiry_months)] %}
+      <div>
+        <label class="kx-label" for="f-{{ name }}">{{ label }} {{ ui.badge("warning", "(confirm)") }}</label>
+        <input id="f-{{ name }}" name="{{ name }}" inputmode="decimal" class="kx-input" value="{{ v.get(name, value) }}" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {{ ui.field_error(errors, name) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% set example = 4500 %}
+    {% set earned = (example / s.loyalty_spend_per_point)|int %}
+    <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm">A customer who pays ₦4,500 for goods earns {{ earned }} points, worth {{ (earned * s.loyalty_point_value)|money }}. Service charge, consumption tax and delivery fees earn nothing. Redeemed points come off the goods as a discount, with no supervisor.</p>
+    <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Save loyalty</button></div>
+  </form>
+
+  {% elif tab == "bot" %}
+  <section class="kx-card max-w-3xl space-y-5 p-6" aria-labelledby="bot-h">
+    <div>
+      <h2 id="bot-h" class="font-h2 text-h2">Restaurant bot</h2>
+      <p class="mt-1 text-body-sm text-ink-2">The chat bot reads each branch's menu, hours and delivery zones, and sends orders to the till's Incoming queue. Its account has no password and can't sign in; it acts only through its API key.</p>
+    </div>
+    {% if new_key %}
+    <div class="rounded-2xl border-2 border-ink p-4" role="status">
+      <p class="font-medium">Copy the new key now. It won't be shown again.</p>
+      <p class="mt-2 break-all rounded-lg bg-surface-sunken px-3 py-2 font-mono text-body-sm">{{ new_key }}</p>
+      <p class="mt-2 text-xs text-ink-3">Give it to whoever runs the bot, through a safe channel. The bot sends it as <span class="font-mono">Authorization: Bearer …</span> to <span class="font-mono">/api/v1/pos</span>.</p>
+    </div>
+    {% endif %}
+    {% if not bot_account.user_id %}
+    <p class="text-body-sm text-ink-3">The bot isn't set up yet.</p>
+    <form method="post" action="/pos/setup/bot">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-primary">Set up the restaurant bot</button></form>
+    {% else %}
+    <p class="flex items-center gap-2 text-body-sm"><span class="h-2 w-2 rounded-full {{ 'bg-success-text' if bot_account.connected else 'bg-ink-3' }}" aria-hidden="true"></span>{% if bot_account.connected %}Connected{% if bot_account.last_call %} · last call {{ bot_account.last_call|datetime }}{% else %} · no calls yet{% endif %}{% else %}No active key{% endif %}</p>
+    <dl class="divide-y divide-line border-y border-line text-body-sm">
+      <div class="flex justify-between py-3"><dt class="text-ink-2">Service account</dt><dd>{{ bot_account.name }} (service account)</dd></div>
+      {% for k in bot_account.keys %}
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3"><dt class="text-ink-2">API key · {{ k.name }}</dt><dd class="flex items-center gap-3"><span class="rounded-lg bg-surface-sunken px-2 py-1 font-mono">{{ k.display }}</span><form method="post" action="/pos/setup/bot/keys/{{ k.id }}/revoke">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Revoke</button></form></dd></div>
+      {% endfor %}
+    </dl>
+    <form method="post" action="/pos/setup/bot/key">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Create a new key</button></form>
+    <div>
+      <h3 class="font-semibold">What it can do</h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-body-sm text-ink-2"><li>Read branches, hours and delivery zones</li><li>Read the menu and availability</li><li>Send orders</li><li>Read an order's status</li></ul>
+    </div>
+    <p class="border-t border-line pt-4 text-body-sm text-ink-3">Bot orders need a cashier on an open shift to accept them. Paid-online orders record the Online payment tender. Delivery orders are paid by transfer or online before they're accepted.</p>
+    {% endif %}
+  </section>
+  {% elif tab == "texts" %}
+  <section class="kx-card max-w-3xl p-6" aria-labelledby="texts-h">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="texts-h" class="font-h2 text-h2">Text messages</h2>
+      {{ ui.badge("neutral", "No provider yet · texts are logged, not sent") }}
+    </div>
+    <p class="mt-2 text-body-sm text-ink-3">Text receipts wait in the outbox. A provider (Termii or Africa's Talking, for example) is chosen later; until then each text is logged so you can see what would have gone.</p>
+    {% if texts %}
+    <div class="kx-scroll-x mt-4 rounded-2xl border border-line">
+      <table class="w-full min-w-[520px] text-body-sm">
+        <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-4 py-3 text-left font-semibold">To</th><th class="px-3 py-3 text-left font-semibold">What</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-4 py-3 text-right font-semibold">Time</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for t in texts %}
+          <tr><td class="px-4 py-3 font-mono">{{ t.to_number }}</td><td class="px-3 py-3">{{ "Receipt " ~ t.reference if t.purpose == "pos_receipt" else t.purpose }}</td><td class="px-3 py-3">{{ ui.badge({"queued": "info", "logged": "neutral", "sent": "success", "failed": "danger"}[t.status], t.status|capitalize) }}</td><td class="px-4 py-3 text-right text-ink-2">{{ t.created_at|datetime }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mt-4 text-body-sm text-ink-3">No texts yet.</p>
+    {% endif %}
+  </section>
+  {% else %}
+  {% set s = settings %}
+  <form method="post" action="/pos/setup/accounts" class="kx-card max-w-3xl space-y-5 p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <h2 class="font-h2 text-h2">Accounts</h2>
+    <p class="text-body-sm text-ink-3">Where each shift's journal posts the charges and the cash difference. Tender accounts are set on each tender; till cash on each branch.</p>
+    {% set income = [] %}{% set liability = [] %}{% set expense = [] %}
+    {% for a in accounts %}{% set pair = (a.id, a.code ~ " " ~ a.name) %}{% if a.type == "income" %}{% set _ = income.append(pair) %}{% elif a.type == "liability" %}{% set _ = liability.append(pair) %}{% elif a.type == "expense" %}{% set _ = expense.append(pair) %}{% endif %}{% endfor %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ select("service_charge_account_id", "Service charge income", income, v.get("service_charge_account_id", s.service_charge_account_id|string), errors) }}
+      {{ select("consumption_tax_account_id", "Consumption tax payable", liability, v.get("consumption_tax_account_id", s.consumption_tax_account_id|string), errors) }}
+      {{ select("delivery_fee_account_id", "Delivery fee income", income, v.get("delivery_fee_account_id", s.delivery_fee_account_id|string), errors) }}
+      {{ select("over_short_account_id", "Cash over and short", expense, v.get("over_short_account_id", s.over_short_account_id|string), errors) }}
+    </div>
+    <fieldset class="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+      <legend class="mb-2 pt-5 font-semibold">Supervisor PINs {{ ui.badge("warning", "(confirm)") }}</legend>
+      {{ ui.text_field("pin_max_tries", "Wrong tries before a PIN locks", v.get("pin_max_tries", s.pin_max_tries), errors=errors, inputmode="numeric") }}
+      {{ ui.text_field("pin_lock_minutes", "Minutes it stays locked", v.get("pin_lock_minutes", s.pin_lock_minutes), errors=errors, inputmode="numeric") }}
+    </fieldset>
+    <fieldset class="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+      <legend class="mb-2 pt-5 font-semibold">Offline selling {{ ui.badge("warning", "(confirm)") }}</legend>
+      {{ ui.text_field("offline_limit_hours", "Hours a till can keep a sale offline", v.get("offline_limit_hours", s.offline_limit_hours), errors=errors, inputmode="numeric", hint="1 to 72. An older sale waits for a POS Manager under Late offline sales. Tenders are allowed offline on the Tenders tab.") }}
+    </fieldset>
+    <div class="border-t border-line pt-5">
+      <label class="kx-label" for="f-receipt_footer">Receipt footer</label>
+      <span class="kx-hint" id="receipt_footer-hint">Printed at the bottom of every receipt, like a returns policy or a thank-you.</span>
+      <textarea id="f-receipt_footer" name="receipt_footer" rows="3" class="kx-input" aria-describedby="receipt_footer-hint">{{ v.get("receipt_footer", s.receipt_footer or "") }}</textarea>
+      {{ ui.field_error(errors, "receipt_footer") }}
+    </div>
+    <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Save accounts</button></div>
+  </form>
+  {% endif %}
+  </div>
+
+  <aside class="kx-card w-full shrink-0 p-6 xl:w-[336px]" aria-labelledby="defaults-h">
+    <h2 id="defaults-h" class="font-h2 text-h2">Defaults to confirm</h2>
+    <p class="mt-1 text-xs text-ink-3">Seeded accounts. Check them with your accountant before go-live.</p>
+    <ul class="mt-3 divide-y divide-line">
+      {% for line in summary %}
+      <li class="flex items-center justify-between gap-3 py-2.5">
+        <div class="min-w-0"><span class="block truncate text-body-sm">{{ line.label }}</span><span class="block font-mono text-xs text-ink-3">{{ line.account }}</span></div>
+        {{ ui.badge("warning", "(confirm)") }}
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="/pos/setup?tab=accounts" class="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-label font-medium underline-offset-2 hover:underline">Change accounts {{ ui.icon("arrow-right", "sm") }}</a>
+  </aside>
+</div>
+
+{% if drawer in ("till", "tender", "discount") %}
+{% set closing = "/pos/setup?tab=" ~ tab %}
+<div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <a href="{{ closing }}" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <div class="relative z-10 flex h-full w-[480px] max-w-full p-3">
+    <form method="post" action="/pos/setup/{{ {'till': 'tills', 'tender': 'tenders', 'discount': 'discounts'}[drawer] }}" class="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay" novalidate>
+      {{ ui.csrf_field() }}
+      <input type="hidden" name="edit" value="{{ edit }}">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="drawer-title" class="font-h2 text-h2">{{ ("Change " if edit else "Add ") ~ drawer }}</h2>
+        <a href="{{ closing }}" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+      </div>
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+        {% if drawer == "till" %}
+          {{ ui.text_field("code", "Code", v.get("code", ""), errors=errors, required=true, hint="Like LAG-01.") }}
+          {{ ui.text_field("name", "Name", v.get("name", ""), errors=errors, required=true) }}
+          <div>
+            <label class="kx-label" for="f-branch_id">Branch <span class="font-normal text-ink-3">(required)</span></label>
+            <select id="f-branch_id" name="branch_id" class="kx-input" {% if errors.get("branch_id") %}aria-invalid="true" aria-describedby="branch_id-error"{% endif %}>
+              <option value="">Choose a branch</option>
+              {% for b in branch_choices %}<option value="{{ b.id }}" {% if v.get("branch_id") == b.id|string %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+            </select>
+            {{ ui.field_error(errors, "branch_id") }}
+          </div>
+          {{ select("warehouse_id", "Warehouse it sells from", warehouses, v.get("warehouse_id", ""), errors, blank="Choose a warehouse", hint="Stock comes out of this warehouse when a sale is paid.", required=true) }}
+          {{ select("cost_centre_id", "Cost centre (optional)", cost_centres, v.get("cost_centre_id", ""), errors, blank="No cost centre") }}
+          <fieldset>
+            <legend class="kx-label">Receipt width</legend>
+            <div class="kx-segment">
+              {% for w in ("80", "58") %}<label><input type="radio" name="receipt_width" value="{{ w }}" {% if v.get("receipt_width", "80")|string == w %}checked{% endif %}> {{ w }} mm</label>{% endfor %}
+            </div>
+            {{ ui.field_error(errors, "receipt_width") }}
+          </fieldset>
+          {{ switch("is_active", "Active", v.get("is_active"), "Cashiers can open shifts on this till.") }}
+        {% elif drawer == "tender" %}
+          {{ ui.text_field("name", "Name", v.get("name", ""), errors=errors, required=true, hint="What the cashier sees, like Card or Transfer to GTBank.") }}
+          <div>
+            <label class="kx-label" for="f-kind">Kind</label>
+            <select id="f-kind" name="kind" class="kx-input">
+              {% for k in tender_kinds %}<option value="{{ k }}" {% if v.get("kind") == k %}selected{% endif %}>{{ tender_labels[k] }}</option>{% endfor %}
+            </select>
+            {{ ui.field_error(errors, "kind") }}
+          </div>
+          {% set assets = [] %}{% for a in accounts if a.type == "asset" %}{% set _ = assets.append((a.id, a.code ~ " " ~ a.name)) %}{% endfor %}
+          {{ select("account_id", "Posts to", assets, v.get("account_id", ""), errors, blank="Cash: the branch's cash-at-till account", hint="Card to card settlements, a transfer to its bank account.") }}
+          {{ switch("allowed_offline", "Allowed offline", v.get("allowed_offline"), "The till can take it while the internet is down.") }}
+          {{ switch("is_active", "Active", v.get("is_active")) }}
+        {% else %}
+          {{ ui.text_field("name", "Name", v.get("name", ""), errors=errors, required=true, hint="Like Staff 10%.") }}
+          <fieldset>
+            <legend class="kx-label">Kind</legend>
+            <div class="kx-segment">
+              {% for b in discount_bases %}<label><input type="radio" name="basis" value="{{ b }}" {% if v.get("basis") == b %}checked{% endif %}> {{ basis_labels[b] }}</label>{% endfor %}
+            </div>
+            {{ ui.field_error(errors, "basis") }}
+          </fieldset>
+          {{ ui.text_field("value", "Value", v.get("value", ""), errors=errors, required=true, inputmode="decimal", hint="A percentage, or naira and kobo.") }}
+          <fieldset>
+            <legend class="kx-label">Applies to</legend>
+            <div class="kx-segment">
+              {% for sc in discount_scopes %}<label><input type="radio" name="scope" value="{{ sc }}" {% if v.get("scope") == sc %}checked{% endif %}> {{ scope_labels[sc] }}</label>{% endfor %}
+            </div>
+            {{ ui.field_error(errors, "scope") }}
+          </fieldset>
+          {{ switch("is_active", "Active", v.get("is_active")) }}
+        {% endif %}
+      </div>
+      <div class="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
+        <a href="{{ closing }}" class="kx-btn-ghost">Cancel</a>
+        <button type="submit" class="kx-btn-primary">Save {{ drawer }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

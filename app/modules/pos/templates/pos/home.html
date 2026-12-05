@@ -1,0 +1,81 @@
+{# Point of sale → tills and shifts (ADR 0037): the tills at your branch, opening a shift
+   with a float or going back to yours, and the shifts you may see.
+   Design: Stitch screen 03b6aa66ad2844f6876a9ad2275ed8e9 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = values or {} %}
+{% call ui.page_header("Tills and shifts", ("Open a shift on a till to start selling." ~ (" Your branch: " ~ home ~ "." if home else "")) if can_sell else "Shifts and their counts.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if can_sell and not cards %}
+<div class="mt-5">{{ ui.alert("info", "There are no tills at your branch. A POS Manager adds them in Setup, and HR records which branch you work at.") }}</div>
+{% endif %}
+
+{% if cards %}
+<div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+  {% for c in cards %}
+  {% set s = c.shift %}
+  <section class="kx-card flex flex-col p-6" aria-labelledby="till-{{ c.register.id }}">
+    <h2 id="till-{{ c.register.id }}" class="flex flex-wrap items-center gap-2 font-h3 text-h3"><span class="rounded-lg bg-surface-sunken px-2 py-0.5 font-mono text-xs">{{ c.register.code }}</span> {{ c.register.name }}</h2>
+    {% if any_branch %}<p class="mt-1 text-xs text-ink-3">{{ c.branch }}</p>{% endif %}
+    <div class="mt-3">
+      {% if not s %}{{ ui.badge("neutral", "Closed") }}
+      {% elif s.status == "open" %}{{ ui.badge("success", "Open · " ~ c.cashier ~ " since " ~ s.opened_at|clock) }}
+      {% else %}{{ ui.badge("warning", status_labels[s.status] ~ " · " ~ c.cashier) }}{% endif %}
+    </div>
+    <div class="mt-auto pt-6">
+      {% if not s %}
+      {% set key = "float_" ~ c.register.id %}
+      <form method="post" action="/pos/tills/{{ c.register.id }}/open" class="space-y-3" novalidate>
+        {{ ui.csrf_field() }}
+        <div>
+          <label class="kx-label" for="f-{{ key }}">Opening float</label>
+          <div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><input id="f-{{ key }}" name="opening_float" inputmode="decimal" class="kx-input pl-8 text-right tnum" value="{{ v.get('opening_float', '') }}" placeholder="10,000.00" {% if errors.get(key) %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}></div>
+          {{ ui.field_error(errors, key) }}
+        </div>
+        <button type="submit" class="kx-btn-primary w-full">Open shift</button>
+      </form>
+      {% elif c.mine and s.status == "open" %}
+      <a href="/pos/till/{{ c.register.id }}" class="kx-btn-primary w-full">Go to till</a>
+      {% elif c.mine %}
+      <a href="/pos/shifts/{{ s.id }}{{ '/close' if s.status == 'recount' else '' }}" class="kx-btn-secondary w-full">{{ "Count again" if s.status == "recount" else "See your count" }}</a>
+      {% else %}
+      <a href="/pos/shifts/{{ s.id }}" class="kx-btn-secondary w-full">{{ "Review" if s.status == "counted" else "See the shift" }}</a>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+<section class="kx-card mt-6 overflow-hidden" aria-labelledby="shifts-h">
+  <h2 id="shifts-h" class="border-b border-line px-6 py-4 font-h2 text-h2">Shifts</h2>
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[900px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Till</th><th class="px-3 py-3 text-left font-semibold">Cashier</th><th class="px-3 py-3 text-left font-semibold">Opened</th><th class="px-3 py-3 text-left font-semibold">Counted</th><th class="px-3 py-3 text-right font-semibold">Sales</th><th class="px-3 py-3 text-right font-semibold">Expected cash</th><th class="px-3 py-3 text-right font-semibold">Counted</th><th class="px-3 py-3 text-right font-semibold">Difference</th><th class="px-6 py-3 text-left font-semibold">Status</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        {% set s = r.shift %}
+        {% set d = r.difference %}
+        <tr>
+          <td class="px-6 py-3"><a href="/pos/shifts/{{ s.id }}" class="font-mono font-medium text-iris underline-offset-2 hover:underline">{{ r.register }}</a></td>
+          <td class="px-3 py-3">{{ r.cashier }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ s.opened_at|datetime }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ s.counted_at|datetime if s.counted_at else "—" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.takings|money }}<span class="block text-xs text-ink-3">{{ r.sales }} sale{{ "" if r.sales == 1 else "s" }}</span></td>
+          <td class="px-3 py-3 text-right tnum">{{ s.expected_cash|money if d is not none else "—" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ s.counted_cash|money if d is not none else "—" }}</td>
+          <td class="px-3 py-3 text-right tnum {{ 'font-semibold text-danger-text' if d is not none and d < 0 }}">{% if d is none %}—{% elif d == 0 %}{{ d|money }}{% else %}{{ d|money }} <span class="block text-xs">{{ "Short" if d < 0 else "Over" }}</span>{% endif %}</td>
+          <td class="px-6 py-3">{{ ui.badge(status_tones[s.status], status_labels[s.status]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("clock", "No shifts yet", "Shifts appear here once a cashier opens a till.") }}
+  {% endif %}
+</section>
+{% endblock %}

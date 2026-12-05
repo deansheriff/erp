@@ -1,0 +1,42 @@
+{# One receipt as it prints (ADR 0037): `r` is a receipts.Receipt. Monospace, sized to the
+   till's paper (80 or 58 mm) when printed. #}
+<article class="kx-receipt kx-receipt-{{ r.width }} mx-auto bg-white font-mono text-[12px] leading-snug text-black" aria-label="Receipt {{ r.number }}">
+  <header class="text-center">
+    <p class="font-bold uppercase">{{ r.business }}</p>
+    {% if r.address %}<p>{{ r.address }}</p>{% endif %}
+    {% if r.tin %}<p>TIN {{ r.tin }}</p>{% endif %}
+  </header>
+  <div class="mt-3">
+    <p>{{ r.branch }} · {{ r.till }}</p>
+    <p>Cashier: {{ r.cashier }}</p>
+    <p class="flex justify-between"><span>{{ r.number }}</span><span>{{ r.local_time.strftime("%d %b %Y %H:%M") }}</span></p>
+    {% if r.customer %}<p>Customer: {{ r.customer }}</p>{% endif %}
+    {% if r.order %}<p class="font-bold">{{ r.order }}</p>{% endif %}
+    {% if r.deliver_to %}<p>Deliver to: {{ r.deliver_to }}</p>{% endif %}
+    {% if r.platform_ref %}<p>Platform order {{ r.platform_ref }}</p>{% endif %}
+  </div>
+  <hr class="my-2 border-dashed border-black">
+  {% for line in r.lines %}
+  <div class="py-0.5">
+    <p>{{ line.description }}</p>
+    {% if line.options %}<p class="pl-2">{{ line.options }}</p>{% endif %}
+    {% if line.note %}<p class="pl-2">Note: {{ line.note }}</p>{% endif %}
+    <p class="flex justify-between"><span>{{ line.quantity|plain }} x {{ "{:,.2f}".format(line.unit_price) }}</span><span>{{ "{:,.2f}".format(line.amount) }}</span></p>
+  </div>
+  {% endfor %}
+  <hr class="my-2 border-dashed border-black">
+  {% if r.discount %}<p class="flex justify-between"><span>Discounts{% if r.points_redeemed %} ({{ r.points_redeemed }} pts){% endif %}</span><span>({{ "{:,.2f}".format(r.discount) }})</span></p>{% endif %}
+  {% if r.service_charge %}<p class="flex justify-between"><span>Service charge</span><span>{{ "{:,.2f}".format(r.service_charge) }}</span></p>{% endif %}
+  {% if r.delivery_fee %}<p class="flex justify-between"><span>Delivery fee</span><span>{{ "{:,.2f}".format(r.delivery_fee) }}</span></p>{% endif %}
+  {% if r.consumption_tax %}<p class="flex justify-between"><span>Consumption tax</span><span>{{ "{:,.2f}".format(r.consumption_tax) }}</span></p>{% endif %}
+  <p class="flex justify-between text-[14px] font-bold"><span>TOTAL</span><span>{{ "{:,.2f}".format(r.total) }}</span></p>
+  <p class="flex justify-between"><span>{{ r.vat_label }}</span><span>{{ "{:,.2f}".format(r.vat) }}</span></p>
+  <div class="mt-1">
+    {% for name, amount, reference in r.payments %}
+    <p class="flex justify-between gap-2"><span>{{ name }}{% if reference %} ref {{ reference }}{% endif %}</span><span>{{ "{:,.2f}".format(amount) }}</span></p>
+    {% endfor %}
+    {% if r.change %}<p class="flex justify-between font-bold"><span>Change</span><span>{{ "{:,.2f}".format(r.change) }}</span></p>{% endif %}
+  </div>
+  {% if r.points_earned %}<p class="mt-1">Points earned: {{ r.points_earned }}</p>{% endif %}
+  {% if r.footer %}<hr class="my-2 border-dashed border-black"><p class="text-center">{{ r.footer }}</p>{% endif %}
+</article>

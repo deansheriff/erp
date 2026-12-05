@@ -1,0 +1,158 @@
+{# Point of sale → Reports (ADR 0037, 15g): Sales grouped by day, branch, till, cashier,
+   product, section, tender or order type; Tax (VAT and the charges by branch); Shifts
+   (history and cash differences); and Approvals (the existing log). Each downloads as
+   CSV. Design: Stitch screens b655fd5b27504e1482f6dae331475166 (sales) and
+   fd46bea700ea4b76ba954d073f183e2c (tax and shifts) (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% set f = filters %}
+{% macro query(tab_=None, range_=None, group_=None) -%}
+tab={{ tab if tab_ is none else tab_ }}{% if (named if range_ is none else range_) %}&range={{ named if range_ is none else range_ }}{% else %}&start={{ f.start.isoformat() }}&end={{ f.end.isoformat() }}{% endif %}&branch={{ f.branch_id or "" }}&till={{ f.register_id or "" }}&group={{ f.group if group_ is none else group_ }}
+{%- endmacro %}
+
+{% block content %}
+{% call ui.page_header("Reports", f.start.strftime("%d %b %Y") ~ (" – " ~ f.end.strftime("%d %b %Y") if f.end != f.start else "") ~ " · prices include VAT") %}
+  <a href="/pos/reports.csv?{{ query() }}" class="kx-btn-secondary">{{ ui.icon("download", "sm") }} Download CSV</a>
+{% endcall %}
+
+<nav class="mt-4 flex gap-6 border-b border-line" aria-label="Reports">
+  {% for t, label in [("sales", "Sales"), ("tax", "Tax"), ("shifts", "Shifts")] %}
+  <a href="/pos/reports?{{ query(t) }}" class="-mb-px inline-flex min-h-[44px] items-center border-b-2 text-label {{ 'border-ink font-semibold text-ink' if tab == t else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == t %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  <a href="/pos/approvals?start={{ f.start.isoformat() }}&end={{ f.end.isoformat() }}" class="-mb-px inline-flex min-h-[44px] items-center border-b-2 border-transparent text-label text-ink-2 hover:text-ink">Approvals</a>
+</nav>
+
+<form method="get" class="kx-card mt-6 space-y-4 p-5" role="search">
+  <input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="group" value="{{ f.group }}">
+  <div class="flex flex-wrap items-end gap-2">
+    <div><label class="kx-label" for="start">From</label><input id="start" name="start" type="date" class="kx-input w-auto" value="{{ f.start.isoformat() }}"></div>
+    <div><label class="kx-label" for="end">To</label><input id="end" name="end" type="date" class="kx-input w-auto" value="{{ f.end.isoformat() }}"></div>
+    {% if not own_branch %}
+    <div><label class="kx-label" for="branch">Branch</label><select id="branch" name="branch" class="kx-input w-auto"><option value="">All branches</option>{% for id, name in branches %}<option value="{{ id }}" {% if f.branch_id == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div><label class="kx-label" for="till">Till</label><select id="till" name="till" class="kx-input w-auto"><option value="">All tills</option>{% for id, code in tills %}<option value="{{ id }}" {% if f.register_id == id %}selected{% endif %}>{{ code }}</option>{% endfor %}</select></div>
+    <button type="submit" class="kx-btn-secondary">Show</button>
+    <span class="flex flex-wrap gap-2 sm:ml-auto">
+      {% for k, label in ranges.items() %}<a href="/pos/reports?{{ query(range_=k) }}" class="kx-btn min-h-[40px] rounded-full border px-4 {{ 'border-ink bg-ink text-canvas' if named == k else 'border-line-strong bg-surface' }}">{{ label }}</a>{% endfor %}
+    </span>
+  </div>
+  {% if tab == "sales" %}
+  <div class="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+    <span class="text-label text-ink-2">Group by</span>
+    {% for k, label in groups.items() %}<a href="/pos/reports?{{ query(group_=k) }}" class="kx-btn min-h-[36px] rounded-lg px-3 text-body-sm {{ 'bg-ink text-canvas' if f.group == k else 'bg-surface-sunken text-ink-2 hover:text-ink' }}" {% if f.group == k %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </div>
+  {% endif %}
+</form>
+
+{% if tab == "sales" %}
+{% set t = report.total %}
+{% set by_tender = f.group == "tender" %}
+<div class="mt-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-7">
+  {{ ui.kpi_tile("Sales", t.sales|string, compact=true) }}
+  {% if not by_tender %}{{ ui.kpi_tile("Items", t.quantity|plain, compact=true) }}{% endif %}
+  {{ ui.kpi_tile("Gross" if not by_tender else "Taken", t.gross|money, compact=true) }}
+  {% if not by_tender %}{{ ui.kpi_tile("Discounts", t.discounts|money, compact=true) }}{% endif %}
+  {{ ui.kpi_tile("Refunds", t.refunds|money, compact=true) }}
+  {% if not by_tender %}{{ ui.kpi_tile("Net of VAT", (t.net - t.vat)|money, compact=true) }}
+  {{ ui.kpi_tile("VAT", t.vat|money, compact=true) }}{% else %}{{ ui.kpi_tile("Net", t.net|money, compact=true) }}{% endif %}
+</div>
+<section class="kx-card mt-4 overflow-hidden" aria-label="Sales by {{ groups[f.group]|lower }}">
+  {% if report.rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[1000px] text-body-sm tnum">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr>
+        <th class="px-5 py-3 text-left font-semibold">{{ groups[f.group] }}</th>
+        {% if f.group == "product" %}<th class="px-3 py-3 text-left font-semibold">Section</th>{% endif %}
+        <th class="px-3 py-3 text-right font-semibold">Sales</th>
+        {% if not by_tender %}<th class="px-3 py-3 text-right font-semibold">Quantity</th>{% endif %}
+        <th class="px-3 py-3 text-right font-semibold">{{ "Taken" if by_tender else "Gross (VAT incl.)" }}</th>
+        {% if not by_tender %}<th class="px-3 py-3 text-right font-semibold">Discounts</th>{% endif %}
+        <th class="px-3 py-3 text-right font-semibold">Refunds</th>
+        <th class="px-3 py-3 text-right font-semibold">{{ "Net" if by_tender else "Net sales (VAT incl.)" }}</th>
+        {% if not by_tender %}<th class="px-3 py-3 text-right font-semibold">VAT</th><th class="px-3 py-3 text-right font-semibold">Cost</th><th class="px-5 py-3 text-right font-semibold">Margin</th>{% endif %}
+      </tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in report.rows + [t] %}
+        {% set total_row = loop.last %}
+        <tr class="{{ 'border-t-2 border-ink font-semibold' if total_row }}">
+          <td class="px-5 py-3 {{ 'font-medium' if not total_row }}">{{ r.label }}{% if r.detail and f.group != "product" %}<span class="block text-xs font-normal text-ink-3">{{ r.detail }}</span>{% endif %}</td>
+          {% if f.group == "product" %}<td class="px-3 py-3 text-ink-2">{{ r.detail if not total_row else "" }}</td>{% endif %}
+          <td class="px-3 py-3 text-right">{{ r.sales }}</td>
+          {% if not by_tender %}<td class="px-3 py-3 text-right">{{ r.quantity|plain }}</td>{% endif %}
+          <td class="px-3 py-3 text-right">{{ r.gross|money }}</td>
+          {% if not by_tender %}<td class="px-3 py-3 text-right">{{ r.discounts|money }}</td>{% endif %}
+          <td class="px-3 py-3 text-right">{{ r.refunds|money }}</td>
+          <td class="px-3 py-3 text-right font-medium">{{ r.net|money }}</td>
+          {% if not by_tender %}<td class="px-3 py-3 text-right">{{ r.vat|money }}</td><td class="px-3 py-3 text-right">{{ r.cost|money if r.cost is not none else "—" }}</td><td class="px-5 py-3 text-right">{{ (r.margin ~ "%") if r.margin is not none else "—" }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("chart-column", "No sales in this period", "Choose other dates or another branch.") }}
+  {% endif %}
+</section>
+<p class="mt-3 text-xs text-ink-3">{% if by_tender %}What each tender took (cash less change) on sales in the period, less what went back by it.{% else %}Sales count on the day they were sold. Net sales are after discounts and refunds of those sales. Cost is what stock went out at; recipe items include their ingredients. Charges (service charge, consumption tax, delivery fees) are on the Tax tab.{% endif %}</p>
+
+{% elif tab == "tax" %}
+{% set t = report.total %}
+<section class="kx-card mt-4 overflow-hidden" aria-labelledby="tax-h">
+  <h2 id="tax-h" class="px-6 pt-5 font-h2 text-h2">VAT and charges</h2>
+  {% if report.rows %}
+  <div class="kx-scroll-x mt-4">
+    <table class="w-full min-w-[1100px] text-body-sm tnum">
+      <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-right font-semibold">Goods (VAT incl.)</th><th class="px-3 py-3 text-right font-semibold">VAT on goods</th><th class="px-3 py-3 text-right font-semibold">Service charge</th><th class="px-3 py-3 text-right font-semibold">VAT in it</th><th class="px-3 py-3 text-right font-semibold">Consumption tax</th><th class="px-3 py-3 text-right font-semibold">Delivery fees</th><th class="px-3 py-3 text-right font-semibold">VAT in them</th><th class="px-3 py-3 text-right font-semibold">Refunded VAT</th><th class="px-6 py-3 text-right font-semibold">VAT output</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in report.rows + [t] %}
+        <tr class="{{ 'border-t-2 border-ink font-semibold' if loop.last }}"><td class="px-6 py-3">{{ r.branch }}</td><td class="px-3 py-3 text-right">{{ r.goods|money }}</td><td class="px-3 py-3 text-right">{{ r.goods_vat|money }}</td><td class="px-3 py-3 text-right">{{ r.service_charge|money }}</td><td class="px-3 py-3 text-right">{{ r.service_vat|money }}</td><td class="px-3 py-3 text-right">{{ r.consumption_tax|money }}</td><td class="px-3 py-3 text-right">{{ r.delivery_fees|money }}</td><td class="px-3 py-3 text-right">{{ r.delivery_vat|money }}</td><td class="px-3 py-3 text-right">{{ r.refunded_vat|money }}</td><td class="px-6 py-3 text-right font-medium">{{ r.vat_output|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("receipt-text", "No sales in this period", "Choose other dates or another branch.") }}
+  {% endif %}
+  <div class="grid gap-4 p-6 md:grid-cols-2">
+    <div class="rounded-2xl bg-surface-sunken p-5"><p class="text-body-sm text-ink-2">VAT output</p><p class="font-display text-display tnum">{{ t.vat_output|money }}</p><p class="text-xs text-ink-3">Posts to VAT output through the shift journals.</p></div>
+    <div class="rounded-2xl bg-surface-sunken p-5"><p class="text-body-sm text-ink-2">Consumption tax payable</p><p class="font-display text-display tnum">{{ t.consumption_payable|money }}</p><p class="text-xs text-ink-3">2230, to remit to the state.</p></div>
+  </div>
+  <p class="px-6 pb-5 text-xs text-ink-3">Sales in the period, less refunds given in it. Figures come from every shift, posted or not; the ledger has only posted ones.</p>
+</section>
+
+{% else %}
+<section class="kx-card mt-4 overflow-hidden" aria-labelledby="shifts-h">
+  <h2 id="shifts-h" class="px-6 pt-5 font-h2 text-h2">Shift history</h2>
+  <p class="mx-6 mt-3 rounded-xl bg-surface-sunken px-4 py-3 text-body-sm tnum">Shifts <strong>{{ report.rows|length }}</strong> · With a difference <strong>{{ report.differing|length }}</strong> · Over <strong>{{ report.over|money }}</strong> · Short <strong>{{ report.short|money }}</strong> · Net <strong>{{ (report.over - report.short)|money }}</strong></p>
+  {% if report.rows %}
+  <div class="kx-scroll-x mt-4">
+    <table class="w-full min-w-[1100px] text-body-sm tnum">
+      <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Till</th><th class="px-3 py-3 text-left font-semibold">Cashier</th><th class="px-3 py-3 text-left font-semibold">Day</th><th class="px-3 py-3 text-left font-semibold">Opened</th><th class="px-3 py-3 text-left font-semibold">Counted</th><th class="px-3 py-3 text-right font-semibold">Sales</th><th class="px-3 py-3 text-right font-semibold">Takings</th><th class="px-3 py-3 text-right font-semibold">Expected cash</th><th class="px-3 py-3 text-right font-semibold">Counted cash</th><th class="px-3 py-3 text-right font-semibold">Difference</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-6 py-3 text-left font-semibold">Decided by</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in report.rows %}
+        {% set s = r.shift %}
+        <tr>
+          <td class="px-6 py-3"><a href="/pos/shifts/{{ s.id }}" class="font-mono font-medium text-iris underline-offset-2 hover:underline">{{ r.till }}</a></td>
+          <td class="px-3 py-3">{{ r.cashier }}</td>
+          <td class="px-3 py-3 font-mono">{{ s.business_day.isoformat() }}</td>
+          <td class="px-3 py-3">{{ s.opened_at|clock }}</td>
+          <td class="px-3 py-3">{{ s.counted_at|clock if s.counted_at else "—" }}</td>
+          <td class="px-3 py-3 text-right">{{ r.sales }}</td>
+          <td class="px-3 py-3 text-right">{{ r.takings|money }}</td>
+          <td class="px-3 py-3 text-right">{{ r.expected|money if r.expected is not none else "—" }}</td>
+          <td class="px-3 py-3 text-right">{{ s.counted_cash|money if s.counted_cash is not none else "—" }}</td>
+          <td class="px-3 py-3 text-right {{ 'font-semibold text-warning-text' if r.difference }}">{{ r.difference|money if r.difference is not none else "—" }}</td>
+          <td class="px-3 py-3">{{ ui.badge({"open": "info", "counted": "warning", "recount": "warning", "posted": "success"}[s.status], status_labels[s.status]) }}</td>
+          <td class="px-6 py-3">{{ r.decided_by or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("lock", "No shifts in this period", "Choose other dates or another branch.") }}
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

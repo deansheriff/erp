@@ -1,0 +1,46 @@
+{# Point of sale → sale complete (ADR 0037): the change to give, print, PDF, email (text
+   receipts come in 15c), a new sale, and the receipt as it prints.
+   Design: Stitch screen f52c319938e2426eab4e23bb089d1f72 (export to save) #}
+{% extends "pos/_counter.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block counter %}
+{% set v = values or {} %}
+<div class="mx-auto grid max-w-6xl gap-8 py-6 lg:grid-cols-2 lg:items-start">
+  <section class="kx-card space-y-4 p-8" aria-labelledby="done-h">
+    <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-success-bg text-success-text">{{ ui.icon("circle-check", "lg") }}</div>
+    <h1 id="done-h" class="font-h1 text-h1">Sale <span class="font-mono">{{ r.number }}</span> complete</h1>
+    {% if r.points_earned %}<p class="text-body-sm text-ink-2">Earned {{ r.points_earned }} loyalty points.</p>{% endif %}
+    <p class="font-display text-display tnum">{% if r.change %}Change to give {{ r.change|money }}{% else %}No change to give{% endif %}</p>
+    {% if r.order %}<p class="mt-2 font-h2 text-h2">{{ r.order }}</p>{% endif %}
+    {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+    {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+    <button type="button" data-print class="kx-btn-primary h-14 w-full">{{ ui.icon("printer", "sm") }} Print receipt</button>
+    <a href="/pos/sales/{{ r.sale_id }}/receipt.pdf" class="kx-btn-secondary h-14 w-full" target="_blank" rel="noopener">{{ ui.icon("download", "sm") }} Download PDF</a>
+    <form method="post" action="/pos/sales/{{ r.sale_id }}/email" class="flex gap-2" novalidate>
+      {{ ui.csrf_field() }}
+      <label class="sr-only" for="f-email">Email the receipt to</label>
+      <div class="relative flex-1"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">{{ ui.icon("mail", "sm") }}</span><input id="f-email" name="email" type="email" inputmode="email" class="kx-input h-14 pl-10" placeholder="Customer's email" value="{{ v.get('email', r.customer_email or '') }}" {% if errors.get("email") %}aria-invalid="true" aria-describedby="email-error"{% endif %}></div>
+      <button type="submit" class="kx-btn-secondary h-14">Send</button>
+    </form>
+    {{ ui.field_error(errors, "email") }}
+    <form method="post" action="/pos/sales/{{ r.sale_id }}/text" class="flex gap-2" novalidate>
+      {{ ui.csrf_field() }}
+      <label class="sr-only" for="f-phone">Text the receipt to</label>
+      <div class="relative flex-1"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">{{ ui.icon("message-square", "sm") }}</span><input id="f-phone" name="phone" type="tel" inputmode="tel" class="kx-input h-14 pl-10" placeholder="Customer's mobile" value="{{ v.get('phone', r.customer_phone or '') }}" {% if errors.get("phone") %}aria-invalid="true" aria-describedby="phone-error"{% endif %}></div>
+      <button type="submit" class="kx-btn-secondary h-14">Send</button>
+    </form>
+    {{ ui.field_error(errors, "phone") }}
+    <div class="border-t border-line pt-4">
+      {% if on_till %}
+      <a href="/pos/till/{{ register.id }}" class="kx-btn-primary h-14 w-full" autofocus>{{ ui.icon("shopping-cart", "sm") }} New sale</a>
+      {% else %}
+      <a href="/pos/sales/{{ r.sale_id }}" class="kx-btn-secondary h-14 w-full">See the sale</a>
+      {% endif %}
+    </div>
+  </section>
+  <div class="rounded-2xl bg-surface-sunken p-6">
+    <div class="kx-print-area rounded-lg bg-white p-6 shadow-raised">{% include "pos/_receipt_paper.html" %}</div>
+  </div>
+</div>
+{% endblock %}

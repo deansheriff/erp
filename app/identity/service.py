@@ -1085,3 +1085,87 @@ def resolve_api_key(db: Session, raw: str | None) -> Actor | None:
     ):
         key.last_used_at = now
     return _actor_for(db, user, via="api_key", api_key=key)
+
+
+# ------------------------------------------------------------------ service accounts
+
+SERVICE_DOMAIN = "service.invalid"
+
+
+def is_service_account(user: User) -> bool:
+    """An account for a system that calls the API: no password, no invite, so it can't
+    sign in, and acts only through its API keys (ADR 0037, the restaurant bot)."""
+    return user.email.endswith("@" + SERVICE_DOMAIN) and user.password_hash is None
+
+
+def create_service_account(db: Session, actor: Actor, *, name: str, handle: str) -> uuid.UUID:
+    """Make (or find) a service account. Callers check who may."""
+    email = f"{handle}@{SERVICE_DOMAIN}"
+    existing = db.scalars(select(User).where(User.email == email)).one_or_none()
+    if existing is not None:
+        if existing.status != "active":
+            existing.status = "active"
+        return existing.id
+    user = User(email=email, full_name=name, status="active", invited_by=actor.user_id)
+    db.add(user)
+    db.flush()
+    _audit(
+        db,
+        "identity.service_account.create",
+        actor,
+        entity_type="user",
+        entity_id=str(user.id),
+    )
+    return user.id
+
+
+def _service_account(db: Session, user_id: uuid.UUID) -> User:
+    user = db.get(User, user_id)
+    if user is None or not is_service_account(user):
+        raise NotFound()
+    return user
+
+
+def service_account_keys(db: Session, user_id: uuid.UUID) -> list[ApiKeyView]:
+    _service_account(db, user_id)
+    return [
+        ApiKeyView(k.id, k.name, f"kx_{k.prefix}_••••", k.created_at, k.expires_at, k.last_used_at)
+        for k in db.scalars(
+            select(ApiKey)
+            .where(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
+            .order_by(ApiKey.created_at.desc())
+        )
+    ]
+
+
+def create_service_account_key(
+    db: Session, actor: Actor, user_id: uuid.UUID, *, name: str, permissions: list[str]
+) -> str:
+    """A new API key for a service account, limited to `permissions`. The key is shown
+    once: only its hash is kept. Callers check who may."""
+    _service_account(db, user_id)
+    prefix = new_token(6)[:8].replace("-", "x").replace("_", "y")
+    raw = f"kx_{prefix}_{new_token(32)}"
+    key = ApiKey(
+        user_id=user_id,
+        name=name.strip()[:100] or "API key",
+        prefix=prefix,
+        key_hash=hash_token(raw),
+        permissions=permissions,
+    )
+    db.add(key)
+    db.flush()
+    _audit(db, "identity.api_key.create", actor, entity_type="api_key", entity_id=str(key.id))
+    return raw
+
+
+def revoke_service_account_key(
+    db: Session, actor: Actor, user_id: uuid.UUID, key_id: uuid.UUID
+) -> None:
+    _service_account(db, user_id)
+    key = db.get(ApiKey, key_id)
+    if key is None or key.user_id != user_id:
+        raise NotFound()
+    if key.revoked_at is None:
+        key.revoked_at = clock.now()
+        _audit(db, "identity.api_key.revoke", actor, entity_type="api_key", entity_id=str(key.id))

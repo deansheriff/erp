@@ -175,7 +175,13 @@ def test_tax_settings_and_returns(admin: TestClient) -> None:  # noqa: F811
     r = _post(admin, "/finance/tax/returns/vat/2026-01/file", on="2026-02-10", reference="TP-1")
     assert "Marked as filed." in html.unescape(r.text)  # type: ignore[attr-defined]
     with session_scope() as db:
-        bank = str(db.scalars(select(BankAccount.id)).one())
+        bank = str(
+            db.scalars(
+                select(BankAccount.id)
+                .join(Account, Account.id == BankAccount.account_id)
+                .where(Account.code == "1010")
+            ).one()
+        )
     r = _post(
         admin,
         "/finance/tax/returns/vat/2026-01/paid",

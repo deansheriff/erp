@@ -2951,3 +2951,400 @@ screens:
       ask: assistant.policy.ask
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-02)
+
+  - id: pos.setup
+    phase: 15
+    module: pos
+    title: POS setup (tills, tenders, branches, discount presets, accounts, loyalty, texts, the restaurant bot)
+    route: GET /pos/setup
+    template: app/modules/pos/templates/pos/setup.html
+    stitch_screens:
+      desktop: 6298029069a84f6d990b9120522e6832
+      desktop_loyalty_texts: e7c10bc06a094df98fe5458ddaa14e9f
+      desktop_bot: ed87a8bdb603452cbdf59141da70109c
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      save_till: pos.settings.manage
+      save_tender: pos.settings.manage
+      save_accounts: pos.settings.manage
+      save_discount: pos.catalogue.manage
+      save_loyalty: pos.settings.manage
+      set_up_bot: pos.settings.manage (a service account with the Restaurant bot role)
+      new_bot_key: pos.settings.manage (shown once)
+      revoke_bot_key: pos.settings.manage
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.branch
+    phase: 15
+    module: pos
+    title: A branch's POS settings (restaurant, cash account, opening hours, closed dates, charges)
+    route: GET /pos/setup/branches/{branch_id}
+    template: app/modules/pos/templates/pos/branch.html
+    stitch_screens:
+      desktop: e5dcd002b0a7474391498aec1d117204
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      save: pos.settings.manage
+      add_closed_date: pos.settings.manage
+      remove_closed_date: pos.settings.manage
+      save_table: pos.catalogue.manage (a restaurant's tables, 15d)
+      save_zone: pos.catalogue.manage (delivery zones, 15f)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.products
+    phase: 15
+    module: pos
+    title: Products (sections, prices, barcodes, availability per branch)
+    route: GET /pos/products
+    template: app/modules/pos/templates/pos/products.html
+    stitch_screens:
+      desktop: 26cb0193740f4befbf561e1e25e9529a
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      add: pos.catalogue.manage
+      save_section: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.product_form
+    phase: 15
+    module: pos
+    title: Add or edit a product (stock, recipe or service; station and modifier groups from 15d)
+    route: GET /pos/products/new
+    template: app/modules/pos/templates/pos/product_form.html
+    stitch_screens:
+      desktop: df9425b03dc1467fbb857b9a98c8738e
+      recipe: da5ed98079974ee9bbad17ae33a33518
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      save: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.pin
+    phase: 15
+    module: pos
+    title: My supervisor PIN
+    route: GET /pos/pin
+    template: app/modules/pos/templates/pos/pin.html
+    stitch_screens:
+      desktop: 7c46d96bcb464e0b81e80e9b38aaf241
+    stitch_pending: true  # export to save
+    permission: pos.till.supervise (own PIN)
+    actions:
+      save: pos.till.supervise (own PIN)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.home
+    phase: 15
+    module: pos
+    title: Tills and shifts (open a shift with a float, go to your till, the shifts)
+    route: GET /pos
+    template: app/modules/pos/templates/pos/home.html
+    stitch_screens:
+      desktop: 03b6aa66ad2844f6876a9ad2275ed8e9
+    stitch_pending: true  # export to save
+    permission: pos.sale.create or pos.report.read
+    actions:
+      open_shift: pos.sale.create (a till at your branch)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.till
+    phase: 15
+    module: pos
+    title: The till (search and scan, cart, customer, payment dialog)
+    route: GET /pos/till/{register_id}
+    template: app/modules/pos/templates/pos/till.html
+    stitch_screens:
+      tablet: 2694ca36ffdf4ee0ad8e016dbf362202
+      tablet_payment: c9c0fc85884e4949bd8bbb2747ed7399
+      tablet_approval: 6a56ce44b93b4546bc352b0d4c88ecd5
+      tablet_loyalty: ff96b5a6167f408ba7ecbecb94a335ef
+      tablet_offline: 60becb9d0b254feaa81db8b188fb542e
+      tablet_offline_done: 6377ec8abb3549b69c1c6e56a2bbc06f
+      tablet_delivery_platform: 66663ec2954c49369458fe2cbf99c66f
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (the shift's cashier)
+    actions:
+      complete_sale: pos.sale.create (the shift's cashier)
+      add_customer: pos.sale.create
+      send_offline_sales: pos.sale.create (the shift's cashier; 15e)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.sale_complete
+    phase: 15
+    module: pos
+    title: Sale complete, with the receipt (print, PDF, email)
+    route: GET /pos/sales/{sale_id}/done
+    template: app/modules/pos/templates/pos/sale_done.html
+    stitch_screens:
+      tablet: f52c319938e2426eab4e23bb089d1f72
+    stitch_pending: true  # export to save
+    permission: the sale's cashier, or pos.report.read within scope
+    actions:
+      email: the sale's cashier, or pos.report.read within scope
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.shift_close
+    phase: 15
+    module: pos
+    title: Close shift (blind cash count; waits for sales kept offline)
+    route: GET /pos/shifts/{shift_id}/close
+    template: app/modules/pos/templates/pos/shift_close.html
+    stitch_screens:
+      tablet: c99c1bad2c0f419fa634665e7add8532
+      tablet_offline_waiting: 804fd3b390364538ad87286611b02310
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (the shift's cashier)
+    actions:
+      submit_count: pos.sale.create (the shift's cashier)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.shift
+    phase: 15
+    module: pos
+    title: A shift (cash, takings by tender, the journal, approval)
+    route: GET /pos/shifts/{shift_id}
+    template: app/modules/pos/templates/pos/shift.html
+    stitch_screens:
+      desktop: 810848aed3714763beee9ac88ee36853
+    stitch_pending: true  # export to save
+    permission: the shift's cashier, or pos.report.read within scope
+    actions:
+      approve: pos.till.supervise (not your own shift; your branch)
+      recount: pos.till.supervise (not your own shift; your branch)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.sales
+    phase: 15
+    module: pos
+    title: Sales
+    route: GET /pos/sales
+    template: app/modules/pos/templates/pos/sales.html
+    stitch_screens:
+      desktop: 4532bbb4a5c7465084bd00ac5f52d6b7
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope, or pos.sale.create (your own)
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.sale
+    phase: 15
+    module: pos
+    title: A sale (lines, payments, receipt, shift, stock)
+    route: GET /pos/sales/{sale_id}
+    template: app/modules/pos/templates/pos/sale.html
+    stitch_screens:
+      desktop: 4532bbb4a5c7465084bd00ac5f52d6b7
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope, or the sale's cashier
+    actions:
+      email: pos.report.read within scope, or the sale's cashier
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.refund
+    phase: 15
+    module: pos
+    title: Refund a sale (lines back, money back by tender, reason, supervisor PIN)
+    route: GET /pos/sales/{sale_id}/refund
+    template: app/modules/pos/templates/pos/refund.html
+    stitch_screens:
+      desktop: b6d158b41af340cd9231055e53ea7497
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (with an open shift at the sale's branch)
+    actions:
+      refund: pos.sale.create, approved by pos.till.supervise (another person's PIN)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.approvals
+    phase: 15
+    module: pos
+    title: Approvals (discounts, overrides, refunds, loyalty redemptions, wrong PINs)
+    route: GET /pos/approvals
+    template: app/modules/pos/templates/pos/approvals.html
+    stitch_screens:
+      desktop: 5319a83d012f4a358ed5846f1790417b
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions:
+      export_csv: pos.report.read within scope
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15d the restaurant
+  - id: pos.modifiers
+    phase: 15
+    module: pos
+    title: Kitchen stations and modifier groups
+    route: GET /pos/modifiers
+    template: app/modules/pos/templates/pos/modifiers.html
+    stitch_screens:
+      desktop: 01f499308d754cb9ab961a8ad8051f14  # the options dialog; setup follows the sections drawer
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      save_station: pos.catalogue.manage
+      save_group: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.floor
+    phase: 15
+    module: pos
+    title: The floor (tables by area, open tabs, orders ready to serve)
+    route: GET /pos/floor
+    template: app/modules/pos/templates/pos/floor.html
+    stitch_screens:
+      tablet: adc4f52a3284460a936a3e1465554fbb
+    stitch_pending: true  # export to save
+    permission: pos.order.take (your branch)
+    actions:
+      open_tab: pos.order.take
+      served: pos.order.take
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.tab
+    phase: 15
+    module: pos
+    title: A tab (menu, options, rounds, send to the kitchen, bill, voids)
+    route: GET /pos/orders/{order_id}
+    template: app/modules/pos/templates/pos/tab.html
+    stitch_screens:
+      tablet: 084d538a263b4ac184adf9a523ddc70d
+      options: 01f499308d754cb9ab961a8ad8051f14
+    stitch_pending: true  # export to save
+    permission: pos.order.take (the order's branch)
+    actions:
+      add_line: pos.order.take
+      change_unsent_line: pos.order.take
+      send: pos.order.take
+      print_bill: pos.order.take
+      void: pos.order.take; a sent line or an order with sent lines also needs pos.till.supervise (another person's PIN)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.bill
+    phase: 15
+    module: pos
+    title: A tab's bill, for printing
+    route: GET /pos/orders/{order_id}/bill
+    template: app/modules/pos/templates/pos/bill.html
+    stitch_screens:
+      tablet: 084d538a263b4ac184adf9a523ddc70d  # follows the receipt
+    stitch_pending: true  # export to save
+    permission: pos.order.take (the order's branch)
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.kitchen
+    phase: 15
+    module: pos
+    title: The kitchen screen (tickets by station, new to preparing to ready to done)
+    route: GET /pos/kitchen
+    template: app/modules/pos/templates/pos/kitchen.html
+    stitch_screens:
+      display: dee1b8140ccb47e98e998085b950d644
+    stitch_pending: true  # export to save
+    permission: pos.kitchen.use (your branch)
+    actions:
+      move_ticket: pos.kitchen.use
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.shortfalls
+    phase: 15
+    module: pos
+    title: Short stock (take out once on hand, or dismiss with a reason)
+    route: GET /pos/shortfalls
+    template: app/modules/pos/templates/pos/shortfalls.html
+    stitch_screens:
+      desktop: 83a0451a004542b68ff2ca1f2c6a7c4b
+    stitch_pending: true  # export to save
+    permission: pos.shortfall.resolve
+    actions:
+      take_out: pos.shortfall.resolve (posts cost of sales against inventory)
+      dismiss: pos.shortfall.resolve
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15e offline selling
+  - id: pos.offline_sales
+    phase: 15
+    module: pos
+    title: Late offline sales (accept or reject sales a till kept offline too long)
+    route: GET /pos/offline
+    template: app/modules/pos/templates/pos/offline_sales.html
+    stitch_screens:
+      desktop: 114582fa44e4486183ef5561bfdfdf14
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      accept: pos.settings.manage (records the sale on the till's open shift, marked late)
+      reject: pos.settings.manage
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15f delivery and the bot
+  - id: pos.incoming
+    phase: 15
+    module: pos
+    title: Incoming bot orders at the till (accept to the kitchen, or reject with a reason)
+    route: GET /pos/till/{register_id}/incoming
+    template: app/modules/pos/templates/pos/incoming.html
+    stitch_screens:
+      tablet: 74a15c7d14bf4b74be7ccc1fcc467d01
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (the till's open shift)
+    actions:
+      accept: pos.sale.create (a transfer needs its reference)
+      reject: pos.sale.create (with a reason the bot reads)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15g reports
+  - id: pos.today
+    phase: 15
+    module: pos
+    title: Today (the POS home for managers)
+    route: GET /pos/today
+    template: app/modules/pos/templates/pos/today.html
+    stitch_screens:
+      desktop: 326faf0c07dd449b838b82316268418e
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.reports
+    phase: 15
+    module: pos
+    title: Reports (sales grouped, tax and charges, shift history; CSV)
+    route: GET /pos/reports
+    template: app/modules/pos/templates/pos/reports.html
+    stitch_screens:
+      desktop_sales: b655fd5b27504e1482f6dae331475166
+      desktop_tax_shifts: fd46bea700ea4b76ba954d073f183e2c
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions:
+      export_csv: pos.report.read within scope
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)

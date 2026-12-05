@@ -209,6 +209,21 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `payroll.settings.manage` | Manage statutory settings | Organisation |  | PAYE bands, reliefs, pension, NHF and other statutory rates. |
 | `payroll.structure.manage` | Manage salary structures | Organisation |  | Pay components, salary structures and pay groups. |
 
+### pos
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `pos.api.order` | Send orders through the API | Organisation |  | For the restaurant bot: send takeaway and delivery orders to a branch's incoming queue, and read their status. |
+| `pos.api.read` | Read menus through the API | Organisation |  | For the restaurant bot: read branches with their hours, menus with prices, options and availability, and delivery zones. |
+| `pos.catalogue.manage` | Manage products and menus | Organisation |  | Add and change products, sections, prices per branch, availability, barcodes and discount presets. |
+| `pos.kitchen.use` | Use the kitchen screen | Organisation |  | See your branch's kitchen tickets and mark them preparing, ready and done. |
+| `pos.order.take` | Take orders | Organisation |  | Open tabs at the tables of your branch, add rounds, send them to the kitchen and print the bill. |
+| `pos.report.read` | View POS sales and shifts | Organisation |  | See sales, shifts and their counts. Supervisors see their own branch. |
+| `pos.sale.create` | Sell at the till | Organisation |  | Open and close your own shift on a till at your branch, ring up sales, take payments, give receipts and add customers at the till. |
+| `pos.settings.manage` | Manage POS settings | Organisation |  | Tills, tenders and the accounts they post to, branch POS settings and opening hours, and the PIN lock. Works at any branch. |
+| `pos.shortfall.resolve` | Resolve short stock | Organisation |  | Take out stock sold short once it's there, or dismiss a shortfall with a reason. |
+| `pos.till.supervise` | Supervise tills | Organisation |  | Set a supervisor PIN and approve discounts, price overrides, voids, refunds and shift counts with it, never for your own sales. |
+
 ### procurement
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -389,6 +404,16 @@ Everything, including technical settings. Can't be edited or removed.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.api.order` | O |
+| `pos.api.read` | O |
+| `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
+| `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
+| `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
@@ -546,6 +571,16 @@ Everything except technical settings such as mail, branding and security.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.api.order` | O |
+| `pos.api.read` | O |
+| `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
+| `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
+| `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
@@ -608,6 +643,8 @@ Reads everything, including the audit log. Changes nothing.
 | `payroll.pay.read` | O |
 | `payroll.payslip.read` | O |
 | `payroll.run.read` | O |
+| `pos.api.read` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
 | `projects.project.read` | O |
@@ -864,6 +901,7 @@ Approves and posts finance documents.
 | `payroll.run.read` | O |
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.approve_finance` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
@@ -912,6 +950,7 @@ Keeps items and warehouses, and approves stock adjustments and counts.
 | `inventory.request.read` | O |
 | `inventory.stock.approve` | O |
 | `inventory.stock.move` | O |
+| `pos.shortfall.resolve` | O |
 
 ### Procurement Officer
 
@@ -935,6 +974,7 @@ Approves the largest requisitions and steps in when there's no line manager.
 | Permission | Scope |
 |---|---|
 | `fleet.cost.read` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
 | `procurement.requisition.read` | O |
@@ -977,6 +1017,66 @@ Vehicles, drivers, fuel and maintenance.
 | `fleet.vehicle.read` | O |
 | `fleet.vehicle.use` | O |
 
+### POS Manager
+
+Point of sale: tills, tenders, products, prices and branches.
+
+| Permission | Scope |
+|---|---|
+| `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
+| `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
+| `pos.till.supervise` | O |
+
+### POS Supervisor
+
+Approves at the till with a PIN.
+
+| Permission | Scope |
+|---|---|
+| `pos.order.take` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
+| `pos.till.supervise` | O |
+
+### Cashier
+
+Sells at a till: opens and closes their own shift.
+
+| Permission | Scope |
+|---|---|
+| `pos.order.take` | O |
+| `pos.sale.create` | O |
+
+### Waiter
+
+Takes orders at the tables and sends them to the kitchen.
+
+| Permission | Scope |
+|---|---|
+| `pos.order.take` | O |
+
+### Restaurant Bot
+
+The restaurant chat bot's service account: reads menus and sends orders.
+
+| Permission | Scope |
+|---|---|
+| `pos.api.order` | O |
+| `pos.api.read` | O |
+
+### Kitchen Staff
+
+Works the kitchen screen.
+
+| Permission | Scope |
+|---|---|
+| `pos.kitchen.use` | O |
+
 ## Separation of duties
 
 | Rule | When performing | Blocked if | Message |
@@ -1009,5 +1109,6 @@ Vehicles, drivers, fuel and maintenance.
 | `procurement.no_self_approve_director` | `procurement.requisition.approve_director` | owner_is_actor | You can't approve your own requisition. |
 | `projects.no_self_approve` | `projects.time.approve` | owner_is_actor | You can't approve your own time. |
 | `projects.no_self_approve_any` | `projects.time.approve_any` | owner_is_actor | You can't approve your own time. |
+| `pos.no_self_shift_approval` | `pos.till.supervise` | creator_is_actor | Another supervisor accepts the count of your own shift. |
 
 Also enforced in app/authz/service.py: nobody can grant (to a role, a person or a delegate) a permission they don't hold themselves, or more widely than they hold it. Delegations last at most the configured number of days (default 90) and can't include `authz.*` or `system.*` permissions.
