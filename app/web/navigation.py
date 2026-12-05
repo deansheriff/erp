@@ -249,6 +249,17 @@ MODULES: tuple[NavModule, ...] = (
         ),
     ),
     NavModule(
+        "pos",
+        "Point of sale",
+        "shopping-cart",
+        "/pos/products",
+        (
+            NavSection("Products", "/pos/products", permission="pos.catalogue.manage"),
+            NavSection("Setup", "/pos/setup", permission="pos.settings.manage"),
+            NavSection("My supervisor PIN", "/pos/pin", permission="pos.till.supervise"),
+        ),
+    ),
+    NavModule(
         "announcements",
         "Announcements",
         "megaphone",

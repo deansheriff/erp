@@ -2951,3 +2951,84 @@ screens:
       ask: assistant.policy.ask
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-02)
+
+  - id: pos.setup
+    phase: 15
+    module: pos
+    title: POS setup (tills, tenders, branches, discount presets, accounts)
+    route: GET /pos/setup
+    template: app/modules/pos/templates/pos/setup.html
+    stitch_screens:
+      desktop: 6298029069a84f6d990b9120522e6832
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      save_till: pos.settings.manage
+      save_tender: pos.settings.manage
+      save_accounts: pos.settings.manage
+      save_discount: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.branch
+    phase: 15
+    module: pos
+    title: A branch's POS settings (restaurant, cash account, opening hours, closed dates, charges)
+    route: GET /pos/setup/branches/{branch_id}
+    template: app/modules/pos/templates/pos/branch.html
+    stitch_screens:
+      desktop: e5dcd002b0a7474391498aec1d117204
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      save: pos.settings.manage
+      add_closed_date: pos.settings.manage
+      remove_closed_date: pos.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.products
+    phase: 15
+    module: pos
+    title: Products (sections, prices, barcodes, availability per branch)
+    route: GET /pos/products
+    template: app/modules/pos/templates/pos/products.html
+    stitch_screens:
+      desktop: 26cb0193740f4befbf561e1e25e9529a
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      add: pos.catalogue.manage
+      save_section: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.product_form
+    phase: 15
+    module: pos
+    title: Add or edit a product
+    route: GET /pos/products/new
+    template: app/modules/pos/templates/pos/product_form.html
+    stitch_screens:
+      desktop: df9425b03dc1467fbb857b9a98c8738e
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      save: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.pin
+    phase: 15
+    module: pos
+    title: My supervisor PIN
+    route: GET /pos/pin
+    template: app/modules/pos/templates/pos/pin.html
+    stitch_screens:
+      desktop: 7c46d96bcb464e0b81e80e9b38aaf241
+    stitch_pending: true  # export to save
+    permission: pos.till.supervise (own PIN)
+    actions:
+      save: pos.till.supervise (own PIN)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)

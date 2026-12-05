@@ -1,0 +1,120 @@
+{# Point of sale → setup → a branch (ADR 0037): restaurant or not, where till cash posts,
+   weekly opening hours, closed dates, and the service charge and consumption tax added
+   on top of the bill. Design: Stitch screen e5dcd002b0a7474391498aec1d117204 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% set b = view %}
+{% set f = posted.f if posted else {} %}
+{% set lists = posted.lists if posted else {} %}
+{% macro checked(name, stored) -%}{{ 'checked' if (f.get(name) if posted else stored) }}{%- endmacro %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl">
+{% call ui.page_header(b.branch.name, "POS settings for this branch. Branch details are kept in Organisation.", "neutral" if b.is_restaurant else None, "Restaurant" if b.is_restaurant else None) %}
+  <a href="/pos/setup?tab=branches" class="kx-btn-ghost">Back to branches</a>
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if not b.is_set_up %}<div class="mt-5">{{ ui.alert("info", "This branch has no POS settings yet. Check the defaults below and save them.") }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<form method="post" action="/pos/setup/branches/{{ b.branch.id }}" id="branch-form" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf_field() }}
+  <section class="kx-card space-y-5 p-6" aria-labelledby="selling-h">
+    <h2 id="selling-h" class="font-h2 text-h2">Selling</h2>
+    <label class="flex items-center justify-between gap-4">
+      <span><span class="block text-label font-medium">This branch is a restaurant</span><span class="block text-xs text-ink-3">Turns on tables, the kitchen screen and order types.</span></span>
+      <input type="checkbox" role="switch" class="kx-switch" name="is_restaurant" value="1" {{ checked("is_restaurant", b.is_restaurant) }}>
+    </label>
+    <div>
+      <label class="kx-label" for="f-cash_account_id">Cash at till account {{ ui.badge("warning", "(confirm)") }}</label>
+      <select id="f-cash_account_id" name="cash_account_id" class="kx-input" aria-describedby="cash_account_id-hint" {% if errors.get("cash_account_id") %}aria-invalid="true"{% endif %}>
+        {% set chosen = f.get("cash_account_id") if posted else b.cash_account_id|string %}
+        {% for a in cash_accounts %}<option value="{{ a.id }}" {% if chosen == a.id|string %}selected{% endif %}>{{ a.code }} · {{ a.name }}</option>{% endfor %}
+      </select>
+      <span class="kx-hint" id="cash_account_id-hint">Cash taken at this branch's tills posts here, and is banked with a transfer.</span>
+      {{ ui.field_error(errors, "cash_account_id") }}
+    </div>
+  </section>
+
+  <section class="kx-card p-6" aria-labelledby="hours-h">
+    <h2 id="hours-h" class="font-h2 text-h2">Opening hours</h2>
+    <div class="kx-scroll-x mt-4 rounded-2xl border border-line">
+      <table class="w-full min-w-[520px] text-body-sm">
+        <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-4 py-3 text-left font-semibold">Day</th><th class="px-3 py-3 text-left font-semibold">Open</th><th class="px-3 py-3 text-left font-semibold">Opens</th><th class="px-3 py-3 text-left font-semibold">Closes</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for d in b.hours %}
+          {% set i = d.weekday %}
+          <tr>
+            <th scope="row" class="px-4 py-2 text-left font-medium">{{ d.label }}</th>
+            <td class="px-3 py-2"><input type="checkbox" role="switch" class="kx-switch" name="open_{{ i }}" value="1" aria-label="Open on {{ d.label }}" {{ checked("open_" ~ i, d.is_open) }}></td>
+            <td class="px-3 py-2"><label class="sr-only" for="f-opens_{{ i }}">Opens on {{ d.label }}</label><input id="f-opens_{{ i }}" type="time" name="opens_{{ i }}" class="kx-input w-32 font-mono" value="{{ f.get('opens_' ~ i) if posted else (d.opens.strftime('%H:%M') if d.opens else '10:00') }}" {% if errors.get("opens_" ~ i) %}aria-invalid="true" aria-describedby="opens_{{ i }}-error"{% endif %}>{{ ui.field_error(errors, "opens_" ~ i) }}</td>
+            <td class="px-3 py-2"><label class="sr-only" for="f-closes_{{ i }}">Closes on {{ d.label }}</label><input id="f-closes_{{ i }}" type="time" name="closes_{{ i }}" class="kx-input w-32 font-mono" value="{{ f.get('closes_' ~ i) if posted else (d.closes.strftime('%H:%M') if d.closes else '22:00') }}" {% if errors.get("closes_" ~ i) %}aria-invalid="true" aria-describedby="closes_{{ i }}-error"{% endif %}>{{ ui.field_error(errors, "closes_" ~ i) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-ink-3">The restaurant bot uses these to accept orders. A closing time before the opening time runs past midnight.</p>
+  </section>
+</form>
+
+<section class="kx-card mt-6 p-6" aria-labelledby="closed-h">
+  <h2 id="closed-h" class="font-h2 text-h2">Closed dates</h2>
+  {% if b.closed %}
+  <ul class="mt-3 divide-y divide-line border-y border-line">
+    {% for c in b.closed %}
+    <li class="flex items-center justify-between gap-3 py-2">
+      <span><span class="font-mono text-body-sm">{{ c.day|date }}</span> · {{ c.reason }}</span>
+      <form method="post" action="/pos/setup/branches/{{ b.branch.id }}/closed/{{ c.id }}/remove">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-icon" aria-label="Remove {{ c.day|date }}">{{ ui.icon("trash-2") }}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-2 text-body-sm text-ink-3">No closed dates.</p>
+  {% endif %}
+  {% set cv = closed_values or {} %}
+  <form method="post" action="/pos/setup/branches/{{ b.branch.id }}/closed" class="mt-4 flex flex-wrap items-start gap-3" novalidate>
+    {{ ui.csrf_field() }}
+    <div><label class="sr-only" for="f-closed_day">Date</label><input id="f-closed_day" type="date" name="closed_day" class="kx-input" value="{{ cv.get('closed_day', '') }}" {% if errors.get("closed_day") %}aria-invalid="true" aria-describedby="closed_day-error"{% endif %}>{{ ui.field_error(errors, "closed_day") }}</div>
+    <div class="min-w-[220px] flex-1"><label class="sr-only" for="f-closed_reason">Reason</label><input id="f-closed_reason" name="closed_reason" class="kx-input" placeholder="Reason (like Public holiday)" value="{{ cv.get('closed_reason', '') }}" {% if errors.get("closed_reason") %}aria-invalid="true" aria-describedby="closed_reason-error"{% endif %}>{{ ui.field_error(errors, "closed_reason") }}</div>
+    <button type="submit" class="kx-btn-secondary">Add date</button>
+  </form>
+</section>
+
+<section class="kx-card mt-6 space-y-5 p-6" aria-labelledby="charges-h">
+  <h2 id="charges-h" class="font-h2 text-h2">Charges on the bill</h2>
+  <p class="text-body-sm text-ink-3">Added on top of the bill, on the goods total after discounts.</p>
+  {% for key, label, on, pct, types, hint in [
+      ("service_charge", "Service charge", b.service_charge_on, b.service_charge_pct, b.service_charge_types, "Posted to service charge income."),
+      ("consumption_tax", "Consumption tax", b.consumption_tax_on, b.consumption_tax_pct, b.consumption_tax_types, "State tax on restaurant sales, posted to consumption tax payable."),
+  ] %}
+  <fieldset class="{{ 'border-t border-line pt-5' if not loop.first }} space-y-3">
+    <legend class="sr-only">{{ label }}</legend>
+    <label class="flex items-center justify-between gap-4">
+      <span class="text-label font-medium">{{ label }} {{ ui.badge("warning", "(confirm)") }}</span>
+      <input type="checkbox" role="switch" class="kx-switch" name="{{ key }}_on" value="1" form="branch-form" {{ checked(key ~ "_on", on) }}>
+    </label>
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="relative w-32">
+        <label class="sr-only" for="f-{{ key }}_pct">{{ label }} percentage</label>
+        <input id="f-{{ key }}_pct" name="{{ key }}_pct" form="branch-form" class="kx-input pr-8 text-right tnum" inputmode="decimal" value="{{ f.get(key ~ '_pct') if posted else pct.normalize() }}" {% if errors.get(key ~ "_pct") %}aria-invalid="true" aria-describedby="{{ key }}_pct-error"{% endif %}>
+        <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">%</span>
+      </div>
+      {% set chosen = lists.get(key ~ "_types", []) if posted else types %}
+      {% for t in charge_types %}
+      <label class="flex min-h-[44px] items-center gap-2 text-body-sm"><input type="checkbox" class="kx-check" name="{{ key }}_types" value="{{ t }}" form="branch-form" {% if t in chosen %}checked{% endif %}> {{ order_type_labels[t] }}</label>
+      {% endfor %}
+    </div>
+    {{ ui.field_error(errors, key ~ "_pct") }}{{ ui.field_error(errors, key ~ "_types") }}
+    <p class="text-xs text-ink-3">{{ hint }}</p>
+  </fieldset>
+  {% endfor %}
+</section>
+
+<div class="sticky bottom-0 z-10 mt-6 flex justify-end gap-3 border-t border-line bg-surface/80 px-2 py-4 backdrop-blur-md">
+  <a href="/pos/setup?tab=branches" class="kx-btn-ghost">Cancel</a>
+  <button type="submit" form="branch-form" class="kx-btn-primary">Save branch settings</button>
+</div>
+</div>
+{% endblock %}

@@ -209,6 +209,14 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `payroll.settings.manage` | Manage statutory settings | Organisation |  | PAYE bands, reliefs, pension, NHF and other statutory rates. |
 | `payroll.structure.manage` | Manage salary structures | Organisation |  | Pay components, salary structures and pay groups. |
 
+### pos
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `pos.catalogue.manage` | Manage products and menus | Organisation |  | Add and change products, sections, prices per branch, availability, barcodes and discount presets. |
+| `pos.settings.manage` | Manage POS settings | Organisation |  | Tills, tenders and the accounts they post to, branch POS settings and opening hours, and the PIN lock. Works at any branch. |
+| `pos.till.supervise` | Supervise tills | Organisation |  | Set a supervisor PIN and approve discounts, price overrides, voids, refunds and shift counts with it, never for your own sales. |
+
 ### procurement
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -389,6 +397,9 @@ Everything, including technical settings. Can't be edited or removed.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.catalogue.manage` | O |
+| `pos.settings.manage` | O |
+| `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
@@ -546,6 +557,9 @@ Everything except technical settings such as mail, branding and security.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.catalogue.manage` | O |
+| `pos.settings.manage` | O |
+| `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
@@ -976,6 +990,24 @@ Vehicles, drivers, fuel and maintenance.
 | `fleet.vehicle.manage` | O |
 | `fleet.vehicle.read` | O |
 | `fleet.vehicle.use` | O |
+
+### POS Manager
+
+Point of sale: tills, tenders, products, prices and branches.
+
+| Permission | Scope |
+|---|---|
+| `pos.catalogue.manage` | O |
+| `pos.settings.manage` | O |
+| `pos.till.supervise` | O |
+
+### POS Supervisor
+
+Approves at the till with a PIN.
+
+| Permission | Scope |
+|---|---|
+| `pos.till.supervise` | O |
 
 ## Separation of duties
 

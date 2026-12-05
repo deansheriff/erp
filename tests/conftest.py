@@ -179,7 +179,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
                 "project_settings, support_settings, support_sla_targets, support_teams, "
                 "support_tickets, vehicles, fleet_drivers, fleet_settings, fleet_expiry_alerts, "
                 "chat_conversations, chat_settings, assistant_settings, assistant_policies, "
-                "assistant_requests "
+                "assistant_requests, pos_sections, pos_discounts "
                 "CASCADE"
             )
         )
@@ -197,6 +197,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
         _migration("0022_fleet.py").seed_defaults(conn)
         _migration("0023_chat.py").seed_defaults(conn)
         _migration("0024_ai_assistant.py").seed_defaults(conn)
+        _migration("0028_point_of_sale.py").seed_defaults(conn)
         conn.execute(
             text(
                 "UPDATE installation SET installed_at = NULL, setup_token_hash = NULL, "

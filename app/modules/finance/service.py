@@ -12,7 +12,7 @@ from app.modules.finance.journals import (
     post_system_journal,
     statuses,
 )
-from app.modules.finance.models import VAT_CODES
+from app.modules.finance.models import VAT_CODES, Account
 from app.modules.finance.procurement_link import (
     OrderFacts,
     OrderLineDraft,
@@ -50,6 +50,7 @@ from app.modules.finance.vehicle_link import set_link as set_vehicle_link
 __all__ = [
     "VAT_CODES",
     "VAT_LABELS",
+    "Account",
     "OrderFacts",
     "OrderLineDraft",
     "ProjectLink",

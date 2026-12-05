@@ -196,7 +196,7 @@ screen.
 
 ### Supervisor approval
 
-- **The PIN.** Anyone with `pos.supervise` sets a 4- to 6-digit POS PIN on their own POS
+- **The PIN.** Anyone with `pos.till.supervise` sets a 4- to 6-digit POS PIN on their own POS
   page while signed in. It is hashed with argon2, like passwords.
 - **Approving at the till.** The supervisor picks their name on the till and enters the
   PIN. They must:
@@ -347,7 +347,7 @@ A new SMS outbox, `app/sms`, works like the mail outbox (ADR 0012).
 |---|---|
 | `pos.sale.create` Sell at the till: shifts, sales, payments, receipts, quick-add customers, bot orders | Cashiers, POS Supervisors, POS Managers |
 | `pos.order.take` Take orders: tables, tabs, sending to the kitchen | Waiters, Cashiers, POS Supervisors, POS Managers |
-| `pos.supervise` Approve with a PIN at the till; approve shift counts | POS Supervisors, POS Managers |
+| `pos.till.supervise` Approve with a PIN at the till; approve shift counts | POS Supervisors, POS Managers |
 | `pos.kitchen.use` Use the kitchen screen | Kitchen staff, POS Managers |
 | `pos.catalogue.manage` Products, prices, barcodes, modifiers, recipes, discounts, tables, stations, zones, hours | POS Managers |
 | `pos.settings.manage` Tills, tenders and accounts, charges, loyalty, offline limits, receipt text; any branch; late offline sales | POS Managers |

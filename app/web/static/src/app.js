@@ -154,6 +154,36 @@
       };
     });
 
+    // POS product form: a scanner types a barcode and presses Enter, which adds it as a
+    // chip (a hidden "barcode" field) instead of submitting the form. The server checks
+    // every code again.
+    Alpine.data("barcodes", function () {
+      return {
+        add: function () {
+          var input = this.$refs.input;
+          var code = (input.value || "").trim();
+          input.value = "";
+          if (!code) return;
+          var taken = Array.prototype.some.call(
+            this.$refs.list.querySelectorAll("input[name=barcode]"),
+            function (el) { return el.value === code; }
+          );
+          if (taken) return;
+          var chip = this.$refs.chip.content.firstElementChild.cloneNode(true);
+          chip.querySelector("input").value = code;
+          chip.querySelector("[data-code]").textContent = code;
+          chip.querySelector("button").setAttribute("aria-label", "Remove " + code);
+          this.$refs.list.appendChild(chip);
+          input.focus();
+        },
+        remove: function (event) {
+          var chip = event.target.closest("[data-chip]");
+          if (chip) chip.remove();
+          this.$refs.input.focus();
+        },
+      };
+    });
+
     Alpine.data("toast", function () {
       return {
         visible: true,

@@ -1,0 +1,46 @@
+{# Point of sale → my supervisor PIN (ADR 0037): set or change your own PIN, which you type
+   on a cashier's till to approve. Recent approvals join this page in 15c.
+   Design: Stitch screen 7c46d96bcb464e0b81e80e9b38aaf241 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+{% call ui.page_header("My supervisor PIN", "You enter this PIN on a cashier's till to approve discounts, price overrides, voids and refunds. Never share it.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<section class="kx-card mt-6 p-6" aria-label="Your PIN">
+  {% if status.is_set %}
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h2 class="font-h3 text-h3">PIN set on {{ status.set_at|date }}</h2>
+      <p class="text-body-sm text-ink-2">{% if status.last_used_at %}Last used {{ status.last_used_at|datetime }}{% else %}Not used yet{% endif %}</p>
+    </div>
+    {{ ui.badge("danger", "Locked") if status.is_locked else ui.badge("success", "Active") }}
+  </div>
+  {% if status.is_locked %}<p class="mt-3 text-body-sm text-danger-text">Locked until {{ status.locked_until|datetime }} after too many wrong tries. Setting a new PIN unlocks it.</p>{% endif %}
+  {% else %}
+  <div class="flex items-start justify-between gap-3">
+    <div><h2 class="font-h3 text-h3">No PIN yet</h2><p class="text-body-sm text-ink-2">Set one before you approve at a till.</p></div>
+    {{ ui.badge("warning", "Not set") }}
+  </div>
+  {% endif %}
+</section>
+
+<form method="post" action="/pos/pin" class="kx-card mt-6 space-y-5 p-6" novalidate autocomplete="off">
+  {{ ui.csrf_field() }}
+  <h2 class="font-h2 text-h2">{{ "Change your PIN" if status.is_set else "Set your PIN" }}</h2>
+  {% for name, label, hint in [("pin", "New PIN", "4 to 6 digits. Not one digit repeated, and not a run like 1234."), ("pin_again", "Enter it again", None)] %}
+  <div>
+    <label class="kx-label" for="f-{{ name }}">{{ label }} <span class="font-normal text-ink-3">(required)</span></label>
+    {% if hint %}<span class="kx-hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+    <input id="f-{{ name }}" name="{{ name }}" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" class="kx-input font-mono tracking-[0.3em]" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% elif hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+    {{ ui.field_error(errors, name) }}
+  </div>
+  {% endfor %}
+  <div><button type="submit" class="kx-btn-primary">Save PIN</button></div>
+</form>
+
+<div class="mt-6">{{ ui.alert("info", "After " ~ settings.pin_max_tries ~ " wrong tries your PIN is locked for " ~ settings.pin_lock_minutes ~ " minutes. Every approval is recorded with your name.") }}</div>
+</div>
+{% endblock %}

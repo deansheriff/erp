@@ -68,6 +68,10 @@ stamp duty payable 2220. Payment terms 30 days; reminders 3 days before, on the 
 then every 7 days; returns due on the 21st. Trade payables 2010; bill price tolerance 2%.
 Bank matching within 3 days of the ledger date; statement files kept 6 years.
 Goods received not invoiced: 2030.
+Point of sale (ADR 0037, `docs/POS.md`): 1030 Cash at tills (a bank account too), 1330 card
+settlements, 1340 due from delivery platforms, 1350 online payments clearing, 2230
+consumption tax payable, 4300 service charge income, 4310 delivery fee income, 6920 cash
+over and short.
 Fixed assets: accumulated depreciation 1511 to 1551 (one per cost account), revaluation
 reserve 3300, gain or loss on disposal 4910, revaluation losses 6910, capitalisation
 threshold ₦100,000; categories Buildings 50 years, Land not depreciated, Plant and

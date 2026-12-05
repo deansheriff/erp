@@ -411,6 +411,22 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "fleet.vehicle.use": ORG,
         },
     ),
+    RoleTemplate(
+        "pos_manager",
+        "POS Manager",
+        "Point of sale: tills, tenders, products, prices and branches.",
+        grants={
+            "pos.catalogue.manage": ORG,
+            "pos.settings.manage": ORG,
+            "pos.till.supervise": ORG,
+        },
+    ),
+    RoleTemplate(
+        "pos_supervisor",
+        "POS Supervisor",
+        "Approves at the till with a PIN.",
+        grants={"pos.till.supervise": ORG},
+    ),
 )
 
 

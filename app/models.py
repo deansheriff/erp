@@ -198,6 +198,42 @@ from app.modules.payroll.models import (
     StructureComponent,
     TaxBand,
 )
+from app.modules.pos.models import (
+    Barcode as PosBarcode,
+)
+from app.modules.pos.models import (
+    BranchPrice as PosBranchPrice,
+)
+from app.modules.pos.models import (
+    BranchSettings as PosBranchSettings,
+)
+from app.modules.pos.models import (
+    ClosedDate as PosClosedDate,
+)
+from app.modules.pos.models import (
+    DiscountPreset as PosDiscountPreset,
+)
+from app.modules.pos.models import (
+    OpeningHours as PosOpeningHours,
+)
+from app.modules.pos.models import (
+    PosSettings,
+)
+from app.modules.pos.models import (
+    Product as PosProduct,
+)
+from app.modules.pos.models import (
+    Register as PosRegister,
+)
+from app.modules.pos.models import (
+    Section as PosSection,
+)
+from app.modules.pos.models import (
+    SupervisorPin as PosSupervisorPin,
+)
+from app.modules.pos.models import (
+    Tender as PosTender,
+)
 from app.modules.procurement.models import (
     ApprovalTier,
     ProcurementSettings,
@@ -369,6 +405,18 @@ __all__ = [
     "Policy",
     "PolicyPassage",
     "PolicyVersion",
+    "PosBarcode",
+    "PosBranchPrice",
+    "PosBranchSettings",
+    "PosClosedDate",
+    "PosDiscountPreset",
+    "PosOpeningHours",
+    "PosProduct",
+    "PosRegister",
+    "PosSection",
+    "PosSettings",
+    "PosSupervisorPin",
+    "PosTender",
     "Position",
     "PositionAssignment",
     "ProcurementSettings",

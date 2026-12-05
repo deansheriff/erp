@@ -1,0 +1,136 @@
+{# Point of sale → add or edit a product (ADR 0037): a stock item or a service (recipes
+   come with the restaurant stage), its section, VAT-inclusive price, VAT code and income
+   account, barcodes, and each branch's own price and availability.
+   Design: Stitch screen df9425b03dc1467fbb857b9a98c8738e (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% set v = values %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+{% call ui.page_header(page_title, "Prices include VAT. The till works the VAT back out.") %}
+  <a href="/pos/products" class="kx-btn-ghost">Cancel</a>
+{% endcall %}
+{% if errors %}<div class="mt-5">{{ ui.alert("danger", errors.get("form") or "Some details need your attention.") }}</div>{% endif %}
+
+<form method="post" action="{{ '/pos/products/' ~ view.product.id if view else '/pos/products/new' }}" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf_field() }}
+  <section class="kx-card space-y-4 p-6" aria-labelledby="what-h">
+    <h2 id="what-h" class="font-h2 text-h2">What it is</h2>
+    <fieldset>
+      <legend class="sr-only">Kind</legend>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {% for k, text in [("stock", "One inventory item, taken out at cost"), ("service", "No stock")] %}
+        <label class="flex min-h-[88px] cursor-pointer items-start justify-between gap-3 rounded-2xl border p-4 has-[:checked]:border-2 has-[:checked]:border-iris border-line">
+          <span><span class="block font-h3 text-h3">{{ "Stock item" if k == "stock" else "Service" }}</span><span class="block text-body-sm text-ink-2">{{ text }}</span></span>
+          <input type="radio" name="kind" value="{{ k }}" class="mt-1 h-5 w-5 accent-iris" {% if v.get("kind", "stock") == k %}checked{% endif %}>
+        </label>
+        {% endfor %}
+      </div>
+      <p class="mt-2 text-xs text-ink-3">Recipes (menu items made from ingredients) come with the restaurant stage.</p>
+      {{ ui.field_error(errors, "kind") }}
+    </fieldset>
+    <div>
+      <label class="kx-label" for="f-item_id">Inventory item <span class="font-normal text-ink-3">(for a stock item)</span></label>
+      <select id="f-item_id" name="item_id" class="kx-input" aria-describedby="item_id-hint" {% if errors.get("item_id") %}aria-invalid="true"{% endif %}>
+        <option value="">Choose the item it sells</option>
+        {% for i in items %}<option value="{{ i.id }}" {% if v.get("item_id") == i.id|string %}selected{% endif %}>{{ i.label }} · {{ on_hand[i.id] }} on hand</option>{% endfor %}
+      </select>
+      <span class="kx-hint" id="item_id-hint">Stock comes out of the till's warehouse at cost when a sale is paid.</span>
+      {{ ui.field_error(errors, "item_id") }}
+    </div>
+  </section>
+
+  <section class="kx-card space-y-4 p-6" aria-labelledby="details-h">
+    <h2 id="details-h" class="font-h2 text-h2">Details</h2>
+    {{ ui.text_field("name", "Name", v.get("name", ""), errors=errors, required=true, hint="Leave blank on a stock item to use the item's name.") }}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.text_field("code", "Code (optional)", v.get("code", ""), errors=errors, hint="Leave blank for the next number.") }}
+      <div>
+        <label class="kx-label" for="f-section_id">Section</label>
+        <select id="f-section_id" name="section_id" class="kx-input"><option value="">No section</option>{% for s in sections %}<option value="{{ s.section.id }}" {% if v.get("section_id") == s.section.id|string %}selected{% endif %}>{{ s.section.name }}</option>{% endfor %}</select>
+        {{ ui.field_error(errors, "section_id") }}
+      </div>
+    </div>
+  </section>
+
+  <section class="kx-card space-y-4 p-6" aria-labelledby="price-h">
+    <h2 id="price-h" class="font-h2 text-h2">Price and tax</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="kx-label" for="f-price">Price including VAT <span class="font-normal text-ink-3">(required)</span></label>
+        <div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><input id="f-price" name="price" inputmode="decimal" class="kx-input pl-8 text-right tnum" value="{{ v.get('price', '') }}" {% if errors.get("price") %}aria-invalid="true" aria-describedby="price-error"{% endif %}></div>
+        {{ ui.field_error(errors, "price") }}
+      </div>
+      <div>
+        <label class="kx-label" for="f-vat_code">VAT</label>
+        <select id="f-vat_code" name="vat_code" class="kx-input">{% for code, label in vat_options %}<option value="{{ code }}" {% if v.get("vat_code") == code %}selected{% endif %}>{{ label }}{{ " today" if code == "standard" }}</option>{% endfor %}</select>
+        {{ ui.field_error(errors, "vat_code") }}
+      </div>
+    </div>
+    <div>
+      <label class="kx-label" for="f-income_account_id">Income account</label>
+      <select id="f-income_account_id" name="income_account_id" class="kx-input" {% if errors.get("income_account_id") %}aria-invalid="true"{% endif %}>
+        <option value="">Choose an income account</option>
+        {% for a in income_accounts %}<option value="{{ a.id }}" {% if v.get("income_account_id") == a.id|string or (not v.get("income_account_id") and a.code == "4100") %}selected{% endif %}>{{ a.code }} {{ a.name }}</option>{% endfor %}
+      </select>
+      {{ ui.field_error(errors, "income_account_id") }}
+    </div>
+    {% if preview %}
+    {% set price, vat, net = preview %}
+    <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm tnum">Customer pays {{ price|money }} · VAT {{ vat|money }} · Net {{ net|money }}</p>
+    {% endif %}
+  </section>
+
+  <section class="kx-card space-y-3 p-6" aria-labelledby="barcodes-h" x-data="barcodes">
+    <h2 id="barcodes-h" class="font-h2 text-h2">Barcodes</h2>
+    <template x-ref="chip"><span data-chip class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-sunken pl-2.5 font-mono text-body-sm"><input type="hidden" name="barcode" value=""><span data-code></span><button type="button" class="inline-flex h-9 w-9 items-center justify-center text-ink-3 hover:text-ink" @click="remove">×</button></span></template>
+    <div x-ref="list" class="flex flex-wrap gap-2">
+      {% for code in barcodes %}
+      <span data-chip class="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-sunken pl-2.5 font-mono text-body-sm"><input type="hidden" name="barcode" value="{{ code }}"><span data-code>{{ code }}</span><button type="button" class="inline-flex h-9 w-9 items-center justify-center text-ink-3 hover:text-ink" aria-label="Remove {{ code }}" @click="remove">×</button></span>
+      {% endfor %}
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <label class="sr-only" for="f-new_barcode">Scan or type a barcode</label>
+      <input id="f-new_barcode" name="new_barcode" x-ref="input" @keydown.enter.prevent="add" class="kx-input flex-1 font-mono" placeholder="Scan or type a barcode" aria-describedby="barcodes-hint" autocomplete="off" {% if errors.get("barcodes") %}aria-invalid="true"{% endif %}>
+      <button type="button" class="kx-btn-secondary" @click="add">Add barcode</button>
+    </div>
+    <span class="kx-hint" id="barcodes-hint">A scanner types the code and presses Enter.</span>
+    {{ ui.field_error(errors, "barcodes") }}
+  </section>
+
+  <section class="kx-card p-6" aria-labelledby="branches-h">
+    <h2 id="branches-h" class="font-h2 text-h2">Branches</h2>
+    {% if branch_rows %}
+    <div class="kx-scroll-x mt-4 rounded-2xl border border-line">
+      <table class="w-full min-w-[480px] text-body-sm">
+        <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-4 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-left font-semibold">Price (blank = the price above)</th><th class="px-4 py-3 text-right font-semibold">Available</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for b in branch_rows %}
+          {% set key = "branch_price_" ~ b.branch_id %}
+          <tr>
+            <th scope="row" class="px-4 py-2 text-left font-medium">{{ b.branch }}</th>
+            <td class="px-3 py-2"><div class="relative w-40"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><label class="sr-only" for="f-{{ key }}">Price at {{ b.branch }}</label><input id="f-{{ key }}" name="{{ key }}" inputmode="decimal" class="kx-input pl-8 text-right tnum" value="{{ v.get(key) if v.get(key) is not none else ('%.2f'|format(b.price) if b.price is not none else '') }}" placeholder="{{ v.get('price', '') }}" {% if errors.get(key) %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}></div>{{ ui.field_error(errors, key) }}</td>
+            <td class="px-4 py-2 text-right"><input type="checkbox" role="switch" class="kx-switch" name="branch_available_{{ b.branch_id }}" value="1" aria-label="Available at {{ b.branch }}" {% if b.is_available %}checked{% endif %}></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mt-2 text-body-sm text-ink-3">No active branches. Add them in Organisation.</p>
+    {% endif %}
+  </section>
+
+  <label class="flex items-center justify-between gap-4 px-1">
+    <span class="text-label font-medium">Active</span>
+    <input type="checkbox" role="switch" class="kx-switch" name="is_active" value="1" {% if v.get("is_active") %}checked{% endif %}>
+  </label>
+
+  <div class="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-line bg-surface/80 px-2 py-4 backdrop-blur-md">
+    <a href="/pos/products" class="kx-btn-ghost">Cancel</a>
+    <button type="submit" class="kx-btn-primary">Save product</button>
+  </div>
+</form>
+</div>
+{% endblock %}

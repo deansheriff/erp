@@ -62,7 +62,8 @@ def _layout(name: str = "GTBank · Operations", **overrides: str) -> BankAccount
 def test_a_bank_account_gets_its_own_ledger_account(finance: Finance) -> None:
     db, a = finance.db, finance.hr.actor
     rows = banking.list_accounts(db, a("Chi"))
-    assert [r.code for r in rows] == ["1010"]  # the seeded one, details to fill in
+    # the seeded 1010, details to fill in, and 1030 Cash at tills (ADR 0037)
+    assert [r.code for r in rows] == ["1010", "1030"]
     with pytest.raises(PermissionDenied):
         banking.save_account(db, a("Chi"), None, _layout())
     with pytest.raises(ValidationFailed) as exc:

@@ -252,3 +252,13 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **New chat** (`app.chat_new`) | `app /chat/new` | chat.conversation.use | directory | Dean Sheriff (2026-12-02) |
 | **Chat details** (`app.chat_details`) | `app /chat/details/{id}` | chat.conversation.use (a member) | directory | Dean Sheriff (2026-12-02) |
 | **Ask about a policy** (`app.assistant`) | `app /assistant` | assistant.policy.ask | directory | Dean Sheriff (2026-12-02) |
+
+## Phase 15
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **POS setup (tills, tenders, branches, discount presets, accounts)** (`pos.setup`) | `GET /pos/setup` | pos.settings.manage | — | Dean Sheriff (2026-12-05) |
+| **A branch's POS settings (restaurant, cash account, opening hours, closed dates, charges)** (`pos.branch`) | `GET /pos/setup/branches/{branch_id}` | pos.settings.manage | — | Dean Sheriff (2026-12-05) |
+| **Products (sections, prices, barcodes, availability per branch)** (`pos.products`) | `GET /pos/products` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
+| **Add or edit a product** (`pos.product_form`) | `GET /pos/products/new` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
+| **My supervisor PIN** (`pos.pin`) | `GET /pos/pin` | pos.till.supervise (own PIN) | — | Dean Sheriff (2026-12-05) |

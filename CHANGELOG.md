@@ -5,6 +5,33 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15a: Point of sale setup and catalogue
+- The point-of-sale design (ADR 0037): retail and restaurant in one web till, decided
+  with the product owner on 2026-12-05, built in stages 15a to 15g (`docs/POS.md`).
+- **Setup:** tills (branch, the warehouse they sell from, cost centre, receipt width),
+  tenders (Cash, Card, Bank transfer seeded; the account each posts to; allowed
+  offline), discount presets, and the accounts charges and the cash difference post to.
+- **Branches:** per-branch POS settings: restaurant or not, the cash-at-till account,
+  weekly opening hours, closed dates, and a service charge and consumption tax added on
+  top of the bill for chosen order types.
+- **Products:** stock items and services with sections, VAT-inclusive prices (VAT is
+  worked back out at finance's rate), income accounts, barcodes (a scanner adds them on
+  Enter), and a price and availability per branch. Availability shows unavailable, out
+  of stock at the branch's tills' warehouses, or available.
+- **Supervisor PINs:** set by each supervisor (4 to 6 digits, argon2), checked only for
+  someone else's request, locked for 15 minutes after 5 wrong tries, every wrong try
+  audited.
+- **Defaults to confirm:** accounts 1030 Cash at tills (also a bank account, so till cash
+  is banked with a transfer), 1330, 1340, 1350, 2230, 4300, 4310 and 6920; service charge
+  10% and consumption tax 5%, both off until switched on.
+- Permissions `pos.catalogue.manage`, `pos.settings.manage` and `pos.till.supervise`;
+  role templates POS Manager and POS Supervisor.
+
+### Changed — Phase 15a
+- **Stock link:** finance's stock link gains `on_hand`, which inventory implements, so
+  POS reads what a warehouse holds without importing inventory.
+- **Switch:** a `kx-switch` toggle joins the shared components.
+
 ### Added — Phase 13: AI assistant
 - A read-only assistant (ADR 0035), off until a Super Administrator opts in.
 - **Opt-in:** choose Anthropic, OpenAI or Gemini, save an encrypted API key, and accept

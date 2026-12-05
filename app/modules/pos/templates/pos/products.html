@@ -1,0 +1,113 @@
+{# Point of sale → products (ADR 0037): sections on the left; products with kind, barcode,
+   VAT, price, the chosen branch's price and availability. Prices include VAT.
+   Design: Stitch screen 26cb0193740f4befbf561e1e25e9529a (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro link(section="", kind=None, availability=None) -%}
+/pos/products?section={{ section }}&kind={{ filters.kind if kind is none else kind }}&branch={{ filters.branch_id or "" }}&availability={{ filters.availability if availability is none else availability }}&q={{ filters.q|urlencode }}
+{%- endmacro %}
+
+{% block content %}
+{% call ui.page_header("Products", "What the tills sell. Prices include VAT.") %}
+  <a href="/pos/products?sections=1" class="kx-btn-secondary">{{ ui.icon("layout-grid", "sm") }} Sections</a>
+  <a href="/pos/products/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add product</a>
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<div class="mt-6 flex flex-col items-start gap-6 lg:flex-row">
+  <aside class="kx-card w-full shrink-0 p-4 lg:w-[240px]" aria-labelledby="sections-h">
+    <h2 id="sections-h" class="mb-3 px-2 font-h3 text-h3">Sections</h2>
+    <ul class="space-y-1">
+      <li><a href="{{ link('') }}" class="flex min-h-[40px] items-center justify-between rounded-lg px-3 text-label {{ 'bg-iris-tint font-semibold text-ink' if not filters.section_id else 'text-ink-2 hover:bg-surface-sunken hover:text-ink' }}" {% if not filters.section_id %}aria-current="true"{% endif %}><span>All</span><span class="tnum">{{ total }}</span></a></li>
+      {% for s in sections if s.section.is_active %}
+      <li><a href="{{ link(s.section.id) }}" class="flex min-h-[40px] items-center justify-between rounded-lg px-3 text-label {{ 'bg-iris-tint font-semibold text-ink' if filters.section_id == s.section.id else 'text-ink-2 hover:bg-surface-sunken hover:text-ink' }}" {% if filters.section_id == s.section.id %}aria-current="true"{% endif %}><span>{{ s.section.name }}</span><span class="tnum text-ink-3">{{ s.products }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <div class="w-full min-w-0 flex-1 space-y-4">
+    <form method="get" class="flex flex-wrap items-center gap-2" role="search">
+      <input type="hidden" name="section" value="{{ filters.section_id or '' }}">
+      <label class="sr-only" for="q">Search</label>
+      <input id="q" name="q" type="search" value="{{ filters.q }}" class="kx-input min-w-[240px] max-w-sm flex-1" placeholder="Search name, code or barcode">
+      <label class="sr-only" for="kind">Kind</label>
+      <select id="kind" name="kind" class="kx-input w-auto"><option value="">Any kind</option>{% for k, label in kind_labels.items() %}<option value="{{ k }}" {% if filters.kind == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <label class="sr-only" for="branch">Branch</label>
+      <select id="branch" name="branch" class="kx-input w-auto">{% for b in branches %}<option value="{{ b.id }}" {% if filters.branch_id == b.id %}selected{% endif %}>Branch: {{ b.name }}</option>{% endfor %}</select>
+      <label class="sr-only" for="availability">Availability</label>
+      <select id="availability" name="availability" class="kx-input w-auto"><option value="">Any availability</option>{% for k, label in availability_labels.items() %}<option value="{{ k }}" {% if filters.availability == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <button type="submit" class="kx-btn-secondary">Filter</button>
+    </form>
+
+    <section class="kx-card overflow-hidden" aria-label="Products">
+      {% if rows %}
+      <div class="kx-scroll-x">
+        <table class="w-full min-w-[1040px] text-body-sm">
+          <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-5 py-3 text-left font-semibold">Product</th><th class="px-3 py-3 text-left font-semibold">Kind</th><th class="px-3 py-3 text-left font-semibold">Section</th><th class="px-3 py-3 text-left font-semibold">Barcode</th><th class="px-3 py-3 text-left font-semibold">VAT</th><th class="px-3 py-3 text-right font-semibold">Price</th><th class="px-3 py-3 text-right font-semibold">{{ branch.name if branch else "Branch" }} price</th><th class="px-5 py-3 text-left font-semibold">At {{ branch.name if branch else "the branch" }}</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            {% for r in rows %}
+            {% set p = r.product %}
+            <tr>
+              <td class="px-5 py-3"><a href="/pos/products/{{ p.id }}" class="font-medium text-iris underline-offset-2 hover:underline">{{ p.name }}</a><span class="block font-mono text-xs text-ink-3">{{ p.code }}</span>{% if not p.is_active %}{{ ui.badge("neutral", "Inactive") }}{% endif %}</td>
+              <td class="px-3 py-3 text-ink-2">{{ kind_labels[p.kind] }}</td>
+              <td class="px-3 py-3 text-ink-2">{{ r.section or "—" }}</td>
+              <td class="px-3 py-3 font-mono text-ink-2">{{ r.barcode or "—" }}</td>
+              <td class="px-3 py-3 text-ink-2">{{ r.vat_label }}</td>
+              <td class="px-3 py-3 text-right font-medium tnum">{{ p.price|money }}</td>
+              <td class="px-3 py-3 text-right tnum {{ 'font-medium' if r.branch_price is not none else 'text-ink-3' }}">{{ r.branch_price|money if r.branch_price is not none else "Default" }}</td>
+              <td class="px-5 py-3">{% if r.availability %}{{ ui.badge(availability_tones[r.availability], availability_labels[r.availability]) }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="border-t border-line px-5 py-3 text-xs text-ink-3 tnum">{{ rows|length }} product{{ "" if rows|length == 1 else "s" }}{% if rows|length == 500 %} (the first 500; search to narrow){% endif %}</p>
+      {% else %}
+      {{ ui.empty_state("package", "No products here", "Add what the tills sell: stock items from inventory, or services.") }}
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+{% if section_open %}
+{% set v = values %}
+<div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="sections-title">
+  <a href="/pos/products" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <div class="relative z-10 flex h-full w-[480px] max-w-full p-3">
+    <div class="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="sections-title" class="font-h2 text-h2">Sections</h2>
+        <a href="/pos/products" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+      </div>
+      <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+        {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+        <p class="text-body-sm text-ink-3">Sections group the till's buttons and the menu, like Drinks or Rice dishes.</p>
+        <ul class="divide-y divide-line border-y border-line">
+          {% for s in sections %}
+          <li class="py-3">
+            <form method="post" action="/pos/sections" class="flex flex-wrap items-center gap-2" novalidate>
+              {{ ui.csrf_field() }}
+              <input type="hidden" name="section_id" value="{{ s.section.id }}">
+              <label class="sr-only" for="sec-{{ s.section.id }}">Name</label>
+              <input id="sec-{{ s.section.id }}" name="section_name" class="kx-input flex-1" value="{{ s.section.name }}">
+              <label class="flex min-h-[44px] items-center gap-2 text-body-sm"><input type="checkbox" class="kx-check" name="is_active" value="1" {% if s.section.is_active %}checked{% endif %}> Active</label>
+              <button type="submit" class="kx-btn-secondary">Save</button>
+              <span class="w-full text-xs text-ink-3 tnum">{{ s.products }} product{{ "" if s.products == 1 else "s" }}</span>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="post" action="/pos/sections" class="space-y-3" novalidate>
+          {{ ui.csrf_field() }}
+          <input type="hidden" name="is_active" value="1">
+          {{ ui.text_field("section_name", "New section", v.get("section_name", "") if not v.get("section_id") else "", errors=errors) }}
+          <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Add section</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
