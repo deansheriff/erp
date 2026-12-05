@@ -213,6 +213,8 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
+| `pos.api.order` | Send orders through the API | Organisation |  | For the restaurant bot: send takeaway and delivery orders to a branch's incoming queue, and read their status. |
+| `pos.api.read` | Read menus through the API | Organisation |  | For the restaurant bot: read branches with their hours, menus with prices, options and availability, and delivery zones. |
 | `pos.catalogue.manage` | Manage products and menus | Organisation |  | Add and change products, sections, prices per branch, availability, barcodes and discount presets. |
 | `pos.kitchen.use` | Use the kitchen screen | Organisation |  | See your branch's kitchen tickets and mark them preparing, ready and done. |
 | `pos.order.take` | Take orders | Organisation |  | Open tabs at the tables of your branch, add rounds, send them to the kitchen and print the bill. |
@@ -402,6 +404,8 @@ Everything, including technical settings. Can't be edited or removed.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.api.order` | O |
+| `pos.api.read` | O |
 | `pos.catalogue.manage` | O |
 | `pos.kitchen.use` | O |
 | `pos.order.take` | O |
@@ -567,6 +571,8 @@ Everything except technical settings such as mail, branding and security.
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
+| `pos.api.order` | O |
+| `pos.api.read` | O |
 | `pos.catalogue.manage` | O |
 | `pos.kitchen.use` | O |
 | `pos.order.take` | O |
@@ -637,6 +643,7 @@ Reads everything, including the audit log. Changes nothing.
 | `payroll.pay.read` | O |
 | `payroll.payslip.read` | O |
 | `payroll.run.read` | O |
+| `pos.api.read` | O |
 | `pos.report.read` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
@@ -1052,6 +1059,15 @@ Takes orders at the tables and sends them to the kitchen.
 | Permission | Scope |
 |---|---|
 | `pos.order.take` | O |
+
+### Restaurant Bot
+
+The restaurant chat bot's service account: reads menus and sends orders.
+
+| Permission | Scope |
+|---|---|
+| `pos.api.order` | O |
+| `pos.api.read` | O |
 
 ### Kitchen Staff
 

@@ -335,6 +335,15 @@ screen.
   - **Kitchen:** accepted orders go to the kitchen.
 - **The order's status for the bot:** incoming, accepted or rejected, preparing,
   ready, completed or cancelled.
+- **Decided before 15f (2026-12-05):**
+  - The delivery fee is standard-rated with VAT inside it, like the service charge
+    (confirm).
+  - Pay on collection is for takeaway only. A delivery order is paid by a confirmed
+    transfer or online before it's accepted.
+  - An order below its zone's minimum is refused, by the bot's API and at the till.
+  - A POS Manager sets up the bot under POS Setup: a "Restaurant bot" service account
+    with no password, which can't sign in, holding the Restaurant bot role, and its API
+    key, shown once and revocable.
 
 ### SMS
 

@@ -18,8 +18,10 @@ from app.identity.schemas import Actor
 from app.modules.finance import service as finance
 from app.modules.pos import (
     approvals,
+    bot,
     catalogue,
     common,
+    delivery,
     kitchen,
     loyalty,
     offline,
@@ -199,6 +201,7 @@ def _till_context(db: Session, actor: Actor, register_id: uuid.UUID) -> dict[str
         and common.can(db, actor, orders.TAKE),
         "csrf": actor.csrf_token,
         "paper": _paper(db, register),
+        "incoming": bot.incoming_count(db, register.branch_id),
         "page_title": f"{register.code} till",
     }
 
@@ -254,6 +257,15 @@ def till_catalogue(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONR
                 for g in restaurant.groups(db, active_only=True)
             ],
             "charges": restaurant.charge_settings(db, _branch_of(db, register_id)),
+            "zones": [
+                {
+                    "id": str(z.id),
+                    "name": z.name,
+                    "fee": f"{z.fee:.2f}",
+                    "minimum": f"{z.minimum:.2f}",
+                }
+                for z in delivery.zones(db, _branch_of(db, register_id), active_only=True)
+            ],
             "vat_rate": f"{rate:f}" if (rate := finance.vat_rate_on(db, clock.today())) else "0",
             "tenders": [
                 {
@@ -297,7 +309,10 @@ def till_tabs(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONRespon
             "tabs": [
                 {
                     "id": str(t.order.id),
-                    "label": f"Table {t.table}" if t.table else f"Order #{t.order.display_no}",
+                    "label": f"Table {t.table}"
+                    if t.table
+                    else f"Order #{t.order.display_no}"
+                    + (f" · {t.order.name}" if t.order.name else ""),
                     "number": t.order.display_no,
                     "covers": t.order.covers,
                     "status": orders.STATUS_LABELS[t.order.status],
@@ -320,6 +335,89 @@ def till_tabs(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONRespon
             ]
         }
     )
+
+
+def _incoming_context(
+    db: Session, actor: Actor, register_id: uuid.UUID, chosen: str, **extra: Any
+) -> dict[str, Any]:
+    context = _till_context(db, actor, register_id)
+    rows, accepted = bot.queue(db, actor, register_id)
+    context.update(
+        {
+            "rows": rows,
+            "chosen": next(
+                (r for r in rows if str(r.order.id) == chosen), rows[0] if rows else None
+            ),
+            "accepted": accepted,
+            "accepted_labels": bot.accepted_labels(db, accepted),
+            "payment_label": bot.payment_label,
+            "type_labels": bot.TYPE_LABELS,
+            "errors": {},
+            "values": {},
+            "notice": None,
+            "page_title": "Incoming orders",
+        }
+    )
+    context.update(extra)
+    return context
+
+
+@router.get("/pos/till/{register_id:uuid}/incoming", response_class=HTMLResponse)
+@requires("pos.sale.create")
+@screen("pos.incoming")
+def incoming(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    register_id: uuid.UUID,
+    order: str = "",
+    notice: str = "",
+) -> Response:
+    try:
+        context = _incoming_context(
+            db, actor, register_id, order, notice=INCOMING_NOTICES.get(notice)
+        )
+    except Conflict:
+        return _see_other("/pos")
+    return _render(request, "pos/incoming.html", context)
+
+
+INCOMING_NOTICES = {
+    "accepted": "Accepted and sent to the kitchen.",
+    "rejected": "Rejected. The bot will tell the customer why.",
+}
+
+
+@router.post(
+    "/pos/till/{register_id:uuid}/incoming/{bot_order_id:uuid}/{action}",
+    response_class=HTMLResponse,
+)
+@requires("pos.sale.create")
+@screen("pos.incoming")
+def decide_incoming(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    register_id: uuid.UUID,
+    bot_order_id: uuid.UUID,
+    action: str,
+    f: Fields,
+) -> Response:
+    if action not in ("accept", "reject"):
+        raise NotFound()
+    try:
+        with db.begin_nested():
+            if action == "accept":
+                bot.accept(db, actor, register_id, bot_order_id, reference=f.get("reference", ""))
+            else:
+                bot.reject(db, actor, register_id, bot_order_id, reason=f.get("reject_reason", ""))
+    except Problem as exc:
+        context = _incoming_context(
+            db, actor, register_id, str(bot_order_id), errors=_errors(exc), values=f
+        )
+        return _render(request, "pos/incoming.html", context, 422)
+    done = "accepted" if action == "accept" else "rejected"
+    return _see_other(f"/pos/till/{register_id}/incoming?notice={done}")
 
 
 @router.post("/pos/till/{register_id:uuid}/offline-sales", response_class=JSONResponse)
@@ -393,6 +491,11 @@ def complete_sale(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Jso
         redeem_points=str(body.get("redeem_points") or ""),
         order_id=str(body.get("order_id") or ""),
         order_type=str(body.get("order_type") or "counter"),
+        zone_id=str(body.get("zone_id") or ""),
+        delivery_address=str(body.get("delivery_address") or ""),
+        contact_name=str(body.get("contact_name") or ""),
+        contact_phone=str(body.get("contact_phone") or ""),
+        platform_ref=str(body.get("platform_ref") or ""),
     )
     try:
         with db.begin_nested():

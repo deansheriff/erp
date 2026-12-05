@@ -1,0 +1,121 @@
+{# Point of sale → the till's incoming queue (ADR 0037, 15f): orders the restaurant bot
+   sent to this branch. The cashier on the open shift accepts one (a transfer with its
+   reference) to send it to the kitchen, or rejects it with a reason the bot passes on.
+   Design: Stitch screen 74a15c7d14bf4b74be7ccc1fcc467d01 (export to save) #}
+{% extends "pos/_counter.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block main_class %}p-0{% endblock %}
+{% block counter %}
+{% set v = values %}
+<div class="grid min-h-[calc(100vh-57px)] lg:grid-cols-[minmax(320px,40fr)_minmax(0,60fr)]">
+  <section aria-labelledby="incoming-h" class="flex flex-col border-line bg-surface-sunken/40 lg:border-r">
+    <div class="space-y-3 p-5">
+      <div>
+        <h1 id="incoming-h" class="font-h1 text-h1">Incoming orders</h1>
+        <p class="text-body-sm text-ink-2">From the restaurant chat bot. Accept to send to the kitchen.</p>
+      </div>
+      {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+      {% if rows %}
+      <ul class="space-y-3">
+        {% for r in rows %}
+        {% set o = r.order %}
+        {% set on = chosen and chosen.order.id == o.id %}
+        <li>
+          <a href="/pos/till/{{ register.id }}/incoming?order={{ o.id }}" class="block rounded-2xl bg-surface p-4 shadow-card {{ 'border-2 border-ink' if on else 'border border-line hover:border-ink' }}" {% if on %}aria-current="true"{% endif %}>
+            <span class="flex items-center justify-between"><span class="font-h3 text-h3 font-mono">{{ o.number }}</span><span class="text-xs text-ink-3">{{ r.minutes }} min ago</span></span>
+            <span class="mt-1 block text-body-sm">{{ o.customer_name }} · {{ o.phone }}</span>
+            <span class="mt-2 flex flex-wrap gap-2 text-xs">
+              <span class="rounded-lg bg-surface-sunken px-2 py-1">{{ type_labels[o.order_type] }}{% if r.zone %} · {{ r.zone }}{% endif %}</span>
+              <span class="rounded-lg px-2 py-1 {{ 'bg-warning-bg text-warning-text' if o.payment == 'transfer' else ('bg-success-bg text-success-text' if o.payment == 'online' else 'bg-surface-sunken') }}">{{ payment_label(o) }}</span>
+            </span>
+            <span class="mt-3 flex items-center justify-between border-t border-line pt-3 text-body-sm"><span class="text-ink-3">{{ r.items }} item{{ "" if r.items == 1 else "s" }}</span><span class="font-h3 text-h3 tnum">{{ (r.quote.total if r.quote else o.total)|money }}</span></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {{ ui.empty_state("inbox", "Nothing incoming", "Orders from the restaurant bot wait here for you to accept.") }}
+      {% endif %}
+    </div>
+    {% if accepted %}
+    <div class="mt-auto border-t border-line p-5">
+      <h2 class="kx-overline">Accepted today</h2>
+      <ul class="mt-2 space-y-2 text-body-sm">
+        {% for a in accepted %}<li class="flex items-center justify-between gap-2"><span><span class="font-mono">{{ a.number }}</span> · {{ a.customer_name }}</span><span class="rounded-lg bg-surface-sunken px-2 py-0.5 text-xs">{{ accepted_labels[a.id] }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+
+  <section aria-label="The order" class="flex min-h-[480px] flex-col bg-surface">
+    {% if chosen %}
+    {% set o = chosen.order %}
+    {% set q = chosen.quote %}
+    <div class="flex-1 space-y-5 p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-h1 text-h1"><span class="font-mono">{{ o.number }}</span> · {{ type_labels[o.order_type] }}</h2>
+          <p class="text-body-sm text-ink-2">Received {{ o.received_at|clock }} · {{ o.customer_name }} · {{ o.phone }}</p>
+        </div>
+        <span class="rounded-full px-3 py-1 text-body-sm {{ 'bg-warning-bg text-warning-text' if o.payment == 'transfer' else ('bg-success-bg text-success-text' if o.payment == 'online' else 'bg-surface-sunken') }}">{{ payment_label(o) }}</span>
+      </div>
+      {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+      {% if chosen.problem %}{{ ui.alert("warning", "This order can't be priced now: " ~ chosen.problem ~ " Reject it with the reason.") }}{% endif %}
+      {% if o.order_type == "delivery" %}
+      <div class="rounded-2xl border border-line bg-surface-sunken/60 px-4 py-3">
+        <p class="font-medium">{{ o.address }}</p>
+        {% if q and q.fee.zone %}<p class="text-body-sm text-ink-2">{{ q.fee.zone.name }} · fee {{ q.fee.fee|money }} · minimum {{ q.fee.zone.minimum|money }}</p>{% endif %}
+      </div>
+      {% endif %}
+      <div>
+        <h3 class="kx-overline">Order lines</h3>
+        <ul class="mt-2 divide-y divide-line border-y border-line">
+          {% for x, amount in chosen.rows %}
+          <li class="flex justify-between gap-3 py-3"><span><span class="font-medium">{{ x.name or "A product" }}{% if x.options %} ({{ x.options }}){% endif %} ×{{ x.quantity }}</span>{% if x.note %}<span class="block text-body-sm text-ink-3">Note: {{ x.note }}</span>{% endif %}</span>{% if amount is not none %}<span class="tnum">{{ amount|money }}</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% if q %}
+      <dl class="ml-auto max-w-sm space-y-1 text-body-sm tnum">
+        <div class="flex justify-between"><dt class="text-ink-2">Goods</dt><dd>{{ q.goods|money }}</dd></div>
+        {% if q.charges.service_charge %}<div class="flex justify-between"><dt class="text-ink-2">Service charge {{ q.charges.service_charge_pct|plain }}%</dt><dd>{{ q.charges.service_charge|money }}</dd></div>{% endif %}
+        {% if q.charges.consumption_tax %}<div class="flex justify-between"><dt class="text-ink-2">Consumption tax {{ q.charges.consumption_tax_pct|plain }}%</dt><dd>{{ q.charges.consumption_tax|money }}</dd></div>{% endif %}
+        {% if q.fee.fee %}<div class="flex justify-between"><dt class="text-ink-2">Delivery fee</dt><dd>{{ q.fee.fee|money }}</dd></div>{% endif %}
+        <div class="flex items-end justify-between border-t border-line pt-2"><dt class="font-h3 text-h3">Total</dt><dd class="font-display text-display">{{ q.total|money }}</dd></div>
+        {% if q.total != o.total %}<p class="text-xs text-warning-text">The bot quoted {{ o.total|money }}; prices have changed since.</p>{% endif %}
+      </dl>
+      {% endif %}
+      <form method="post" action="/pos/till/{{ register.id }}/incoming/{{ o.id }}/accept" id="accept-form" novalidate>
+        {{ ui.csrf_field() }}
+        {% if o.payment == "transfer" %}
+        <div class="rounded-2xl border border-line bg-surface-sunken/60 p-4">
+          <p class="flex items-center gap-2 font-medium"><span class="h-2 w-2 rounded-full bg-warning-text" aria-hidden="true"></span>Transfer pending — confirm the transfer before accepting</p>
+          <label class="kx-label mt-3" for="f-reference">Transfer reference</label>
+          <input id="f-reference" name="reference" class="kx-input font-mono" placeholder="e.g. NIP/20261205/004819" value="{{ v.get('reference', '') }}" {% if errors.get("reference") %}aria-invalid="true" aria-describedby="reference-error"{% endif %}>
+          {{ ui.field_error(errors, "reference") }}
+          <p class="kx-hint">Check the bank app; the money goes to the transfer tender's account.</p>
+        </div>
+        {% elif o.payment == "online" %}
+        <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm">Paid online (ref {{ o.payment_ref }}). Accepting records the Online payment tender on your shift.</p>
+        {% else %}
+        <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm">Paid when the customer collects: once accepted it waits in the till's Tabs under {{ o.customer_name }}.</p>
+        {% endif %}
+      </form>
+      <form method="post" action="/pos/till/{{ register.id }}/incoming/{{ o.id }}/reject" id="reject-form" class="rounded-2xl border border-line p-4" novalidate>
+        {{ ui.csrf_field() }}
+        <label class="kx-label" for="f-reject_reason">Reason the bot will tell the customer</label>
+        <input id="f-reject_reason" name="reject_reason" class="kx-input" placeholder="We've run out of chicken" value="{{ v.get('reject_reason', '') }}" {% if errors.get("reject_reason") %}aria-invalid="true" aria-describedby="reject_reason-error"{% endif %}>
+        {{ ui.field_error(errors, "reject_reason") }}
+      </form>
+    </div>
+    <div class="flex items-center justify-between gap-3 border-t border-line px-6 py-4">
+      <button type="submit" form="reject-form" class="kx-btn-secondary">Reject</button>
+      <button type="submit" form="accept-form" class="kx-btn-primary h-14 px-6" {% if not q %}disabled{% endif %}>Accept and send to kitchen</button>
+    </div>
+    {% else %}
+    <div class="flex flex-1 items-center justify-center p-6 text-body-sm text-ink-3">Choose an order to see it.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

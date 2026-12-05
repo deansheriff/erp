@@ -11,6 +11,7 @@ from app.modules.finance.accounts import all_accounts, postable
 from app.modules.finance.customers import CustomerMatch
 from app.modules.finance.customers import choices as customer_choices
 from app.modules.finance.customers import find as find_customer
+from app.modules.finance.customers import find_by_phone as find_customer_by_phone
 from app.modules.finance.customers import quick_add as quick_add_customer
 from app.modules.finance.customers import search as search_customers
 from app.modules.finance.journals import (
@@ -80,6 +81,7 @@ __all__ = [
     "customer_names",
     "draft_order",
     "find_customer",
+    "find_customer_by_phone",
     "link",
     "order_status",
     "orders_by_supplier",

@@ -254,10 +254,16 @@ class ChargesBack:
     service_charge: Decimal = ZERO
     service_charge_vat: Decimal = ZERO
     consumption_tax: Decimal = ZERO
+    delivery_fee: Decimal = ZERO  # 15f
+    delivery_fee_vat: Decimal = ZERO
 
     @property
     def total(self) -> Decimal:
-        return self.service_charge + self.consumption_tax
+        return self.service_charge + self.consumption_tax + self.delivery_fee
+
+    @property
+    def vat(self) -> Decimal:
+        return self.service_charge_vat + self.delivery_fee_vat
 
 
 def _every(can: Refundable, lines: list[tuple[LineLeft, RefundLine]]) -> bool:
@@ -272,22 +278,27 @@ def _every(can: Refundable, lines: list[tuple[LineLeft, RefundLine]]) -> bool:
 def _charges_back(
     db: Session, sale: Sale, can: Refundable, lines: list[tuple[LineLeft, RefundLine]]
 ) -> ChargesBack:
-    """The service charge and consumption tax come back in proportion to the goods; the
-    last refund takes what's left of them (15d)."""
-    if not (sale.service_charge or sale.consumption_tax):
+    """The service charge, consumption tax and delivery fee come back in proportion to the
+    goods; the last refund takes what's left of them (15d, 15f)."""
+    whole = (
+        sale.service_charge,
+        sale.service_charge_vat,
+        sale.consumption_tax,
+        sale.delivery_fee,
+        sale.delivery_fee_vat,
+    )
+    if not any(whole):
         return ChargesBack()
     before = db.execute(
         select(
             func.coalesce(func.sum(Refund.service_charge), 0),
             func.coalesce(func.sum(Refund.service_charge_vat), 0),
             func.coalesce(func.sum(Refund.consumption_tax), 0),
+            func.coalesce(func.sum(Refund.delivery_fee), 0),
+            func.coalesce(func.sum(Refund.delivery_fee_vat), 0),
         ).where(Refund.sale_id == sale.id)
     ).one()
-    left = (
-        sale.service_charge - Decimal(before[0]),
-        sale.service_charge_vat - Decimal(before[1]),
-        sale.consumption_tax - Decimal(before[2]),
-    )
+    left = tuple(w - Decimal(b) for w, b in zip(whole, before, strict=True))
     if _every(can, lines):
         return ChargesBack(*left)
     goods = sum((x.line.amount for x in can.lines), ZERO)
@@ -295,12 +306,7 @@ def _charges_back(
     if goods <= 0:
         return ChargesBack()
     shares = [
-        min(_cents(whole * back / goods), rest)
-        for whole, rest in zip(
-            (sale.service_charge, sale.service_charge_vat, sale.consumption_tax),
-            left,
-            strict=True,
-        )
+        min(_cents(amount * back / goods), rest) for amount, rest in zip(whole, left, strict=True)
     ]
     return ChargesBack(*shares)
 
@@ -353,12 +359,14 @@ def refund(db: Session, actor: Actor, sale_id: uuid.UUID, data: RefundInput) -> 
         register_id=shift.register_id,
         branch_id=sale.branch_id,
         total=total,
-        vat=sum((r.vat for _, r in lines), ZERO) + charges.service_charge_vat,
-        net=sum((r.net for _, r in lines), ZERO) + charges.total - charges.service_charge_vat,
+        vat=sum((r.vat for _, r in lines), ZERO) + charges.vat,
+        net=sum((r.net for _, r in lines), ZERO) + charges.total - charges.vat,
         cost_back=sum((r.cost for _, r in lines), ZERO),
         service_charge=charges.service_charge,
         service_charge_vat=charges.service_charge_vat,
         consumption_tax=charges.consumption_tax,
+        delivery_fee=charges.delivery_fee,
+        delivery_fee_vat=charges.delivery_fee_vat,
         reason=approval.reason or "",
         created_by=actor.user_id,
         approved_by=approval.approved_by or actor.user_id,

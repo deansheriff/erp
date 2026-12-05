@@ -14,7 +14,17 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.pos import catalogue, common, loyalty, offline, pins, restaurant, setup
+from app.modules.pos import (
+    bot,
+    catalogue,
+    common,
+    delivery,
+    loyalty,
+    offline,
+    pins,
+    restaurant,
+    setup,
+)
 from app.modules.pos.catalogue import BranchPriceInput, Filters, ProductInput
 from app.modules.pos.models import DISCOUNT_BASES, DISCOUNT_SCOPES, TENDER_KINDS, Register, Tender
 from app.modules.pos.setup import (
@@ -37,7 +47,7 @@ Db = Annotated[Session, Depends(get_db)]
 CurrentActor = Annotated[Actor, Depends(require_actor)]
 Fields = Annotated[dict[str, str], Depends(all_fields)]
 DomainProblem = ValidationFailed | Conflict | PermissionDenied
-TABS = ("tills", "tenders", "branches", "discounts", "accounts", "loyalty", "texts")
+TABS = ("tills", "tenders", "branches", "discounts", "accounts", "loyalty", "texts", "bot")
 NOTICES = {
     "till": "Till saved.",
     "tender": "Tender saved.",
@@ -54,6 +64,9 @@ NOTICES = {
     "station": "Station saved.",
     "group": "Modifier group saved.",
     "accepted": "Sale recorded on the till's open shift, marked late.",
+    "zone": "Delivery zone saved.",
+    "bot": "The restaurant bot is set up. Create its key next.",
+    "revoked": "Key revoked. The bot can't call with it any more.",
     "rejected": "Sale rejected. Nothing was recorded.",
 }
 
@@ -126,6 +139,8 @@ def _setup_context(
         "discounts": setup.discounts(db),
         "summary": setup.account_summary(db),
         "texts": sms.recent(db) if tab == "texts" else [],
+        "bot_account": bot.account(db, actor) if tab == "bot" else None,
+        "new_key": None,
         "settings": row,
         "accounts": setup.accounts(db),
         "branch_choices": setup.branches(db),
@@ -346,6 +361,7 @@ def _branch_context(
         "cash_accounts": setup.cash_accounts(db),
         "charge_types": common.CHARGE_ORDER_TYPES,
         "tables": restaurant.tables(db, branch_id),
+        "zones": delivery.zones(db, branch_id),
         "errors": {},
         "posted": None,
         "notice": None,
@@ -453,6 +469,67 @@ def save_table(
         context = _branch_context(db, actor, branch_id, errors=_errors(exc), table_values=f)
         return _render(request, "pos/branch.html", context, 422)
     return _see_other(f"/pos/setup/branches/{branch_id}?notice=table#tables")
+
+
+@router.post("/pos/setup/branches/{branch_id:uuid}/zones", response_class=HTMLResponse)
+@requires("pos.catalogue.manage")
+@screen("pos.branch")
+def save_zone(
+    request: Request, db: Db, actor: CurrentActor, branch_id: uuid.UUID, f: Fields
+) -> Response:
+    data = delivery.ZoneInput(
+        name=f.get("zone_name", ""),
+        areas=f.get("zone_areas", ""),
+        fee=f.get("zone_fee", ""),
+        minimum=f.get("zone_minimum", ""),
+        is_active=bool(f.get("is_active")),
+    )
+    try:
+        with db.begin_nested():
+            delivery.save_zone(
+                db, actor, branch_id, common.uuid_or_none(f.get("zone_id", "")), data
+            )
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _branch_context(db, actor, branch_id, errors=_errors(exc), zone_values=f)
+        return _render(request, "pos/branch.html", context, 422)
+    return _see_other(f"/pos/setup/branches/{branch_id}?notice=zone#zones")
+
+
+# ------------------------------------------------------------------ the restaurant bot
+
+
+@router.post("/pos/setup/bot", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.setup")
+def set_up_bot(db: Db, actor: CurrentActor) -> Response:
+    with db.begin_nested():
+        bot.set_up(db, actor)
+    return _see_other("/pos/setup?tab=bot&notice=bot")
+
+
+@router.post("/pos/setup/bot/key", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.setup")
+def new_bot_key(request: Request, db: Db, actor: CurrentActor) -> Response:
+    """A new key, shown on this response only (never stored in the clear)."""
+    try:
+        with db.begin_nested():
+            raw = bot.new_key(db, actor)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        return _setup_problem(request, db, actor, exc, {}, tab="bot", drawer="")
+    context = _setup_context(db, actor, "bot", new_key=raw)
+    response = _render(request, "pos/setup.html", context)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.post("/pos/setup/bot/keys/{key_id:uuid}/revoke", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.setup")
+def revoke_bot_key(db: Db, actor: CurrentActor, key_id: uuid.UUID) -> Response:
+    with db.begin_nested():
+        bot.revoke_key(db, actor, key_id)
+    return _see_other("/pos/setup?tab=bot&notice=revoked")
 
 
 # ------------------------------------------------------------------ stations and modifiers

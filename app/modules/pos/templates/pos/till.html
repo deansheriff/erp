@@ -65,6 +65,8 @@
       <div class="kx-segment" role="group" aria-label="Order type" x-show="noTab">
         <label><input type="radio" name="order_type" value="counter" @change="pickOrderType" checked> Counter</label>
         <label><input type="radio" name="order_type" value="takeaway" @change="pickOrderType"> Takeaway</label>
+        <label x-show="hasZones"><input type="radio" name="order_type" value="delivery" @change="pickOrderType"> Delivery</label>
+        <label x-show="hasPlatforms"><input type="radio" name="order_type" value="platform" @change="pickOrderType"> Platform</label>
       </div>
       <p x-show="tab" class="font-h3 text-h3" x-text="tabLabel"></p>
       <span class="flex-1"></span>
@@ -85,6 +87,18 @@
         </div>
       </details>
     </div>
+    <div x-show="isDelivery" class="grid gap-3 border-b border-line bg-surface-sunken/50 p-5 sm:grid-cols-2">
+      <label class="block sm:col-span-2"><span class="kx-label">Zone</span><select x-ref="zone" class="kx-input" @change="pickZone"></select></label>
+      <label class="block sm:col-span-2"><span class="kx-label">Address</span><input x-ref="address" class="kx-input" autocomplete="off" placeholder="12 Admiralty Way, Lekki Phase 1"></label>
+      <label class="block"><span class="kx-label">Customer name</span><input x-ref="contactName" class="kx-input" autocomplete="off" placeholder="Optional"></label>
+      <label class="block"><span class="kx-label">Phone</span><input x-ref="contactPhone" class="kx-input" inputmode="tel" autocomplete="off" placeholder="080…"></label>
+      <p class="text-xs text-ink-3 sm:col-span-2">Matches a customer with this phone, or stays walk-in.</p>
+    </div>
+    <div x-show="isPlatform" class="grid gap-3 border-b border-line bg-surface-sunken/50 p-5 sm:grid-cols-2">
+      <label class="block"><span class="kx-label">Platform</span><select x-ref="platform" class="kx-input"></select></label>
+      <label class="block"><span class="kx-label">Platform order number</span><input x-ref="platformRef" class="kx-input font-mono" autocomplete="off" placeholder="CHW-77812"></label>
+      <p class="text-xs text-ink-3 sm:col-span-2">The platform pays us later; the sale is paid by its tender.</p>
+    </div>
     <div x-show="showLoyalty" class="space-y-2 border-b border-line p-5">
       <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm" x-text="loyaltyText"></p>
       <div class="flex gap-2"><label class="sr-only" for="redeem">Redeem points</label><input id="redeem" x-ref="redeem" inputmode="numeric" class="kx-input flex-1" placeholder="Points to redeem"><button type="button" class="kx-btn-secondary" @click="usePoints">Use points</button></div>
@@ -98,6 +112,7 @@
       <div class="flex justify-between text-body-sm text-ink-2" x-show="hasDiscount"><span>Discounts</span><span class="tnum" x-text="discountText"></span></div>
       <div class="flex justify-between text-body-sm text-ink-2" x-show="hasService"><span x-text="serviceLabel"></span><span class="tnum" x-text="serviceText"></span></div>
       <div class="flex justify-between text-body-sm text-ink-2" x-show="hasConsumption"><span x-text="consumptionLabel"></span><span class="tnum" x-text="consumptionText"></span></div>
+      <div class="flex justify-between text-body-sm text-ink-2" x-show="hasFee"><span>Delivery fee</span><span class="tnum" x-text="feeText"></span></div>
       <div class="flex justify-between text-body-sm text-ink-3"><span>includes VAT</span><span class="tnum" x-text="vatText">₦0.00</span></div>
       <div class="flex items-end justify-between border-t border-line pt-3"><span class="font-h3 text-h3">Total</span><span class="font-display text-display tnum" x-text="totalText">₦0.00</span></div>
       <p class="text-xs text-ink-3" x-show="earnsPoints" x-text="earnsText"></p>

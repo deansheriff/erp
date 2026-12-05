@@ -5,6 +5,22 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15f: Delivery, platforms and the restaurant bot
+- **Delivery zones** per restaurant branch: areas, a fee (VAT inside, to confirm) and a
+  minimum order, which is enforced.
+- **At the till:** delivery orders (zone, address, the customer's phone matched to an
+  existing customer) and platform orders (the platform's order number, paid by its
+  tender).
+- **The restaurant bot:** a service account set up from POS Setup, with an API key shown
+  once and revocable; a new Restaurant Bot role.
+- **`/api/v1/pos`:** branches with hours, menus with availability and options, delivery
+  zones, sending orders (idempotent by the bot's id) and reading their status.
+- **The incoming queue** at the till: accept (a transfer with its reference, online with
+  the Online payment tender, pay on collection as an open takeaway order) or reject
+  with a reason the bot reads.
+- The delivery fee posts to 4310 with its VAT, and refunds return it in proportion.
+- An Online payment tender (1350) is seeded.
+
 ### Added — Phase 15e: Offline selling
 - **The till keeps selling without the server:** a service worker keeps the till page,
   its catalogue and the app's files.

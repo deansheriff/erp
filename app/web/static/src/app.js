@@ -323,6 +323,8 @@
         sendProblem: "",
         offlineDone: null,
         offlineTenders: {},
+        zones: [],
+        platforms: [],
         init: function () {
           var self = this;
           fetch(this.$root.dataset.catalogue, { credentials: "same-origin" })
@@ -334,6 +336,9 @@
               (data.groups || []).forEach(function (g) { self.groups[g.id] = g; });
               if (data.charges) self.charges = data.charges;
               (data.tenders || []).forEach(function (t) { self.offlineTenders[t.id] = !!t.offline; });
+              self.zones = data.zones || [];
+              self.platforms = (data.tenders || []).filter(function (t) { return t.kind === "platform"; });
+              self.fillChoices();
               self.products.forEach(function (p) { self.byId[p.id] = p; });
               self.$refs.loading.hidden = true;
               self.renderGrid();
@@ -389,6 +394,7 @@
         offlineProblem: function () {
           var self = this;
           if (this.tab) return "Tabs are paid online.";
+          if (this.isDelivery || this.isPlatform) return "Delivery and platform orders need the connection.";
           if (this.customer || this.redeem) return "Named customers and points need the connection. Make it a walk-in sale.";
           if (this.saleDisc || this.lines.some(function (l) { return l.override || l.disc; })) return "Discounts need the connection.";
           if (this.payments.some(function (p) { return !self.offlineTenders[p.tender_id]; })) return "Pay with a tender allowed offline.";
@@ -611,6 +617,47 @@
         get restaurant() { return !!this.charges.restaurant; },
         get noTab() { return !this.tab; },
         pickOrderType: function (event) { this.orderType = event.target.value; this.renderCart(); },
+        // ---- delivery and platform orders (15f)
+        get hasZones() { return this.zones.length > 0; },
+        get hasPlatforms() { return this.platforms.length > 0; },
+        get isDelivery() { return this.orderType === "delivery"; },
+        get isPlatform() { return this.orderType === "platform"; },
+        fillChoices: function () {
+          var zone = this.$refs.zone, platform = this.$refs.platform;
+          if (zone) {
+            zone.textContent = "";
+            this.zones.forEach(function (z) {
+              var o = document.createElement("option");
+              o.value = z.id;
+              o.textContent = z.name + " \u00b7 " + naira(parseFloat(z.fee)) + " fee \u00b7 min " + naira(parseFloat(z.minimum));
+              zone.appendChild(o);
+            });
+          }
+          if (platform) {
+            platform.textContent = "";
+            this.platforms.forEach(function (t) {
+              var o = document.createElement("option"); o.value = t.id; o.textContent = t.name; platform.appendChild(o);
+            });
+          }
+        },
+        get zone() {
+          var id = this.$refs.zone ? this.$refs.zone.value : "";
+          return this.zones.filter(function (z) { return z.id === id; })[0] || null;
+        },
+        pickZone: function () { this.renderCart(); },
+        get deliveryFee() { return this.isDelivery && this.zone ? parseFloat(this.zone.fee) : 0; },
+        get hasFee() { return this.deliveryFee > 0; },
+        get feeText() { return naira(this.deliveryFee); },
+        // Why a delivery or platform order can't go yet, or "".
+        orderProblem: function () {
+          if (this.isDelivery) {
+            if (!this.zone) return "Choose the delivery zone.";
+            if (this.goods < parseFloat(this.zone.minimum)) return "Delivery to " + this.zone.name + " needs an order of at least " + naira(parseFloat(this.zone.minimum)) + ".";
+            if ((this.$refs.address.value || "").trim().length < 5) return "Enter the delivery address.";
+          }
+          if (this.isPlatform && !(this.$refs.platformRef.value || "").trim()) return "Enter the platform's order number.";
+          return "";
+        },
         get tabLabel() { return this.tab ? "Paying " + this.tab.label + " · #" + this.tab.number : ""; },
         openTabs: function () {
           var self = this, list = this.$refs.tabList;
@@ -751,14 +798,15 @@
         get consumptionText() { return naira(this.consumptionTax); },
         get serviceLabel() { return this.charges.service ? "Service charge " + this.charges.service.pct.replace(/\.?0+$/, "") + "%" : ""; },
         get consumptionLabel() { return this.charges.consumption ? "Consumption tax " + this.charges.consumption.pct.replace(/\.?0+$/, "") + "%" : ""; },
-        get total() { return Math.round((this.goods + this.serviceCharge + this.consumptionTax) * 100) / 100; },
+        get total() { return Math.round((this.goods + this.serviceCharge + this.consumptionTax + this.deliveryFee) * 100) / 100; },
         get vat() {
           var rate = this.vatRate, lines = this.lines;
           var goodsVat = this.finalAmounts().reduce(function (sum, amount, i) {
             if (lines[i].vat !== "standard") return sum;
             return sum + Math.round(amount * rate / (100 + rate) * 100) / 100;
           }, 0);
-          return goodsVat + Math.round(this.serviceCharge * rate / (100 + rate) * 100) / 100;
+          return goodsVat + Math.round(this.serviceCharge * rate / (100 + rate) * 100) / 100 +
+            Math.round(this.deliveryFee * rate / (100 + rate) * 100) / 100;
         },
         get hasDiscount() { return this.items - this.goods > 0.004; },
         get discountText() { return "(" + naira(this.items - this.goods) + ")"; },
@@ -938,6 +986,12 @@
         // ---- payment
         openPayment: function () {
           if (!this.lines.length) { this.$refs.saleError.textContent = "Add something to the sale first."; return; }
+          var problem = this.orderProblem();
+          if (problem) { this.$refs.saleError.textContent = problem; return; }
+          if (this.isPlatform) {  // the platform pays: its tender takes the whole total
+            var t = this.platforms.filter(function (p) { return p.id === this.$refs.platform.value; }, this)[0];
+            this.payments = [{ tender_id: t.id, name: t.name, kind: "platform", amount: this.total, reference: this.$refs.platformRef.value.trim() }];
+          }
           this.paying = true;
           var first = this.$refs.tenders.querySelector("[data-tender]");
           if (first && !this.tender) first.click();
@@ -1020,6 +1074,11 @@
             }),
             order_id: this.tab ? this.tab.id : "",
             order_type: this.tab ? "dine_in" : this.orderType,
+            zone_id: this.isDelivery && this.zone ? this.zone.id : "",
+            delivery_address: this.isDelivery ? this.$refs.address.value : "",
+            contact_name: this.isDelivery ? this.$refs.contactName.value : "",
+            contact_phone: this.isDelivery ? this.$refs.contactPhone.value : "",
+            platform_ref: this.isPlatform ? this.$refs.platformRef.value : "",
             sale_discount_approval: this.saleDisc ? this.saleDisc.id : "",
             redeem_points: this.redeem ? String(this.redeem) : "",
             payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),

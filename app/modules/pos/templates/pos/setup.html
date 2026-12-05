@@ -23,7 +23,7 @@
 </label>
 {%- endmacro %}
 
-{% set tab_labels = {"tills": "Tills", "tenders": "Tenders", "branches": "Branches", "discounts": "Discounts", "accounts": "Accounts", "loyalty": "Loyalty", "texts": "Text messages"} %}
+{% set tab_labels = {"tills": "Tills", "tenders": "Tenders", "branches": "Branches", "discounts": "Discounts", "accounts": "Accounts", "loyalty": "Loyalty", "texts": "Text messages", "bot": "Restaurant bot"} %}
 {% set v = values %}
 
 {% block content %}
@@ -172,6 +172,38 @@
     <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Save loyalty</button></div>
   </form>
 
+  {% elif tab == "bot" %}
+  <section class="kx-card max-w-3xl space-y-5 p-6" aria-labelledby="bot-h">
+    <div>
+      <h2 id="bot-h" class="font-h2 text-h2">Restaurant bot</h2>
+      <p class="mt-1 text-body-sm text-ink-2">The chat bot reads each branch's menu, hours and delivery zones, and sends orders to the till's Incoming queue. Its account has no password and can't sign in; it acts only through its API key.</p>
+    </div>
+    {% if new_key %}
+    <div class="rounded-2xl border-2 border-ink p-4" role="status">
+      <p class="font-medium">Copy the new key now. It won't be shown again.</p>
+      <p class="mt-2 break-all rounded-lg bg-surface-sunken px-3 py-2 font-mono text-body-sm">{{ new_key }}</p>
+      <p class="mt-2 text-xs text-ink-3">Give it to whoever runs the bot, through a safe channel. The bot sends it as <span class="font-mono">Authorization: Bearer …</span> to <span class="font-mono">/api/v1/pos</span>.</p>
+    </div>
+    {% endif %}
+    {% if not bot_account.user_id %}
+    <p class="text-body-sm text-ink-3">The bot isn't set up yet.</p>
+    <form method="post" action="/pos/setup/bot">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-primary">Set up the restaurant bot</button></form>
+    {% else %}
+    <p class="flex items-center gap-2 text-body-sm"><span class="h-2 w-2 rounded-full {{ 'bg-success-text' if bot_account.connected else 'bg-ink-3' }}" aria-hidden="true"></span>{% if bot_account.connected %}Connected{% if bot_account.last_call %} · last call {{ bot_account.last_call|datetime }}{% else %} · no calls yet{% endif %}{% else %}No active key{% endif %}</p>
+    <dl class="divide-y divide-line border-y border-line text-body-sm">
+      <div class="flex justify-between py-3"><dt class="text-ink-2">Service account</dt><dd>{{ bot_account.name }} (service account)</dd></div>
+      {% for k in bot_account.keys %}
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3"><dt class="text-ink-2">API key · {{ k.name }}</dt><dd class="flex items-center gap-3"><span class="rounded-lg bg-surface-sunken px-2 py-1 font-mono">{{ k.display }}</span><form method="post" action="/pos/setup/bot/keys/{{ k.id }}/revoke">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Revoke</button></form></dd></div>
+      {% endfor %}
+    </dl>
+    <form method="post" action="/pos/setup/bot/key">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Create a new key</button></form>
+    <div>
+      <h3 class="font-semibold">What it can do</h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-body-sm text-ink-2"><li>Read branches, hours and delivery zones</li><li>Read the menu and availability</li><li>Send orders</li><li>Read an order's status</li></ul>
+    </div>
+    <p class="border-t border-line pt-4 text-body-sm text-ink-3">Bot orders need a cashier on an open shift to accept them. Paid-online orders record the Online payment tender. Delivery orders are paid by transfer or online before they're accepted.</p>
+    {% endif %}
+  </section>
   {% elif tab == "texts" %}
   <section class="kx-card max-w-3xl p-6" aria-labelledby="texts-h">
     <div class="flex flex-wrap items-center justify-between gap-3">

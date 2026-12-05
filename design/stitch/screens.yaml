@@ -2955,12 +2955,13 @@ screens:
   - id: pos.setup
     phase: 15
     module: pos
-    title: POS setup (tills, tenders, branches, discount presets, accounts)
+    title: POS setup (tills, tenders, branches, discount presets, accounts, loyalty, texts, the restaurant bot)
     route: GET /pos/setup
     template: app/modules/pos/templates/pos/setup.html
     stitch_screens:
       desktop: 6298029069a84f6d990b9120522e6832
       desktop_loyalty_texts: e7c10bc06a094df98fe5458ddaa14e9f
+      desktop_bot: ed87a8bdb603452cbdf59141da70109c
     stitch_pending: true  # export to save
     permission: pos.settings.manage
     actions:
@@ -2969,7 +2970,10 @@ screens:
       save_accounts: pos.settings.manage
       save_discount: pos.catalogue.manage
       save_loyalty: pos.settings.manage
-    field_classes: []
+      set_up_bot: pos.settings.manage (a service account with the Restaurant bot role)
+      new_bot_key: pos.settings.manage (shown once)
+      revoke_bot_key: pos.settings.manage
+    field_classes: [sensitive]
     approved_by: Dean Sheriff (2026-12-05)
 
   - id: pos.branch
@@ -2987,6 +2991,7 @@ screens:
       add_closed_date: pos.settings.manage
       remove_closed_date: pos.settings.manage
       save_table: pos.catalogue.manage (a restaurant's tables, 15d)
+      save_zone: pos.catalogue.manage (delivery zones, 15f)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-05)
 
@@ -3065,6 +3070,7 @@ screens:
       tablet_loyalty: ff96b5a6167f408ba7ecbecb94a335ef
       tablet_offline: 60becb9d0b254feaa81db8b188fb542e
       tablet_offline_done: 6377ec8abb3549b69c1c6e56a2bbc06f
+      tablet_delivery_platform: 66663ec2954c49369458fe2cbf99c66f
     stitch_pending: true  # export to save
     permission: pos.sale.create (the shift's cashier)
     actions:
@@ -3292,5 +3298,22 @@ screens:
     actions:
       accept: pos.settings.manage (records the sale on the till's open shift, marked late)
       reject: pos.settings.manage
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15f delivery and the bot
+  - id: pos.incoming
+    phase: 15
+    module: pos
+    title: Incoming bot orders at the till (accept to the kitchen, or reject with a reason)
+    route: GET /pos/till/{register_id}/incoming
+    template: app/modules/pos/templates/pos/incoming.html
+    stitch_screens:
+      tablet: 74a15c7d14bf4b74be7ccc1fcc467d01
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (the till's open shift)
+    actions:
+      accept: pos.sale.create (a transfer needs its reference)
+      reject: pos.sale.create (with a reason the bot reads)
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)

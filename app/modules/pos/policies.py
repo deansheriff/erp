@@ -62,6 +62,21 @@ SHORTFALL_RESOLVE = Permission(
     scopes=ORG_ONLY,
 )
 
+API_READ = Permission(
+    "pos.api.read",
+    "Read menus through the API",
+    "For the restaurant bot: read branches with their hours, menus with prices, options "
+    "and availability, and delivery zones.",
+    scopes=ORG_ONLY,
+)
+API_ORDER = Permission(
+    "pos.api.order",
+    "Send orders through the API",
+    "For the restaurant bot: send takeaway and delivery orders to a branch's incoming "
+    "queue, and read their status.",
+    scopes=ORG_ONLY,
+)
+
 PERMISSIONS = (
     CATALOGUE_MANAGE,
     SETTINGS_MANAGE,
@@ -71,6 +86,8 @@ PERMISSIONS = (
     ORDER_TAKE,
     KITCHEN_USE,
     SHORTFALL_RESOLVE,
+    API_READ,
+    API_ORDER,
 )
 SOD_RULES = (
     SodRule(

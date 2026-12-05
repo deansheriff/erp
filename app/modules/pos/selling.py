@@ -22,7 +22,7 @@ from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
 from app.modules.hr import service as hr
-from app.modules.pos import approvals, common, loyalty, orders, restaurant, setup
+from app.modules.pos import approvals, common, delivery, loyalty, orders, restaurant, setup
 from app.modules.pos.models import (
     DENOMINATIONS,
     Approval,
@@ -53,7 +53,7 @@ REPORTS = "pos.report.read"
 SEQUENCE = "pos_sale"
 QTY = Decimal("0.001")
 REFERENCED = frozenset({"card", "transfer", "platform", "online"})
-QUICK_ORDER_TYPES = ("counter", "takeaway")  # a tab is dine-in; delivery comes in 15f
+QUICK_ORDER_TYPES = ("counter", "takeaway", "delivery", "platform")  # a tab is dine-in
 STATUS_LABELS = {
     "open": "Open",
     "counted": "Count to approve",
@@ -306,7 +306,12 @@ class SaleInput:
     sale_discount_approval: str = ""
     redeem_points: str = ""
     order_id: str = ""  # a tab being paid (15d)
-    order_type: str = "counter"  # counter or takeaway for a quick sale
+    order_type: str = "counter"  # counter, takeaway, delivery or platform for a quick sale
+    zone_id: str = ""  # delivery (15f)
+    delivery_address: str = ""
+    contact_name: str = ""
+    contact_phone: str = ""
+    platform_ref: str = ""  # the platform's order number (15f)
 
 
 @dataclass(frozen=True, slots=True)
@@ -485,7 +490,7 @@ class _Tendered:
 
 
 def _payments(
-    db: Session, payments: list[PaymentInput], total: Decimal
+    db: Session, payments: list[PaymentInput], total: Decimal, *, order_type: str = "counter"
 ) -> tuple[list[_Tendered], Decimal]:
     """Check what was tendered against the total. Returns the payments and the change."""
     out: list[_Tendered] = []
@@ -518,6 +523,7 @@ def _payments(
         raise ValidationFailed(
             field_errors={"payments": "Only cash gives change. Lower the card or transfer amount."}
         )
+    _platform_tenders(order_type, out)
     return out, change
 
 
@@ -559,7 +565,7 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
             raise NotFound()
         return Completed(existing.id, existing.number, existing.change_given, repeated=True)
     register, shift = _shift_for_selling(db, actor, register_id)
-    customer = _customer(db, data.customer_id)
+    customer = _customer(db, data.customer_id, phone=data.contact_phone)
     order, order_type, wanted_lines = _what_is_sold(db, register, data)
     today = clock.today()
     priced = _priced_lines(db, register, shift, wanted_lines)
@@ -578,8 +584,9 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
     lines = [p.line for p in priced]
     goods = sum((x.amount for x in lines), ZERO)
     extra = restaurant.charges(db, register.branch_id, order_type, goods, today)
-    total = goods + extra.total
-    tendered, change = _payments(db, data.payments, total)
+    ship = _shipping(db, register, data, order_type=order_type, goods=goods, on=today)
+    total = goods + extra.total + ship.fee
+    tendered, change = _payments(db, data.payments, total, order_type=order_type)
     settings = common.settings(db)
     now = clock.now()
     sale = Sale(
@@ -593,11 +600,8 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         cashier_id=actor.user_id,
         sold_at=now,
         total=total,
-        vat=sum((x.vat for x in lines), ZERO) + extra.service_charge_vat,
-        net=sum((x.net for x in lines), ZERO)
-        + extra.service_charge
-        - extra.service_charge_vat
-        + extra.consumption_tax,
+        vat=sum((x.vat for x in lines), ZERO) + extra.service_charge_vat + ship.vat,
+        net=total - sum((x.vat for x in lines), ZERO) - extra.service_charge_vat - ship.vat,
         paid=total + change,
         change_given=change,
         discount=sum((x.discount for x in lines), ZERO),
@@ -606,6 +610,13 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         service_charge=extra.service_charge,
         service_charge_vat=extra.service_charge_vat,
         consumption_tax=extra.consumption_tax,
+        delivery_fee=ship.fee,
+        delivery_fee_vat=ship.vat,
+        zone_id=ship.zone.id if ship.zone else None,
+        delivery_address=" ".join(data.delivery_address.split())[:300] or None,
+        contact_name=" ".join(data.contact_name.split())[:120] or None,
+        contact_phone=data.contact_phone.strip()[:30] or None,
+        platform_ref=" ".join(data.platform_ref.split())[:60] or None,
     )
     db.add(sale)
     db.flush()
@@ -652,9 +663,38 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
     return Completed(sale.id, sale.number, change, display_no=order.display_no if order else None)
 
 
-def _customer(db: Session, customer_id: str) -> finance.CustomerMatch | None:
+def _shipping(
+    db: Session, register: Register, data: SaleInput, *, order_type: str, goods: Decimal, on: date
+) -> delivery.Fee:
+    """A delivery's zone fee (refused below the zone's minimum and without an address);
+    a platform order needs the platform's order number."""
+    if order_type == "platform" and not data.platform_ref.strip():
+        raise ValidationFailed(field_errors={"platform_ref": "Enter the platform's order number."})
+    if order_type != "delivery":
+        return delivery.NO_FEE
+    if len(" ".join(data.delivery_address.split())) < 5:
+        raise ValidationFailed(field_errors={"delivery_address": "Enter the delivery address."})
+    return delivery.fee_for(db, register.branch_id, common.uuid_or_none(data.zone_id), goods, on)
+
+
+def _platform_tenders(order_type: str, tendered: list[_Tendered]) -> None:
+    """A platform order is paid by the platform's tender, and only a platform order is."""
+    platform = [t for t in tendered if t.tender.kind == "platform"]
+    if order_type == "platform" and len(platform) != len(tendered):
+        raise ValidationFailed(
+            field_errors={"payments": "A platform order is paid by the platform's tender."}
+        )
+    if order_type != "platform" and platform:
+        raise ValidationFailed(
+            field_errors={"payments": "Platform tenders are for platform orders."}
+        )
+
+
+def _customer(db: Session, customer_id: str, *, phone: str = "") -> finance.CustomerMatch | None:
+    """The customer picked at the till; or, for a delivery or bot order with a phone, a
+    customer who already has that phone (nobody is created)."""
     if not customer_id:
-        return None
+        return delivery.customer_by_phone(db, phone) if phone.strip() else None
     customer = finance.find_customer(db, common.uuid_or_none(customer_id) or uuid.uuid4())
     if customer is None:
         raise ValidationFailed(field_errors={"customer_id": "Choose an active customer."})
@@ -1056,6 +1096,17 @@ def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
     net[(settings.service_charge_account_id, register.cost_centre_id)] -= service - service_vat
     vat_total += service_vat
     net[(settings.consumption_tax_account_id, None)] -= consumption
+    fees, fees_vat = (
+        Decimal(x)
+        for x in db.execute(
+            select(
+                func.coalesce(func.sum(Sale.delivery_fee), 0),
+                func.coalesce(func.sum(Sale.delivery_fee_vat), 0),
+            ).where(Sale.shift_id == shift.id)
+        ).one()
+    )
+    net[(settings.delivery_fee_account_id, register.cost_centre_id)] -= fees - fees_vat
+    vat_total += fees_vat
     vat_total -= _refunds_into(db, shift, net, settings)
     vat_code = finance.vat_output_code(db)
     vat_account = next(a for a in accounts.values() if a.code == vat_code)
@@ -1138,6 +1189,10 @@ def _refunds_into(
         )
         vat += refund.service_charge_vat
         net[(settings.consumption_tax_account_id, None)] += refund.consumption_tax
+        net[(settings.delivery_fee_account_id, centre)] += (
+            refund.delivery_fee - refund.delivery_fee_vat
+        )
+        vat += refund.delivery_fee_vat
     return vat
 
 

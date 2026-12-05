@@ -70,6 +70,8 @@ class PosSettings(Base):
     loyalty_expiry_months: Mapped[int] = mapped_column(SmallInteger, server_default="12")
     # Offline selling (15e): a sale older than this when it arrives waits for a POS Manager.
     offline_limit_hours: Mapped[int] = mapped_column(SmallInteger, server_default="24")
+    # The bot (15f): its service account, set up by a POS Manager.
+    bot_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
 
 
 class BranchSettings(Base):
@@ -338,6 +340,14 @@ class Sale(IdMixin, Base):
     till_ref: Mapped[str | None] = mapped_column(String(30))
     received_at: Mapped[datetime | None]
     late: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # 15f: delivery (the zone's fee, VAT inside) and platform orders.
+    delivery_fee: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    delivery_fee_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    zone_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_delivery_zones.id"))
+    delivery_address: Mapped[str | None] = mapped_column(String(300))
+    contact_name: Mapped[str | None] = mapped_column(String(120))
+    contact_phone: Mapped[str | None] = mapped_column(String(30))
+    platform_ref: Mapped[str | None] = mapped_column(String(60))
 
 
 class SaleLine(IdMixin, Base):
@@ -455,6 +465,8 @@ class Refund(IdMixin, Base):
     service_charge: Mapped[Decimal] = mapped_column(Money, server_default="0")
     service_charge_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
     consumption_tax: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    delivery_fee: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    delivery_fee_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
     reason: Mapped[str] = mapped_column(Text)
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     approved_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
@@ -628,6 +640,7 @@ class Order(IdMixin, Base):
     business_day: Mapped[date]
     covers: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     name: Mapped[str | None] = mapped_column(String(80))  # who a takeaway is for
+    phone: Mapped[str | None] = mapped_column(String(30))  # 15f: a bot order's customer
     opened_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     opened_at: Mapped[datetime] = mapped_column(server_default=func.now())
     bill_printed_at: Mapped[datetime | None]
@@ -732,4 +745,63 @@ class OfflineSale(IdMixin, Base):
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None]
     reason: Mapped[str | None] = mapped_column(Text)
+    sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))
+
+
+# ------------------------------------------------------------ delivery and the bot (15f)
+
+BOT_PAYMENTS = ("collection", "transfer", "online")
+BOT_STATUSES = ("incoming", "accepted", "rejected")
+
+
+class DeliveryZone(IdMixin, Base):
+    """Where a branch delivers, for the bot to quote and the till to charge: a fee (VAT
+    inside, confirm) and a minimum order below which delivery is refused."""
+
+    __tablename__ = "pos_delivery_zones"
+    __table_args__ = (
+        UniqueConstraint("branch_id", "name"),
+        CheckConstraint("fee >= 0 AND minimum >= 0", name="amounts"),
+    )
+
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    name: Mapped[str] = mapped_column(String(60))
+    areas: Mapped[str] = mapped_column(Text, server_default="")
+    fee: Mapped[Decimal] = mapped_column(Money)
+    minimum: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class BotOrder(IdMixin, Base):
+    """An order the restaurant bot sent (`BOT-00001`), waiting in the branch's incoming
+    queue until a cashier accepts or rejects it. `client_ref` is the bot's own id."""
+
+    __tablename__ = "pos_bot_orders"
+    __table_args__ = (
+        CheckConstraint(_in("status", BOT_STATUSES), name="status"),
+        CheckConstraint(_in("payment", BOT_PAYMENTS), name="payment"),
+        CheckConstraint(_in("order_type", ("takeaway", "delivery")), name="order_type"),
+    )
+
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    client_ref: Mapped[str] = mapped_column(String(80), unique=True)
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    order_type: Mapped[str] = mapped_column(String(10))
+    zone_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_delivery_zones.id"))
+    address: Mapped[str | None] = mapped_column(String(300))
+    customer_name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str] = mapped_column(String(30))
+    customer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"))
+    lines: Mapped[list[Any]] = mapped_column(JSONB)  # [{product_id, quantity, modifiers, note}]
+    payment: Mapped[str] = mapped_column(String(10))
+    payment_ref: Mapped[str | None] = mapped_column(String(80))  # the online provider's
+    total: Mapped[Decimal] = mapped_column(Money)  # as quoted when it arrived
+    status: Mapped[str] = mapped_column(String(10), server_default="incoming")
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    sent_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime | None]
+    reject_reason: Mapped[str | None] = mapped_column(String(300))
+    order_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_orders.id"))
     sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))

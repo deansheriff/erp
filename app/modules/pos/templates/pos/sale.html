@@ -12,6 +12,7 @@
   {% if can_refund %}<a href="/pos/sales/{{ s.id }}/refund" class="kx-btn-secondary">{{ ui.icon("undo-2", "sm") }} Refund</a>{% endif %}
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if s.delivery_address or s.platform_ref %}<div class="mt-5">{{ ui.alert("info", ("Delivery to " ~ s.delivery_address ~ (" for " ~ s.contact_name if s.contact_name else "") ~ (" (" ~ s.contact_phone ~ ")" if s.contact_phone else "") ~ ".") if s.delivery_address else ("Platform order " ~ s.platform_ref ~ ".")) }}</div>{% endif %}
 {% if s.offline %}<div class="mt-5">{{ ui.alert("warning" if s.late else "info", "Kept offline on the till as " ~ (s.till_ref or "—") ~ ", sold " ~ (s.sold_at|datetime) ~ ", received " ~ (s.received_at|datetime if s.received_at else "—") ~ "." ~ (" It arrived after its shift closed and joined a later shift." if s.late else "") ~ " It took the prices the till charged.") }}</div>{% endif %}
 
 <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -30,6 +31,7 @@
             {% if s.discount %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Discounts{% if s.points_redeemed %} (including {{ s.points_redeemed }} loyalty points){% endif %}</td><td class="px-6 pt-3 text-right">{{ (-s.discount)|money }}</td></tr>{% endif %}
             {% if s.service_charge %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Service charge (VAT {{ s.service_charge_vat|money }} inside)</td><td class="px-6 pt-3 text-right">{{ s.service_charge|money }}</td></tr>{% endif %}
             {% if s.consumption_tax %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Consumption tax</td><td class="px-6 pt-3 text-right">{{ s.consumption_tax|money }}</td></tr>{% endif %}
+            {% if s.delivery_fee %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Delivery fee (VAT {{ s.delivery_fee_vat|money }} inside)</td><td class="px-6 pt-3 text-right">{{ s.delivery_fee|money }}</td></tr>{% endif %}
             <tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Net</td><td class="px-6 pt-3 text-right">{{ s.net|money }}</td></tr>
             <tr><td colspan="4" class="px-6 text-right text-ink-2">VAT</td><td class="px-6 text-right">{{ s.vat|money }}</td></tr>
             <tr><td colspan="4" class="px-6 pb-3 text-right font-semibold">Total</td><td class="px-6 pb-3 text-right font-semibold">{{ s.total|money }}</td></tr>

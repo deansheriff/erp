@@ -205,6 +205,9 @@ from app.modules.pos.models import (
     Barcode as PosBarcode,
 )
 from app.modules.pos.models import (
+    BotOrder as PosBotOrder,
+)
+from app.modules.pos.models import (
     BranchPrice as PosBranchPrice,
 )
 from app.modules.pos.models import (
@@ -212,6 +215,9 @@ from app.modules.pos.models import (
 )
 from app.modules.pos.models import (
     ClosedDate as PosClosedDate,
+)
+from app.modules.pos.models import (
+    DeliveryZone as PosDeliveryZone,
 )
 from app.modules.pos.models import (
     DiningTable as PosDiningTable,
@@ -468,9 +474,11 @@ __all__ = [
     "PolicyVersion",
     "PosApproval",
     "PosBarcode",
+    "PosBotOrder",
     "PosBranchPrice",
     "PosBranchSettings",
     "PosClosedDate",
+    "PosDeliveryZone",
     "PosDiningTable",
     "PosDiscountPreset",
     "PosKitchenTicket",

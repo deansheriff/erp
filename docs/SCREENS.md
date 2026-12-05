@@ -257,7 +257,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 
 | Screen | Route | Permission | Field classes | Approved by |
 |---|---|---|---|---|
-| **POS setup (tills, tenders, branches, discount presets, accounts)** (`pos.setup`) | `GET /pos/setup` | pos.settings.manage | — | Dean Sheriff (2026-12-05) |
+| **POS setup (tills, tenders, branches, discount presets, accounts, loyalty, texts, the restaurant bot)** (`pos.setup`) | `GET /pos/setup` | pos.settings.manage | sensitive | Dean Sheriff (2026-12-05) |
 | **A branch's POS settings (restaurant, cash account, opening hours, closed dates, charges)** (`pos.branch`) | `GET /pos/setup/branches/{branch_id}` | pos.settings.manage | — | Dean Sheriff (2026-12-05) |
 | **Products (sections, prices, barcodes, availability per branch)** (`pos.products`) | `GET /pos/products` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
 | **Add or edit a product (stock, recipe or service; station and modifier groups from 15d)** (`pos.product_form`) | `GET /pos/products/new` | pos.catalogue.manage | — | Dean Sheriff (2026-12-05) |
@@ -278,3 +278,4 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **The kitchen screen (tickets by station, new to preparing to ready to done)** (`pos.kitchen`) | `GET /pos/kitchen` | pos.kitchen.use (your branch) | — | Dean Sheriff (2026-12-05) |
 | **Short stock (take out once on hand, or dismiss with a reason)** (`pos.shortfalls`) | `GET /pos/shortfalls` | pos.shortfall.resolve | directory | Dean Sheriff (2026-12-05) |
 | **Late offline sales (accept or reject sales a till kept offline too long)** (`pos.offline_sales`) | `GET /pos/offline` | pos.settings.manage | directory | Dean Sheriff (2026-12-05) |
+| **Incoming bot orders at the till (accept to the kitchen, or reject with a reason)** (`pos.incoming`) | `GET /pos/till/{register_id}/incoming` | pos.sale.create (the till's open shift) | directory | Dean Sheriff (2026-12-05) |

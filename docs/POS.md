@@ -13,7 +13,7 @@ the screens in `docs/SCREENS.md`.
 | 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Built |
 | 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Built |
 | 15e | Offline selling | Built |
-| 15f | Delivery zones, platforms and the bot's API | Planned |
+| 15f | Delivery zones, platforms and the bot's API | Built |
 | 15g | Reports | Planned |
 
 ## Tables
@@ -45,6 +45,8 @@ the screens in `docs/SCREENS.md`.
 | `pos_orders`, `pos_order_lines` | Tabs and kitchen orders: the table, covers, type, the day's order number, status; lines with options, notes, round, and whether they're sent or voided. |
 | `pos_kitchen_tickets` | One per station per round sent: new, preparing, ready or done. |
 | `pos_shortfalls` | Ingredients sold without enough on hand: open, taken out (with its journal) or dismissed. |
+| `pos_delivery_zones` | A branch's delivery zones: name, areas covered, fee (VAT inside) and minimum order. |
+| `pos_bot_orders` | Orders the restaurant bot sent (`BOT-00001`), with the bot's own id, the customer and phone, takeaway or delivery (zone and address), lines, how they're paid, and the cashier's decision. |
 | `pos_offline_sales` | Sales a till kept offline that arrived too late, or didn't add up, as the till sent them: waiting, accepted (with the sale) or rejected, with the POS Manager's reason. |
 
 ## Setup (15a)
@@ -289,6 +291,52 @@ the screens in `docs/SCREENS.md`.
 - **Closing a shift:** the count waits while the till's browser still holds sales. The
   close page sends them and opens the count once they're all in.
 
+## Delivery, platforms and the bot (15f)
+
+- **Delivery zones** (a restaurant branch's settings, `pos.catalogue.manage`): name, the
+  areas covered, a fee and a minimum order. The fee is income (4310) with VAT inside it
+  at the standard rate (confirm). An order below a zone's minimum is refused, at the
+  till and from the bot.
+- **At the till**, a restaurant's order types are counter, takeaway, delivery and
+  platform:
+  - **Delivery:** a zone, the address and, optionally, the customer's name and phone.
+    A phone that a finance customer already has links the sale to them; nobody is
+    created. The fee shows with the charges.
+  - **Platform** (Chowdeck, Glovo…): the platform's order number; the platform's tender
+    (kind platform, 1340 by default; add one per platform on the Tenders tab) pays the
+    whole total. Platform tenders are only for platform orders.
+- **The restaurant bot** (Setup → Restaurant bot, `pos.settings.manage`):
+  - **Set up** makes a "Restaurant bot" service account: no password, it can't sign
+    in, and it holds only the Restaurant bot role (`pos.api.read`, `pos.api.order`).
+  - **Create a new key** shows the API key once; only its hash is kept. Revoke a key
+    to stop the bot using it.
+- **The bot's API** (`/api/v1/pos`, `Authorization: Bearer kx_…`):
+  - `GET /branches`: branches with weekly hours, closed dates ahead and whether open
+    now.
+  - `GET /branches/{id}/menu`: sections, products at the branch price (VAT included)
+    with availability, and option groups.
+  - `GET /branches/{id}/zones`: delivery zones with fee and minimum.
+  - `POST /orders`: `id` (the bot's own, so a resend returns the first), `branch_id`,
+    `type` (takeaway, or delivery with `zone_id` and `address`), `customer_name`,
+    `phone`, `lines` (`product_id`, `quantity`, `modifiers`, `note`) and `payment`:
+    `collection` (takeaway only), `transfer`, or `online` with `payment_ref`. It's
+    refused when the branch is closed, a product is unavailable, or a delivery is under
+    the minimum. The answer carries the quote.
+  - `GET /orders/{id}`: incoming, accepted, rejected (with the reason), preparing,
+    ready, completed or cancelled.
+- **The incoming queue** (the till's Incoming button; the cashier on the till's open
+  shift):
+  - **Accept** sends the order to the kitchen, priced at today's prices.
+    - A transfer is confirmed with its reference and recorded as a Bank transfer on
+      the shift.
+    - Paid online records the Online payment tender (1350) with the bot's reference.
+    - Pay on collection becomes an open order under the customer's name in the till's
+      Tabs, paid when they collect.
+  - **Reject** needs a reason, which the bot reads and tells the customer.
+- **In the shift journal and refunds:** the delivery fee less its VAT is credited to
+  4310 (with the till's cost centre) and its VAT to VAT output; a refund returns the
+  fee in proportion, and the last refund takes what's left.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
@@ -309,17 +357,20 @@ works at any branch. Opening a shift and deciding one check it.
   | 4310 | Delivery fee income | |
   | 6920 | Cash over and short | |
 
-- **Tenders:** Cash; Card to 1330; Bank transfer to 1010. All are allowed offline.
+- **Tenders:** Cash; Card to 1330; Bank transfer to 1010, all allowed offline; Online
+  payment to 1350 (for the bot), not offline.
 - **Loyalty:** on; 1 point per ₦100 spent on goods; ₦1 a point; points expire after 12
   months.
 - **Charges:** service charge 10% on dine-in, off until switched on per branch;
   consumption tax 5% on dine-in, takeaway and delivery, off until switched on.
 - **PIN lock:** 5 wrong tries, then 15 minutes.
 - **Offline sales:** held for a POS Manager after 24 hours.
+- **Delivery fee:** VAT inside it at the standard rate.
 
 ## Screens
 
 Point of sale → Products (with Sections), Kitchen and modifiers, a product's form,
 Setup (Tills, Tenders, Branches, Discounts, Accounts, Loyalty, Text messages), a
 branch's settings, My supervisor PIN, Tills and shifts, the till, Sales, Approvals, the
-Floor, a tab and its bill, the Kitchen, Short stock, and Late offline sales.
+Floor, a tab and its bill, the Kitchen, Short stock, Late offline sales, the till's
+Incoming orders, and Setup → Restaurant bot.

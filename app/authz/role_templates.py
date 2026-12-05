@@ -453,6 +453,12 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
         grants={"pos.order.take": ORG},
     ),
     RoleTemplate(
+        "restaurant_bot",
+        "Restaurant Bot",
+        "The restaurant chat bot's service account: reads menus and sends orders.",
+        grants={"pos.api.read": ORG, "pos.api.order": ORG},
+    ),
+    RoleTemplate(
         "kitchen_staff",
         "Kitchen Staff",
         "Works the kitchen screen.",

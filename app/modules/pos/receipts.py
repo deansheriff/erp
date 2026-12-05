@@ -66,6 +66,9 @@ class Receipt:
     order: str | None = None  # "Order #12, Table T4" (15d)
     service_charge: Decimal = common.ZERO
     consumption_tax: Decimal = common.ZERO
+    delivery_fee: Decimal = common.ZERO  # 15f
+    deliver_to: str | None = None
+    platform_ref: str | None = None
 
     @property
     def local_time(self) -> datetime:
@@ -117,6 +120,9 @@ def receipt(db: Session, actor: Actor, sale_id: uuid.UUID) -> Receipt:
         order=view.order_label,
         service_charge=view.sale.service_charge,
         consumption_tax=view.sale.consumption_tax,
+        delivery_fee=view.sale.delivery_fee,
+        deliver_to=view.sale.delivery_address,
+        platform_ref=view.sale.platform_ref,
     )
 
 
@@ -128,7 +134,7 @@ def _quantity(value: Decimal) -> str:
     return f"{value.normalize():f}"
 
 
-def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # noqa: PLR0915  (one strip, top to bottom)
+def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # noqa: PLR0912, PLR0915  (one strip, top to bottom)
     """(filename, PDF) of a receipt on a strip as wide as the till's paper. reportlab's
     built-in fonts have no naira sign, so amounts are plain figures as on the printout."""
     r = receipt(db, actor, sale_id)
@@ -199,6 +205,8 @@ def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # 
         pair("Service charge", _amount(r.service_charge))
     if r.consumption_tax:
         pair("Consumption tax", _amount(r.consumption_tax))
+    if r.delivery_fee:
+        pair("Delivery fee", _amount(r.delivery_fee))
     pair("TOTAL", _amount(r.total), bold=True)
     pair(r.vat_label, _amount(r.vat))
     for name, amount, reference in r.payments:
@@ -257,6 +265,7 @@ def email(db: Session, actor: Actor, sale_id: uuid.UUID, *, to: str) -> str:
                 for name, amount in (
                     ("Service charge", r.service_charge),
                     ("Consumption tax", r.consumption_tax),
+                    ("Delivery fee", r.delivery_fee),
                 )
                 if amount
             ],

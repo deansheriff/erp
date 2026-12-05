@@ -209,6 +209,22 @@ def search(db: Session, text: str, *, limit: int = 10) -> list[CustomerMatch]:
     ]
 
 
+def find_by_phone(db: Session, digits: str) -> CustomerMatch | None:
+    """An active customer whose phone ends in these digits, however it's written (spaces,
+    +234). For the POS, which links a delivery or bot order to someone who already has
+    the number and never creates one."""
+    if len(digits) < 7 or not digits.isdigit():
+        return None
+    cleaned = func.regexp_replace(func.coalesce(Customer.phone, ""), "[^0-9]", "", "g")
+    row = db.scalars(
+        select(Customer)
+        .where(Customer.is_active, cleaned.like(f"%{digits}"))
+        .order_by(Customer.created_at)
+        .limit(1)
+    ).first()
+    return _match(row) if row is not None else None
+
+
 def find(db: Session, customer_id: uuid.UUID) -> CustomerMatch | None:
     """An active customer, for the till."""
     row = db.get(Customer, customer_id)

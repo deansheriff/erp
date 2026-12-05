@@ -78,7 +78,9 @@ def test_the_migration_seeds_accounts_tenders_and_settings(shop: Shop) -> None:
         ("Cash", "cash"),
         ("Card", "card"),
         ("Bank transfer", "transfer"),
+        ("Online payment", "online"),  # 15f: paid through the bot
     ]
+    assert rows[3].account == "1350 Online payments clearing" and not rows[3].tender.allowed_offline
     assert rows[0].account is None and rows[1].account == "1330 Card settlements receivable"
     settings = common.settings(shop.db)
     assert (settings.pin_max_tries, settings.pin_lock_minutes) == (5, 15)

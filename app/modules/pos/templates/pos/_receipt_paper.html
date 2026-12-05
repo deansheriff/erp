@@ -12,6 +12,8 @@
     <p class="flex justify-between"><span>{{ r.number }}</span><span>{{ r.local_time.strftime("%d %b %Y %H:%M") }}</span></p>
     {% if r.customer %}<p>Customer: {{ r.customer }}</p>{% endif %}
     {% if r.order %}<p class="font-bold">{{ r.order }}</p>{% endif %}
+    {% if r.deliver_to %}<p>Deliver to: {{ r.deliver_to }}</p>{% endif %}
+    {% if r.platform_ref %}<p>Platform order {{ r.platform_ref }}</p>{% endif %}
   </div>
   <hr class="my-2 border-dashed border-black">
   {% for line in r.lines %}
@@ -25,6 +27,7 @@
   <hr class="my-2 border-dashed border-black">
   {% if r.discount %}<p class="flex justify-between"><span>Discounts{% if r.points_redeemed %} ({{ r.points_redeemed }} pts){% endif %}</span><span>({{ "{:,.2f}".format(r.discount) }})</span></p>{% endif %}
   {% if r.service_charge %}<p class="flex justify-between"><span>Service charge</span><span>{{ "{:,.2f}".format(r.service_charge) }}</span></p>{% endif %}
+  {% if r.delivery_fee %}<p class="flex justify-between"><span>Delivery fee</span><span>{{ "{:,.2f}".format(r.delivery_fee) }}</span></p>{% endif %}
   {% if r.consumption_tax %}<p class="flex justify-between"><span>Consumption tax</span><span>{{ "{:,.2f}".format(r.consumption_tax) }}</span></p>{% endif %}
   <p class="flex justify-between text-[14px] font-bold"><span>TOTAL</span><span>{{ "{:,.2f}".format(r.total) }}</span></p>
   <p class="flex justify-between"><span>{{ r.vat_label }}</span><span>{{ "{:,.2f}".format(r.vat) }}</span></p>
