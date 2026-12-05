@@ -225,6 +225,13 @@
         saleDisc: null,
         redeem: 0,
         loyalty: null,
+        groups: {},
+        charges: { restaurant: false, service: null, consumption: null },
+        orderType: "counter",
+        tab: null,
+        optionsFor: null,
+        choosingTab: false,
+        lineSeq: 0,
         init: function () {
           var self = this;
           fetch(this.$root.dataset.catalogue, { credentials: "same-origin" })
@@ -233,9 +240,12 @@
               self.products = data.products || [];
               self.vatRate = parseFloat(data.vat_rate) || 0;
               self.discounts = data.discounts || [];
+              (data.groups || []).forEach(function (g) { self.groups[g.id] = g; });
+              if (data.charges) self.charges = data.charges;
               self.products.forEach(function (p) { self.byId[p.id] = p; });
               self.$refs.loading.hidden = true;
               self.renderGrid();
+              if (self.$root.dataset.openTab) self.loadTab(self.$root.dataset.openTab);
             })
             .catch(function () { self.$refs.loading.textContent = "Couldn't load the products. Reload the page."; });
           this.renderCart();
@@ -308,15 +318,143 @@
             this.$refs.saleError.textContent = p.name + " can't be sold now.";
             return;
           }
+          if (this.tab) { this.$refs.saleError.textContent = "Add to the tab from the floor, then pay it."; return; }
           this.$refs.saleError.textContent = "";
-          var line = this.lines.filter(function (l) { return l.id === p.id; })[0];
-          if (line) line.qty += 1; else this.lines.push({ id: p.id, name: p.name, price: parseFloat(p.price), vat: p.vat, qty: 1 });
+          if (p.groups && p.groups.length) { this.openOptions(p); return; }
+          this.addLine(p, [], "");
+        },
+        addLine: function (p, mods, note) {
+          var key = p.id + "|" + mods.map(function (m) { return m.id; }).join(",") + "|" + note;
+          var line = this.lines.filter(function (l) { return l.key === key && !l.locked; })[0];
+          var extra = mods.reduce(function (sum, m) { return sum + parseFloat(m.price); }, 0);
+          if (line) line.qty += 1;
+          else {
+            this.lineSeq += 1;
+            this.lines.push({
+              key: key, seq: String(this.lineSeq), id: p.id, name: p.name, price: parseFloat(p.price) + extra,
+              vat: p.vat, qty: 1, mods: mods, note: note,
+            });
+          }
           this.renderCart();
         },
+        // ---- options (modifiers)
+        get optionsTitle() { return this.optionsFor ? this.optionsFor.name : ""; },
+        openOptions: function (p) {
+          var self = this, box = this.$refs.optionGroups;
+          this.optionsFor = p;
+          box.textContent = "";
+          this.$refs.optionNote.value = "";
+          this.$refs.optionError.textContent = "";
+          p.groups.forEach(function (gid, gi) {
+            var g = self.groups[gid];
+            if (!g) return;
+            var set = document.createElement("fieldset");
+            set.dataset.group = gid;
+            var legend = document.createElement("legend");
+            legend.className = "flex w-full items-center justify-between";
+            var name = document.createElement("span"); name.className = "font-h3 text-h3"; name.textContent = g.name;
+            var rule = document.createElement("span"); rule.className = "text-xs text-ink-3"; rule.textContent = g.rule;
+            legend.appendChild(name); legend.appendChild(rule); set.appendChild(legend);
+            var grid = document.createElement("div"); grid.className = "mt-2 grid gap-2 sm:grid-cols-2";
+            g.modifiers.forEach(function (m, mi) {
+              var label = document.createElement("label");
+              label.className = "flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-4 has-[:checked]:border-2 has-[:checked]:border-ink";
+              var text = document.createElement("span"); text.textContent = m.name;
+              if (parseFloat(m.price)) {
+                var price = document.createElement("span"); price.className = "ml-1 text-body-sm text-ink-2 tnum";
+                price.textContent = "+" + naira(parseFloat(m.price)); text.appendChild(price);
+              }
+              var input = document.createElement("input");
+              input.type = g.max === 1 ? "radio" : "checkbox";
+              input.name = "opt-" + gi; input.value = m.id; input.className = "h-5 w-5 accent-iris";
+              if (g.max === 1 && g.min === 1 && mi === 0) input.checked = true;
+              label.appendChild(text); label.appendChild(input); grid.appendChild(label);
+            });
+            set.appendChild(grid); box.appendChild(set);
+          });
+        },
+        closeOptions: function () { this.optionsFor = null; },
+        addWithOptions: function () {
+          var self = this, p = this.optionsFor, mods = [], problem = "";
+          this.$refs.optionGroups.querySelectorAll("fieldset[data-group]").forEach(function (set) {
+            var g = self.groups[set.dataset.group];
+            var picked = Array.prototype.filter.call(set.querySelectorAll("input"), function (i) { return i.checked; });
+            if (picked.length < g.min) problem = problem || "Choose " + g.min + " from " + g.name + ".";
+            if (picked.length > g.max) problem = problem || "Choose up to " + g.max + " from " + g.name + ".";
+            picked.forEach(function (i) {
+              var m = g.modifiers.filter(function (x) { return x.id === i.value; })[0];
+              if (m) mods.push(m);
+            });
+          });
+          if (problem) { this.$refs.optionError.textContent = problem; return; }
+          this.addLine(p, mods, (this.$refs.optionNote.value || "").trim().slice(0, 200));
+          this.optionsFor = null;
+        },
+        // ---- order type and tabs (restaurants)
+        get restaurant() { return !!this.charges.restaurant; },
+        get noTab() { return !this.tab; },
+        pickOrderType: function (event) { this.orderType = event.target.value; this.renderCart(); },
+        get tabLabel() { return this.tab ? "Paying " + this.tab.label + " · #" + this.tab.number : ""; },
+        openTabs: function () {
+          var self = this, list = this.$refs.tabList;
+          if (this.lines.length && !this.tab) { this.$refs.saleError.textContent = "Clear the sale before paying a tab."; return; }
+          list.textContent = "Loading tabs…";
+          this.choosingTab = true;
+          fetch(this.$root.dataset.tabs, { credentials: "same-origin" })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              list.textContent = "";
+              (d.tabs || []).forEach(function (t) {
+                var b = document.createElement("button");
+                b.type = "button";
+                b.className = "flex min-h-[64px] w-full items-center justify-between gap-3 rounded-xl border border-line px-4 text-left hover:border-ink";
+                var left = document.createElement("span");
+                var title = document.createElement("span"); title.className = "block font-h3 text-h3"; title.textContent = t.label + " · #" + t.number;
+                var sub = document.createElement("span"); sub.className = "block text-xs text-ink-3"; sub.textContent = t.status + " · " + t.lines.length + " line" + (t.lines.length === 1 ? "" : "s");
+                left.appendChild(title); left.appendChild(sub);
+                var total = document.createElement("span"); total.className = "font-h3 text-h3 tnum"; total.textContent = naira(parseFloat(t.total));
+                b.appendChild(left); b.appendChild(total);
+                b.addEventListener("click", function () { self.useTab(t); });
+                list.appendChild(b);
+              });
+              if (!list.children.length) list.textContent = "No open tabs at this branch.";
+            })
+            .catch(function () { list.textContent = "Couldn't load the tabs."; });
+        },
+        closeTabs: function () { this.choosingTab = false; },
+        // A tab opened from the floor's Pay button arrives as ?tab=<id>.
+        loadTab: function (id) {
+          var self = this;
+          fetch(this.$root.dataset.tabs, { credentials: "same-origin" })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              var t = (d.tabs || []).filter(function (x) { return x.id === id; })[0];
+              if (t) self.useTab(t);
+              else self.$refs.saleError.textContent = "That tab is closed or has nothing to pay.";
+            });
+        },
+        useTab: function (t) {
+          var self = this;
+          this.clear();
+          this.tab = { id: t.id, label: t.label, number: t.number };
+          this.orderType = "dine_in";
+          t.lines.forEach(function (l) {
+            self.lineSeq += 1;
+            self.lines.push({
+              key: "tab|" + l.order_line_id, seq: String(self.lineSeq), id: l.product_id,
+              name: l.name + (l.modifiers ? " (" + l.modifiers + ")" : ""), price: parseFloat(l.unit),
+              vat: (self.byId[l.product_id] || {}).vat || "standard", qty: parseFloat(l.quantity),
+              mods: [], note: l.note, orderLineId: l.order_line_id, locked: true,
+            });
+          });
+          this.choosingTab = false;
+          this.renderCart();
+        },
+        leaveTab: function () { this.clear(); },
         // ---- the cart
         lineFor: function (event) {
-          var id = event.currentTarget.closest("[data-line]").dataset.line;
-          return this.lines.filter(function (l) { return l.id === id; })[0];
+          var seq = event.currentTarget.closest("[data-line]").dataset.line;
+          return this.lines.filter(function (l) { return l.seq === seq; })[0];
         },
         more: function (event) { this.lineFor(event).qty += 1; this.renderCart(); },
         less: function (event) {
@@ -328,6 +466,7 @@
         clear: function () {
           this.lines = []; this.payments = []; this.customer = null; this.ref = newRef();
           this.saleDisc = null; this.redeem = 0; this.loyalty = null;
+          if (this.tab) { this.tab = null; this.orderType = "counter"; }
           this.$refs.saleError.textContent = ""; this.renderCart();
         },
         renderCart: function () {
@@ -335,10 +474,12 @@
           list.textContent = "";
           this.lines.forEach(function (l) {
             var el = tpl.content.firstElementChild.cloneNode(true);
-            el.dataset.line = l.id;
+            el.dataset.line = l.seq;
             el.querySelector("[data-name]").textContent = l.name;
             el.querySelector("[data-amount]").textContent = naira(self.lineAmount(l));
             var tag = [];
+            if (l.mods && l.mods.length) tag.push(l.mods.map(function (m) { return m.name; }).join(", "));
+            if (l.note) tag.push("Note: " + l.note);
             if (l.override) tag.push("Price " + naira(l.override.price) + " \u00b7 approved");
             if (l.disc) tag.push("\u2212" + (l.disc.basis === "percent" ? l.disc.value + "%" : naira(l.disc.value)) + " \u00b7 approved");
             el.querySelector("[data-tag]").textContent = tag.join(" \u00b7 ");
@@ -347,6 +488,10 @@
             el.querySelector("[data-less]").setAttribute("aria-label", "One fewer " + l.name);
             el.querySelector("[data-more]").setAttribute("aria-label", "One more " + l.name);
             el.querySelector("[data-drop]").setAttribute("aria-label", "Remove " + l.name);
+            if (l.locked) {  // a tab's lines change on the tab, not at the till
+              ["[data-less]", "[data-more]", "[data-drop]"].forEach(function (sel) { el.querySelector(sel).remove(); });
+              el.querySelector("[data-qty]").classList.add("font-medium");
+            }
             list.appendChild(el);
           });
           this.$refs.empty.hidden = this.lines.length > 0;
@@ -374,18 +519,34 @@
         },
         get pointsMoney() { return this.loyalty && this.redeem ? this.redeem * this.loyalty.value : 0; },
         get items() { return this.lines.reduce(function (sum, l) { return sum + Math.round(l.qty * l.price * 100) / 100; }, 0); },
-        get total() { return Math.round(this.finalAmounts().reduce(function (a, b) { return a + b; }, 0) * 100) / 100; },
+        get goods() { return Math.round(this.finalAmounts().reduce(function (a, b) { return a + b; }, 0) * 100) / 100; },
+        // The branch's charges on the goods, as the server works them out (ADR 0037, 15d).
+        charge: function (which) {
+          var c = this.charges[which];
+          if (!c || c.types.indexOf(this.orderType) < 0) return 0;
+          return Math.round(this.goods * parseFloat(c.pct)) / 100;
+        },
+        get serviceCharge() { return this.charge("service"); },
+        get consumptionTax() { return this.charge("consumption"); },
+        get hasService() { return this.serviceCharge > 0; },
+        get hasConsumption() { return this.consumptionTax > 0; },
+        get serviceText() { return naira(this.serviceCharge); },
+        get consumptionText() { return naira(this.consumptionTax); },
+        get serviceLabel() { return this.charges.service ? "Service charge " + this.charges.service.pct.replace(/\.?0+$/, "") + "%" : ""; },
+        get consumptionLabel() { return this.charges.consumption ? "Consumption tax " + this.charges.consumption.pct.replace(/\.?0+$/, "") + "%" : ""; },
+        get total() { return Math.round((this.goods + this.serviceCharge + this.consumptionTax) * 100) / 100; },
         get vat() {
           var rate = this.vatRate, lines = this.lines;
-          return this.finalAmounts().reduce(function (sum, amount, i) {
+          var goodsVat = this.finalAmounts().reduce(function (sum, amount, i) {
             if (lines[i].vat !== "standard") return sum;
             return sum + Math.round(amount * rate / (100 + rate) * 100) / 100;
           }, 0);
+          return goodsVat + Math.round(this.serviceCharge * rate / (100 + rate) * 100) / 100;
         },
-        get hasDiscount() { return this.items - this.total > 0.004; },
-        get discountText() { return "(" + naira(this.items - this.total) + ")"; },
+        get hasDiscount() { return this.items - this.goods > 0.004; },
+        get discountText() { return "(" + naira(this.items - this.goods) + ")"; },
         get earnsPoints() { return !!(this.loyalty && this.loyalty.on && this.customer); },
-        get earnsText() { return "Earns " + Math.floor(this.total / this.loyalty.spend) + " points"; },
+        get earnsText() { return "Earns " + Math.floor(this.goods / this.loyalty.spend) + " points"; },
         get showLoyalty() { return !!(this.loyalty && this.loyalty.on && this.customer); },
         get loyaltyText() {
           var l = this.loyalty;
@@ -420,7 +581,7 @@
           var n = parseInt(this.$refs.redeem.value, 10) || 0;
           if (n < 0 || n > this.loyalty.points) { this.$refs.saleError.textContent = this.customer.name + " has " + this.loyalty.points + " points."; return; }
           this.redeem = 0;
-          if (n * this.loyalty.value > this.total) { this.$refs.saleError.textContent = "That's worth more than the goods."; this.renderCart(); return; }
+          if (n * this.loyalty.value > this.goods) { this.$refs.saleError.textContent = "That's worth more than the goods."; this.renderCart(); return; }
           this.redeem = n; this.$refs.saleError.textContent = ""; this.renderCart();
         },
         searchCustomers: function () {
@@ -635,8 +796,12 @@
               return {
                 product_id: l.id, quantity: String(l.qty),
                 override_approval: l.override ? l.override.id : "", discount_approval: l.disc ? l.disc.id : "",
+                modifiers: (l.mods || []).map(function (m) { return m.id; }), note: l.note || "",
+                order_line_id: l.orderLineId || "",
               };
             }),
+            order_id: this.tab ? this.tab.id : "",
+            order_type: this.tab ? "dine_in" : this.orderType,
             sale_discount_approval: this.saleDisc ? this.saleDisc.id : "",
             redeem_points: this.redeem ? String(this.redeem) : "",
             payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),
@@ -688,6 +853,52 @@
       var button = event.target.closest && event.target.closest("[data-print]");
       if (button) window.print();
     });
+
+    // The kitchen screen (ADR 0037, 15d): with "Print new tickets" on (kept per device),
+    // each ticket that appears in a refresh is copied into the print area and printed.
+    // The station's browser needs kiosk printing so the dialog doesn't stop the kitchen.
+    (function () {
+      var KEY = "kx.kitchen.print";
+      var seen = null;
+      function ids(board) {
+        var text = board && board.getAttribute("data-ticket-ids");
+        return text ? text.split(",").filter(Boolean) : [];
+      }
+      function remember() {
+        var board = document.getElementById("kitchen-board");
+        if (board) seen = new Set(ids(board));
+      }
+      function setup() {
+        var toggle = document.querySelector("[data-kitchen-print]");
+        if (!toggle) return;
+        toggle.checked = window.localStorage.getItem(KEY) === "1";
+        toggle.addEventListener("change", function () {
+          window.localStorage.setItem(KEY, toggle.checked ? "1" : "0");
+        });
+        remember();
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
+      else setup();
+      document.addEventListener("htmx:afterSwap", function () {
+        var board = document.getElementById("kitchen-board");
+        var toggle = document.querySelector("[data-kitchen-print]");
+        if (!board || !toggle) return;
+        var fresh = ids(board).filter(function (id) { return seen && !seen.has(id); });
+        remember();
+        var area = document.querySelector("[data-kitchen-ticket]");
+        if (!toggle.checked || !area || !fresh.length) return;
+        area.replaceChildren();
+        fresh.forEach(function (id) {
+          var card = board.querySelector('[data-ticket="' + id + '"]');
+          if (!card) return;
+          var copy = card.cloneNode(true);
+          copy.querySelectorAll("form").forEach(function (f) { f.remove(); });
+          copy.classList.add("kx-receipt", "kx-receipt-80", "font-mono", "text-black", "bg-white");
+          area.appendChild(copy);
+        });
+        window.print();
+      });
+    })();
 
     Alpine.data("toast", function () {
       return {

@@ -11,6 +11,7 @@
 {% block content %}
 {% call ui.page_header("Products", "What the tills sell. Prices include VAT.") %}
   <a href="/pos/products?sections=1" class="kx-btn-secondary">{{ ui.icon("layout-grid", "sm") }} Sections</a>
+  <a href="/pos/modifiers" class="kx-btn-secondary">{{ ui.icon("chef-hat", "sm") }} Kitchen and modifiers</a>
   <a href="/pos/products/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add product</a>
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
@@ -64,7 +65,7 @@
       </div>
       <p class="border-t border-line px-5 py-3 text-xs text-ink-3 tnum">{{ rows|length }} product{{ "" if rows|length == 1 else "s" }}{% if rows|length == 500 %} (the first 500; search to narrow){% endif %}</p>
       {% else %}
-      {{ ui.empty_state("package", "No products here", "Add what the tills sell: stock items from inventory, or services.") }}
+      {{ ui.empty_state("package", "No products here", "Add what the tills sell: stock items from inventory, recipes, or services.") }}
       {% endif %}
     </section>
   </div>

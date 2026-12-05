@@ -22,15 +22,20 @@ from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
 from app.modules.hr import service as hr
-from app.modules.pos import approvals, common, loyalty, setup
+from app.modules.pos import approvals, common, loyalty, orders, restaurant, setup
 from app.modules.pos.models import (
     DENOMINATIONS,
     Approval,
     Barcode,
     BranchPrice,
     BranchSettings,
+    DiningTable,
+    Modifier,
+    Order,
+    OrderLine,
     Payment,
     Product,
+    RecipeLine,
     Refund,
     RefundLine,
     RefundPayment,
@@ -38,6 +43,7 @@ from app.modules.pos.models import (
     Sale,
     SaleLine,
     Shift,
+    Shortfall,
     Tender,
 )
 from app.org.models import Branch
@@ -47,6 +53,7 @@ REPORTS = "pos.report.read"
 SEQUENCE = "pos_sale"
 QTY = Decimal("0.001")
 REFERENCED = frozenset({"card", "transfer", "platform", "online"})
+QUICK_ORDER_TYPES = ("counter", "takeaway")  # a tab is dine-in; delivery comes in 15f
 STATUS_LABELS = {
     "open": "Open",
     "counted": "Count to approve",
@@ -217,6 +224,9 @@ class TillProduct:
     vat_code: str
     barcodes: list[str]
     available: str  # available, unavailable, out_of_stock
+    kind: str = "stock"
+    kitchen: bool = False  # has a station: goes to the kitchen
+    groups: list[uuid.UUID] = field(default_factory=list)  # modifier groups, in order
 
 
 def till_catalogue(db: Session, actor: Actor, register_id: uuid.UUID) -> list[TillProduct]:
@@ -233,6 +243,7 @@ def till_catalogue(db: Session, actor: Actor, register_id: uuid.UUID) -> list[Ti
     ).all():
         codes[product_id].append(code)
     link = finance.link()
+    groups = restaurant.groups_of(db, [p.id for p in products])
     out = []
     for p in products:
         mine = own.get(p.id)
@@ -248,7 +259,19 @@ def till_catalogue(db: Session, actor: Actor, register_id: uuid.UUID) -> list[Ti
             state = "available"
         price = mine.price if mine is not None and mine.price is not None else p.price
         out.append(
-            TillProduct(p.id, p.code, p.name, p.section_id, price, p.vat_code, codes[p.id], state)
+            TillProduct(
+                p.id,
+                p.code,
+                p.name,
+                p.section_id,
+                price,
+                p.vat_code,
+                codes[p.id],
+                state,
+                p.kind,
+                p.station_id is not None,
+                groups.get(p.id, []),
+            )
         )
     return out
 
@@ -262,6 +285,9 @@ class LineInput:
     quantity: str
     override_approval: str = ""  # a supervisor's price override (15c)
     discount_approval: str = ""  # a supervisor's line discount (15c)
+    modifiers: list[str] = field(default_factory=list)  # modifier ids (15d)
+    note: str = ""
+    order_line_id: str = ""  # the tab's line being paid (15d)
 
 
 @dataclass(frozen=True, slots=True)
@@ -279,6 +305,8 @@ class SaleInput:
     payments: list[PaymentInput]
     sale_discount_approval: str = ""
     redeem_points: str = ""
+    order_id: str = ""  # a tab being paid (15d)
+    order_type: str = "counter"  # counter or takeaway for a quick sale
 
 
 @dataclass(frozen=True, slots=True)
@@ -287,6 +315,7 @@ class Completed:
     number: str
     change: Decimal
     repeated: bool = False
+    display_no: int | None = None  # the kitchen's order number
 
 
 def _get[T](db: Session, model: type[T], value: str) -> T | None:
@@ -304,6 +333,9 @@ def _quantity(text: str) -> Decimal | None:
     return value
 
 
+parse_quantity = _quantity
+
+
 def _off(basis: str | None, value: Decimal | None, of: Decimal) -> Decimal:
     """A discount's money on an amount, never more than the amount."""
     if value is None:
@@ -316,6 +348,9 @@ def _off(basis: str | None, value: Decimal | None, of: Decimal) -> Decimal:
 class _Priced:
     line: SaleLine
     used: list[tuple[Approval, Decimal]]  # approvals and the money each took off
+    product: Product
+    extras: list[Modifier] = field(default_factory=list)
+    shorts: list[tuple[uuid.UUID, Decimal]] = field(default_factory=list)  # item, quantity
 
 
 def _priced_lines(
@@ -340,7 +375,11 @@ def _priced_lines(
             raise Conflict(f"{product.name} isn't available at this branch.")
         if quantity is None:
             raise ValidationFailed(field_errors={key: f"Check the quantity of {product.name}."})
+        chosen = restaurant.choose(
+            db, product, line.modifiers, key=key, ordered_before=bool(line.order_line_id)
+        )
         listed = mine.price if mine is not None and mine.price is not None else product.price
+        listed += chosen.price
         price, used = listed, []
         if line.override_approval:
             row = approvals.take(
@@ -374,8 +413,13 @@ def _priced_lines(
                     income_account_id=product.income_account_id,
                     item_id=product.item_id if product.kind == "stock" else None,
                     cost=ZERO,
+                    modifiers=chosen.record(),
+                    note=restaurant.clean_note(line.note),
+                    ingredients=[],
                 ),
                 used,
+                product,
+                chosen.modifiers,
             )
         )
     return out
@@ -477,10 +521,35 @@ def _payments(
     return out, change
 
 
+def _tab_lines(data: SaleInput, order_lines: list[OrderLine]) -> list[LineInput]:
+    """A tab's lines as the till pays them: products, quantities and options from the tab,
+    approvals from the till."""
+    sent = {x.order_line_id: x for x in data.lines if x.order_line_id}
+    if any(not x.order_line_id for x in data.lines):
+        raise ValidationFailed(field_errors={"lines": "Add new items to the tab, then pay it."})
+    out = []
+    for line in order_lines:
+        client = sent.get(str(line.id))
+        out.append(
+            LineInput(
+                product_id=str(line.product_id),
+                quantity=str(line.quantity),
+                override_approval=client.override_approval if client else "",
+                discount_approval=client.discount_approval if client else "",
+                modifiers=[str(m) for m in line.modifiers],
+                note=line.note or "",
+                order_line_id=str(line.id),
+            )
+        )
+    return out
+
+
 def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleInput) -> Completed:
-    """Record a paid sale: price it at the branch with any approved overrides and discounts
-    and redeemed points, take stock out at cost, number it, and give the customer their
-    points. A sale sent twice (the same client reference) returns the first."""
+    """Record a paid sale: price it at the branch with its options and any approved
+    overrides, discounts and redeemed points, add the branch's charges, take stock out at
+    cost (recipes as far as there is stock, the rest listed short), number it, give the
+    customer their points, and send kitchen items to the kitchen. Paying a tab closes it.
+    A sale sent twice (the same client reference) returns the first."""
     ref = common.uuid_or_none(data.client_ref)
     if ref is None:
         raise ValidationFailed(field_errors={"form": "The till sent a sale without its reference."})
@@ -490,13 +559,10 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
             raise NotFound()
         return Completed(existing.id, existing.number, existing.change_given, repeated=True)
     register, shift = _shift_for_selling(db, actor, register_id)
-    customer = None
-    if data.customer_id:
-        customer = finance.find_customer(db, common.uuid_or_none(data.customer_id) or uuid.uuid4())
-        if customer is None:
-            raise ValidationFailed(field_errors={"customer_id": "Choose an active customer."})
+    customer = _customer(db, data.customer_id)
+    order, order_type, wanted_lines = _what_is_sold(db, register, data)
     today = clock.today()
-    priced = _priced_lines(db, register, shift, data.lines)
+    priced = _priced_lines(db, register, shift, wanted_lines)
     goods = sum((p.line.amount for p in priced), ZERO)
     sale_used: list[tuple[Approval, Decimal]] = []
     if data.sale_discount_approval:
@@ -510,33 +576,44 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
     _spread(priced, points_money)
     _vat(db, priced, today)
     lines = [p.line for p in priced]
-    total = sum((x.amount for x in lines), ZERO)
+    goods = sum((x.amount for x in lines), ZERO)
+    extra = restaurant.charges(db, register.branch_id, order_type, goods, today)
+    total = goods + extra.total
     tendered, change = _payments(db, data.payments, total)
     settings = common.settings(db)
+    now = clock.now()
     sale = Sale(
         number=numbering.next_number(db, SEQUENCE),
         client_ref=ref,
+        order_type=order_type,
         shift_id=shift.id,
         register_id=register.id,
         branch_id=register.branch_id,
         customer_id=customer.id if customer else None,
         cashier_id=actor.user_id,
-        sold_at=clock.now(),
+        sold_at=now,
         total=total,
-        vat=sum((x.vat for x in lines), ZERO),
-        net=sum((x.net for x in lines), ZERO),
+        vat=sum((x.vat for x in lines), ZERO) + extra.service_charge_vat,
+        net=sum((x.net for x in lines), ZERO)
+        + extra.service_charge
+        - extra.service_charge_vat
+        + extra.consumption_tax,
         paid=total + change,
         change_given=change,
         discount=sum((x.discount for x in lines), ZERO),
         points_redeemed=points,
-        points_earned=loyalty.points_for(settings, total) if customer else 0,
+        points_earned=loyalty.points_for(settings, goods) if customer else 0,
+        service_charge=extra.service_charge,
+        service_charge_vat=extra.service_charge_vat,
+        consumption_tax=extra.consumption_tax,
     )
     db.add(sale)
     db.flush()
-    _take_stock(db, actor, sale, lines, register=register, on=today)
     for line in lines:
         line.sale_id = sale.id
         db.add(line)
+    db.flush()
+    _take_stock(db, actor, sale, priced, register=register, on=today)
     for t in tendered:
         db.add(
             Payment(
@@ -550,25 +627,14 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         )
     for row, amount in [u for p in priced for u in p.used] + sale_used:
         approvals.use(row, amount=amount, sale_id=sale.id)
-    if customer is not None and points:
-        loyalty.redeem(db, customer.id, sale.id, points)
-        db.add(
-            Approval(
-                kind="loyalty",
-                register_id=register.id,
-                branch_id=register.branch_id,
-                shift_id=shift.id,
-                basis="points",
-                value=Decimal(points),
-                amount=points_money,
-                requested_by=actor.user_id,
-                sale_id=sale.id,
-                used_at=clock.now(),
-            )
-        )
     if customer is not None:
-        loyalty.earn(db, customer.id, sale.id, sale.points_earned, today)
+        _points(db, actor, sale, customer.id, redeemed=(points, points_money), today=today)
     sale.cost = sum((x.cost for x in lines), ZERO)
+    if order is not None:
+        orders.mark_paid(order, now)
+    else:
+        order = _kitchen_order(db, actor, sale, priced, today)
+    sale.order_id = order.id if order else None
     db.flush()
     common.audit(
         db,
@@ -579,31 +645,198 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         number=sale.number,
         total=str(total),
         discount=str(sale.discount),
+        charges=str(extra.total),
+        order_type=order_type,
         tenders=[t.tender.kind for t in tendered],
     )
-    return Completed(sale.id, sale.number, change)
+    return Completed(sale.id, sale.number, change, display_no=order.display_no if order else None)
+
+
+def _customer(db: Session, customer_id: str) -> finance.CustomerMatch | None:
+    if not customer_id:
+        return None
+    customer = finance.find_customer(db, common.uuid_or_none(customer_id) or uuid.uuid4())
+    if customer is None:
+        raise ValidationFailed(field_errors={"customer_id": "Choose an active customer."})
+    return customer
+
+
+def _what_is_sold(
+    db: Session, register: Register, data: SaleInput
+) -> tuple[Order | None, str, list[LineInput]]:
+    """A tab being paid (its order, dine-in, its lines), or a quick sale's type and lines."""
+    if not data.order_id:
+        order_type = data.order_type or "counter"
+        if order_type not in QUICK_ORDER_TYPES:
+            raise ValidationFailed(field_errors={"order_type": "Choose counter or takeaway."})
+        return None, order_type, data.lines
+    order_id = common.uuid_or_none(data.order_id)
+    if order_id is None:
+        raise NotFound()
+    order, order_lines = orders.for_payment(db, order_id, register.branch_id)
+    return order, order.order_type, _tab_lines(data, order_lines)
+
+
+def _points(
+    db: Session,
+    actor: Actor,
+    sale: Sale,
+    customer_id: uuid.UUID,
+    *,
+    redeemed: tuple[int, Decimal],
+    today: date,
+) -> None:
+    """Redeem the points used (logged with the approvals) and earn the sale's."""
+    points, money = redeemed
+    if points:
+        loyalty.redeem(db, customer_id, sale.id, points)
+        db.add(
+            Approval(
+                kind="loyalty",
+                register_id=sale.register_id,
+                branch_id=sale.branch_id,
+                shift_id=sale.shift_id,
+                basis="points",
+                value=Decimal(points),
+                amount=money,
+                requested_by=actor.user_id,
+                sale_id=sale.id,
+                used_at=sale.sold_at,
+            )
+        )
+    loyalty.earn(db, customer_id, sale.id, sale.points_earned, today)
+
+
+def _kitchen_order(
+    db: Session, actor: Actor, sale: Sale, priced: list[_Priced], on: date
+) -> Order | None:
+    """A quick sale with kitchen items gets an order, already paid, whose lines go to the
+    kitchen as tickets."""
+    if not any(p.product.station_id for p in priced):
+        return None
+    order = Order(
+        branch_id=sale.branch_id,
+        order_type=sale.order_type,
+        status="paid",
+        display_no=orders.next_display_no(db, sale.branch_id, on),
+        business_day=on,
+        opened_by=actor.user_id,
+        opened_at=sale.sold_at,
+        closed_at=sale.sold_at,
+    )
+    db.add(order)
+    db.flush()
+    for p in priced:
+        db.add(
+            OrderLine(
+                order_id=order.id,
+                product_id=p.product.id,
+                quantity=p.line.quantity,
+                modifiers=[str(m.id) for m in p.extras],
+                note=p.line.note,
+                added_by=actor.user_id,
+                added_at=sale.sold_at,
+            )
+        )
+    db.flush()
+    orders.send_pending(db, order)
+    return order
+
+
+def _needs(db: Session, p: _Priced) -> list[tuple[uuid.UUID, Decimal]]:
+    """The ingredients a line uses: a recipe's, and any its options add."""
+    per: dict[uuid.UUID, Decimal] = defaultdict(lambda: ZERO)
+    if p.product.kind == "recipe":
+        for r in db.scalars(select(RecipeLine).where(RecipeLine.product_id == p.product.id)):
+            per[r.item_id] += r.quantity
+    for m in p.extras:
+        if m.item_id and m.item_quantity:
+            per[m.item_id] += m.item_quantity
+    out = []
+    for item_id, each in per.items():
+        need = (each * p.line.quantity).quantize(QTY, rounding=ROUND_HALF_UP)
+        if need > 0:
+            out.append((item_id, need))
+    return out
 
 
 def _take_stock(
-    db: Session, actor: Actor, sale: Sale, lines: list[SaleLine], *, register: Register, on: date
+    db: Session, actor: Actor, sale: Sale, priced: list[_Priced], *, register: Register, on: date
 ) -> None:
-    """Stock products leave the till's warehouse at cost; a short one stops the sale."""
+    """Stock products leave the till's warehouse at cost, and a short one stops the sale.
+    Ingredients (recipes and options) are taken as far as there is stock; the rest is a
+    shortfall for inventory to resolve (ADR 0037)."""
     link = finance.link()
     source = finance.StockSource("sale", "pos_order", sale.id, sale.number, on, actor.user_id)
-    for i, line in enumerate(lines):
-        if line.item_id is None:
-            continue
-        try:
-            line.cost = link.move_out(
-                db,
-                source,
-                finance.StockLine(f"line_{i}", line.item_id, register.warehouse_id, line.quantity),
+    for i, p in enumerate(priced):
+        line = p.line
+        if line.item_id is not None:
+            try:
+                line.cost = link.move_out(
+                    db,
+                    source,
+                    finance.StockLine(
+                        f"line_{i}", line.item_id, register.warehouse_id, line.quantity
+                    ),
+                )
+            except (ValidationFailed, Conflict) as exc:
+                held = link.on_hand(db, line.item_id, register.warehouse_id)
+                raise Conflict(
+                    f"Not enough {line.description} in stock: {held.normalize():f} on hand."
+                ) from exc
+        used: list[dict[str, str]] = []
+        for j, (item_id, need) in enumerate(_needs(db, p)):
+            held = link.on_hand(db, item_id, register.warehouse_id)
+            take = min(need, max(held, ZERO)).quantize(QTY, rounding=ROUND_HALF_UP)
+            cost = ZERO
+            if take > 0:
+                try:
+                    with db.begin_nested():
+                        cost = link.move_out(
+                            db,
+                            source,
+                            finance.StockLine(
+                                f"line_{i}_{j}", item_id, register.warehouse_id, take
+                            ),
+                        )
+                except (ValidationFailed, Conflict):
+                    take, cost = ZERO, ZERO
+            if need > take:
+                db.add(
+                    Shortfall(
+                        branch_id=sale.branch_id,
+                        warehouse_id=register.warehouse_id,
+                        item_id=item_id,
+                        quantity=need - take,
+                        sale_id=sale.id,
+                        sale_line_id=line.id,
+                    )
+                )
+            used.append(
+                {
+                    "item_id": str(item_id),
+                    "quantity": f"{need}",
+                    "taken": f"{take}",
+                    "cost": f"{cost}",
+                }
             )
-        except (ValidationFailed, Conflict) as exc:
-            held = link.on_hand(db, line.item_id, register.warehouse_id)
-            raise Conflict(
-                f"Not enough {line.description} in stock: {held.normalize():f} on hand."
-            ) from exc
+            line.cost += cost
+        line.ingredients = used
+    db.flush()
+
+
+def ingredient_costs(line: SaleLine) -> list[tuple[uuid.UUID, Decimal]]:
+    """What a line's ingredients cost, by item."""
+    return [
+        (uuid.UUID(x["item_id"]), Decimal(x["cost"]))
+        for x in (line.ingredients or [])
+        if Decimal(x["cost"])
+    ]
+
+
+def main_cost(line: SaleLine) -> Decimal:
+    """The cost of a stock product's own item, without any ingredients its options added."""
+    return line.cost - sum((c for _, c in ingredient_costs(line)), ZERO)
 
 
 # ------------------------------------------------------------------ the count
@@ -775,15 +1008,28 @@ def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
     net[(settings.over_short_account_id, None)] += expected - counted
     sales = select(Sale.id).where(Sale.shift_id == shift.id)
     vat_total = ZERO
+    stock = _Stock(db, net)
     for line in db.scalars(select(SaleLine).where(SaleLine.sale_id.in_(sales))):
         net[(line.income_account_id, register.cost_centre_id)] -= line.net
         vat_total += line.vat
-        if line.item_id and line.cost:
-            item = finance.link().item(db, line.item_id)
-            assert item is not None  # noqa: S101  (a stock line names a real item)
-            net[(item.cogs_account_id, None)] += line.cost
-            net[(item.inventory_account_id, None)] -= line.cost
-    vat_total -= _refunds_into(db, shift, net)
+        if line.item_id:
+            stock.out(line.item_id, main_cost(line))
+        for item_id, cost in ingredient_costs(line):
+            stock.out(item_id, cost)
+    service, service_vat, consumption = (
+        Decimal(x)
+        for x in db.execute(
+            select(
+                func.coalesce(func.sum(Sale.service_charge), 0),
+                func.coalesce(func.sum(Sale.service_charge_vat), 0),
+                func.coalesce(func.sum(Sale.consumption_tax), 0),
+            ).where(Sale.shift_id == shift.id)
+        ).one()
+    )
+    net[(settings.service_charge_account_id, register.cost_centre_id)] -= service - service_vat
+    vat_total += service_vat
+    net[(settings.consumption_tax_account_id, None)] -= consumption
+    vat_total -= _refunds_into(db, shift, net, settings)
     vat_code = finance.vat_output_code(db)
     vat_account = next(a for a in accounts.values() if a.code == vat_code)
     net[(vat_account.id, None)] -= vat_total
@@ -801,8 +1047,32 @@ def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
     return sorted(out, key=lambda x: (x.credit > 0, x.code))
 
 
+class _Stock:
+    """Cost of sales against inventory, by each item's accounts."""
+
+    def __init__(self, db: Session, net: dict[tuple[uuid.UUID, uuid.UUID | None], Decimal]):
+        self.db, self.net = db, net
+        self.items: dict[uuid.UUID, finance.StockItem] = {}
+
+    def _item(self, item_id: uuid.UUID) -> finance.StockItem:
+        if item_id not in self.items:
+            item = finance.link().item(self.db, item_id)
+            assert item is not None  # noqa: S101  (a stock line names a real item)
+            self.items[item_id] = item
+        return self.items[item_id]
+
+    def out(self, item_id: uuid.UUID, cost: Decimal) -> None:
+        if cost:
+            item = self._item(item_id)
+            self.net[(item.cogs_account_id, None)] += cost
+            self.net[(item.inventory_account_id, None)] -= cost
+
+
 def _refunds_into(
-    db: Session, shift: Shift, net: dict[tuple[uuid.UUID, uuid.UUID | None], Decimal]
+    db: Session,
+    shift: Shift,
+    net: dict[tuple[uuid.UUID, uuid.UUID | None], Decimal],
+    settings: Any,
 ) -> Decimal:
     """Refunds given on the shift, the sale's journal the other way round: income and VAT
     back (debit), non-cash tenders paid out (credit; cash is in the count), and restocked
@@ -824,14 +1094,23 @@ def _refunds_into(
         .join(Register, Register.id == Sale.register_id)
         .where(Refund.shift_id == shift.id)
     ).all()
+    stock = _Stock(db, net)
     for back, line, centre in rows:
         net[(line.income_account_id, centre)] += back.net
         vat += back.vat
-        if back.restock and back.cost and line.item_id:
-            item = finance.link().item(db, line.item_id)
-            assert item is not None  # noqa: S101  (a stock line names a real item)
-            net[(item.inventory_account_id, None)] += back.cost
-            net[(item.cogs_account_id, None)] -= back.cost
+        if back.restock and line.item_id:
+            stock.out(line.item_id, -back.cost)
+    for refund, centre in db.execute(
+        select(Refund, Register.cost_centre_id)
+        .join(Sale, Sale.id == Refund.sale_id)
+        .join(Register, Register.id == Sale.register_id)
+        .where(Refund.shift_id == shift.id)
+    ).all():
+        net[(settings.service_charge_account_id, centre)] += (
+            refund.service_charge - refund.service_charge_vat
+        )
+        vat += refund.service_charge_vat
+        net[(settings.consumption_tax_account_id, None)] += refund.consumption_tax
     return vat
 
 
@@ -1117,6 +1396,17 @@ class SaleView:
     payments: list[tuple[str, Payment]]
     shift: Shift
     warehouse: str
+    order_label: str | None = None  # "Order #12, Table T4" (15d)
+    shortfalls: list[Shortfall] = field(default_factory=list)
+
+
+def _order_label(db: Session, order_id: uuid.UUID | None) -> str | None:
+    order = db.get(Order, order_id) if order_id else None
+    if order is None:
+        return None
+    table = db.get(DiningTable, order.table_id) if order.table_id else None
+    where = f"Table {table.name}" if table else common.ORDER_TYPE_LABELS[order.order_type]
+    return f"Order #{order.display_no}, {where}"
 
 
 def sale_view(db: Session, actor: Actor, sale_id: uuid.UUID) -> SaleView:
@@ -1151,4 +1441,6 @@ def sale_view(db: Session, actor: Actor, sale_id: uuid.UUID) -> SaleView:
         ],
         shift=shift,
         warehouse=dict(finance.link().warehouses(db)).get(register.warehouse_id, ""),
+        order_label=_order_label(db, sale.order_id),
+        shortfalls=list(db.scalars(select(Shortfall).where(Shortfall.sale_id == sale.id))),
     )

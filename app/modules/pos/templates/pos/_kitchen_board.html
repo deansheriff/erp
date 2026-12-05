@@ -1,0 +1,37 @@
+{# The kitchen's tickets in three columns; swapped in every few seconds. Each ticket
+   carries its id so the screen can print the new ones. #}
+{% import "components/ui.html" as ui with context %}
+<div id="kitchen-board" hx-get="/pos/kitchen/board?branch={{ branch_id }}&station={{ view.station_id or '' }}" hx-trigger="every 5s" hx-swap="outerHTML" data-ticket-ids="{{ view.ticket_ids|join(',') }}" class="grid gap-4 lg:grid-cols-3" aria-live="polite">
+  {% for status, column in view.columns.items() %}
+  <section aria-labelledby="col-{{ status }}" class="min-w-0">
+    <h2 id="col-{{ status }}" class="mb-3 flex items-center justify-between font-h2 text-h2"><span>{{ status_labels[status] }}</span><span class="rounded-full bg-surface-sunken px-3 py-0.5 text-body-sm tnum">{{ column|length }}</span></h2>
+    <ul class="space-y-3">
+      {% for t in column %}
+      {% set mins = t.minutes(view.now) %}
+      <li class="rounded-2xl border {{ 'border-2 border-ink' if status == 'ready' else 'border-line' }} bg-surface p-4" data-ticket="{{ t.ticket.id }}">
+        <div class="flex items-start justify-between gap-2">
+          <div><p class="font-h1 text-h1 tnum">{{ t.label }}</p><p class="text-body-sm text-ink-2">{{ t.where }} · {{ t.station }}{% if t.ticket.round > 1 %} · round {{ t.ticket.round }}{% endif %}</p></div>
+          <span class="rounded-full px-3 py-1 text-body-sm font-semibold tnum {{ 'bg-danger-bg text-danger-text' if mins >= 20 and status != 'ready' else 'bg-surface-sunken' }}">{{ mins }} min</span>
+        </div>
+        <ul class="mt-3 space-y-2 border-t border-line pt-3">
+          {% for l in t.lines %}
+          <li class="{{ 'text-ink-3 line-through' if l.voided }}">
+            <p class="font-h3 text-h3"><span class="tnum">{{ l.quantity }}×</span> {{ l.name }}</p>
+            {% if l.modifiers %}<p class="pl-6 text-body-sm">{{ l.modifiers|join(", ") }}</p>{% endif %}
+            {% if l.note %}<p class="pl-6 text-body-sm font-semibold">{{ l.note }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="post" action="/pos/kitchen/tickets/{{ t.ticket.id }}" hx-post="/pos/kitchen/tickets/{{ t.ticket.id }}" hx-target="#kitchen-board" hx-swap="outerHTML" class="mt-4">
+          {{ ui.csrf_field() }}
+          <input type="hidden" name="current" value="{{ status }}"><input type="hidden" name="branch" value="{{ branch_id }}"><input type="hidden" name="station" value="{{ view.station_id or '' }}">
+          <button type="submit" class="{{ 'kx-btn-primary' if status != 'ready' else 'kx-btn-secondary' }} h-14 w-full text-body">{{ action_labels[status] }}</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="rounded-2xl border border-dashed border-line p-6 text-center text-body-sm text-ink-3">None</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

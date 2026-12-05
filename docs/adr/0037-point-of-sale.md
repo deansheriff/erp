@@ -132,8 +132,10 @@ screen.
   modifier has a VAT-inclusive price change. It can add ingredients to the recipe
   (for example, extra cheese). Removals such as "no onions" are notes, with no stock
   effect.
-- **Kitchen stations** (for example Kitchen and Bar) belong to a branch. Sections or
-  products route their lines to a station.
+- **Kitchen stations** (for example Kitchen and Bar) are shared by every branch, as
+  products are, and each branch's kitchen screen shows its own tickets for them. A
+  product routes its lines to a station. (Amended in 15d: stations were first planned
+  per branch, routed by section or product.)
 - **Tables** belong to a branch, with an area and seats.
 - **Discount presets** are a percentage or an amount, on a line or the whole sale. They
   still need a supervisor's PIN.

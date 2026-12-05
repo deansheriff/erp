@@ -14,6 +14,7 @@
   <span class="hidden items-center gap-2 rounded-full border border-line bg-surface-sunken px-3 py-1 text-body-sm md:inline-flex"><span class="h-2 w-2 rounded-full bg-lime" aria-hidden="true"></span>Shift open since {{ shift.opened_at|clock }} · {{ cashier }}</span>
   {% endif %}
   <nav class="ml-auto flex items-center gap-1" aria-label="Till">
+    {% if restaurant|default(false) %}<a href="/pos/floor?branch={{ register.branch_id }}" class="kx-btn-ghost">{{ ui.icon("layout-grid", "sm") }} Floor</a>{% endif %}
     <a href="/pos/sales" class="kx-btn-ghost">{{ ui.icon("receipt", "sm") }} Sales</a>
     {% if shift and shift.status == "open" %}<a href="/pos/shifts/{{ shift.id }}/close" class="kx-btn-ghost">{{ ui.icon("lock", "sm") }} Close shift</a>{% endif %}
     <span class="ml-2 inline-flex items-center gap-1.5 text-label font-medium" data-online-status><span class="h-2 w-2 rounded-full bg-success-text" aria-hidden="true"></span><span data-online-text>Online</span></span>

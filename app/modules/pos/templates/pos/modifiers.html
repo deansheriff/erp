@@ -1,0 +1,119 @@
+{# Point of sale → products → kitchen and modifiers (ADR 0037, 15d): the kitchen stations
+   tickets go to, and modifier groups with their choices, price changes and any ingredient
+   a choice adds. Follows the products page's sections drawer (no Stitch screen of its own). #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Kitchen and modifiers", "Where orders go in the kitchen, and the options a product offers.") %}
+  <a href="/pos/products" class="kx-btn-ghost">Back to products</a>
+  <a href="/pos/modifiers?edit=new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Add modifier group</a>
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") and not drawer %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+  <section class="kx-card p-5" aria-labelledby="stations-h">
+    <h2 id="stations-h" class="font-h3 text-h3">Kitchen stations</h2>
+    <p class="mt-1 text-xs text-ink-3">Sending an order makes one ticket for each station. A product with no station goes straight to the bill.</p>
+    <ul class="mt-3 divide-y divide-line border-y border-line">
+      {% for s in stations %}
+      <li class="py-3">
+        <form method="post" action="/pos/stations" class="flex flex-wrap items-center gap-2" novalidate>
+          {{ ui.csrf_field() }}
+          <input type="hidden" name="station_id" value="{{ s.station.id }}">
+          <label class="sr-only" for="st-{{ s.station.id }}">Name</label>
+          <input id="st-{{ s.station.id }}" name="station_name" class="kx-input min-w-[120px] flex-1" value="{{ s.station.name }}">
+          <label class="flex min-h-[44px] items-center gap-2 text-body-sm"><input type="checkbox" class="kx-check" name="is_active" value="1" {% if s.station.is_active %}checked{% endif %}> Active</label>
+          <button type="submit" class="kx-btn-secondary">Save</button>
+          <span class="w-full text-xs text-ink-3 tnum">{{ s.products }} product{{ "" if s.products == 1 else "s" }}</span>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="/pos/stations" class="mt-4 space-y-3" novalidate>
+      {{ ui.csrf_field() }}
+      <input type="hidden" name="is_active" value="1">
+      {{ ui.text_field("station_name", "New station", values.get("station_name", "") if not values.get("station_id") else "", errors=errors) }}
+      <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Add station</button></div>
+    </form>
+  </section>
+
+  <section class="kx-card overflow-hidden" aria-labelledby="groups-h">
+    <h2 id="groups-h" class="border-b border-line px-5 py-4 font-h3 text-h3">Modifier groups</h2>
+    {% if groups %}
+    <ul class="divide-y divide-line">
+      {% for g in groups %}
+      <li class="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+        <div class="min-w-0">
+          <p class="font-medium">{{ g.group.name }} {% if not g.group.is_active %}{{ ui.badge("neutral", "Inactive") }}{% endif %}</p>
+          <p class="text-xs text-ink-3">{{ g.rule }} · on {{ g.products }} product{{ "" if g.products == 1 else "s" }}</p>
+          <p class="mt-1 text-body-sm text-ink-2">
+            {% for m in g.modifiers if m.is_active %}{{ m.name }}{% if m.price %} <span class="tnum">+{{ m.price|money }}</span>{% endif %}{{ ", " if not loop.last }}{% endfor %}
+          </p>
+        </div>
+        <a href="/pos/modifiers?edit={{ g.group.id }}" class="kx-btn-secondary">Edit</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {{ ui.empty_state("list-plus", "No modifier groups", "Add groups like Size, Extras or Spice level, then choose them on a product.") }}
+    {% endif %}
+  </section>
+</div>
+
+{% if drawer %}
+{% set gv = group_values %}
+<div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="group-title">
+  <a href="/pos/modifiers" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <div class="relative z-10 flex h-full w-[640px] max-w-full p-3">
+    <form method="post" action="/pos/modifiers" class="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay" novalidate>
+      {{ ui.csrf_field() }}
+      <input type="hidden" name="group_id" value="{{ editing.group.id if editing else '' }}">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="group-title" class="font-h2 text-h2">{{ "Edit " ~ editing.group.name if editing else "Add modifier group" }}</h2>
+        <a href="/pos/modifiers" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+      </div>
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        {% if errors %}{{ ui.alert("danger", errors.get("form") or errors.get("modifiers") or "Some details need your attention.") }}{% endif %}
+        {{ ui.text_field("group_name", "Name", gv.name, errors=errors, required=true, hint="Like Size, Extras or Spice level.") }}
+        <div class="grid grid-cols-2 gap-4">
+          {{ ui.text_field("min_choices", "Fewest choices", gv.min_choices, errors=errors, hint="0 makes it optional.") }}
+          {{ ui.text_field("max_choices", "Most choices", gv.max_choices, errors=errors) }}
+        </div>
+        <fieldset>
+          <legend class="kx-label">Choices</legend>
+          <p class="mb-2 text-xs text-ink-3">Prices include VAT and are added to the product's. An ingredient is taken out of stock with each choice; removals like "no onions" are notes at the till.</p>
+          <div class="kx-scroll-x rounded-2xl border border-line">
+            <table class="w-full min-w-[560px] text-body-sm">
+              <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-3 py-2 text-left font-semibold">Choice</th><th class="px-3 py-2 text-right font-semibold">Adds ₦</th><th class="px-3 py-2 text-left font-semibold">Ingredient (optional)</th><th class="px-3 py-2 text-right font-semibold">Qty</th><th class="px-3 py-2 font-semibold">On</th></tr></thead>
+              <tbody class="divide-y divide-line">
+                {% for r in rows %}
+                {% set i = loop.index0 %}
+                <tr>
+                  <td class="px-3 py-2"><input type="hidden" name="modifier_{{ i }}_id" value="{{ r.id }}"><label class="sr-only" for="m{{ i }}n">Choice {{ i + 1 }}</label><input id="m{{ i }}n" name="modifier_{{ i }}_name" class="kx-input" value="{{ r.name }}" {% if errors.get("modifier_" ~ i ~ "_name") %}aria-invalid="true"{% endif %}>{{ ui.field_error(errors, "modifier_" ~ i ~ "_name") }}</td>
+                  <td class="px-3 py-2"><label class="sr-only" for="m{{ i }}p">Price of choice {{ i + 1 }}</label><input id="m{{ i }}p" name="modifier_{{ i }}_price" inputmode="decimal" class="kx-input w-24 text-right tnum" value="{{ r.price }}" placeholder="0.00" {% if errors.get("modifier_" ~ i ~ "_price") %}aria-invalid="true"{% endif %}>{{ ui.field_error(errors, "modifier_" ~ i ~ "_price") }}</td>
+                  <td class="px-3 py-2"><label class="sr-only" for="m{{ i }}i">Ingredient of choice {{ i + 1 }}</label><select id="m{{ i }}i" name="modifier_{{ i }}_item" class="kx-input" {% if errors.get("modifier_" ~ i ~ "_item") %}aria-invalid="true"{% endif %}><option value="">None</option>{% for it in items %}<option value="{{ it.id }}" {% if r.item_id == it.id|string %}selected{% endif %}>{{ it.label }} ({{ it.unit }})</option>{% endfor %}</select>{{ ui.field_error(errors, "modifier_" ~ i ~ "_item") }}</td>
+                  <td class="px-3 py-2"><label class="sr-only" for="m{{ i }}q">Quantity for choice {{ i + 1 }}</label><input id="m{{ i }}q" name="modifier_{{ i }}_quantity" inputmode="decimal" class="kx-input w-20 text-right tnum" value="{{ r.item_quantity }}" {% if errors.get("modifier_" ~ i ~ "_quantity") %}aria-invalid="true"{% endif %}>{{ ui.field_error(errors, "modifier_" ~ i ~ "_quantity") }}</td>
+                  <td class="px-3 py-2 text-center"><input type="checkbox" class="kx-check" name="modifier_{{ i }}_active" value="1" aria-label="Choice {{ i + 1 }} offered" {% if r.is_active %}checked{% endif %}></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="kx-hint mt-2">Save to get more empty rows. A choice taken out of the list is switched off, so past sales keep it.</p>
+        </fieldset>
+        <label class="flex items-center justify-between gap-4">
+          <span class="text-label font-medium">Active</span>
+          <input type="checkbox" role="switch" class="kx-switch" name="is_active" value="1" {% if gv.is_active %}checked{% endif %}>
+        </label>
+      </div>
+      <div class="flex justify-end gap-3 border-t border-line px-6 py-4">
+        <a href="/pos/modifiers" class="kx-btn-ghost">Cancel</a>
+        <button type="submit" class="kx-btn-primary">Save group</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

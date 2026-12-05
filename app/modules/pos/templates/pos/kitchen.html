@@ -1,0 +1,32 @@
+{# Point of sale → the kitchen screen (ADR 0037, 15d): a station's tickets as new,
+   preparing and ready, refreshed every few seconds; a tap moves a ticket on. With
+   "Print new tickets" on, the screen prints each new ticket (the browser needs kiosk
+   printing). Dark, for a screen on the pass. Design: Stitch screen
+   dee1b8140ccb47e98e998085b950d644 (export to save) #}
+{% extends "pos/_service.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block body_class %}bg-canvas text-ink{% endblock %}
+{% block main_class %}p-0{% endblock %}
+{% block service_nav %}
+  {% if view %}
+  <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Stations">
+    <a href="/pos/kitchen?branch={{ branch_id }}" class="kx-btn min-h-[44px] rounded-full border px-4 {{ 'border-ink bg-ink text-canvas' if not view.station_id else 'border-line-strong' }}">All stations</a>
+    {% for s in view.stations %}
+    <a href="/pos/kitchen?branch={{ branch_id }}&station={{ s.id }}" class="kx-btn min-h-[44px] rounded-full border px-4 {{ 'border-ink bg-ink text-canvas' if view.station_id == s.id else 'border-line-strong' }}">{{ s.name }}</a>
+    {% endfor %}
+  </div>
+  <label class="ml-2 flex min-h-[44px] items-center gap-2 text-body-sm"><input type="checkbox" role="switch" class="kx-switch" data-kitchen-print> Print new tickets</label>
+  {% endif %}
+{% endblock %}
+
+{% block service %}
+<div data-theme="dark" class="min-h-[calc(100vh-57px)] bg-canvas p-4 text-ink">
+  {% if not view %}
+  {{ ui.empty_state("chef-hat", "No kitchen to show", "You need a branch on your HR record, and the branch needs to be a restaurant.") }}
+  {% else %}
+  {% include "pos/_kitchen_board.html" %}
+  {% endif %}
+</div>
+<div class="kx-print-area hidden print:block" data-kitchen-ticket aria-hidden="true"></div>
+{% endblock %}

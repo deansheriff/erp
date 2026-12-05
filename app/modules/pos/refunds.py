@@ -96,7 +96,14 @@ def refundable(db: Session, sale: Sale) -> Refundable:
     for x in lines:
         q, a, v, c = done.get(x.id, (ZERO, ZERO, ZERO, ZERO))
         left.append(
-            LineLeft(x, kinds.get(x.product_id, "service"), q, x.amount - a, x.vat - v, x.cost - c)
+            LineLeft(
+                x,
+                kinds.get(x.product_id, "service"),
+                q,
+                x.amount - a,
+                x.vat - v,
+                selling.main_cost(x) - c,
+            )
         )
     paid: dict[uuid.UUID, Decimal] = {}
     refs: dict[uuid.UUID, list[str]] = {}
@@ -182,7 +189,9 @@ def _lines_back(
         vat = _share(x.line.vat, quantity, x.line.quantity, last=last, left=x.vat_left)
         restock = bool(w.restock and x.kind == "stock" and x.line.item_id)
         cost = (
-            _share(x.line.cost, quantity, x.line.quantity, last=last, left=x.cost_left)
+            _share(
+                selling.main_cost(x.line), quantity, x.line.quantity, last=last, left=x.cost_left
+            )
             if restock
             else ZERO
         )
@@ -240,6 +249,62 @@ def _money_back(
     return out
 
 
+@dataclass(frozen=True, slots=True)
+class ChargesBack:
+    service_charge: Decimal = ZERO
+    service_charge_vat: Decimal = ZERO
+    consumption_tax: Decimal = ZERO
+
+    @property
+    def total(self) -> Decimal:
+        return self.service_charge + self.consumption_tax
+
+
+def _every(can: Refundable, lines: list[tuple[LineLeft, RefundLine]]) -> bool:
+    """Whether these lines bring back everything left on the sale."""
+    return all(
+        x.quantity_left == sum((r.quantity for y, r in lines if y is x), ZERO)
+        for x in can.lines
+        if x.quantity_left > 0
+    )
+
+
+def _charges_back(
+    db: Session, sale: Sale, can: Refundable, lines: list[tuple[LineLeft, RefundLine]]
+) -> ChargesBack:
+    """The service charge and consumption tax come back in proportion to the goods; the
+    last refund takes what's left of them (15d)."""
+    if not (sale.service_charge or sale.consumption_tax):
+        return ChargesBack()
+    before = db.execute(
+        select(
+            func.coalesce(func.sum(Refund.service_charge), 0),
+            func.coalesce(func.sum(Refund.service_charge_vat), 0),
+            func.coalesce(func.sum(Refund.consumption_tax), 0),
+        ).where(Refund.sale_id == sale.id)
+    ).one()
+    left = (
+        sale.service_charge - Decimal(before[0]),
+        sale.service_charge_vat - Decimal(before[1]),
+        sale.consumption_tax - Decimal(before[2]),
+    )
+    if _every(can, lines):
+        return ChargesBack(*left)
+    goods = sum((x.line.amount for x in can.lines), ZERO)
+    back = sum((r.amount for _, r in lines), ZERO)
+    if goods <= 0:
+        return ChargesBack()
+    shares = [
+        min(_cents(whole * back / goods), rest)
+        for whole, rest in zip(
+            (sale.service_charge, sale.service_charge_vat, sale.consumption_tax),
+            left,
+            strict=True,
+        )
+    ]
+    return ChargesBack(*shares)
+
+
 def check(
     db: Session, actor: Actor, sale_id: uuid.UUID, lines: list[LineBack], money: list[MoneyBack]
 ) -> Decimal:
@@ -253,7 +318,7 @@ def check(
         raise Conflict("This sale has been refunded in full.")
     can = refundable(db, sale)
     back = _lines_back(db, can, lines)
-    total = sum((r.amount for _, r in back), ZERO)
+    total = sum((r.amount for _, r in back), ZERO) + _charges_back(db, sale, can, back).total
     _money_back(db, can, money, total)
     return total
 
@@ -275,7 +340,9 @@ def refund(db: Session, actor: Actor, sale_id: uuid.UUID, data: RefundInput) -> 
     approval = approvals.take(db, data.approval_id, kind="refund", shift=shift)
     can = refundable(db, sale)
     lines = _lines_back(db, can, data.lines)
-    total = sum((r.amount for _, r in lines), ZERO)
+    goods_back = sum((r.amount for _, r in lines), ZERO)
+    charges = _charges_back(db, sale, can, lines)
+    total = goods_back + charges.total
     money = _money_back(db, can, data.payments, total)
     register = db.get(Register, sale.register_id)
     assert register is not None  # noqa: S101  (foreign key)
@@ -286,9 +353,12 @@ def refund(db: Session, actor: Actor, sale_id: uuid.UUID, data: RefundInput) -> 
         register_id=shift.register_id,
         branch_id=sale.branch_id,
         total=total,
-        vat=sum((r.vat for _, r in lines), ZERO),
-        net=sum((r.net for _, r in lines), ZERO),
+        vat=sum((r.vat for _, r in lines), ZERO) + charges.service_charge_vat,
+        net=sum((r.net for _, r in lines), ZERO) + charges.total - charges.service_charge_vat,
         cost_back=sum((r.cost for _, r in lines), ZERO),
+        service_charge=charges.service_charge,
+        service_charge_vat=charges.service_charge_vat,
+        consumption_tax=charges.consumption_tax,
         reason=approval.reason or "",
         created_by=actor.user_id,
         approved_by=approval.approved_by or actor.user_id,
@@ -321,16 +391,12 @@ def refund(db: Session, actor: Actor, sale_id: uuid.UUID, data: RefundInput) -> 
                 reference=reference,
             )
         )
-    if sale.customer_id and sale.points_earned and sale.total:
-        wanted = int(sale.points_earned * total / sale.total)
+    goods = sum((x.line.amount for x in can.lines), ZERO)
+    if sale.customer_id and sale.points_earned and goods:
+        wanted = int(sale.points_earned * goods_back / goods)
         row.points_back = loyalty.take_back(db, sale.customer_id, row.id, wanted)
     sale.refunded += total
-    every = all(
-        x.quantity_left == sum((r.quantity for y, r in lines if y is x), ZERO)
-        for x in can.lines
-        if x.quantity_left > 0
-    )
-    sale.status = "refunded" if every else "part_refunded"
+    sale.status = "refunded" if _every(can, lines) else "part_refunded"
     approvals.use(approval, amount=total, refund_id=row.id, sale_id=sale.id)
     db.flush()
     common.audit(

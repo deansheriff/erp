@@ -14,7 +14,7 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.pos import catalogue, common, loyalty, pins, setup
+from app.modules.pos import catalogue, common, loyalty, pins, restaurant, setup
 from app.modules.pos.catalogue import BranchPriceInput, Filters, ProductInput
 from app.modules.pos.models import DISCOUNT_BASES, DISCOUNT_SCOPES, TENDER_KINDS, Register, Tender
 from app.modules.pos.setup import (
@@ -50,6 +50,9 @@ NOTICES = {
     "section": "Section saved.",
     "pin": "Your PIN is saved. Use it on a cashier's till to approve.",
     "loyalty": "Loyalty settings saved.",
+    "table": "Table saved.",
+    "station": "Station saved.",
+    "group": "Modifier group saved.",
 }
 
 
@@ -339,6 +342,7 @@ def _branch_context(
         "view": view,
         "cash_accounts": setup.cash_accounts(db),
         "charge_types": common.CHARGE_ORDER_TYPES,
+        "tables": restaurant.tables(db, branch_id),
         "errors": {},
         "posted": None,
         "notice": None,
@@ -423,6 +427,177 @@ def remove_closed(
     with db.begin_nested():
         setup.remove_closed_date(db, actor, branch_id, closed_id)
     return _see_other(f"/pos/setup/branches/{branch_id}?notice=reopened")
+
+
+@router.post("/pos/setup/branches/{branch_id:uuid}/tables", response_class=HTMLResponse)
+@requires("pos.catalogue.manage")
+@screen("pos.branch")
+def save_table(
+    request: Request, db: Db, actor: CurrentActor, branch_id: uuid.UUID, f: Fields
+) -> Response:
+    data = restaurant.TableInput(
+        name=f.get("table_name", ""),
+        area=f.get("table_area", ""),
+        seats=f.get("table_seats", ""),
+        is_active=bool(f.get("is_active")),
+    )
+    try:
+        with db.begin_nested():
+            restaurant.save_table(
+                db, actor, branch_id, common.uuid_or_none(f.get("table_id", "")), data
+            )
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _branch_context(db, actor, branch_id, errors=_errors(exc), table_values=f)
+        return _render(request, "pos/branch.html", context, 422)
+    return _see_other(f"/pos/setup/branches/{branch_id}?notice=table#tables")
+
+
+# ------------------------------------------------------------------ stations and modifiers
+
+MODIFIER_SPARE = 3
+
+
+def _group_rows(group: restaurant.GroupView | None) -> list[dict[str, str]]:
+    rows = [
+        {
+            "id": str(m.id),
+            "name": m.name,
+            "price": f"{m.price:.2f}",
+            "item_id": str(m.item_id or ""),
+            "item_quantity": f"{m.item_quantity.normalize():f}" if m.item_quantity else "",
+            "is_active": "1" if m.is_active else "",
+        }
+        for m in (group.modifiers if group else [])
+    ]
+    blank = {
+        "id": "",
+        "name": "",
+        "price": "",
+        "item_id": "",
+        "item_quantity": "",
+        "is_active": "1",
+    }
+    return rows + [dict(blank) for _ in range(MODIFIER_SPARE)]
+
+
+def _posted_rows(f: dict[str, str]) -> list[dict[str, str]]:
+    rows = []
+    for i in range(80):
+        if f"modifier_{i}_name" not in f:
+            break
+        rows.append(
+            {
+                "id": f.get(f"modifier_{i}_id", ""),
+                "name": f.get(f"modifier_{i}_name", ""),
+                "price": f.get(f"modifier_{i}_price", ""),
+                "item_id": f.get(f"modifier_{i}_item", ""),
+                "item_quantity": f.get(f"modifier_{i}_quantity", ""),
+                "is_active": f.get(f"modifier_{i}_active", ""),
+            }
+        )
+    return rows
+
+
+def _modifiers_context(
+    db: Session, actor: Actor, *, edit: str = "", **extra: Any
+) -> dict[str, Any]:
+    common.require(db, actor, common.CATALOGUE)
+    all_groups = restaurant.groups(db)
+    editing = next((g for g in all_groups if str(g.group.id) == edit), None)
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Products", "Kitchen and modifiers"),
+        "stations": restaurant.stations(db),
+        "groups": all_groups,
+        "drawer": bool(edit),
+        "editing": editing,
+        "group_values": {
+            "name": editing.group.name if editing else "",
+            "min_choices": str(editing.group.min_choices) if editing else "0",
+            "max_choices": str(editing.group.max_choices) if editing else "1",
+            "is_active": "1" if (editing is None or editing.group.is_active) else "",
+        },
+        "rows": _group_rows(editing),
+        "items": catalogue.stock_items(db),
+        "errors": {},
+        "values": {},
+        "notice": None,
+        "page_title": "Kitchen and modifiers",
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/pos/modifiers", response_class=HTMLResponse)
+@requires("pos.catalogue.manage")
+@screen("pos.modifiers")
+def modifiers_page(
+    request: Request, db: Db, actor: CurrentActor, edit: str = "", notice: str = ""
+) -> HTMLResponse:
+    context = _modifiers_context(db, actor, edit=edit, notice=NOTICES.get(notice))
+    return _render(request, "pos/modifiers.html", context)
+
+
+@router.post("/pos/stations", response_class=HTMLResponse)
+@requires("pos.catalogue.manage")
+@screen("pos.modifiers")
+def save_station(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    try:
+        with db.begin_nested():
+            restaurant.save_station(
+                db,
+                actor,
+                common.uuid_or_none(f.get("station_id", "")),
+                name=f.get("station_name", ""),
+                is_active=bool(f.get("is_active")),
+            )
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _modifiers_context(db, actor, errors=_errors(exc), values=f)
+        return _render(request, "pos/modifiers.html", context, 422)
+    return _see_other("/pos/modifiers?notice=station")
+
+
+@router.post("/pos/modifiers", response_class=HTMLResponse)
+@requires("pos.catalogue.manage")
+@screen("pos.modifiers")
+def save_group(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    posted = _posted_rows(f)
+    data = restaurant.GroupInput(
+        name=f.get("group_name", ""),
+        min_choices=f.get("min_choices", ""),
+        max_choices=f.get("max_choices", ""),
+        is_active=bool(f.get("is_active")),
+        modifiers=[
+            restaurant.ModifierInput(
+                r["id"],
+                r["name"],
+                r["price"],
+                r["item_id"],
+                r["item_quantity"],
+                bool(r["is_active"]),
+            )
+            for r in posted
+        ],
+    )
+    group_id = f.get("group_id", "")
+    try:
+        with db.begin_nested():
+            restaurant.save_group(db, actor, common.uuid_or_none(group_id), data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _modifiers_context(
+            db,
+            actor,
+            edit=group_id or "new",
+            errors=_errors(exc),
+            group_values={
+                "name": data.name,
+                "min_choices": data.min_choices,
+                "max_choices": data.max_choices,
+                "is_active": "1" if data.is_active else "",
+            },
+            rows=posted,
+        )
+        return _render(request, "pos/modifiers.html", context, 422)
+    return _see_other("/pos/modifiers?notice=group")
 
 
 # ------------------------------------------------------------------ products
@@ -536,7 +711,22 @@ def _product_values(view: catalogue.ProductView | None) -> dict[str, Any]:
         "vat_code": p.vat_code,
         "income_account_id": str(p.income_account_id),
         "is_active": "1" if p.is_active else "",
+        "station_id": str(p.station_id or ""),
+        **{f"recipe_item_{i}": str(item) for i, (item, _) in enumerate(view.recipe)},
+        **{f"recipe_quantity_{i}": f"{q.normalize():f}" for i, (_, q) in enumerate(view.recipe)},
     }
+
+
+RECIPE_SPARE = 3  # empty ingredient rows under the recipe
+
+
+def _recipe_rows(values: dict[str, Any]) -> list[tuple[str, str]]:
+    filled = [
+        (str(values.get(f"recipe_item_{i}", "")), str(values.get(f"recipe_quantity_{i}", "")))
+        for i in range(60)
+        if values.get(f"recipe_item_{i}") or values.get(f"recipe_quantity_{i}")
+    ]
+    return filled + [("", "")] * RECIPE_SPARE
 
 
 def _product_context(
@@ -547,6 +737,7 @@ def _product_context(
     values: dict[str, Any] | None = None,
     barcodes: list[str] | None = None,
     branch_rows: list[catalogue.BranchPriceView] | None = None,
+    chosen_groups: list[str] | None = None,
     **extra: Any,
 ) -> dict[str, Any]:
     common.require(db, actor, common.CATALOGUE)
@@ -572,6 +763,12 @@ def _product_context(
         "sections": catalogue.sections(db, active_only=True),
         "income_accounts": catalogue.income_accounts(db),
         "kinds": catalogue.KINDS_NOW,
+        "recipe_rows": _recipe_rows(shown),
+        "stations": restaurant.stations(db, active_only=True),
+        "modifier_groups": restaurant.groups(db, active_only=True),
+        "chosen_groups": chosen_groups
+        if chosen_groups is not None
+        else ([str(g) for g in view.group_ids] if view else []),
         "vat_options": [(c, catalogue.vat_label(db, c, today)) for c in common.VAT_LABELS],
         "preview": (price, vat, net) if vat is not None else None,
         "errors": {},
@@ -604,6 +801,17 @@ def _product_input(f: dict[str, str], lists: dict[str, list[str]]) -> ProductInp
         barcodes=[*lists.get("barcode", []), f.get("new_barcode", "")],
         branches=branches,
         is_active=bool(f.get("is_active")),
+        menu=restaurant.MenuInput(
+            station_id=f.get("station_id", ""),
+            recipe=[
+                restaurant.RecipeInput(
+                    f.get(f"recipe_item_{i}", ""), f.get(f"recipe_quantity_{i}", "")
+                )
+                for i in range(60)
+                if f"recipe_item_{i}" in f
+            ],
+            group_ids=lists.get("group_id", []),
+        ),
     )
 
 
@@ -661,6 +869,7 @@ def _save_product(
             values=f,
             barcodes=[b.strip() for b in data.barcodes if b.strip()],
             branch_rows=_posted_branch_rows(db, data),
+            chosen_groups=data.menu.group_ids,
             errors=_errors(exc),
         )
         return _render(request, "pos/product_form.html", context, 422)

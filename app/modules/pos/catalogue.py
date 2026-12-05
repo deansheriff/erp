@@ -1,6 +1,6 @@
 """The POS catalogue (ADR 0037): sections, products with barcodes, and each branch's price
-and availability. Prices include VAT. In 15a a product is a stock item or a service;
-recipes come with the restaurant (15d)."""
+and availability. Prices include VAT. A product is a stock item, a service, or (15d) a
+recipe of ingredients; any can have a kitchen station and modifier groups."""
 
 import re
 import uuid
@@ -15,7 +15,7 @@ from app.core import numbering
 from app.core.errors import NotFound, ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
-from app.modules.pos import common, setup
+from app.modules.pos import common, restaurant, setup
 from app.modules.pos.models import (
     VAT_CODES,
     Barcode,
@@ -26,7 +26,7 @@ from app.modules.pos.models import (
 )
 
 SEQUENCE = "pos_product"
-KINDS_NOW = ("stock", "service")  # recipe arrives in 15d
+KINDS_NOW = ("stock", "recipe", "service")
 BARCODE = re.compile(r"^[0-9A-Za-z\-.]{4,64}$")
 AVAILABILITY_LABELS = {
     "available": "Available",
@@ -136,6 +136,7 @@ class ProductInput:
     barcodes: list[str]
     branches: list[BranchPriceInput]
     is_active: bool
+    menu: restaurant.MenuInput = field(default_factory=restaurant.MenuInput)
 
 
 def _barcodes(
@@ -168,11 +169,12 @@ class _Checked:
     account: finance.Account
     barcodes: list[str]
     overrides: dict[uuid.UUID, tuple[Decimal | None, bool]]
+    menu: restaurant.CheckedMenu
 
 
 def _item(db: Session, data: ProductInput, errors: dict[str, str]) -> finance.StockItem | None:
     if data.kind not in KINDS_NOW:
-        errors["kind"] = "Choose a stock item or a service."
+        errors["kind"] = "Choose a stock item, a recipe or a service."
     if data.kind != "stock":
         return None
     wanted = common.uuid_or_none(data.item_id)
@@ -232,10 +234,11 @@ def _check(db: Session, product_id: uuid.UUID | None, data: ProductInput) -> _Ch
         errors["income_account_id"] = "Choose an income account."
     barcodes = _barcodes(db, data.barcodes, product_id, errors)
     overrides = _overrides(db, data.branches, errors)
+    menu = restaurant.check_menu(db, data.kind, data.menu, errors)
     if errors:
         raise ValidationFailed(field_errors=errors)
     assert price is not None and account is not None  # noqa: S101  (checked above)
-    return _Checked(item, name, code, section, price, account, barcodes, overrides)
+    return _Checked(item, name, code, section, price, account, barcodes, overrides, menu)
 
 
 def save_product(
@@ -269,6 +272,7 @@ def save_product(
     db.flush()
     _replace_barcodes(db, row.id, ok.barcodes)
     _replace_prices(db, row.id, ok.overrides)
+    restaurant.save_menu(db, row, ok.menu)
     common.audit(
         db,
         actor,
@@ -278,6 +282,9 @@ def save_product(
         before=before,
         after={"price": str(ok.price), "vat": data.vat_code, "active": data.is_active},
         barcodes=ok.barcodes,
+        station=str(ok.menu.station_id) if ok.menu.station_id else None,
+        recipe={str(i): str(q) for i, q in ok.menu.recipe},
+        modifier_groups=[str(g) for g in ok.menu.group_ids],
         branches={
             str(b): (str(p) if p is not None else None, a) for b, (p, a) in ok.overrides.items()
         },
@@ -336,6 +343,8 @@ class ProductView:
     item: finance.StockItem | None
     barcodes: list[str]
     branches: list[BranchPriceView] = field(default_factory=list)
+    recipe: list[tuple[uuid.UUID, Decimal]] = field(default_factory=list)
+    group_ids: list[uuid.UUID] = field(default_factory=list)
 
 
 def get_product(db: Session, actor: Actor, product_id: uuid.UUID) -> ProductView:
@@ -364,6 +373,8 @@ def get_product(db: Session, actor: Actor, product_id: uuid.UUID) -> ProductView
             )
             for b in setup.branches(db)
         ],
+        [(r.item_id, r.quantity) for r in restaurant.recipe_of(db, row.id)],
+        restaurant.groups_of(db, [row.id]).get(row.id, []),
     )
 
 

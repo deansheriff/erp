@@ -22,7 +22,9 @@ from app.identity.schemas import Actor
 from app.modules.pos import common, pins, selling
 from app.modules.pos.models import (
     Approval,
+    DiningTable,
     DiscountPreset,
+    Order,
     Product,
     Register,
     Sale,
@@ -37,6 +39,8 @@ KIND_LABELS = {
     "refund": "Refund",
     "loyalty": "Loyalty redemption",
     "wrong_pin": "Wrong PIN",
+    "void_line": "Void of a line sent to the kitchen",
+    "void_order": "Voided order",
 }
 
 
@@ -163,6 +167,54 @@ def request(db: Session, actor: Actor, register_id: uuid.UUID, ask: Ask) -> Answ
     return Answer(row.id, None)
 
 
+def request_void(
+    db: Session,
+    actor: Actor,
+    *,
+    order: Order,
+    product_id: uuid.UUID | None,
+    whole_order: bool,
+    reason: str,
+    supervisor_id: str,
+    pin: str,
+) -> tuple[Answer, Approval | None]:
+    """A supervisor's PIN for voiding what went to the kitchen (15d), asked by whoever
+    holds the tab, at the order's branch. Wrong PINs are logged like the till's."""
+    supervisor = common.uuid_or_none(supervisor_id)
+    if supervisor is None:
+        raise ValidationFailed(field_errors={"supervisor_id": "Choose the supervisor."})
+    refused = pins.verify(db, supervisor, pin, asked_by=actor)
+    if refused is None and not selling.user_works_at(db, supervisor, order.branch_id):
+        refused = "That supervisor approves at another branch."
+    if refused is not None:
+        if refused.startswith("Wrong PIN"):
+            db.add(
+                Approval(
+                    kind="wrong_pin",
+                    order_id=order.id,
+                    branch_id=order.branch_id,
+                    requested_by=actor.user_id,
+                    approved_by=supervisor,
+                )
+            )
+            db.flush()
+        return Answer(None, refused), None
+    kind = "void_order" if whole_order else "void_line"
+    row = Approval(
+        kind=kind,
+        order_id=order.id,
+        branch_id=order.branch_id,
+        product_id=product_id,
+        requested_by=actor.user_id,
+        approved_by=supervisor,
+        reason=reason,
+    )
+    db.add(row)
+    db.flush()
+    common.audit(db, actor, f"approval.{kind}", "pos_approval", row.id, supervisor=str(supervisor))
+    return Answer(row.id, None), row
+
+
 def take(
     db: Session, approval_id: str, *, kind: str, shift: Shift, product_id: uuid.UUID | None = None
 ) -> Approval:
@@ -242,6 +294,7 @@ class LogSummary:
     discount_count: int
     refunds: Decimal
     refund_count: int
+    voids: Decimal
     wrong_pins: int
 
 
@@ -256,6 +309,8 @@ def _what(a: Approval, products: dict[uuid.UUID, str]) -> str:
         return f"{label} {figure}{where}"
     if a.kind == "loyalty" and a.value is not None:
         return f"{label}: {int(a.value)} points"
+    if a.kind == "void_line" and a.product_id in products:
+        return f"{label}: {products[a.product_id]}"
     return label
 
 
@@ -285,6 +340,14 @@ def log(
         )
     rows = list(db.scalars(query.limit(limit)))
     codes = {r.id: r.code for r in db.scalars(select(Register))}
+    where_ordered = {
+        order_id: (f"Table {table}" if table else f"Order #{number}")
+        for order_id, number, table in db.execute(
+            select(Order.id, Order.display_no, DiningTable.name)
+            .outerjoin(DiningTable, DiningTable.id == Order.table_id)
+            .where(Order.id.in_([a.order_id for a in rows if a.order_id]))
+        ).all()
+    }
     numbers = dict(
         db.execute(
             select(Sale.id, Sale.number).where(Sale.id.in_([a.sale_id for a in rows if a.sale_id]))
@@ -304,7 +367,11 @@ def log(
     out = [
         LogRow(
             a,
-            codes.get(a.register_id, "") if a.register_id else "",
+            codes.get(a.register_id, "")
+            if a.register_id
+            else where_ordered.get(a.order_id, "")
+            if a.order_id
+            else "",
             numbers.get(a.sale_id) if a.sale_id else None,
             _what(a, products),
             who.get(a.requested_by, ""),
@@ -329,6 +396,7 @@ def log(
         ),
         sum((a.amount or common.ZERO for a in used if a.kind == "refund"), common.ZERO),
         sum(1 for a in used if a.kind == "refund"),
+        sum((a.amount or common.ZERO for a in used if a.kind.startswith("void")), common.ZERO),
         sum(1 for a in rows if a.kind == "wrong_pin"),
     )
     return out, summary

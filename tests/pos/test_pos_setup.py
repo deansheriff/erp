@@ -309,7 +309,7 @@ def test_products_barcodes_and_branch_prices(shop: Shop) -> None:
     assert {"price", "code"} <= set(_errors(exc))
     with pytest.raises(ValidationFailed) as exc:
         _product(shop, "Party jollof", kind="recipe", price="6800")
-    assert "kind" in _errors(exc)  # recipes come in 15d
+    assert "recipe" in _errors(exc)  # a recipe needs its ingredients (15d)
 
     packaging = _product(shop, "Delivery packaging", kind="service", price="200", code="srv-01")
     assert catalogue.get_product(shop.db, chi, packaging).product.code == "SRV-01"

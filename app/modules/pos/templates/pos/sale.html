@@ -1,5 +1,6 @@
-{# Point of sale → a sale (ADR 0037): its lines with VAT, payments and change, the receipt
-   (print, PDF, email), its shift, and the stock it took out at cost.
+{# Point of sale → a sale (ADR 0037): its lines with options and VAT, the charges, payments
+   and change, the receipt (print, PDF, email, text), its shift and order, and the stock it
+   took out at cost with anything sold short.
    Design: Stitch screen 4532bbb4a5c7465084bd00ac5f52d6b7 (export to save) #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
@@ -7,7 +8,7 @@
 {% block content %}
 {% set s = view.sale %}
 {% set status = {"completed": ("success", "Paid"), "part_refunded": ("warning", "Part refunded"), "refunded": ("neutral", "Refunded")}[s.status] %}
-{% call ui.page_header(s.number, s.sold_at|datetime ~ " · " ~ view.register.code ~ " " ~ view.register.name ~ " · " ~ view.branch ~ " · Cashier " ~ view.cashier ~ " · " ~ (view.customer.name if view.customer else "Walk-in customer"), status[0], status[1]) %}
+{% call ui.page_header(s.number, s.sold_at|datetime ~ " · " ~ view.register.code ~ " " ~ view.register.name ~ " · " ~ view.branch ~ " · Cashier " ~ view.cashier ~ " · " ~ (view.customer.name if view.customer else "Walk-in customer") ~ (" · " ~ view.order_label if view.order_label else ""), status[0], status[1]) %}
   {% if can_refund %}<a href="/pos/sales/{{ s.id }}/refund" class="kx-btn-secondary">{{ ui.icon("undo-2", "sm") }} Refund</a>{% endif %}
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
@@ -21,11 +22,13 @@
           <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Product</th><th class="px-3 py-3 text-right font-semibold">Qty</th><th class="px-3 py-3 text-right font-semibold">Price</th><th class="px-3 py-3 text-right font-semibold">VAT</th><th class="px-6 py-3 text-right font-semibold">Amount</th></tr></thead>
           <tbody class="divide-y divide-line">
             {% for line in view.lines %}
-            <tr><td class="px-6 py-3">{{ line.description }}{% if line.discount %}<span class="block text-xs text-ink-3">{{ line.list_price|money }} each before {{ line.discount|money }} off</span>{% endif %}</td><td class="px-3 py-3 text-right">{{ line.quantity|plain }}</td><td class="px-3 py-3 text-right">{{ line.unit_price|money }}</td><td class="px-3 py-3 text-right text-ink-2">{{ ("Standard " ~ line.vat_rate|plain ~ "%") if line.vat_code == "standard" else ("Zero-rated" if line.vat_code == "zero" else "Exempt") }}</td><td class="px-6 py-3 text-right">{{ line.amount|money }}</td></tr>
+            <tr><td class="px-6 py-3">{{ line.description }}{% if line.modifiers %}<span class="block text-xs text-ink-2">{{ line.modifiers|map(attribute="name")|join(", ") }}</span>{% endif %}{% if line.note %}<span class="block text-xs italic text-ink-3">{{ line.note }}</span>{% endif %}{% if line.discount %}<span class="block text-xs text-ink-3">{{ line.list_price|money }} each before {{ line.discount|money }} off</span>{% endif %}</td><td class="px-3 py-3 text-right">{{ line.quantity|plain }}</td><td class="px-3 py-3 text-right">{{ line.unit_price|money }}</td><td class="px-3 py-3 text-right text-ink-2">{{ ("Standard " ~ line.vat_rate|plain ~ "%") if line.vat_code == "standard" else ("Zero-rated" if line.vat_code == "zero" else "Exempt") }}</td><td class="px-6 py-3 text-right">{{ line.amount|money }}</td></tr>
             {% endfor %}
           </tbody>
           <tfoot class="border-t border-line bg-surface-sunken/60">
             {% if s.discount %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Discounts{% if s.points_redeemed %} (including {{ s.points_redeemed }} loyalty points){% endif %}</td><td class="px-6 pt-3 text-right">{{ (-s.discount)|money }}</td></tr>{% endif %}
+            {% if s.service_charge %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Service charge (VAT {{ s.service_charge_vat|money }} inside)</td><td class="px-6 pt-3 text-right">{{ s.service_charge|money }}</td></tr>{% endif %}
+            {% if s.consumption_tax %}<tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Consumption tax</td><td class="px-6 pt-3 text-right">{{ s.consumption_tax|money }}</td></tr>{% endif %}
             <tr><td colspan="4" class="px-6 pt-3 text-right text-ink-2">Net</td><td class="px-6 pt-3 text-right">{{ s.net|money }}</td></tr>
             <tr><td colspan="4" class="px-6 text-right text-ink-2">VAT</td><td class="px-6 text-right">{{ s.vat|money }}</td></tr>
             <tr><td colspan="4" class="px-6 pb-3 text-right font-semibold">Total</td><td class="px-6 pb-3 text-right font-semibold">{{ s.total|money }}</td></tr>
@@ -80,6 +83,12 @@
     <section class="kx-card p-6" aria-labelledby="stock-h">
       <h2 id="stock-h" class="font-h2 text-h2">Stock</h2>
       <p class="mt-2 text-body-sm text-ink-2">Taken from {{ view.warehouse }} at cost <span class="font-medium text-ink tnum">{{ s.cost|money }}</span></p>
+      {% if view.shortfalls %}<p class="mt-2 text-body-sm text-warning-text">{{ view.shortfalls|length }} ingredient{{ "" if view.shortfalls|length == 1 else "s" }} sold short{% if can_see_short %}: <a href="/pos/shortfalls?status=" class="kx-link">short stock</a>{% endif %}.</p>{% endif %}
+    </section>
+    {% elif view.shortfalls %}
+    <section class="kx-card p-6" aria-labelledby="stock-h">
+      <h2 id="stock-h" class="font-h2 text-h2">Stock</h2>
+      <p class="mt-2 text-body-sm text-warning-text">Nothing was on hand: {{ view.shortfalls|length }} ingredient{{ "" if view.shortfalls|length == 1 else "s" }} sold short.</p>
     </section>
     {% endif %}
   </aside>

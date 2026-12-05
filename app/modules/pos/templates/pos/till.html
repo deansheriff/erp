@@ -1,8 +1,11 @@
 {# Point of sale → the till (ADR 0037): search and scan, section chips, product tiles and
    the cart; the customer picker; and the payment dialog. The cart lives in the browser
    (the till's script, "till" in app.js) and the paid sale goes to the server in one
-   request; the server prices it again. Design: Stitch screens
-   2694ca36ffdf4ee0ad8e016dbf362202 and c9c0fc85884e4949bd8bbb2747ed7399 (export to save) #}
+   request; the server prices it again. At a restaurant (15d) the till also takes
+   takeaway orders, pays the branch's open tabs, asks for a product's options, and adds
+   the branch's charges. Design: Stitch screens 2694ca36ffdf4ee0ad8e016dbf362202,
+   c9c0fc85884e4949bd8bbb2747ed7399 and 01f499308d754cb9ab961a8ad8051f14 (options)
+   (export to save) #}
 {% extends "pos/_counter.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -14,6 +17,8 @@
      data-customers="/pos/customers.json"
      data-approvals="/pos/till/{{ register.id }}/approvals"
      data-supervisors="/pos/till/{{ register.id }}/supervisors.json"
+     data-tabs="/pos/till/{{ register.id }}/tabs.json"
+     data-open-tab="{{ open_tab|default('') }}"
      data-csrf="{{ csrf }}">
   {# ---- products ---- #}
   <section aria-label="Products" class="min-w-0 space-y-3">
@@ -40,6 +45,16 @@
       <h1 id="sale-h" class="font-h1 text-h1">Sale</h1>
       <button type="button" class="kx-btn-secondary" @click="toggleCustomer" aria-haspopup="dialog">{{ ui.icon("user", "sm") }} <span x-text="customerLabel">Walk-in customer</span></button>
     </div>
+    <div x-show="restaurant" class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
+      <div class="kx-segment" role="group" aria-label="Order type" x-show="noTab">
+        <label><input type="radio" name="order_type" value="counter" @change="pickOrderType" checked> Counter</label>
+        <label><input type="radio" name="order_type" value="takeaway" @change="pickOrderType"> Takeaway</label>
+      </div>
+      <p x-show="tab" class="font-h3 text-h3" x-text="tabLabel"></p>
+      <span class="flex-1"></span>
+      <button type="button" class="kx-btn-secondary" @click="openTabs" x-show="noTab" aria-haspopup="dialog">{{ ui.icon("armchair", "sm") }} Tabs</button>
+      <button type="button" class="kx-btn-ghost" @click="leaveTab" x-show="tab">Leave the tab</button>
+    </div>
     <div x-show="customerOpen" class="space-y-3 border-b border-line bg-surface-sunken p-5">
       <label class="block"><span class="kx-label">Find a customer</span><input x-ref="customerSearch" @input="searchCustomers" class="kx-input" placeholder="Name, phone or email" autocomplete="off"></label>
       <ul x-ref="customerResults" class="space-y-1" aria-live="polite"></ul>
@@ -65,6 +80,8 @@
     <div class="space-y-3 border-t border-line p-5">
       <div class="flex justify-between text-body-sm text-ink-2"><span>Items</span><span class="tnum" x-text="itemsText">₦0.00</span></div>
       <div class="flex justify-between text-body-sm text-ink-2" x-show="hasDiscount"><span>Discounts</span><span class="tnum" x-text="discountText"></span></div>
+      <div class="flex justify-between text-body-sm text-ink-2" x-show="hasService"><span x-text="serviceLabel"></span><span class="tnum" x-text="serviceText"></span></div>
+      <div class="flex justify-between text-body-sm text-ink-2" x-show="hasConsumption"><span x-text="consumptionLabel"></span><span class="tnum" x-text="consumptionText"></span></div>
       <div class="flex justify-between text-body-sm text-ink-3"><span>includes VAT</span><span class="tnum" x-text="vatText">₦0.00</span></div>
       <div class="flex items-end justify-between border-t border-line pt-3"><span class="font-h3 text-h3">Total</span><span class="font-display text-display tnum" x-text="totalText">₦0.00</span></div>
       <p class="text-xs text-ink-3" x-show="earnsPoints" x-text="earnsText"></p>
@@ -76,6 +93,30 @@
       </div>
     </div>
   </section>
+
+  {# ---- a product's options ---- #}
+  <div x-show="optionsFor" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="options-h">
+    <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" @click="closeOptions"></div>
+    <div class="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5"><h2 id="options-h" class="font-h2 text-h2" x-text="optionsTitle"></h2><button type="button" class="kx-btn-icon" @click="closeOptions" aria-label="Close">{{ ui.icon("x") }}</button></div>
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <div x-ref="optionGroups" class="space-y-5"></div>
+        <label class="block"><span class="kx-label">Note for the kitchen</span><input x-ref="optionNote" class="kx-input" maxlength="200" placeholder="No onions, well done…"></label>
+        <p x-ref="optionError" class="text-body-sm font-medium text-danger-text" aria-live="assertive"></p>
+      </div>
+      <div class="flex justify-end gap-3 border-t border-line px-6 py-4"><button type="button" class="kx-btn-ghost" @click="closeOptions">Cancel</button><button type="button" class="kx-btn-primary" @click="addWithOptions">Add to sale</button></div>
+    </div>
+  </div>
+
+  {# ---- the branch's open tabs ---- #}
+  <div x-show="choosingTab" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tabs-h">
+    <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" @click="closeTabs"></div>
+    <div class="relative z-10 flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5"><h2 id="tabs-h" class="font-h2 text-h2">Pay a tab</h2><button type="button" class="kx-btn-icon" @click="closeTabs" aria-label="Close">{{ ui.icon("x") }}</button></div>
+      <div x-ref="tabList" class="flex-1 space-y-2 overflow-y-auto px-6 py-5" aria-live="polite"></div>
+      <p class="border-t border-line px-6 py-3 text-xs text-ink-3">Anything not yet sent goes to the kitchen when the tab is paid.</p>
+    </div>
+  </div>
 
   {# ---- a supervisor's approval: discount or price override ---- #}
   <div x-show="approving" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="approve-h">

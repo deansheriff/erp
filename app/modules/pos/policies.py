@@ -42,7 +42,36 @@ REPORT_READ = Permission(
     scopes=ORG_ONLY,
 )
 
-PERMISSIONS = (CATALOGUE_MANAGE, SETTINGS_MANAGE, TILL_SUPERVISE, SALE_CREATE, REPORT_READ)
+ORDER_TAKE = Permission(
+    "pos.order.take",
+    "Take orders",
+    "Open tabs at the tables of your branch, add rounds, send them to the kitchen and print "
+    "the bill.",
+    scopes=ORG_ONLY,
+)
+KITCHEN_USE = Permission(
+    "pos.kitchen.use",
+    "Use the kitchen screen",
+    "See your branch's kitchen tickets and mark them preparing, ready and done.",
+    scopes=ORG_ONLY,
+)
+SHORTFALL_RESOLVE = Permission(
+    "pos.shortfall.resolve",
+    "Resolve short stock",
+    "Take out stock sold short once it's there, or dismiss a shortfall with a reason.",
+    scopes=ORG_ONLY,
+)
+
+PERMISSIONS = (
+    CATALOGUE_MANAGE,
+    SETTINGS_MANAGE,
+    TILL_SUPERVISE,
+    SALE_CREATE,
+    REPORT_READ,
+    ORDER_TAKE,
+    KITCHEN_USE,
+    SHORTFALL_RESOLVE,
+)
 SOD_RULES = (
     SodRule(
         key="pos.no_self_shift_approval",

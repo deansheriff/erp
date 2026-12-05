@@ -5,6 +5,37 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15d: The restaurant
+- **Menu setup** (Point of sale → Products → Kitchen and modifiers):
+  - Kitchen stations, shared by every branch; Kitchen and Bar are seeded.
+  - Modifier groups with the fewest and most choices; each choice has a price
+    (VAT included) and can add an ingredient.
+  - Products can be recipes: the ingredients one portion uses. Any product can have a
+    station and modifier groups.
+  - Tables per restaurant branch, with an area and seats, on the branch's settings.
+- **The floor** (`pos.order.take`): tables by area as free, open or bill printed, open
+  tabs, and orders ready to serve.
+- **Tabs:** open one on a table with its covers, add rounds with options and notes, and
+  send them to the kitchen as one ticket per station. Unsent lines change freely; the
+  bill prints with the charges.
+- **Voids:** a line or order that went to the kitchen needs a supervisor's PIN and a
+  reason. Voids show in the approvals log.
+- **The kitchen screen** (`pos.kitchen.use`): tickets as new, preparing and ready,
+  refreshed every 5 seconds, with optional printing of new tickets.
+- **At the till:** options for a product, takeaway orders, and paying a branch's open
+  tabs. Quick sales with kitchen items get an order number and go to the kitchen.
+- **Charges:** the service charge (VAT inside) and consumption tax are added on top for
+  the order types the branch chose. Refunds return them in proportion, and the shift
+  journal posts them to 4300 and 2230.
+- **Recipe stock:** ingredients are taken out as far as there is stock; the rest is
+  listed on the new Short stock page (`pos.shortfall.resolve`), where it's taken out
+  later (posting cost of sales) or dismissed with a reason.
+- **Roles:** Waiter and Kitchen Staff; Inventory Managers resolve short stock.
+
+### Changed — Phase 15d
+- Receipts show the order number, options, notes and charges.
+- The till's header links to the floor at a restaurant.
+
 ### Added — Phase 15c: Supervision, refunds, loyalty and text receipts
 - **Supervisor approvals:** a supervisor approves on the cashier's till with their PIN.
   - Never their own request, and only at their branch; POS Managers approve anywhere.

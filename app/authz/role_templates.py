@@ -346,6 +346,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "inventory.stock.approve": ORG,  # what someone else recorded
             "inventory.request.read": ORG,
             "inventory.request.approve_any": ORG,
+            "pos.shortfall.resolve": ORG,
         },
     ),
     RoleTemplate(
@@ -423,19 +424,39 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "pos.till.supervise": ORG,
             "pos.sale.create": ORG,
             "pos.report.read": ORG,
+            "pos.order.take": ORG,
+            "pos.kitchen.use": ORG,
+            "pos.shortfall.resolve": ORG,
         },
     ),
     RoleTemplate(
         "pos_supervisor",
         "POS Supervisor",
         "Approves at the till with a PIN.",
-        grants={"pos.till.supervise": ORG, "pos.sale.create": ORG, "pos.report.read": ORG},
+        grants={
+            "pos.till.supervise": ORG,
+            "pos.sale.create": ORG,
+            "pos.report.read": ORG,
+            "pos.order.take": ORG,
+        },
     ),
     RoleTemplate(
         "cashier",
         "Cashier",
         "Sells at a till: opens and closes their own shift.",
-        grants={"pos.sale.create": ORG},
+        grants={"pos.sale.create": ORG, "pos.order.take": ORG},
+    ),
+    RoleTemplate(
+        "waiter",
+        "Waiter",
+        "Takes orders at the tables and sends them to the kitchen.",
+        grants={"pos.order.take": ORG},
+    ),
+    RoleTemplate(
+        "kitchen_staff",
+        "Kitchen Staff",
+        "Works the kitchen screen.",
+        grants={"pos.kitchen.use": ORG},
     ),
 )
 

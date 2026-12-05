@@ -30,6 +30,12 @@ class ReceiptLine:
     quantity: Decimal
     unit_price: Decimal
     amount: Decimal
+    options: str = ""  # the modifiers chosen (15d)
+    note: str | None = None
+
+    @property
+    def label(self) -> str:
+        return f"{self.description} ({self.options})" if self.options else self.description
 
 
 @dataclass
@@ -57,6 +63,9 @@ class Receipt:
     discount: Decimal = common.ZERO
     points_redeemed: int = 0
     points_earned: int = 0
+    order: str | None = None  # "Order #12, Table T4" (15d)
+    service_charge: Decimal = common.ZERO
+    consumption_tax: Decimal = common.ZERO
 
     @property
     def local_time(self) -> datetime:
@@ -83,7 +92,17 @@ def receipt(db: Session, actor: Actor, sale_id: uuid.UUID) -> Receipt:
         sold_at=view.sale.sold_at,
         width=view.register.receipt_width,
         customer=view.customer.name if view.customer else None,
-        lines=[ReceiptLine(x.description, x.quantity, x.unit_price, x.amount) for x in view.lines],
+        lines=[
+            ReceiptLine(
+                x.description,
+                x.quantity,
+                x.unit_price,
+                x.amount,
+                ", ".join(str(m.get("name", "")) for m in x.modifiers or []),
+                x.note,
+            )
+            for x in view.lines
+        ],
         total=view.sale.total,
         vat=view.sale.vat,
         vat_rates=[x.vat_rate for x in view.lines],
@@ -95,6 +114,9 @@ def receipt(db: Session, actor: Actor, sale_id: uuid.UUID) -> Receipt:
         discount=view.sale.discount,
         points_redeemed=view.sale.points_redeemed,
         points_earned=view.sale.points_earned,
+        order=view.order_label,
+        service_charge=view.sale.service_charge,
+        consumption_tax=view.sale.consumption_tax,
     )
 
 
@@ -112,7 +134,13 @@ def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # 
     r = receipt(db, actor, sale_id)
     width = r.width * mm
     left, right = 4 * mm, width - 4 * mm
-    rows = 14 + len(r.lines) * 2 + len(r.payments) + (3 if r.footer else 0)
+    rows = (
+        16
+        + len(r.lines) * 3
+        + len(r.payments)
+        + (3 if r.footer else 0)
+        + (2 if r.service_charge or r.consumption_tax else 0)
+    )
     height = max(rows * 4.6 * mm + 20 * mm, 80 * mm)
     buffer = io.BytesIO()
     c = Canvas(buffer, pagesize=(width, height))
@@ -154,14 +182,23 @@ def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # 
     pair(r.number, f"{r.local_time:%d %b %Y %H:%M}")
     if r.customer:
         pair(f"Customer: {r.customer}", "")
+    if r.order:
+        pair(r.order[:40], "")
     rule()
     for line in r.lines:
         text(line.description[:40])
         y -= 4.2 * mm
+        for extra in filter(None, [line.options, line.note]):
+            text(f"  {extra}"[:40])
+            y -= 4.2 * mm
         pair(f"{_quantity(line.quantity)} x {_amount(line.unit_price)}", _amount(line.amount))
     rule()
     if r.discount:
         pair("Discounts", f"({_amount(r.discount)})")
+    if r.service_charge:
+        pair("Service charge", _amount(r.service_charge))
+    if r.consumption_tax:
+        pair("Consumption tax", _amount(r.consumption_tax))
     pair("TOTAL", _amount(r.total), bold=True)
     pair(r.vat_label, _amount(r.vat))
     for name, amount, reference in r.payments:
@@ -208,13 +245,21 @@ def email(db: Session, actor: Actor, sale_id: uuid.UUID, *, to: str) -> str:
             "branch": r.branch,
             "lines": [
                 {
-                    "description": x.description,
+                    "description": x.label,
                     "quantity": _quantity(x.quantity),
                     "amount": f"₦{_amount(x.amount)}",
                 }
                 for x in r.lines
             ],
             "total": f"₦{_amount(r.total)}",
+            "charges": [
+                {"name": name, "amount": f"₦{_amount(amount)}"}
+                for name, amount in (
+                    ("Service charge", r.service_charge),
+                    ("Consumption tax", r.consumption_tax),
+                )
+                if amount
+            ],
             "vat_label": r.vat_label,
             "vat": f"₦{_amount(r.vat)}",
             "payments": [

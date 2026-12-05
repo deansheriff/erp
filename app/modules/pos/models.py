@@ -178,6 +178,7 @@ class Product(IdMixin, Base):
     price: Mapped[Decimal] = mapped_column(Money)
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    station_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_stations.id"))  # 15d
 
 
 class Barcode(IdMixin, Base):
@@ -322,6 +323,11 @@ class Sale(IdMixin, Base):
     points_redeemed: Mapped[int] = mapped_column(Integer, server_default="0")
     points_earned: Mapped[int] = mapped_column(Integer, server_default="0")
     refunded: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    # 15d: the restaurant. Charges sit on top of the goods; the service charge has VAT inside.
+    order_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_orders.id"))
+    service_charge: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    service_charge_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    consumption_tax: Mapped[Decimal] = mapped_column(Money, server_default="0")
 
 
 class SaleLine(IdMixin, Base):
@@ -349,6 +355,11 @@ class SaleLine(IdMixin, Base):
     income_account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("finance_accounts.id"))
     item_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("items.id"))
     cost: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    modifiers: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")  # [{id, name, price}]
+    note: Mapped[str | None] = mapped_column(String(200))
+    # Recipe and modifier stock (15d): [{item_id, quantity, taken, cost}]; what wasn't on
+    # hand is a shortfall.
+    ingredients: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
 
 
 class Payment(IdMixin, Base):
@@ -376,6 +387,8 @@ APPROVAL_KINDS = (
     "refund",
     "loyalty",
     "wrong_pin",
+    "void_line",
+    "void_order",
 )
 
 
@@ -392,6 +405,7 @@ class Approval(IdMixin, Base):
     )
 
     kind: Mapped[str] = mapped_column(String(16))
+    order_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_orders.id"))  # 15d voids
     register_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_registers.id"))
     branch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("branches.id"), index=True)
     shift_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_shifts.id"))
@@ -411,7 +425,7 @@ class Approval(IdMixin, Base):
 
 class Refund(IdMixin, Base):
     """Money back on a sale (`RF-00001`), approved by a supervisor's PIN, posted with the
-    open shift of whoever gives it."""
+    open shift of whoever gives it. Charges come back in proportion to the goods (15d)."""
 
     __tablename__ = "pos_refunds"
     __table_args__ = (CheckConstraint("total > 0", name="total"),)
@@ -426,6 +440,9 @@ class Refund(IdMixin, Base):
     net: Mapped[Decimal] = mapped_column(Money)
     cost_back: Mapped[Decimal] = mapped_column(Money, server_default="0")
     points_back: Mapped[int] = mapped_column(Integer, server_default="0")
+    service_charge: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    service_charge_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    consumption_tax: Mapped[Decimal] = mapped_column(Money, server_default="0")
     reason: Mapped[str] = mapped_column(Text)
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     approved_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
@@ -483,3 +500,194 @@ class LoyaltyEntry(IdMixin, Base):
     sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))
     refund_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_refunds.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+# ------------------------------------------------------------ the restaurant (15d)
+
+ORDER_STATUSES = ("open", "bill_printed", "paid", "voided")
+LINE_STATUSES = ("pending", "sent", "voided")
+TICKET_STATUSES = ("new", "preparing", "ready", "done")
+SHORTFALL_STATUSES = ("open", "taken", "dismissed")
+
+
+class Station(IdMixin, Base):
+    """Where tickets go (Kitchen, Bar). Shared by every branch, as products are; each
+    branch's kitchen screen shows its own tickets for a station."""
+
+    __tablename__ = "pos_stations"
+
+    name: Mapped[str] = mapped_column(String(40), unique=True)
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class DiningTable(IdMixin, Base):
+    __tablename__ = "pos_tables"
+    __table_args__ = (
+        UniqueConstraint("branch_id", "name"),
+        CheckConstraint("seats BETWEEN 1 AND 99", name="seats"),
+    )
+
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    name: Mapped[str] = mapped_column(String(20))
+    area: Mapped[str] = mapped_column(String(40), server_default="Main hall")
+    seats: Mapped[int] = mapped_column(SmallInteger, server_default="4")
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class RecipeLine(IdMixin, Base):
+    """What one portion of a recipe product uses."""
+
+    __tablename__ = "pos_recipe_lines"
+    __table_args__ = (CheckConstraint("quantity > 0", name="quantity"),)
+
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_products.id", ondelete="CASCADE"), index=True
+    )
+    item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("items.id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+
+
+class ModifierGroup(IdMixin, Base):
+    __tablename__ = "pos_modifier_groups"
+    __table_args__ = (
+        CheckConstraint(
+            "min_choices >= 0 AND max_choices >= 1 AND min_choices <= max_choices", name="choices"
+        ),
+    )
+
+    name: Mapped[str] = mapped_column(String(60), unique=True)
+    min_choices: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    max_choices: Mapped[int] = mapped_column(SmallInteger, server_default="1")
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class Modifier(IdMixin, Base):
+    """An option in a group: a VAT-inclusive price change and, optionally, an ingredient it
+    adds (extra cheese). Removals such as "no onions" are notes."""
+
+    __tablename__ = "pos_modifiers"
+    __table_args__ = (
+        CheckConstraint("price >= 0", name="price"),
+        CheckConstraint("(item_id IS NULL) = (item_quantity IS NULL)", name="item"),
+    )
+
+    group_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_modifier_groups.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(60))
+    price: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    item_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("items.id"))
+    item_quantity: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
+
+
+class ProductModifierGroup(Base):
+    __tablename__ = "pos_product_modifier_groups"
+
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_products.id", ondelete="CASCADE"), primary_key=True
+    )
+    group_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_modifier_groups.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+
+
+class Order(IdMixin, Base):
+    """A tab or a kitchen order: open while it's being served, paid when its sale
+    completes. Quick sales with kitchen items get one too, already paid."""
+
+    __tablename__ = "pos_orders"
+    __table_args__ = (
+        CheckConstraint(_in("status", ORDER_STATUSES), name="status"),
+        CheckConstraint(_in("order_type", ORDER_TYPES), name="order_type"),
+        CheckConstraint("covers BETWEEN 0 AND 99", name="covers"),
+    )
+
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    table_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_tables.id"))
+    order_type: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(12), server_default="open")
+    display_no: Mapped[int] = mapped_column(SmallInteger)  # #1, #2… per branch per day
+    business_day: Mapped[date]
+    covers: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    name: Mapped[str | None] = mapped_column(String(80))  # who a takeaway is for
+    opened_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    opened_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    bill_printed_at: Mapped[datetime | None]
+    closed_at: Mapped[datetime | None]
+    void_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class OrderLine(IdMixin, Base):
+    __tablename__ = "pos_order_lines"
+    __table_args__ = (
+        CheckConstraint(_in("status", LINE_STATUSES), name="status"),
+        CheckConstraint("quantity > 0", name="quantity"),
+    )
+
+    order_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_orders.id", ondelete="CASCADE"), index=True
+    )
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_products.id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    modifiers: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")  # modifier ids
+    note: Mapped[str | None] = mapped_column(String(200))
+    round: Mapped[int] = mapped_column(SmallInteger, server_default="1")
+    status: Mapped[str] = mapped_column(String(8), server_default="pending")
+    ticket_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_kitchen_tickets.id"))
+    added_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    added_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    void_reason: Mapped[str | None] = mapped_column(Text)
+
+
+class KitchenTicket(IdMixin, Base):
+    __tablename__ = "pos_kitchen_tickets"
+    __table_args__ = (CheckConstraint(_in("status", TICKET_STATUSES), name="status"),)
+
+    order_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_orders.id"), index=True)
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"))
+    station_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_stations.id"))
+    round: Mapped[int] = mapped_column(SmallInteger)
+    status: Mapped[str] = mapped_column(String(10), server_default="new")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    started_at: Mapped[datetime | None]
+    ready_at: Mapped[datetime | None]
+    done_at: Mapped[datetime | None]
+
+
+Index(
+    "ix_pos_kitchen_tickets_live",
+    KitchenTicket.branch_id,
+    KitchenTicket.station_id,
+    postgresql_where=KitchenTicket.status != "done",
+)
+
+
+class Shortfall(IdMixin, Base):
+    """Stock sold without enough on hand (recipe ingredients, or offline sales): taken out
+    once there is stock, or dismissed with a reason."""
+
+    __tablename__ = "pos_shortfalls"
+    __table_args__ = (
+        CheckConstraint(_in("status", SHORTFALL_STATUSES), name="status"),
+        CheckConstraint("quantity > 0", name="quantity"),
+    )
+
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    warehouse_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("warehouses.id"))
+    item_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("items.id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))
+    sale_line_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sale_lines.id"))
+    status: Mapped[str] = mapped_column(String(10), server_default="open")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    resolved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    resolved_at: Mapped[datetime | None]
+    reason: Mapped[str | None] = mapped_column(Text)
+    cost: Mapped[Decimal | None] = mapped_column(Money)
+    journal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("journals.id"))

@@ -214,13 +214,31 @@ from app.modules.pos.models import (
     ClosedDate as PosClosedDate,
 )
 from app.modules.pos.models import (
+    DiningTable as PosDiningTable,
+)
+from app.modules.pos.models import (
     DiscountPreset as PosDiscountPreset,
+)
+from app.modules.pos.models import (
+    KitchenTicket as PosKitchenTicket,
 )
 from app.modules.pos.models import (
     LoyaltyEntry as PosLoyaltyEntry,
 )
 from app.modules.pos.models import (
+    Modifier as PosModifier,
+)
+from app.modules.pos.models import (
+    ModifierGroup as PosModifierGroup,
+)
+from app.modules.pos.models import (
     OpeningHours as PosOpeningHours,
+)
+from app.modules.pos.models import (
+    Order as PosOrder,
+)
+from app.modules.pos.models import (
+    OrderLine as PosOrderLine,
 )
 from app.modules.pos.models import (
     Payment as PosPayment,
@@ -230,6 +248,12 @@ from app.modules.pos.models import (
 )
 from app.modules.pos.models import (
     Product as PosProduct,
+)
+from app.modules.pos.models import (
+    ProductModifierGroup as PosProductModifierGroup,
+)
+from app.modules.pos.models import (
+    RecipeLine as PosRecipeLine,
 )
 from app.modules.pos.models import (
     Refund as PosRefund,
@@ -254,6 +278,12 @@ from app.modules.pos.models import (
 )
 from app.modules.pos.models import (
     Shift as PosShift,
+)
+from app.modules.pos.models import (
+    Shortfall as PosShortfall,
+)
+from app.modules.pos.models import (
+    Station as PosStation,
 )
 from app.modules.pos.models import (
     SupervisorPin as PosSupervisorPin,
@@ -438,11 +468,19 @@ __all__ = [
     "PosBranchPrice",
     "PosBranchSettings",
     "PosClosedDate",
+    "PosDiningTable",
     "PosDiscountPreset",
+    "PosKitchenTicket",
     "PosLoyaltyEntry",
+    "PosModifier",
+    "PosModifierGroup",
     "PosOpeningHours",
+    "PosOrder",
+    "PosOrderLine",
     "PosPayment",
     "PosProduct",
+    "PosProductModifierGroup",
+    "PosRecipeLine",
     "PosRefund",
     "PosRefundLine",
     "PosRefundPayment",
@@ -452,6 +490,8 @@ __all__ = [
     "PosSection",
     "PosSettings",
     "PosShift",
+    "PosShortfall",
+    "PosStation",
     "PosSupervisorPin",
     "PosTender",
     "Position",

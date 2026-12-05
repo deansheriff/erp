@@ -11,7 +11,7 @@ the screens in `docs/SCREENS.md`.
 | 15a | Setup and catalogue | Built |
 | 15b | Selling: shifts, the till, payments, receipts, the shift journal | Built |
 | 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Built |
-| 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Planned |
+| 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Built |
 | 15e | Offline selling | Planned |
 | 15f | Delivery zones, platforms and the bot's API | Planned |
 | 15g | Reports | Planned |
@@ -26,7 +26,7 @@ the screens in `docs/SCREENS.md`.
 | `pos_registers` | Tills: code, name, branch, the warehouse it sells from, an optional cost centre, receipt width (80 or 58 mm). |
 | `pos_tenders` | Ways to pay: kind (cash, card, transfer, platform, online), the account it posts to (none for cash), allowed offline. |
 | `pos_sections` | Groups of products on the till and the menu. |
-| `pos_products` | What the tills sell: code (`PRD-00001` unless given), kind (stock or service; recipes come in 15d), the inventory item, income account, VAT code and a VAT-inclusive price. |
+| `pos_products` | What the tills sell: code (`PRD-00001` unless given), kind (stock, recipe or service), the inventory item, income account, VAT code, a VAT-inclusive price and the kitchen station. |
 | `pos_barcodes` | A product's barcodes, each unique. |
 | `pos_branch_prices` | A branch's own price for a product, and whether it sells it now. A branch at the defaults has no row. |
 | `pos_discounts` | Discount presets: a percentage or an amount, on a line or the whole sale. |
@@ -38,6 +38,13 @@ the screens in `docs/SCREENS.md`.
 | `pos_refunds`, `pos_refund_lines`, `pos_refund_payments` | Refunds (`RF-00001`): the lines and quantities back, their share of the money and VAT, stock back at cost, and the money by tender. |
 | `pos_loyalty_entries` | Each customer's points: earnings (with what's left of them and when they expire), redemptions, take-backs and expiry. |
 | `sms_outbox` | Texts waiting for, or handled by, the SMS provider. |
+| `pos_stations` | Kitchen stations (Kitchen, Bar), shared by every branch. |
+| `pos_tables` | A restaurant branch's tables: name, area and seats. |
+| `pos_recipe_lines` | The ingredients one portion of a recipe product uses. |
+| `pos_modifier_groups`, `pos_modifiers`, `pos_product_modifier_groups` | Option groups with the fewest and most choices; each choice's price and any ingredient it adds; which products offer which groups. |
+| `pos_orders`, `pos_order_lines` | Tabs and kitchen orders: the table, covers, type, the day's order number, status; lines with options, notes, round, and whether they're sent or voided. |
+| `pos_kitchen_tickets` | One per station per round sent: new, preparing, ready or done. |
+| `pos_shortfalls` | Ingredients sold without enough on hand: open, taken out (with its journal) or dismissed. |
 
 ## Setup (15a)
 
@@ -184,6 +191,68 @@ the screens in `docs/SCREENS.md`.
     texts are logged rather than sent.
   - **Seeing them:** Setup → Text messages shows the recent ones.
 
+## The restaurant (15d)
+
+- **Menu setup** (Products → Kitchen and modifiers, `pos.catalogue.manage`):
+  - **Stations** are shared by every branch, as products are; Kitchen and Bar are
+    seeded. A product with a station goes to the kitchen; one without goes straight to
+    the bill.
+  - **Modifier groups** have the fewest and most choices (0 makes a group optional).
+    A choice adds its price (VAT included) and can add an ingredient with a quantity.
+    A choice taken out of a group is switched off, so past sales keep it. Removals
+    such as "no onions" are notes.
+  - **Recipes:** a recipe product lists what one portion uses.
+  - **Tables** are on the branch's settings once it's a restaurant.
+- **The floor** (Point of sale → Floor, `pos.order.take`, the waiter's own branch):
+  - each table as free, open (order number, covers, time, total, waiter) or bill
+    printed;
+  - the open tabs, and orders ready to serve with a Served button.
+- **A tab:**
+  - **Opening:** a free table, with its covers. One tab a table; each order gets a
+    number for the day (#1, #2…) per branch.
+  - **Adding:** tap the menu; products with options open the options dialog with a
+    note for the kitchen. The same product, options and note add to the unsent line.
+  - **Sending:** the new lines go to the kitchen as one ticket per station. Unsent
+    lines can be changed or removed freely.
+  - **The bill** prints with the goods, the charges and the total. Adding to the tab
+    after that puts it back to open.
+  - **Voids:** a line or order that went to the kitchen needs a reason and a
+    supervisor's PIN (on the waiter's screen, never their own, at the branch). Nothing
+    comes back to stock; wasted food is an inventory adjustment. Unsent orders are
+    voided with a reason alone.
+- **Paying a tab:** the cashier picks it from the till's Tabs button, or a cashier on
+  the tab presses Pay. Its lines are locked at the till; discounts still work. Anything
+  unsent goes to the kitchen with the payment, and the sale closes the tab.
+- **Quick sales** at a restaurant are counter or takeaway. A quick sale with kitchen
+  items gets a paid order with its number, and goes to the kitchen.
+- **The kitchen screen** (Point of sale → Kitchen, `pos.kitchen.use`):
+  - tickets by station as new, preparing and ready, refreshed every 5 seconds;
+  - a tap moves a ticket on; a waiter marks a ready one served;
+  - "Print new tickets" prints each new ticket on that device. The browser needs kiosk
+    printing so the print dialog doesn't stop the kitchen.
+- **Charges:** each worked out on the goods after discounts, VAT included, for the order
+  types the branch chose:
+  - the service charge (default 10%, dine-in), with VAT inside it at the standard rate;
+  - consumption tax (default 5%, dine-in, takeaway and delivery).
+
+  They show on the till, the bill and the receipt. Loyalty points are earned on the
+  goods only. A refund returns each charge in proportion to the goods, and the last
+  refund takes what's left.
+- **Recipe stock:** each ingredient (the recipe's and the options') comes out of the
+  till's warehouse as far as there is stock. The rest is a shortfall, and the sale
+  completes. A stock product that's short still stops the sale.
+- **Short stock** (Point of sale → Short stock, `pos.shortfall.resolve`, Inventory and
+  POS Managers):
+  - **Take out:** once the stock is there, it comes out at cost and posts its own
+    journal (source `pos`): debit cost of sales, credit inventory, today, in an open
+    month.
+  - **Dismiss:** with a reason, moving no stock.
+- **In the shift journal:** the service charge less its VAT is credited to 4300 (with
+  the till's cost centre), its VAT to VAT output, and consumption tax to 2230. Each
+  ingredient's cost goes to its own item's accounts. Refunds reverse them.
+- **Roles:** Waiters take orders; Kitchen Staff work the kitchen screen; Cashiers and
+  POS Supervisors take orders too.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
@@ -213,5 +282,7 @@ works at any branch. Opening a shift and deciding one check it.
 
 ## Screens
 
-Point of sale → Products (with Sections), a product's form, Setup (Tills, Tenders,
-Branches, Discounts, Accounts), a branch's settings, and My supervisor PIN.
+Point of sale → Products (with Sections), Kitchen and modifiers, a product's form,
+Setup (Tills, Tenders, Branches, Discounts, Accounts, Loyalty, Text messages), a
+branch's settings, My supervisor PIN, Tills and shifts, the till, Sales, Approvals, the
+Floor, a tab and its bill, the Kitchen, and Short stock.

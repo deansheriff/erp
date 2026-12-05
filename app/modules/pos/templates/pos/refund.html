@@ -56,6 +56,7 @@
     </div>
     {{ ui.field_error(errors, "payments") }}
     <p class="mt-3 text-xs text-ink-3">Money goes back by the tenders the customer paid with. Cash comes out of your drawer.</p>
+    {% if s.service_charge or s.consumption_tax %}<p class="mt-1 text-xs text-ink-3">This sale had {% if s.service_charge %}a service charge of {{ s.service_charge|money }}{% endif %}{% if s.service_charge and s.consumption_tax %} and {% endif %}{% if s.consumption_tax %}consumption tax of {{ s.consumption_tax|money }}{% endif %}. They come back in proportion to the goods, so the money going back includes them.</p>{% endif %}
   </section>
 
   <section class="kx-card space-y-4 p-6" aria-labelledby="why-h">

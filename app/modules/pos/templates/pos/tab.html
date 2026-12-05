@@ -1,0 +1,202 @@
+{# Point of sale → a tab (ADR 0037, 15d): the menu on the left; the tab on the right with
+   its rounds, what hasn't gone to the kitchen yet, the charges and total. Products with
+   options open the options dialog; voiding what went to the kitchen asks for a
+   supervisor's PIN. The cashier takes the payment from the till's Tabs button.
+   Design: Stitch screens 084d538a263b4ac184adf9a523ddc70d (tab) and
+   01f499308d754cb9ab961a8ad8051f14 (options) (export to save) #}
+{% extends "pos/_service.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% set o = view.order %}
+{% set live = o.status in ("open", "bill_printed") %}
+{% block main_class %}p-0{% endblock %}
+{% block service_nav %}
+  <a href="/pos/floor?branch={{ branch_id }}" class="kx-btn-ghost">{{ ui.icon("layout-grid", "sm") }} Floor</a>
+  {% if can_kitchen %}<a href="/pos/kitchen?branch={{ branch_id }}" class="kx-btn-ghost">{{ ui.icon("chef-hat", "sm") }} Kitchen</a>{% endif %}
+{% endblock %}
+
+{% block service %}
+<div class="grid min-h-[calc(100vh-57px)] gap-4 p-4 lg:grid-cols-[minmax(0,60fr)_minmax(360px,40fr)]">
+  <section aria-label="Menu" class="min-w-0 space-y-3">
+    {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+    {% if errors.get("form") and not adding and not voiding %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+    <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Sections">
+      <a href="/pos/orders/{{ o.id }}" class="kx-btn min-h-[48px] rounded-full border px-5 {{ 'border-ink bg-ink text-canvas' if not section_id else 'border-line-strong bg-surface' }}" {% if not section_id %}aria-current="true"{% endif %}>All</a>
+      {% for s in sections %}
+      <a href="/pos/orders/{{ o.id }}?section={{ s.section.id }}" class="kx-btn min-h-[48px] rounded-full border px-5 {{ 'border-ink bg-ink text-canvas' if section_id == s.section.id else 'border-line-strong bg-surface' }}" {% if section_id == s.section.id %}aria-current="true"{% endif %}>{{ s.section.name }}</a>
+      {% endfor %}
+    </nav>
+    {% if live %}
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+      {% for m in menu %}
+      {% set p = m.product %}
+      {% set off = m.state == "unavailable" %}
+      <li>
+        {% if off %}
+        <span class="flex min-h-[120px] cursor-not-allowed flex-col justify-between rounded-2xl border border-line bg-surface-sunken p-4 text-ink-3"><span class="font-h3 text-h3">{{ p.name }}</span><span class="text-xs">Unavailable</span><span class="font-h3 text-h3 tnum">{{ m.price|money }}</span></span>
+        {% elif m.has_options %}
+        <a href="/pos/orders/{{ o.id }}?section={{ section_id or '' }}&add={{ p.id }}" class="flex min-h-[120px] flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-card hover:border-ink"><span class="font-h3 text-h3">{{ p.name }}</span><span class="text-xs text-ink-3">Options{% if m.state == "out_of_stock" %} · Out of stock{% endif %}</span><span class="flex items-center justify-between"><span class="font-h3 text-h3 tnum">{{ m.price|money }}</span><span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-sunken" aria-hidden="true">{{ ui.icon("sliders-horizontal", "sm") }}</span></span></a>
+        {% else %}
+        <form method="post" action="/pos/orders/{{ o.id }}/lines">
+          {{ ui.csrf_field() }}
+          <input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="section" value="{{ section_id or '' }}">
+          <button type="submit" class="flex min-h-[120px] w-full flex-col justify-between rounded-2xl border border-line bg-surface p-4 text-left shadow-card hover:border-ink"><span class="font-h3 text-h3">{{ p.name }}</span>{% if m.state == "out_of_stock" %}<span class="text-xs text-warning-text">Out of stock</span>{% else %}<span></span>{% endif %}<span class="flex items-center justify-between"><span class="font-h3 text-h3 tnum">{{ m.price|money }}</span><span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-sunken" aria-hidden="true">+</span></span></button>
+        </form>
+        {% endif %}
+      </li>
+      {% else %}
+      <li class="col-span-full">{{ ui.empty_state("utensils", "Nothing in this section", "Add products in Point of sale → Products.") }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {{ ui.alert("info", "This order is " ~ status_labels[o.status]|lower ~ ". Nothing more can be added.") }}
+    {% endif %}
+  </section>
+
+  <section aria-labelledby="tab-h" class="flex min-h-[480px] flex-col rounded-2xl border border-line bg-surface shadow-card">
+    <div class="border-b border-line p-5">
+      <div class="flex items-start justify-between gap-3">
+        <h1 id="tab-h" class="font-h1 text-h1">{{ ("Table " ~ view.table.name) if view.table else ("Order #" ~ o.display_no) }}</h1>
+        {{ ui.badge("neutral" if o.status == "open" else ("info" if o.status == "bill_printed" else "success" if o.status == "paid" else "danger"), status_labels[o.status]) }}
+      </div>
+      <p class="mt-1 text-body-sm text-ink-2 tnum">#{{ o.display_no }} · {{ o.covers }} cover{{ "" if o.covers == 1 else "s" }}{% if o.name %} · {{ o.name }}{% endif %} · opened {{ o.opened_at|clock }} by {{ view.opened_by }}</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+      {% set rounds = view.lines|groupby("line.round") %}
+      {% for round, group in rounds %}
+      {% set pending = group|selectattr("line.status", "equalto", "pending")|list %}
+      <div class="border-b border-line">
+        <p class="flex items-center justify-between bg-surface-sunken px-5 py-2 text-xs font-semibold text-ink-2"><span>{{ "New, not sent" if pending and pending|length == group|length else "Round " ~ round }}</span></p>
+        <ul class="divide-y divide-line">
+          {% for x in group %}
+          {% set ln = x.line %}
+          <li class="flex items-start gap-3 px-5 py-3 {{ 'text-ink-3 line-through' if ln.status == 'voided' }}">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">{{ x.name }}</p>
+              {% if x.modifiers %}<p class="text-xs text-ink-2">{{ x.modifiers }}</p>{% endif %}
+              {% if ln.note %}<p class="text-xs italic text-ink-3">{{ ln.note }}</p>{% endif %}
+              <p class="text-xs text-ink-3">{% if x.ticket_status and ln.status == "sent" %}{{ x.station }}: {{ ticket_labels[x.ticket_status] }}{% else %}{{ line_labels[ln.status] }}{% if x.station and ln.status != "voided" %} · {{ x.station }}{% endif %}{% endif %}{% if ln.status == "voided" and ln.void_reason %} · {{ ln.void_reason }}{% endif %}</p>
+            </div>
+            {% if ln.status == "pending" and live %}
+            <div class="flex items-center gap-1">
+              <form method="post" action="/pos/orders/{{ o.id }}/lines/{{ ln.id }}/less">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-icon" aria-label="One fewer {{ x.name }}">{{ ui.icon("minus", "sm") }}</button></form>
+              <span class="w-8 text-center font-medium tnum">{{ ln.quantity|plain }}</span>
+              <form method="post" action="/pos/orders/{{ o.id }}/lines/{{ ln.id }}/more">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-icon" aria-label="One more {{ x.name }}">{{ ui.icon("plus", "sm") }}</button></form>
+            </div>
+            {% else %}
+            <span class="w-8 text-center tnum">{{ ln.quantity|plain }}</span>
+            {% endif %}
+            <span class="w-24 text-right tnum">{{ x.amount|money }}</span>
+            {% if ln.status == "sent" and live %}<a href="/pos/orders/{{ o.id }}?void={{ ln.id }}" class="kx-btn-icon" aria-label="Void {{ x.name }}">{{ ui.icon("x", "sm") }}</a>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% else %}
+      <p class="p-5 text-body-sm text-ink-3">Nothing on the tab yet. Tap the menu to add.</p>
+      {% endfor %}
+    </div>
+
+    <div class="space-y-1 border-t border-line p-5 text-body-sm tnum">
+      <p class="flex justify-between"><span class="text-ink-2">Goods</span><span>{{ view.goods|money }}</span></p>
+      {% if view.charges.service_charge %}<p class="flex justify-between"><span class="text-ink-2">Service charge {{ view.charges.service_charge_pct|plain }}%</span><span>{{ view.charges.service_charge|money }}</span></p>{% endif %}
+      {% if view.charges.consumption_tax %}<p class="flex justify-between"><span class="text-ink-2">Consumption tax {{ view.charges.consumption_tax_pct|plain }}%</span><span>{{ view.charges.consumption_tax|money }}</span></p>{% endif %}
+      <p class="flex justify-between pt-1 font-h2 text-h2"><span>Total</span><span>{{ view.total|money }}</span></p>
+      <p class="text-xs text-ink-3">Prices include VAT.{% if not pay_till %} The cashier takes payment from the till's Tabs button.{% endif %}</p>
+    </div>
+    {% if live %}
+    <div class="grid gap-2 border-t border-line p-5">
+      <div class="grid grid-cols-2 gap-2">
+        <form method="post" action="/pos/orders/{{ o.id }}/send">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary h-12 w-full" {% if not view.pending %}disabled{% endif %}>{{ ui.icon("send", "sm") }} Send to kitchen{% if view.pending %} ({{ view.pending|length }}){% endif %}</button></form>
+        <form method="post" action="/pos/orders/{{ o.id }}/bill">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary h-12 w-full">{{ ui.icon("printer", "sm") }} Print bill</button></form>
+      </div>
+      {% if pay_till and view.goods > 0 %}<a href="/pos/till/{{ pay_till }}?tab={{ o.id }}" class="kx-btn-primary h-14 w-full text-body">Pay {{ view.total|money }}</a>{% endif %}
+      <div class="grid grid-cols-1 gap-2">
+        <a href="/pos/orders/{{ o.id }}?void=order" class="kx-btn-ghost w-full text-danger-text">Void order</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+{% if adding %}
+{% set p = adding.product %}
+{% set chosen = values.get("modifiers", []) %}
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="add-h">
+  <a href="/pos/orders/{{ o.id }}?section={{ section_id or '' }}" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <form method="post" action="/pos/orders/{{ o.id }}/lines" class="relative z-10 flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay" novalidate>
+    {{ ui.csrf_field() }}
+    <input type="hidden" name="product_id" value="{{ p.id }}"><input type="hidden" name="section" value="{{ section_id or '' }}"><input type="hidden" name="options" value="1">
+    <div class="flex items-center justify-between border-b border-line px-6 py-5">
+      <h2 id="add-h" class="font-h2 text-h2">{{ p.name }}</h2>
+      <a href="/pos/orders/{{ o.id }}?section={{ section_id or '' }}" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+    </div>
+    <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+      {% if errors %}{{ ui.alert("danger", errors.get("modifiers") or errors.get("form") or errors.values()|first) }}{% endif %}
+      {% for g in adding.groups %}
+      <fieldset>
+        <legend class="flex w-full items-center justify-between"><span class="font-h3 text-h3">{{ g.group.name }}</span><span class="text-xs text-ink-3">{{ g.rule }}</span></legend>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          {% for m in g.modifiers %}
+          <label class="flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-4 has-[:checked]:border-2 has-[:checked]:border-ink">
+            <span>{{ m.name }}{% if m.price %} <span class="text-body-sm text-ink-2 tnum">+{{ m.price|money }}</span>{% endif %}</span>
+            <input type="{{ 'radio' if g.group.max_choices == 1 else 'checkbox' }}" name="modifier" value="{{ m.id }}" class="h-5 w-5 accent-iris" {% if m.id|string in chosen or (not chosen and g.group.min_choices == 1 and g.group.max_choices == 1 and loop.first) %}checked{% endif %}>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <div>
+        <label class="kx-label" for="f-note">Note for the kitchen</label>
+        <input id="f-note" name="note" class="kx-input" maxlength="200" placeholder="No onions, well done…" value="{{ values.get('note', '') }}">
+      </div>
+      <div>
+        <label class="kx-label" for="f-quantity">How many</label>
+        <input id="f-quantity" name="quantity" inputmode="numeric" class="kx-input w-24 text-center tnum" value="1">
+      </div>
+    </div>
+    <div class="flex justify-end gap-3 border-t border-line px-6 py-4">
+      <a href="/pos/orders/{{ o.id }}?section={{ section_id or '' }}" class="kx-btn-ghost">Cancel</a>
+      <button type="submit" class="kx-btn-primary">Add to tab</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+{% if voiding %}
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="void-h">
+  <a href="/pos/orders/{{ o.id }}" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <form method="post" action="/pos/orders/{{ o.id }}/void" class="relative z-10 w-full max-w-md space-y-4 rounded-[20px] border border-line bg-surface p-6 shadow-overlay" novalidate>
+    {{ ui.csrf_field() }}
+    <input type="hidden" name="line_id" value="{{ voiding.line.line.id if voiding.line else '' }}">
+    <h2 id="void-h" class="font-h2 text-h2">Void {{ voiding.label }}</h2>
+    {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+    <p class="text-body-sm text-ink-2">{% if voiding.needs_pin %}This went to the kitchen, so a supervisor approves it. No stock comes back; record waste with an inventory adjustment.{% else %}Nothing here has gone to the kitchen.{% endif %}</p>
+    <div>
+      <label class="kx-label" for="f-reason">Reason <span class="font-normal text-ink-3">(required)</span></label>
+      <input id="f-reason" name="reason" class="kx-input" value="{{ values.get('reason', '') }}" {% if errors.get("reason") %}aria-invalid="true" aria-describedby="reason-error"{% endif %}>
+      {{ ui.field_error(errors, "reason") }}
+    </div>
+    {% if voiding.needs_pin %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="kx-label" for="f-supervisor_id">Supervisor</label>
+        <select id="f-supervisor_id" name="supervisor_id" class="kx-input" {% if errors.get("supervisor_id") %}aria-invalid="true"{% endif %}><option value="">Choose</option>{% for id, name in supervisors %}<option value="{{ id }}" {% if values.get("supervisor_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        {{ ui.field_error(errors, "supervisor_id") }}
+      </div>
+      <div>
+        <label class="kx-label" for="f-pin">PIN</label>
+        <input id="f-pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="kx-input font-mono tracking-[0.3em]" {% if errors.get("pin") %}aria-invalid="true" aria-describedby="pin-error"{% endif %}>
+        {{ ui.field_error(errors, "pin") }}
+      </div>
+    </div>
+    {% endif %}
+    <div class="flex justify-end gap-2">
+      <a href="/pos/orders/{{ o.id }}" class="kx-btn-ghost">Cancel</a>
+      <button type="submit" class="kx-btn-primary">Void</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -214,9 +214,12 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
 | `pos.catalogue.manage` | Manage products and menus | Organisation |  | Add and change products, sections, prices per branch, availability, barcodes and discount presets. |
+| `pos.kitchen.use` | Use the kitchen screen | Organisation |  | See your branch's kitchen tickets and mark them preparing, ready and done. |
+| `pos.order.take` | Take orders | Organisation |  | Open tabs at the tables of your branch, add rounds, send them to the kitchen and print the bill. |
 | `pos.report.read` | View POS sales and shifts | Organisation |  | See sales, shifts and their counts. Supervisors see their own branch. |
 | `pos.sale.create` | Sell at the till | Organisation |  | Open and close your own shift on a till at your branch, ring up sales, take payments, give receipts and add customers at the till. |
 | `pos.settings.manage` | Manage POS settings | Organisation |  | Tills, tenders and the accounts they post to, branch POS settings and opening hours, and the PIN lock. Works at any branch. |
+| `pos.shortfall.resolve` | Resolve short stock | Organisation |  | Take out stock sold short once it's there, or dismiss a shortfall with a reason. |
 | `pos.till.supervise` | Supervise tills | Organisation |  | Set a supervisor PIN and approve discounts, price overrides, voids, refunds and shift counts with it, never for your own sales. |
 
 ### procurement
@@ -400,9 +403,12 @@ Everything, including technical settings. Can't be edited or removed.
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
 | `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
 | `pos.report.read` | O |
 | `pos.sale.create` | O |
 | `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
 | `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
@@ -562,9 +568,12 @@ Everything except technical settings such as mail, branding and security.
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
 | `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
 | `pos.report.read` | O |
 | `pos.sale.create` | O |
 | `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
 | `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
 | `procurement.requisition.approve_any` | O |
@@ -934,6 +943,7 @@ Keeps items and warehouses, and approves stock adjustments and counts.
 | `inventory.request.read` | O |
 | `inventory.stock.approve` | O |
 | `inventory.stock.move` | O |
+| `pos.shortfall.resolve` | O |
 
 ### Procurement Officer
 
@@ -1007,9 +1017,12 @@ Point of sale: tills, tenders, products, prices and branches.
 | Permission | Scope |
 |---|---|
 | `pos.catalogue.manage` | O |
+| `pos.kitchen.use` | O |
+| `pos.order.take` | O |
 | `pos.report.read` | O |
 | `pos.sale.create` | O |
 | `pos.settings.manage` | O |
+| `pos.shortfall.resolve` | O |
 | `pos.till.supervise` | O |
 
 ### POS Supervisor
@@ -1018,6 +1031,7 @@ Approves at the till with a PIN.
 
 | Permission | Scope |
 |---|---|
+| `pos.order.take` | O |
 | `pos.report.read` | O |
 | `pos.sale.create` | O |
 | `pos.till.supervise` | O |
@@ -1028,7 +1042,24 @@ Sells at a till: opens and closes their own shift.
 
 | Permission | Scope |
 |---|---|
+| `pos.order.take` | O |
 | `pos.sale.create` | O |
+
+### Waiter
+
+Takes orders at the tables and sends them to the kitchen.
+
+| Permission | Scope |
+|---|---|
+| `pos.order.take` | O |
+
+### Kitchen Staff
+
+Works the kitchen screen.
+
+| Permission | Scope |
+|---|---|
+| `pos.kitchen.use` | O |
 
 ## Separation of duties
 

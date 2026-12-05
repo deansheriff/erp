@@ -47,7 +47,10 @@ first. Serial items move by serial number, one per unit.
 
 Finance moves stock through `app/modules/finance/stock_link.py`, which this module
 implements in `service.py` (ADR 0029); the stock ledger shows the finance document's
-number. Point of sale reads stock on hand through the same link (ADR 0037).
+number. Point of sale reads stock on hand and moves stock through the same link (ADR
+0037): sales (`pos_order`), refunds (`pos_refund`), and short recipe stock taken out
+later (`pos_shortfall`, from Point of sale → Short stock, which Inventory Managers can
+resolve).
 
 Stock journals are reversed only by another stock document, never from the Journals
 screen.

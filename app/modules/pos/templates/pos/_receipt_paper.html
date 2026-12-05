@@ -11,16 +11,21 @@
     <p>Cashier: {{ r.cashier }}</p>
     <p class="flex justify-between"><span>{{ r.number }}</span><span>{{ r.local_time.strftime("%d %b %Y %H:%M") }}</span></p>
     {% if r.customer %}<p>Customer: {{ r.customer }}</p>{% endif %}
+    {% if r.order %}<p class="font-bold">{{ r.order }}</p>{% endif %}
   </div>
   <hr class="my-2 border-dashed border-black">
   {% for line in r.lines %}
   <div class="py-0.5">
     <p>{{ line.description }}</p>
-    <p class="flex justify-between"><span>{{ line.quantity.normalize() }} x {{ "{:,.2f}".format(line.unit_price) }}</span><span>{{ "{:,.2f}".format(line.amount) }}</span></p>
+    {% if line.options %}<p class="pl-2">{{ line.options }}</p>{% endif %}
+    {% if line.note %}<p class="pl-2">Note: {{ line.note }}</p>{% endif %}
+    <p class="flex justify-between"><span>{{ line.quantity|plain }} x {{ "{:,.2f}".format(line.unit_price) }}</span><span>{{ "{:,.2f}".format(line.amount) }}</span></p>
   </div>
   {% endfor %}
   <hr class="my-2 border-dashed border-black">
   {% if r.discount %}<p class="flex justify-between"><span>Discounts{% if r.points_redeemed %} ({{ r.points_redeemed }} pts){% endif %}</span><span>({{ "{:,.2f}".format(r.discount) }})</span></p>{% endif %}
+  {% if r.service_charge %}<p class="flex justify-between"><span>Service charge</span><span>{{ "{:,.2f}".format(r.service_charge) }}</span></p>{% endif %}
+  {% if r.consumption_tax %}<p class="flex justify-between"><span>Consumption tax</span><span>{{ "{:,.2f}".format(r.consumption_tax) }}</span></p>{% endif %}
   <p class="flex justify-between text-[14px] font-bold"><span>TOTAL</span><span>{{ "{:,.2f}".format(r.total) }}</span></p>
   <p class="flex justify-between"><span>{{ r.vat_label }}</span><span>{{ "{:,.2f}".format(r.vat) }}</span></p>
   <div class="mt-1">

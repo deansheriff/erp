@@ -2986,6 +2986,7 @@ screens:
       save: pos.settings.manage
       add_closed_date: pos.settings.manage
       remove_closed_date: pos.settings.manage
+      save_table: pos.catalogue.manage (a restaurant's tables, 15d)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-05)
 
@@ -3008,11 +3009,12 @@ screens:
   - id: pos.product_form
     phase: 15
     module: pos
-    title: Add or edit a product
+    title: Add or edit a product (stock, recipe or service; station and modifier groups from 15d)
     route: GET /pos/products/new
     template: app/modules/pos/templates/pos/product_form.html
     stitch_screens:
       desktop: df9425b03dc1467fbb857b9a98c8738e
+      recipe: da5ed98079974ee9bbad17ae33a33518
     stitch_pending: true  # export to save
     permission: pos.catalogue.manage
     actions:
@@ -3171,5 +3173,103 @@ screens:
     permission: pos.report.read within scope
     actions:
       export_csv: pos.report.read within scope
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15d the restaurant
+  - id: pos.modifiers
+    phase: 15
+    module: pos
+    title: Kitchen stations and modifier groups
+    route: GET /pos/modifiers
+    template: app/modules/pos/templates/pos/modifiers.html
+    stitch_screens:
+      desktop: 01f499308d754cb9ab961a8ad8051f14  # the options dialog; setup follows the sections drawer
+    stitch_pending: true  # export to save
+    permission: pos.catalogue.manage
+    actions:
+      save_station: pos.catalogue.manage
+      save_group: pos.catalogue.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.floor
+    phase: 15
+    module: pos
+    title: The floor (tables by area, open tabs, orders ready to serve)
+    route: GET /pos/floor
+    template: app/modules/pos/templates/pos/floor.html
+    stitch_screens:
+      tablet: adc4f52a3284460a936a3e1465554fbb
+    stitch_pending: true  # export to save
+    permission: pos.order.take (your branch)
+    actions:
+      open_tab: pos.order.take
+      served: pos.order.take
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.tab
+    phase: 15
+    module: pos
+    title: A tab (menu, options, rounds, send to the kitchen, bill, voids)
+    route: GET /pos/orders/{order_id}
+    template: app/modules/pos/templates/pos/tab.html
+    stitch_screens:
+      tablet: 084d538a263b4ac184adf9a523ddc70d
+      options: 01f499308d754cb9ab961a8ad8051f14
+    stitch_pending: true  # export to save
+    permission: pos.order.take (the order's branch)
+    actions:
+      add_line: pos.order.take
+      change_unsent_line: pos.order.take
+      send: pos.order.take
+      print_bill: pos.order.take
+      void: pos.order.take; a sent line or an order with sent lines also needs pos.till.supervise (another person's PIN)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.bill
+    phase: 15
+    module: pos
+    title: A tab's bill, for printing
+    route: GET /pos/orders/{order_id}/bill
+    template: app/modules/pos/templates/pos/bill.html
+    stitch_screens:
+      tablet: 084d538a263b4ac184adf9a523ddc70d  # follows the receipt
+    stitch_pending: true  # export to save
+    permission: pos.order.take (the order's branch)
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.kitchen
+    phase: 15
+    module: pos
+    title: The kitchen screen (tickets by station, new to preparing to ready to done)
+    route: GET /pos/kitchen
+    template: app/modules/pos/templates/pos/kitchen.html
+    stitch_screens:
+      display: dee1b8140ccb47e98e998085b950d644
+    stitch_pending: true  # export to save
+    permission: pos.kitchen.use (your branch)
+    actions:
+      move_ticket: pos.kitchen.use
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.shortfalls
+    phase: 15
+    module: pos
+    title: Short stock (take out once on hand, or dismiss with a reason)
+    route: GET /pos/shortfalls
+    template: app/modules/pos/templates/pos/shortfalls.html
+    stitch_screens:
+      desktop: 83a0451a004542b68ff2ca1f2c6a7c4b
+    stitch_pending: true  # export to save
+    permission: pos.shortfall.resolve
+    actions:
+      take_out: pos.shortfall.resolve (posts cost of sales against inventory)
+      dismiss: pos.shortfall.resolve
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)

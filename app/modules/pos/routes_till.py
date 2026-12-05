@@ -15,7 +15,19 @@ from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
-from app.modules.pos import approvals, catalogue, common, loyalty, receipts, refunds, selling, setup
+from app.modules.pos import (
+    approvals,
+    catalogue,
+    common,
+    kitchen,
+    loyalty,
+    orders,
+    receipts,
+    refunds,
+    restaurant,
+    selling,
+    setup,
+)
 from app.modules.pos.models import DENOMINATIONS, Register
 from app.modules.pos.selling import LineInput, PaymentInput, SaleFilters, SaleInput
 from app.web.access import require_actor
@@ -121,8 +133,12 @@ def _home_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
 @router.get("/pos", response_class=HTMLResponse)
 @requires_login
 @screen("pos.home")
-def home(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> HTMLResponse:
+def home(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> Response:
     if not (common.can(db, actor, selling.SELL) or common.can(db, actor, selling.REPORTS)):
+        if common.can(db, actor, orders.TAKE):  # waiters start on the floor
+            return _see_other("/pos/floor")
+        if common.can(db, actor, kitchen.USE):  # kitchen staff on the kitchen screen
+            return _see_other("/pos/kitchen")
         raise PermissionDenied()
     return _render(request, "pos/home.html", _home_context(db, actor, notice=NOTICES.get(notice)))
 
@@ -164,6 +180,8 @@ def _till_context(db: Session, actor: Actor, register_id: uuid.UUID) -> dict[str
         "cashier": actor.full_name,
         "sections": catalogue.sections(db, active_only=True),
         "tenders": setup.tenders(db, active_only=True),
+        "restaurant": restaurant.is_restaurant(db, register.branch_id)
+        and common.can(db, actor, orders.TAKE),
         "csrf": actor.csrf_token,
         "page_title": f"{register.code} till",
     }
@@ -172,11 +190,14 @@ def _till_context(db: Session, actor: Actor, register_id: uuid.UUID) -> dict[str
 @router.get("/pos/till/{register_id:uuid}", response_class=HTMLResponse)
 @requires("pos.sale.create")
 @screen("pos.till")
-def till(request: Request, db: Db, actor: CurrentActor, register_id: uuid.UUID) -> Response:
+def till(
+    request: Request, db: Db, actor: CurrentActor, register_id: uuid.UUID, tab: str = ""
+) -> Response:
     try:
         context = _till_context(db, actor, register_id)
     except Conflict:
         return _see_other("/pos")
+    context["open_tab"] = str(common.uuid_or_none(tab) or "")
     return _render(request, "pos/till.html", context)
 
 
@@ -196,9 +217,27 @@ def till_catalogue(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONR
                     "barcodes": p.barcodes,
                     "available": p.available,
                     "vat": p.vat_code,
+                    "kind": p.kind,
+                    "kitchen": p.kitchen,
+                    "groups": [str(g) for g in p.groups],
                 }
                 for p in products
             ],
+            "groups": [
+                {
+                    "id": str(g.group.id),
+                    "name": g.group.name,
+                    "min": g.group.min_choices,
+                    "max": g.group.max_choices,
+                    "rule": g.rule,
+                    "modifiers": [
+                        {"id": str(m.id), "name": m.name, "price": f"{m.price:.2f}"}
+                        for m in g.modifiers
+                    ],
+                }
+                for g in restaurant.groups(db, active_only=True)
+            ],
+            "charges": restaurant.charge_settings(db, _branch_of(db, register_id)),
             "vat_rate": f"{rate:f}" if (rate := finance.vat_rate_on(db, clock.today())) else "0",
             "tenders": [
                 {"id": str(t.tender.id), "name": t.tender.name, "kind": t.tender.kind}
@@ -215,6 +254,49 @@ def till_catalogue(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONR
                 for d in setup.discounts(db)
                 if d.is_active
             ],
+        }
+    )
+
+
+def _branch_of(db: Session, register_id: uuid.UUID) -> uuid.UUID:
+    register = db.get(Register, register_id)
+    if register is None:
+        raise NotFound()
+    return register.branch_id
+
+
+@router.get("/pos/till/{register_id:uuid}/tabs.json", response_class=JSONResponse)
+@requires("pos.sale.create")
+def till_tabs(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONResponse:
+    """The branch's open tabs, for the cashier to pay."""
+    selling.till_catalogue(db, actor, register_id)  # the actor's open shift on this till
+    tabs = orders.till_tabs(db, _branch_of(db, register_id))
+    return JSONResponse(
+        {
+            "tabs": [
+                {
+                    "id": str(t.order.id),
+                    "label": f"Table {t.table}" if t.table else f"Order #{t.order.display_no}",
+                    "number": t.order.display_no,
+                    "covers": t.order.covers,
+                    "status": orders.STATUS_LABELS[t.order.status],
+                    "total": f"{t.total:.2f}",
+                    "type": t.order.order_type,
+                    "lines": [
+                        {
+                            "order_line_id": str(x.line.id),
+                            "product_id": str(x.line.product_id),
+                            "name": x.name,
+                            "modifiers": x.modifiers,
+                            "note": x.line.note or "",
+                            "quantity": f"{x.line.quantity.normalize():f}",
+                            "unit": f"{x.unit:.2f}",
+                        }
+                        for x in t.lines
+                    ],
+                }
+                for t in tabs
+            ]
         }
     )
 
@@ -237,6 +319,9 @@ def complete_sale(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Jso
                 str(x.get("quantity", "")),
                 str(x.get("override_approval") or ""),
                 str(x.get("discount_approval") or ""),
+                modifiers=[str(m) for m in x.get("modifiers") or [] if isinstance(m, str)],
+                note=str(x.get("note") or ""),
+                order_line_id=str(x.get("order_line_id") or ""),
             )
             for x in lines
         ],
@@ -248,6 +333,8 @@ def complete_sale(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Jso
         ],
         sale_discount_approval=str(body.get("sale_discount_approval") or ""),
         redeem_points=str(body.get("redeem_points") or ""),
+        order_id=str(body.get("order_id") or ""),
+        order_type=str(body.get("order_type") or "counter"),
     )
     try:
         with db.begin_nested():
@@ -260,6 +347,7 @@ def complete_sale(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Jso
             "number": done.number,
             "change": f"{done.change:.2f}",
             "url": f"/pos/sales/{done.sale_id}/done",
+            "display_no": done.display_no,
         }
     )
 
@@ -547,6 +635,7 @@ def _sale_context(db: Session, actor: Actor, sale_id: uuid.UUID, **extra: Any) -
         and shift is not None
         and shift.status == "open"
         and selling.works_at(db, actor, view.sale.branch_id),
+        "can_see_short": common.can(db, actor, "pos.shortfall.resolve"),
         "errors": {},
         "values": {},
         "notice": None,

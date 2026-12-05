@@ -23,9 +23,10 @@
   <button type="submit" class="kx-btn-secondary">Filter</button>
 </form>
 
-<div class="mt-4 grid gap-4 md:grid-cols-3">
+<div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
   {{ ui.kpi_tile("Discounts", summary.discounts|money, note=summary.discount_count ~ " approval" ~ ("" if summary.discount_count == 1 else "s")) }}
   {{ ui.kpi_tile("Refunds", summary.refunds|money, note=summary.refund_count ~ " refund" ~ ("" if summary.refund_count == 1 else "s")) }}
+  {{ ui.kpi_tile("Voids", summary.voids|money, note="Sent to the kitchen, then voided") }}
   {{ ui.kpi_tile("Wrong PIN tries", summary.wrong_pins|string, tone="danger" if summary.wrong_pins else None) }}
 </div>
 
