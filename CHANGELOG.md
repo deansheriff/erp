@@ -5,6 +5,15 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15g: POS reports
+- **Today:** the day's net sales against the same day last week, sales and average,
+  refunds, discounts and cash difference; sales by hour; branches; top products;
+  takings by tender; and what needs attention.
+- **Reports:** sales grouped by day, branch, till, cashier, product, section, tender or
+  order type (with refunds off, cost and margin); VAT and the charges by branch; and
+  shift history with cash differences. Each downloads as CSV.
+- Supervisors see their own branch; other readers see every branch.
+
 ### Added — Phase 15f: Delivery, platforms and the restaurant bot
 - **Delivery zones** per restaurant branch: areas, a fee (VAT inside, to confirm) and a
   minimum order, which is enforced.

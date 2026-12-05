@@ -3317,3 +3317,34 @@ screens:
       reject: pos.sale.create (with a reason the bot reads)
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15g reports
+  - id: pos.today
+    phase: 15
+    module: pos
+    title: Today (the POS home for managers)
+    route: GET /pos/today
+    template: app/modules/pos/templates/pos/today.html
+    stitch_screens:
+      desktop: 326faf0c07dd449b838b82316268418e
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.reports
+    phase: 15
+    module: pos
+    title: Reports (sales grouped, tax and charges, shift history; CSV)
+    route: GET /pos/reports
+    template: app/modules/pos/templates/pos/reports.html
+    stitch_screens:
+      desktop_sales: b655fd5b27504e1482f6dae331475166
+      desktop_tax_shifts: fd46bea700ea4b76ba954d073f183e2c
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions:
+      export_csv: pos.report.read within scope
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)

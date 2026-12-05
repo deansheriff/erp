@@ -14,7 +14,7 @@ the screens in `docs/SCREENS.md`.
 | 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Built |
 | 15e | Offline selling | Built |
 | 15f | Delivery zones, platforms and the bot's API | Built |
-| 15g | Reports | Planned |
+| 15g | Reports | Built |
 
 ## Tables
 
@@ -337,6 +337,31 @@ the screens in `docs/SCREENS.md`.
   4310 (with the till's cost centre) and its VAT to VAT output; a refund returns the
   fee in proportion, and the last refund takes what's left.
 
+## Reports (15g)
+
+Point of sale → Today and Reports, with `pos.report.read`. Supervisors see their own
+branch; Finance Managers, Directors, Auditors and POS Managers see every branch.
+
+- **Today:** net sales against the same day last week, the number of sales and the
+  average, refunds, discounts and the day's cash difference; sales by hour; each
+  branch's sales, open shifts and counts waiting; the top five products; takings by
+  tender; and what needs attention (counts to approve, late offline sales, open
+  shortfalls, incoming bot orders).
+- **Reports → Sales:** a period (or Today, This week, This month, Last month), a branch
+  and a till, grouped by day, branch, till, cashier, product, section, tender or order
+  type. Each row has sales, quantity, gross (VAT included, before discounts),
+  discounts, refunds, net sales, VAT, cost and margin. Sales count on the day they
+  were sold, and their refunds come off them. By tender shows what each took (cash
+  less change) less what went back by it.
+- **Reports → Tax:** by branch, goods and their VAT, the service charge and its VAT,
+  consumption tax, delivery fees and their VAT, and VAT refunded, with VAT output and
+  consumption tax payable for the period. It counts every shift, posted or not; the
+  ledger has only posted ones.
+- **Reports → Shifts:** each shift's till, cashier, day, times, sales, takings, expected
+  and counted cash and difference, status and who decided, with totals over and short.
+- **Reports → Approvals** is the approvals log.
+- **CSV:** each report downloads as a CSV of what's on screen.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
@@ -373,4 +398,4 @@ Point of sale → Products (with Sections), Kitchen and modifiers, a product's f
 Setup (Tills, Tenders, Branches, Discounts, Accounts, Loyalty, Text messages), a
 branch's settings, My supervisor PIN, Tills and shifts, the till, Sales, Approvals, the
 Floor, a tab and its bill, the Kitchen, Short stock, Late offline sales, the till's
-Incoming orders, and Setup → Restaurant bot.
+Incoming orders, Setup → Restaurant bot, Today, and Reports.

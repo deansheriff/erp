@@ -254,10 +254,12 @@ MODULES: tuple[NavModule, ...] = (
         "shopping-cart",
         "/pos",
         (
+            NavSection("Today", "/pos/today", permission="pos.report.read"),
             NavSection(
                 "Tills and shifts", "/pos", permission=("pos.sale.create", "pos.report.read")
             ),
             NavSection("Sales", "/pos/sales", permission=("pos.sale.create", "pos.report.read")),
+            NavSection("Reports", "/pos/reports", permission="pos.report.read"),
             NavSection("Floor", "/pos/floor", permission="pos.order.take"),
             NavSection("Kitchen", "/pos/kitchen", permission="pos.kitchen.use"),
             NavSection("Approvals", "/pos/approvals", permission="pos.report.read"),

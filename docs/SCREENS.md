@@ -279,3 +279,5 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Short stock (take out once on hand, or dismiss with a reason)** (`pos.shortfalls`) | `GET /pos/shortfalls` | pos.shortfall.resolve | directory | Dean Sheriff (2026-12-05) |
 | **Late offline sales (accept or reject sales a till kept offline too long)** (`pos.offline_sales`) | `GET /pos/offline` | pos.settings.manage | directory | Dean Sheriff (2026-12-05) |
 | **Incoming bot orders at the till (accept to the kitchen, or reject with a reason)** (`pos.incoming`) | `GET /pos/till/{register_id}/incoming` | pos.sale.create (the till's open shift) | directory | Dean Sheriff (2026-12-05) |
+| **Today (the POS home for managers)** (`pos.today`) | `GET /pos/today` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+| **Reports (sales grouped, tax and charges, shift history; CSV)** (`pos.reports`) | `GET /pos/reports` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |

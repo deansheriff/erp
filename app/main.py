@@ -51,6 +51,7 @@ from app.modules.payroll import routes_self as payroll_self_web
 from app.modules.payroll import routes_web as payroll_web
 from app.modules.pos import routes_api as pos_api
 from app.modules.pos import routes_floor as pos_floor
+from app.modules.pos import routes_reports as pos_reports
 from app.modules.pos import routes_till as pos_till
 from app.modules.pos import routes_web as pos_web
 from app.modules.procurement import routes_web as procurement_web
@@ -166,6 +167,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         pos_till.router,
         pos_floor.router,
         pos_api.api,
+        pos_reports.router,
         chat_web.router,
         chat_socket.router,
         chat_api.api,
