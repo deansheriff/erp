@@ -5,6 +5,36 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15c: Supervision, refunds, loyalty and text receipts
+- **Supervisor approvals:** a supervisor approves on the cashier's till with their PIN.
+  - Never their own request, and only at their branch; POS Managers approve anywhere.
+  - Wrong PINs are refused, logged and lock the PIN.
+  - Each approval is used once.
+- **Discounts and price overrides:**
+  - On a line: a percentage, an amount, a preset, or a new price.
+  - On the whole sale: taken off the lines in proportion.
+  - VAT is worked out again on what's charged.
+- **Refunds** (`RF-00001`) from a sale's page, by someone with an open shift.
+  - Quantities per line, with stock back to the warehouse at cost unless switched off.
+  - Money back by the original tenders (card and transfer with a reference).
+  - A reason and a supervisor's PIN, asked only once the figures add up.
+  - Loyalty points taken back in proportion.
+  - Refunds post with the shift they were given on, and cash refunded comes off the
+    expected cash.
+- **Loyalty points:**
+  - Named customers earn 1 point per ₦100 spent on goods.
+  - They redeem points as a discount at ₦1 a point, with no PIN.
+  - Points expire 12 months after they're earned (a daily task).
+  - All of these are settings to confirm.
+- **Approvals log:**
+  - Discounts, overrides, refunds, redemptions and wrong PINs.
+  - Filters, totals and a CSV download.
+- **SMS outbox:**
+  - A new `sms_outbox` with a provider-neutral sender, swept every minute.
+  - Text receipts go to Nigerian mobile numbers.
+  - Until a provider is chosen, texts are logged rather than sent.
+- **Setup:** Loyalty and Text messages tabs.
+
 ### Added — Phase 15b: Selling at the till
 - **Shifts:** a cashier opens a shift on a till at their HR branch with a float. There is
   one live shift per till and per cashier.

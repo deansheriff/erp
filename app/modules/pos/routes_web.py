@@ -14,7 +14,7 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.pos import catalogue, common, pins, setup
+from app.modules.pos import catalogue, common, loyalty, pins, setup
 from app.modules.pos.catalogue import BranchPriceInput, Filters, ProductInput
 from app.modules.pos.models import DISCOUNT_BASES, DISCOUNT_SCOPES, TENDER_KINDS, Register, Tender
 from app.modules.pos.setup import (
@@ -25,6 +25,7 @@ from app.modules.pos.setup import (
     TenderInput,
 )
 from app.org import service as org
+from app.sms import service as sms
 from app.web.access import require_actor
 from app.web.forms import all_fields, parse_day
 from app.web.shell import build_shell
@@ -36,7 +37,7 @@ Db = Annotated[Session, Depends(get_db)]
 CurrentActor = Annotated[Actor, Depends(require_actor)]
 Fields = Annotated[dict[str, str], Depends(all_fields)]
 DomainProblem = ValidationFailed | Conflict | PermissionDenied
-TABS = ("tills", "tenders", "branches", "discounts", "accounts")
+TABS = ("tills", "tenders", "branches", "discounts", "accounts", "loyalty", "texts")
 NOTICES = {
     "till": "Till saved.",
     "tender": "Tender saved.",
@@ -48,6 +49,7 @@ NOTICES = {
     "product": "Product saved.",
     "section": "Section saved.",
     "pin": "Your PIN is saved. Use it on a cashier's till to approve.",
+    "loyalty": "Loyalty settings saved.",
 }
 
 
@@ -118,6 +120,7 @@ def _setup_context(
         "branches": setup.branch_views(db),
         "discounts": setup.discounts(db),
         "summary": setup.account_summary(db),
+        "texts": sms.recent(db) if tab == "texts" else [],
         "settings": row,
         "accounts": setup.accounts(db),
         "branch_choices": setup.branches(db),
@@ -303,6 +306,24 @@ def save_accounts(request: Request, db: Db, actor: CurrentActor, f: Fields) -> R
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         return _setup_problem(request, db, actor, exc, f, tab="accounts", drawer="")
     return _see_other("/pos/setup?tab=accounts&notice=accounts")
+
+
+@router.post("/pos/setup/loyalty", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.setup")
+def save_loyalty(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    data = loyalty.LoyaltyInput(
+        bool(f.get("loyalty_on")),
+        f.get("spend_per_point", ""),
+        f.get("point_value", ""),
+        f.get("expiry_months", ""),
+    )
+    try:
+        with db.begin_nested():
+            loyalty.save_settings(db, actor, data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        return _setup_problem(request, db, actor, exc, f, tab="loyalty", drawer="")
+    return _see_other("/pos/setup?tab=loyalty&notice=loyalty")
 
 
 # ------------------------------------------------------------------ a branch

@@ -15,7 +15,7 @@ from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
-from app.modules.pos import catalogue, common, receipts, selling, setup
+from app.modules.pos import approvals, catalogue, common, loyalty, receipts, refunds, selling, setup
 from app.modules.pos.models import DENOMINATIONS, Register
 from app.modules.pos.selling import LineInput, PaymentInput, SaleFilters, SaleInput
 from app.web.access import require_actor
@@ -36,6 +36,8 @@ NOTICES = {
     "approved": "Shift approved and posted.",
     "recount": "Sent back to the cashier for a recount.",
     "emailed": "Receipt emailed.",
+    "texted": "Text receipt queued. It sends once an SMS provider is set up.",
+    "refunded": "Refund given.",
 }
 
 
@@ -202,6 +204,17 @@ def till_catalogue(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONR
                 {"id": str(t.tender.id), "name": t.tender.name, "kind": t.tender.kind}
                 for t in setup.tenders(db, active_only=True)
             ],
+            "discounts": [
+                {
+                    "id": str(d.id),
+                    "name": d.name,
+                    "basis": d.basis,
+                    "value": f"{d.value.normalize():f}",
+                    "scope": d.scope,
+                }
+                for d in setup.discounts(db)
+                if d.is_active
+            ],
         }
     )
 
@@ -219,17 +232,22 @@ def complete_sale(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Jso
         client_ref=str(body.get("client_ref", "")),
         customer_id=str(body.get("customer_id") or ""),
         lines=[
-            LineInput(str(x.get("product_id", "")), str(x.get("quantity", "")))
+            LineInput(
+                str(x.get("product_id", "")),
+                str(x.get("quantity", "")),
+                str(x.get("override_approval") or ""),
+                str(x.get("discount_approval") or ""),
+            )
             for x in lines
-            if isinstance(x, dict)
         ],
         payments=[
             PaymentInput(
                 str(x.get("tender_id", "")), str(x.get("amount", "")), str(x.get("reference", ""))
             )
             for x in payments
-            if isinstance(x, dict)
         ],
+        sale_discount_approval=str(body.get("sale_discount_approval") or ""),
+        redeem_points=str(body.get("redeem_points") or ""),
     )
     try:
         with db.begin_nested():
@@ -274,6 +292,58 @@ def add_customer(db: Db, actor: CurrentActor, body: Json) -> JSONResponse:
     except Problem as exc:
         return _problem_json(exc)
     return JSONResponse({"id": str(c.id), "name": c.name, "detail": c.phone or c.email or c.code})
+
+
+@router.get("/pos/till/{register_id:uuid}/supervisors.json", response_class=JSONResponse)
+@requires("pos.sale.create")
+def till_supervisors(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONResponse:
+    register = db.get(Register, register_id)
+    if register is None:
+        raise NotFound()
+    found = approvals.supervisors(db, register.branch_id, not_user=actor.user_id)
+    return JSONResponse({"supervisors": [{"id": str(u), "name": n} for u, n in found]})
+
+
+@router.post("/pos/till/{register_id:uuid}/approvals", response_class=JSONResponse)
+@requires("pos.sale.create")
+def ask_approval(db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Json) -> JSONResponse:
+    ask = approvals.Ask(
+        kind=str(body.get("kind", "")),
+        supervisor_id=str(body.get("supervisor_id", "")),
+        pin=str(body.get("pin", "")),
+        product_id=str(body.get("product_id") or ""),
+        basis=str(body.get("basis") or ""),
+        value=str(body.get("value") or ""),
+        preset_id=str(body.get("preset_id") or ""),
+    )
+    try:
+        with db.begin_nested():
+            answer = approvals.request(db, actor, register_id, ask)
+    except Problem as exc:
+        return _problem_json(exc)
+    if not answer.ok:  # a wrong PIN is kept: this returns, so the request commits
+        return JSONResponse({"errors": {"pin": answer.message}}, status_code=403)
+    return JSONResponse({"approval_id": str(answer.approval_id)})
+
+
+@router.get("/pos/customers/{customer_id:uuid}/loyalty.json", response_class=JSONResponse)
+@requires("pos.sale.create")
+def customer_loyalty(db: Db, actor: CurrentActor, customer_id: uuid.UUID) -> JSONResponse:
+    if finance.find_customer(db, customer_id) is None:
+        raise NotFound()
+    s = loyalty.standing(db, customer_id)
+    return JSONResponse(
+        {
+            "on": s.on,
+            "points": s.points,
+            "worth": f"{s.worth:.2f}",
+            "point_value": f"{s.point_value:.2f}",
+            "spend_per_point": f"{common.settings(db).loyalty_spend_per_point:.2f}",
+            "next_expiry": {"points": s.next_expiry[0], "on": f"{s.next_expiry[1]:%d %b %Y}"}
+            if s.next_expiry
+            else None,
+        }
+    )
 
 
 # ------------------------------------------------------------------ the finished sale
@@ -468,9 +538,15 @@ def sales_page(
 
 def _sale_context(db: Session, actor: Actor, sale_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
     view = selling.sale_view(db, actor, sale_id)
+    shift = selling.my_shift(db, actor)
     context: dict[str, Any] = {
         "shell": _shell(db, actor, "Sales", view.sale.number),
         "view": view,
+        "refunds": refunds.refunds_of(db, view.sale.id),
+        "can_refund": view.sale.status != "refunded"
+        and shift is not None
+        and shift.status == "open"
+        and selling.works_at(db, actor, view.sale.branch_id),
         "errors": {},
         "values": {},
         "notice": None,
@@ -485,8 +561,203 @@ def _sale_context(db: Session, actor: Actor, sale_id: uuid.UUID, **extra: Any) -
 @requires_login
 @screen("pos.sale")
 def sale_page(
-    request: Request, db: Db, actor: CurrentActor, sale_id: uuid.UUID, notice: str = ""
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    sale_id: uuid.UUID,
+    notice: str = "",
+    refund: str = "",
 ) -> HTMLResponse:
+    if notice == "refunded" and refund:
+        notice_text = f"Refund {refund[:20]} given. It posts with your shift's journal."
+        context = _sale_context(db, actor, sale_id, notice=notice_text)
+        return _render(request, "pos/sale.html", context)
     return _render(
         request, "pos/sale.html", _sale_context(db, actor, sale_id, notice=NOTICES.get(notice))
+    )
+
+
+# ------------------------------------------------------------------ text receipts and refunds (15c)
+
+
+@router.post("/pos/sales/{sale_id:uuid}/text", response_class=HTMLResponse)
+@requires_login
+@screen("pos.sale_complete")
+def receipt_text(
+    request: Request, db: Db, actor: CurrentActor, sale_id: uuid.UUID, f: Fields
+) -> Response:
+    back = f.get("back", "done")
+    try:
+        with db.begin_nested():
+            receipts.text(db, actor, sale_id, to=f.get("phone", ""))
+    except Problem as exc:
+        if back == "sale":
+            return _render(
+                request,
+                "pos/sale.html",
+                _sale_context(db, actor, sale_id, errors=_errors(exc), values=f),
+                422,
+            )
+        return _render(
+            request,
+            "pos/sale_done.html",
+            _done_context(db, actor, sale_id, errors=_errors(exc), values=f),
+            422,
+        )
+    target = "" if back == "sale" else "/done"
+    return _see_other(f"/pos/sales/{sale_id}{target}?notice=texted")
+
+
+def _refund_context(db: Session, actor: Actor, sale_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
+    view = selling.sale_view(db, actor, sale_id)
+    shift = selling.my_shift(db, actor)
+    can = refunds.refundable(db, view.sale)
+    register = db.get(Register, shift.register_id) if shift else None
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Sales", view.sale.number, "Refund"),
+        "view": view,
+        "can": can,
+        "shift": shift if shift and shift.status == "open" else None,
+        "supervisors": approvals.supervisors(db, view.sale.branch_id, not_user=actor.user_id),
+        "register": register,
+        "errors": {},
+        "values": {},
+        "page_title": f"Refund {view.sale.number}",
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/pos/sales/{sale_id:uuid}/refund", response_class=HTMLResponse)
+@requires("pos.sale.create")
+@screen("pos.refund")
+def refund_page(request: Request, db: Db, actor: CurrentActor, sale_id: uuid.UUID) -> HTMLResponse:
+    return _render(request, "pos/refund.html", _refund_context(db, actor, sale_id))
+
+
+@router.post("/pos/sales/{sale_id:uuid}/refund", response_class=HTMLResponse)
+@requires("pos.sale.create")
+@screen("pos.refund")
+def give_refund(
+    request: Request, db: Db, actor: CurrentActor, sale_id: uuid.UUID, f: Fields
+) -> Response:
+    def again(errors: dict[str, str]) -> HTMLResponse:
+        context = _refund_context(db, actor, sale_id, errors=errors, values=f)
+        return _render(request, "pos/refund.html", context, 422)
+
+    shift = selling.my_shift(db, actor)
+    if shift is None or shift.status != "open":
+        return again({"form": "Open a shift first: the refund comes out of your drawer."})
+    can = refunds.refundable(db, selling.sale_view(db, actor, sale_id).sale)
+    lines = [
+        refunds.LineBack(
+            str(x.line.id), f.get(f"qty_{x.line.id}", ""), bool(f.get(f"restock_{x.line.id}"))
+        )
+        for x in can.lines
+    ]
+    money = [
+        refunds.MoneyBack(
+            str(t.tender.id),
+            f.get(f"amount_{t.tender.id}", ""),
+            f.get(f"reference_{t.tender.id}", ""),
+        )
+        for t in can.tenders
+    ]
+    try:  # what's coming back must add up before a supervisor is asked
+        refunds.check(db, actor, sale_id, lines, money)
+    except Problem as exc:
+        return again(_errors(exc))
+    try:
+        with db.begin_nested():
+            answer = approvals.request(
+                db,
+                actor,
+                shift.register_id,
+                approvals.Ask(
+                    "refund",
+                    f.get("supervisor_id", ""),
+                    f.get("pin", ""),
+                    reason=f.get("reason", ""),
+                ),
+            )
+    except Problem as exc:
+        return again(_errors(exc))
+    if not answer.ok:  # the wrong PIN is kept: returning lets the request commit it
+        return again({"pin": answer.message or "Wrong PIN."})
+    try:
+        with db.begin_nested():
+            row = refunds.refund(
+                db, actor, sale_id, refunds.RefundInput(lines, money, str(answer.approval_id))
+            )
+    except Problem as exc:
+        return again(_errors(exc))
+    return _see_other(f"/pos/sales/{sale_id}?notice=refunded&refund={row.number}")
+
+
+# ------------------------------------------------------------------ the approvals log
+
+
+def _log_filters(
+    q: str, branch: str, kind: str, supervisor: str, start: str, end: str
+) -> approvals.LogFilters:
+    return approvals.LogFilters(
+        q=q,
+        branch_id=common.uuid_or_none(branch),
+        kind=kind,
+        supervisor_id=common.uuid_or_none(supervisor),
+        start=parse_day(start),
+        end=parse_day(end),
+    )
+
+
+@router.get("/pos/approvals", response_class=HTMLResponse)
+@requires("pos.report.read")
+@screen("pos.approvals")
+def approvals_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    q: str = "",
+    branch: str = "",
+    kind: str = "",
+    supervisor: str = "",
+    start: str = "",
+    end: str = "",
+) -> HTMLResponse:
+    filters = _log_filters(q, branch, kind, supervisor, start, end)
+    rows, summary = approvals.log(db, actor, filters)
+    context = {
+        "shell": _shell(db, actor, "Approvals"),
+        "rows": rows,
+        "summary": summary,
+        "filters": filters,
+        "start": start,
+        "end": end,
+        "kinds": approvals.KIND_LABELS,
+        "branches": setup.branches(db, active_only=False),
+        "page_title": "Approvals",
+        "query": request.url.query,
+    }
+    return _render(request, "pos/approvals.html", context)
+
+
+@router.get("/pos/approvals.csv")
+@requires("pos.report.read")
+def approvals_csv(
+    db: Db,
+    actor: CurrentActor,
+    q: str = "",
+    branch: str = "",
+    kind: str = "",
+    supervisor: str = "",
+    start: str = "",
+    end: str = "",
+) -> Response:
+    rows, _ = approvals.log(
+        db, actor, _log_filters(q, branch, kind, supervisor, start, end), limit=5000
+    )
+    return Response(
+        approvals.csv_bytes(rows),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="pos-approvals.csv"'},
     )

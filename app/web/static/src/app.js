@@ -216,6 +216,15 @@
         busy: false,
         ref: newRef(),
         searchTimer: null,
+        discounts: [],
+        supervisorsLoaded: false,
+        approving: false,
+        approvalFor: null,
+        mode: "discount",
+        preset: null,
+        saleDisc: null,
+        redeem: 0,
+        loyalty: null,
         init: function () {
           var self = this;
           fetch(this.$root.dataset.catalogue, { credentials: "same-origin" })
@@ -223,6 +232,7 @@
             .then(function (data) {
               self.products = data.products || [];
               self.vatRate = parseFloat(data.vat_rate) || 0;
+              self.discounts = data.discounts || [];
               self.products.forEach(function (p) { self.byId[p.id] = p; });
               self.$refs.loading.hidden = true;
               self.renderGrid();
@@ -317,16 +327,22 @@
         drop: function (event) { this.lines.splice(this.lines.indexOf(this.lineFor(event)), 1); this.renderCart(); },
         clear: function () {
           this.lines = []; this.payments = []; this.customer = null; this.ref = newRef();
+          this.saleDisc = null; this.redeem = 0; this.loyalty = null;
           this.$refs.saleError.textContent = ""; this.renderCart();
         },
         renderCart: function () {
-          var list = this.$refs.cart, tpl = this.$refs.line;
+          var list = this.$refs.cart, tpl = this.$refs.line, self = this;
           list.textContent = "";
           this.lines.forEach(function (l) {
             var el = tpl.content.firstElementChild.cloneNode(true);
             el.dataset.line = l.id;
             el.querySelector("[data-name]").textContent = l.name;
-            el.querySelector("[data-amount]").textContent = naira(l.qty * l.price);
+            el.querySelector("[data-amount]").textContent = naira(self.lineAmount(l));
+            var tag = [];
+            if (l.override) tag.push("Price " + naira(l.override.price) + " \u00b7 approved");
+            if (l.disc) tag.push("\u2212" + (l.disc.basis === "percent" ? l.disc.value + "%" : naira(l.disc.value)) + " \u00b7 approved");
+            el.querySelector("[data-tag]").textContent = tag.join(" \u00b7 ");
+            el.querySelector("[data-disc]").setAttribute("aria-label", "Discount or price for " + l.name);
             el.querySelector("[data-qty]").textContent = String(l.qty);
             el.querySelector("[data-less]").setAttribute("aria-label", "One fewer " + l.name);
             el.querySelector("[data-more]").setAttribute("aria-label", "One more " + l.name);
@@ -337,18 +353,48 @@
           list.hidden = this.lines.length === 0;
           this.renderPayments();
         },
-        get total() {
-          return this.lines.reduce(function (sum, l) { return sum + Math.round(l.qty * l.price * 100) / 100; }, 0);
+        lineAmount: function (l) {
+          var price = l.override ? l.override.price : l.price;
+          var gross = Math.round(l.qty * price * 100) / 100;
+          var off = 0;
+          if (l.disc) off = l.disc.basis === "percent" ? Math.round(gross * l.disc.value) / 100 : Math.min(l.disc.value, gross);
+          return gross - off;
         },
+        // Each line after its own discount, then the sale's discount and redeemed points
+        // taken off in proportion (the server does the same, to the kobo).
+        finalAmounts: function () {
+          var self = this;
+          var amounts = this.lines.map(function (l) { return self.lineAmount(l); });
+          var goods = amounts.reduce(function (a, b) { return a + b; }, 0);
+          var off = 0;
+          if (this.saleDisc) off = this.saleDisc.basis === "percent" ? Math.round(goods * this.saleDisc.value) / 100 : Math.min(this.saleDisc.value, goods);
+          off += Math.min(this.pointsMoney, goods - off);
+          if (off > 0 && goods > 0) amounts = amounts.map(function (a) { return a - Math.round(off * a / goods * 100) / 100; });
+          return amounts;
+        },
+        get pointsMoney() { return this.loyalty && this.redeem ? this.redeem * this.loyalty.value : 0; },
+        get items() { return this.lines.reduce(function (sum, l) { return sum + Math.round(l.qty * l.price * 100) / 100; }, 0); },
+        get total() { return Math.round(this.finalAmounts().reduce(function (a, b) { return a + b; }, 0) * 100) / 100; },
         get vat() {
-          var rate = this.vatRate;
-          return this.lines.reduce(function (sum, l) {
-            if (l.vat !== "standard") return sum;
-            var gross = Math.round(l.qty * l.price * 100) / 100;
-            return sum + Math.round(gross * rate / (100 + rate) * 100) / 100;
+          var rate = this.vatRate, lines = this.lines;
+          return this.finalAmounts().reduce(function (sum, amount, i) {
+            if (lines[i].vat !== "standard") return sum;
+            return sum + Math.round(amount * rate / (100 + rate) * 100) / 100;
           }, 0);
         },
-        get itemsText() { return naira(this.total); },
+        get hasDiscount() { return this.items - this.total > 0.004; },
+        get discountText() { return "(" + naira(this.items - this.total) + ")"; },
+        get earnsPoints() { return !!(this.loyalty && this.loyalty.on && this.customer); },
+        get earnsText() { return "Earns " + Math.floor(this.total / this.loyalty.spend) + " points"; },
+        get showLoyalty() { return !!(this.loyalty && this.loyalty.on && this.customer); },
+        get loyaltyText() {
+          var l = this.loyalty;
+          var text = "Loyalty: " + l.points + " points worth " + naira(l.points * l.value);
+          if (l.expiry) text += " \u00b7 " + l.expiry.points + " expire on " + l.expiry.on;
+          if (this.redeem) text += " \u00b7 using " + this.redeem + " now";
+          return text;
+        },
+        get itemsText() { return naira(this.items); },
         get vatText() { return naira(this.vat); },
         get totalText() { return naira(this.total); },
         get payText() { return "Pay " + naira(this.total); },
@@ -359,7 +405,24 @@
           var self = this;
           if (this.customerOpen) this.$nextTick(function () { self.$refs.customerSearch.focus(); });
         },
-        walkIn: function () { this.customer = null; this.customerOpen = false; },
+        walkIn: function () { this.customer = null; this.customerOpen = false; this.loyalty = null; this.redeem = 0; this.renderCart(); },
+        setCustomer: function (c) {
+          var self = this;
+          this.customer = c; this.customerOpen = false; this.loyalty = null; this.redeem = 0;
+          fetch("/pos/customers/" + c.id + "/loyalty.json", { credentials: "same-origin" })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              self.loyalty = { on: d.on, points: d.points, value: parseFloat(d.point_value), spend: parseFloat(d.spend_per_point), expiry: d.next_expiry };
+              self.renderCart();
+            });
+        },
+        usePoints: function () {
+          var n = parseInt(this.$refs.redeem.value, 10) || 0;
+          if (n < 0 || n > this.loyalty.points) { this.$refs.saleError.textContent = this.customer.name + " has " + this.loyalty.points + " points."; return; }
+          this.redeem = 0;
+          if (n * this.loyalty.value > this.total) { this.$refs.saleError.textContent = "That's worth more than the goods."; this.renderCart(); return; }
+          this.redeem = n; this.$refs.saleError.textContent = ""; this.renderCart();
+        },
         searchCustomers: function () {
           var self = this, q = this.$refs.customerSearch.value;
           clearTimeout(this.searchTimer);
@@ -382,7 +445,7 @@
             detail.className = "text-xs text-ink-3";
             detail.textContent = c.detail || "";
             b.appendChild(detail);
-            b.addEventListener("click", function () { self.customer = c; self.customerOpen = false; });
+            b.addEventListener("click", function () { self.setCustomer(c); });
             li.appendChild(b);
             list.appendChild(li);
           });
@@ -392,8 +455,106 @@
           this.post(this.$root.dataset.customers, {
             name: this.$refs.newName.value, phone: this.$refs.newPhone.value, email: this.$refs.newEmail.value,
           }).then(function (res) {
-            if (res.ok) { self.customer = res.data; self.customerOpen = false; self.$refs.customerError.textContent = ""; }
+            if (res.ok) { self.setCustomer(res.data); self.$refs.customerError.textContent = ""; }
             else self.$refs.customerError.textContent = self.message(res.data);
+          });
+        },
+        // ---- a supervisor's approval
+        get canOverride() { return !!(this.approvalFor && this.approvalFor.line); },
+        get isDiscountMode() { return this.mode === "discount"; },
+        get isOverrideMode() { return this.mode === "override"; },
+        get approvalTitle() {
+          if (!this.approvalFor) return "";
+          return this.approvalFor.line ? "Discount or price for " + this.approvalFor.line.name : "Discount on the sale";
+        },
+        lineDiscount: function (event) { this.openApproval({ line: this.lineFor(event) }); },
+        saleDiscount: function () {
+          if (!this.lines.length) { this.$refs.saleError.textContent = "Add something to the sale first."; return; }
+          this.openApproval({ sale: true });
+        },
+        openApproval: function (what) {
+          var self = this;
+          this.approvalFor = what; this.mode = "discount"; this.preset = null;
+          this.$refs.modeDiscount.checked = true; this.$refs.basisPercent.checked = true;
+          this.$refs.discountValue.value = ""; this.$refs.overrideValue.value = ""; this.$refs.pin.value = "";
+          this.$refs.approvalError.textContent = "";
+          var scope = what.sale ? "sale" : "line", box = this.$refs.presets;
+          box.textContent = "";
+          this.discounts.filter(function (d) { return d.scope === scope; }).forEach(function (d) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "kx-btn-secondary";
+            b.textContent = d.name;
+            b.setAttribute("aria-pressed", "false");
+            b.addEventListener("click", function () {
+              self.preset = d;
+              box.querySelectorAll("button").forEach(function (x) {
+                var on = x === b;
+                x.setAttribute("aria-pressed", on ? "true" : "false");
+                x.classList.toggle("bg-iris", on); x.classList.toggle("text-on-iris", on);
+              });
+              self.$refs.discountValue.value = "";
+            });
+            box.appendChild(b);
+          });
+          if (!box.children.length) box.textContent = "No presets for this.";
+          if (!this.supervisorsLoaded) {
+            fetch(this.$root.dataset.supervisors, { credentials: "same-origin" })
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                var select = self.$refs.supervisor;
+                select.textContent = "";
+                (d.supervisors || []).forEach(function (s) {
+                  var o = document.createElement("option"); o.value = s.id; o.textContent = s.name; select.appendChild(o);
+                });
+                if (!select.options.length) {
+                  var o = document.createElement("option"); o.value = ""; o.textContent = "No supervisor with a PIN at this branch"; select.appendChild(o);
+                }
+                self.supervisorsLoaded = true;
+              });
+          }
+          this.approving = true;
+        },
+        closeApproval: function () { this.approving = false; this.approvalFor = null; },
+        pickMode: function (event) { this.mode = event.target.value; },
+        clearPreset: function () {
+          this.preset = null;
+          this.$refs.presets.querySelectorAll("button").forEach(function (x) {
+            x.setAttribute("aria-pressed", "false"); x.classList.remove("bg-iris", "text-on-iris");
+          });
+        },
+        pinKey: function (event) {
+          var key = event.currentTarget.dataset.pin, input = this.$refs.pin;
+          if (key === "clear") input.value = "";
+          else if (key === "back") input.value = input.value.slice(0, -1);
+          else if (input.value.length < 6) input.value += key;
+        },
+        approve: function () {
+          var self = this, what = this.approvalFor;
+          var basis = this.$refs.basisAmount.checked ? "amount" : "percent";
+          var kind = what.sale ? "sale_discount" : (this.mode === "override" ? "price_override" : "line_discount");
+          var body = {
+            kind: kind,
+            supervisor_id: this.$refs.supervisor.value,
+            pin: this.$refs.pin.value,
+            product_id: what.line ? what.line.id : "",
+            basis: basis,
+            value: kind === "price_override" ? this.$refs.overrideValue.value : this.$refs.discountValue.value,
+            preset_id: kind !== "price_override" && this.preset ? this.preset.id : "",
+          };
+          this.$refs.approveButton.disabled = true;
+          this.post(this.$root.dataset.approvals, body).then(function (res) {
+            self.$refs.approveButton.disabled = false;
+            if (!res.ok) { self.$refs.pin.value = ""; self.$refs.approvalError.textContent = self.message(res.data); return; }
+            var id = res.data.approval_id;
+            var spec = self.preset && kind !== "price_override"
+              ? { id: id, basis: self.preset.basis, value: parseFloat(self.preset.value) }
+              : { id: id, basis: basis, value: cents(body.value) };
+            if (kind === "sale_discount") self.saleDisc = spec;
+            else if (kind === "price_override") what.line.override = { id: id, price: cents(body.value) };
+            else what.line.disc = spec;
+            self.closeApproval();
+            self.renderCart();
           });
         },
         // ---- payment
@@ -470,7 +631,14 @@
           this.post(this.$root.dataset.sale, {
             client_ref: this.ref,
             customer_id: this.customer ? this.customer.id : "",
-            lines: this.lines.map(function (l) { return { product_id: l.id, quantity: String(l.qty) }; }),
+            lines: this.lines.map(function (l) {
+              return {
+                product_id: l.id, quantity: String(l.qty),
+                override_approval: l.override ? l.override.id : "", discount_approval: l.disc ? l.disc.id : "",
+              };
+            }),
+            sale_discount_approval: this.saleDisc ? this.saleDisc.id : "",
+            redeem_points: this.redeem ? String(this.redeem) : "",
             payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),
           }).then(function (res) {
             if (res.ok) { window.location.assign(res.data.url); return; }

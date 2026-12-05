@@ -22,14 +22,18 @@ from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
 from app.modules.hr import service as hr
-from app.modules.pos import common, setup
+from app.modules.pos import approvals, common, loyalty, setup
 from app.modules.pos.models import (
     DENOMINATIONS,
+    Approval,
     Barcode,
     BranchPrice,
     BranchSettings,
     Payment,
     Product,
+    Refund,
+    RefundLine,
+    RefundPayment,
     Register,
     Sale,
     SaleLine,
@@ -74,6 +78,14 @@ def any_branch(db: Session, actor: Actor) -> bool:
 def works_at(db: Session, actor: Actor, branch_id: uuid.UUID) -> bool:
     """Staff work their HR branch's tills; POS Managers (settings) work anywhere."""
     return any_branch(db, actor) or home_branch(db, actor) == branch_id
+
+
+def user_works_at(db: Session, user_id: uuid.UUID, branch_id: uuid.UUID) -> bool:
+    """The same for someone who isn't the actor, such as a supervisor typing a PIN."""
+    if engine.check(db, user_id, common.SETTINGS):
+        return True
+    employee = hr.employee_of_user(db, user_id)
+    return employee is not None and hr.branches_of(db, [employee]).get(employee) == branch_id
 
 
 def names(db: Session, user_ids: set[uuid.UUID | None]) -> dict[uuid.UUID, str]:
@@ -248,6 +260,8 @@ def till_catalogue(db: Session, actor: Actor, register_id: uuid.UUID) -> list[Ti
 class LineInput:
     product_id: str
     quantity: str
+    override_approval: str = ""  # a supervisor's price override (15c)
+    discount_approval: str = ""  # a supervisor's line discount (15c)
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,6 +277,8 @@ class SaleInput:
     customer_id: str
     lines: list[LineInput]
     payments: list[PaymentInput]
+    sale_discount_approval: str = ""
+    redeem_points: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,17 +304,31 @@ def _quantity(text: str) -> Decimal | None:
     return value
 
 
+def _off(basis: str | None, value: Decimal | None, of: Decimal) -> Decimal:
+    """A discount's money on an amount, never more than the amount."""
+    if value is None:
+        return ZERO
+    off = _cents(of * value / common.HUNDRED) if basis == "percent" else value
+    return min(off, of)
+
+
+@dataclass
+class _Priced:
+    line: SaleLine
+    used: list[tuple[Approval, Decimal]]  # approvals and the money each took off
+
+
 def _priced_lines(
-    db: Session, register: Register, lines: list[LineInput], on: date
-) -> list[SaleLine]:
+    db: Session, register: Register, shift: Shift, lines: list[LineInput]
+) -> list[_Priced]:
+    """Each line at the branch price, with any approved override and line discount."""
     if not lines:
         raise ValidationFailed(field_errors={"lines": "Add something to the sale."})
-    rate = finance.vat_rate_on(db, on)
     own = {
         p.product_id: p
         for p in db.scalars(select(BranchPrice).where(BranchPrice.branch_id == register.branch_id))
     }
-    out: list[SaleLine] = []
+    out: list[_Priced] = []
     for position, line in enumerate(lines, start=1):
         key = f"line_{position - 1}"
         product = _get(db, Product, line.product_id)
@@ -310,32 +340,97 @@ def _priced_lines(
             raise Conflict(f"{product.name} isn't available at this branch.")
         if quantity is None:
             raise ValidationFailed(field_errors={key: f"Check the quantity of {product.name}."})
-        price = mine.price if mine is not None and mine.price is not None else product.price
-        amount = _cents(quantity * price)
-        if product.vat_code == "standard":
-            if rate is None:
-                raise Conflict("No VAT rate is set for today. Ask Finance to add one.")
-            vat, vat_rate = common.vat_in(amount, rate), rate
-        else:
-            vat, vat_rate = ZERO, ZERO
-        out.append(
-            SaleLine(
-                position=position,
+        listed = mine.price if mine is not None and mine.price is not None else product.price
+        price, used = listed, []
+        if line.override_approval:
+            row = approvals.take(
+                db,
+                line.override_approval,
+                kind="price_override",
+                shift=shift,
                 product_id=product.id,
-                description=product.name,
-                quantity=quantity,
-                unit_price=price,
-                amount=amount,
-                vat_code=product.vat_code,
-                vat_rate=vat_rate,
-                vat=vat,
-                net=amount - vat,
-                income_account_id=product.income_account_id,
-                item_id=product.item_id if product.kind == "stock" else None,
-                cost=ZERO,
+            )
+            price = row.value if row.value is not None else listed
+            used.append((row, _cents(quantity * max(listed - price, ZERO))))
+        gross = _cents(quantity * price)
+        off = ZERO
+        if line.discount_approval:
+            row = approvals.take(
+                db, line.discount_approval, kind="line_discount", shift=shift, product_id=product.id
+            )
+            off = _off(row.basis, row.value, gross)
+            used.append((row, off))
+        out.append(
+            _Priced(
+                SaleLine(
+                    position=position,
+                    product_id=product.id,
+                    description=product.name,
+                    quantity=quantity,
+                    list_price=listed,
+                    unit_price=price,
+                    amount=gross - off,
+                    vat_code=product.vat_code,
+                    income_account_id=product.income_account_id,
+                    item_id=product.item_id if product.kind == "stock" else None,
+                    cost=ZERO,
+                ),
+                used,
             )
         )
     return out
+
+
+def _spread(priced: list[_Priced], off: Decimal) -> None:
+    """Take a sale-wide discount off the lines in proportion; the largest line takes the
+    rounding."""
+    total = sum((p.line.amount for p in priced), ZERO)
+    if off <= 0 or total <= 0:
+        return
+    shares = [_cents(off * p.line.amount / total) for p in priced]
+    largest = max(range(len(priced)), key=lambda i: priced[i].line.amount)
+    shares[largest] += off - sum(shares, ZERO)
+    for p, share in zip(priced, shares, strict=True):
+        p.line.amount -= share
+
+
+def _vat(db: Session, priced: list[_Priced], on: date) -> None:
+    rate = finance.vat_rate_on(db, on)
+    for p in priced:
+        line = p.line
+        if line.vat_code == "standard":
+            if rate is None:
+                raise Conflict("No VAT rate is set for today. Ask Finance to add one.")
+            line.vat, line.vat_rate = common.vat_in(line.amount, rate), rate
+        else:
+            line.vat, line.vat_rate = ZERO, ZERO
+        line.net = line.amount - line.vat
+        line.discount = _cents(line.quantity * line.list_price) - line.amount
+
+
+def _redeem_points(
+    db: Session, text: str, customer: finance.CustomerMatch | None, goods: Decimal
+) -> tuple[int, Decimal]:
+    """(points, their money) a sale redeems, checked against the balance and the goods."""
+    if not text.strip() or text.strip() == "0":
+        return 0, ZERO
+    settings = common.settings(db)
+    if not settings.loyalty_on:
+        raise ValidationFailed(field_errors={"points": "Loyalty points are switched off."})
+    if customer is None:
+        raise ValidationFailed(
+            field_errors={"points": "Choose the customer whose points these are."}
+        )
+    if not text.strip().isdigit():
+        raise ValidationFailed(field_errors={"points": "Enter whole points."})
+    points = int(text.strip())
+    held = loyalty.balance(db, customer.id)
+    if points > held:
+        raise ValidationFailed(field_errors={"points": f"{customer.name} has {held} points."})
+    money = _cents(points * settings.loyalty_point_value)
+    if money > goods:
+        raise ValidationFailed(field_errors={"points": "That's worth more than the goods."})
+    return points, money
 
 
 @dataclass(frozen=True, slots=True)
@@ -383,8 +478,9 @@ def _payments(
 
 
 def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleInput) -> Completed:
-    """Record a paid sale: price it at the branch, take stock out at cost, number it. A
-    sale sent twice (the same client reference) returns the first."""
+    """Record a paid sale: price it at the branch with any approved overrides and discounts
+    and redeemed points, take stock out at cost, number it, and give the customer their
+    points. A sale sent twice (the same client reference) returns the first."""
     ref = common.uuid_or_none(data.client_ref)
     if ref is None:
         raise ValidationFailed(field_errors={"form": "The till sent a sale without its reference."})
@@ -400,9 +496,23 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         if customer is None:
             raise ValidationFailed(field_errors={"customer_id": "Choose an active customer."})
     today = clock.today()
-    lines = _priced_lines(db, register, data.lines, today)
+    priced = _priced_lines(db, register, shift, data.lines)
+    goods = sum((p.line.amount for p in priced), ZERO)
+    sale_used: list[tuple[Approval, Decimal]] = []
+    if data.sale_discount_approval:
+        row = approvals.take(db, data.sale_discount_approval, kind="sale_discount", shift=shift)
+        off = _off(row.basis, row.value, goods)
+        _spread(priced, off)
+        sale_used.append((row, off))
+    points, points_money = _redeem_points(
+        db, data.redeem_points, customer, sum((p.line.amount for p in priced), ZERO)
+    )
+    _spread(priced, points_money)
+    _vat(db, priced, today)
+    lines = [p.line for p in priced]
     total = sum((x.amount for x in lines), ZERO)
     tendered, change = _payments(db, data.payments, total)
+    settings = common.settings(db)
     sale = Sale(
         number=numbering.next_number(db, SEQUENCE),
         client_ref=ref,
@@ -417,6 +527,9 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         net=sum((x.net for x in lines), ZERO),
         paid=total + change,
         change_given=change,
+        discount=sum((x.discount for x in lines), ZERO),
+        points_redeemed=points,
+        points_earned=loyalty.points_for(settings, total) if customer else 0,
     )
     db.add(sale)
     db.flush()
@@ -435,6 +548,26 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
                 reference=t.reference,
             )
         )
+    for row, amount in [u for p in priced for u in p.used] + sale_used:
+        approvals.use(row, amount=amount, sale_id=sale.id)
+    if customer is not None and points:
+        loyalty.redeem(db, customer.id, sale.id, points)
+        db.add(
+            Approval(
+                kind="loyalty",
+                register_id=register.id,
+                branch_id=register.branch_id,
+                shift_id=shift.id,
+                basis="points",
+                value=Decimal(points),
+                amount=points_money,
+                requested_by=actor.user_id,
+                sale_id=sale.id,
+                used_at=clock.now(),
+            )
+        )
+    if customer is not None:
+        loyalty.earn(db, customer.id, sale.id, sale.points_earned, today)
     sale.cost = sum((x.cost for x in lines), ZERO)
     db.flush()
     common.audit(
@@ -445,6 +578,7 @@ def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleI
         sale.id,
         number=sale.number,
         total=str(total),
+        discount=str(sale.discount),
         tenders=[t.tender.kind for t in tendered],
     )
     return Completed(sale.id, sale.number, change)
@@ -475,8 +609,21 @@ def _take_stock(
 # ------------------------------------------------------------------ the count
 
 
+def cash_refunded(db: Session, shift: Shift) -> Decimal:
+    """Cash handed back on refunds given on this shift (15c)."""
+    return Decimal(
+        db.scalar(
+            select(func.coalesce(func.sum(RefundPayment.amount), 0)).where(
+                RefundPayment.shift_id == shift.id, RefundPayment.kind == "cash"
+            )
+        )
+        or 0
+    )
+
+
 def cash_figures(db: Session, shift: Shift) -> tuple[Decimal, Decimal, Decimal]:
-    """(cash taken, change given, expected cash) for a shift."""
+    """(cash taken, change given, expected cash) for a shift: the float, plus cash taken,
+    less change given and cash refunded."""
     taken = (
         db.scalar(
             select(func.coalesce(func.sum(Payment.amount), 0)).where(
@@ -491,7 +638,8 @@ def cash_figures(db: Session, shift: Shift) -> tuple[Decimal, Decimal, Decimal]:
         )
         or ZERO
     )
-    return Decimal(taken), Decimal(change), shift.opening_float + Decimal(taken) - Decimal(change)
+    expected = shift.opening_float + Decimal(taken) - Decimal(change) - cash_refunded(db, shift)
+    return Decimal(taken), Decimal(change), expected
 
 
 def _count(values: dict[str, str]) -> tuple[dict[str, Any], Decimal]:
@@ -635,6 +783,7 @@ def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
             assert item is not None  # noqa: S101  (a stock line names a real item)
             net[(item.cogs_account_id, None)] += line.cost
             net[(item.inventory_account_id, None)] -= line.cost
+    vat_total -= _refunds_into(db, shift, net)
     vat_code = finance.vat_output_code(db)
     vat_account = next(a for a in accounts.values() if a.code == vat_code)
     net[(vat_account.id, None)] -= vat_total
@@ -650,6 +799,40 @@ def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
         if amount
     ]
     return sorted(out, key=lambda x: (x.credit > 0, x.code))
+
+
+def _refunds_into(
+    db: Session, shift: Shift, net: dict[tuple[uuid.UUID, uuid.UUID | None], Decimal]
+) -> Decimal:
+    """Refunds given on the shift, the sale's journal the other way round: income and VAT
+    back (debit), non-cash tenders paid out (credit; cash is in the count), and restocked
+    stock back into inventory at the cost it went out at. Returns the VAT refunded."""
+    for account_id, amount in db.execute(
+        select(Tender.account_id, func.sum(RefundPayment.amount))
+        .join(Tender, Tender.id == RefundPayment.tender_id)
+        .where(RefundPayment.shift_id == shift.id, RefundPayment.kind != "cash")
+        .group_by(Tender.account_id)
+    ).all():
+        if account_id is not None:
+            net[(account_id, None)] -= Decimal(amount)
+    vat = ZERO
+    rows = db.execute(
+        select(RefundLine, SaleLine, Register.cost_centre_id)
+        .join(Refund, Refund.id == RefundLine.refund_id)
+        .join(SaleLine, SaleLine.id == RefundLine.sale_line_id)
+        .join(Sale, Sale.id == SaleLine.sale_id)
+        .join(Register, Register.id == Sale.register_id)
+        .where(Refund.shift_id == shift.id)
+    ).all()
+    for back, line, centre in rows:
+        net[(line.income_account_id, centre)] += back.net
+        vat += back.vat
+        if back.restock and back.cost and line.item_id:
+            item = finance.link().item(db, line.item_id)
+            assert item is not None  # noqa: S101  (a stock line names a real item)
+            net[(item.inventory_account_id, None)] += back.cost
+            net[(item.cogs_account_id, None)] -= back.cost
+    return vat
 
 
 def _post(db: Session, actor: Actor, shift: Shift) -> None:
@@ -669,6 +852,8 @@ def _post(db: Session, actor: Actor, shift: Shift) -> None:
         link = finance.link()
         for sale_id in db.scalars(select(Sale.id).where(Sale.shift_id == shift.id)):
             link.set_journal(db, "pos_order", sale_id, journal.id)
+        for refund_id in db.scalars(select(Refund.id).where(Refund.shift_id == shift.id)):
+            link.set_journal(db, "pos_refund", refund_id, journal.id)
     shift.status, shift.decided_by, shift.decided_at = "posted", actor.user_id, clock.now()
     db.flush()
     common.audit(
@@ -713,7 +898,7 @@ def shifts(db: Session, actor: Actor, *, limit: int = 100) -> list[ShiftRow]:
         common.require(db, actor, SELL)
     query = select(Shift).order_by(Shift.opened_at.desc()).limit(limit)
     if common.can(db, actor, REPORTS):
-        if not any_branch(db, actor) and not _wide_reader(db, actor):
+        if not any_branch(db, actor) and not wide_reader(db, actor):
             query = query.where(Shift.branch_id == home_branch(db, actor))
     else:
         query = query.where(Shift.cashier_id == actor.user_id)
@@ -746,7 +931,7 @@ def shifts(db: Session, actor: Actor, *, limit: int = 100) -> list[ShiftRow]:
     ]
 
 
-def _wide_reader(db: Session, actor: Actor) -> bool:
+def wide_reader(db: Session, actor: Actor) -> bool:
     """Finance Managers, Directors and Auditors read every branch: anyone with reports who
     doesn't supervise a till."""
     return not common.can(db, actor, common.SUPERVISE)
@@ -771,6 +956,7 @@ class ShiftView:
     change_given: Decimal
     expected: Decimal
     tenders: list[TenderTotal] = field(default_factory=list)
+    cash_refunded: Decimal = ZERO
     journal: list[JournalLine] = field(default_factory=list)
     journal_number: str | None = None
     can_decide: bool = False
@@ -792,7 +978,7 @@ def _visible_shift(db: Session, actor: Actor, shift_id: uuid.UUID) -> Shift:
     if shift.cashier_id == actor.user_id and common.can(db, actor, SELL):
         return shift
     common.require(db, actor, REPORTS)
-    if not _wide_reader(db, actor) and not _can_see_branch(db, actor, shift.branch_id):
+    if not wide_reader(db, actor) and not _can_see_branch(db, actor, shift.branch_id):
         raise NotFound()
     return shift
 
@@ -833,6 +1019,7 @@ def shift_view(db: Session, actor: Actor, shift_id: uuid.UUID) -> ShiftView:
         expected=expected,
         tenders=tenders,
         journal=journal_lines(db, shift) if shift.status in ("counted", "posted") else [],
+        cash_refunded=cash_refunded(db, shift),
     )
     if shift.journal_id:
         view.journal_number = finance.statuses(db, "pos", [shift.id]).get(shift.id, ("", None))[1]
@@ -871,7 +1058,7 @@ def sales(db: Session, actor: Actor, filters: SaleFilters, *, limit: int = 200) 
     """Sales the actor may see: reports by branch, or a cashier's own."""
     query = select(Sale).order_by(Sale.sold_at.desc()).limit(limit)
     if common.can(db, actor, REPORTS):
-        if not _wide_reader(db, actor) and not any_branch(db, actor):
+        if not wide_reader(db, actor) and not any_branch(db, actor):
             query = query.where(Sale.branch_id == home_branch(db, actor))
     else:
         common.require(db, actor, SELL)
@@ -938,7 +1125,7 @@ def sale_view(db: Session, actor: Actor, sale_id: uuid.UUID) -> SaleView:
         raise NotFound()
     if sale.cashier_id != actor.user_id:
         common.require(db, actor, REPORTS)
-        if not _wide_reader(db, actor) and not _can_see_branch(db, actor, sale.branch_id):
+        if not wide_reader(db, actor) and not _can_see_branch(db, actor, sale.branch_id):
             raise NotFound()
     else:
         common.require(db, actor, SELL)

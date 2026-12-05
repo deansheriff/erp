@@ -10,7 +10,7 @@ the screens in `docs/SCREENS.md`.
 |---|---|---|
 | 15a | Setup and catalogue | Built |
 | 15b | Selling: shifts, the till, payments, receipts, the shift journal | Built |
-| 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Planned |
+| 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Built |
 | 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Planned |
 | 15e | Offline selling | Planned |
 | 15f | Delivery zones, platforms and the bot's API | Planned |
@@ -34,6 +34,10 @@ the screens in `docs/SCREENS.md`.
 | `pos_shifts` | A cashier's shift on a till: the day it opened, the float, the blind count by note, expected and counted cash, one recount at most, who decided and the journal. One live shift per till and per cashier. |
 | `pos_sales`, `pos_sale_lines` | Completed sales (`POS-000001`) with the till's own reference, the customer if named, totals with VAT inside, change and stock cost; their lines at the branch price with VAT worked out and the cost taken out. |
 | `pos_payments` | What was tendered on each sale, with card and transfer references. |
+| `pos_approvals` | Supervisors' PIN approvals (line and sale discounts, price overrides, refunds), wrong PINs, and loyalty redemptions; each granted approval is used once. |
+| `pos_refunds`, `pos_refund_lines`, `pos_refund_payments` | Refunds (`RF-00001`): the lines and quantities back, their share of the money and VAT, stock back at cost, and the money by tender. |
+| `pos_loyalty_entries` | Each customer's points: earnings (with what's left of them and when they expire), redemptions, take-backs and expiry. |
+| `sms_outbox` | Texts waiting for, or handled by, the SMS provider. |
 
 ## Setup (15a)
 
@@ -71,7 +75,7 @@ the screens in `docs/SCREENS.md`.
     count, and the fifth locks the PIN for 15 minutes. Every wrong try and lock is
     audited.
   - **Unlocking:** setting a new PIN unlocks it.
-- **Discount presets** are kept now and used from 15c. Every discount needs a
+- **Discount presets** are used at the till from 15c. Every discount needs a
   supervisor's PIN.
 
 ## Selling (15b)
@@ -103,7 +107,7 @@ the screens in `docs/SCREENS.md`.
   - as a narrow PDF;
   - by email through the mail outbox.
 
-  Text receipts come in 15c.
+  Text receipts are queued through the SMS outbox (15c).
 - **Closing:** the cashier counts the drawer by note (₦1,000 down to ₦5) and coins,
   without seeing the expected cash.
   - **Expected cash** is the float, plus cash taken, less change given.
@@ -126,6 +130,60 @@ the screens in `docs/SCREENS.md`.
   - With `pos.report.read`, supervisors see their branch.
   - Finance Managers, Directors, Auditors and POS Managers see every branch.
 
+## Supervision, refunds and loyalty (15c)
+
+- **Asking a supervisor:** from the till, the cashier picks a supervisor and they type
+  their PIN on the cashier's screen. The supervisor list shows those with a PIN who work
+  at the branch, and never the cashier.
+  - A wrong PIN is refused and logged, and five lock it for 15 minutes.
+  - A PIN can't approve its owner's own request, nor at another branch, unless they're
+    a POS Manager.
+  - A granted approval is tied to the shift and, for a line, to its product. One sale or
+    refund uses it once.
+- **Discounts and price overrides:**
+  - A line can get a new price (an override) and a discount, as a percentage, an amount
+    or a preset.
+  - The whole sale can get a discount. It comes off the lines in proportion, with the
+    largest line taking the rounding.
+  - VAT is worked out on what's charged after every discount. The sale and its lines keep
+    the list price and the discount.
+- **Loyalty:**
+  - **Earning:** a named customer earns 1 point per ₦100 they pay for goods after
+    discounts (to confirm).
+  - **Redeeming:** points redeem as a discount at ₦1 a point (to confirm) with no PIN,
+    up to their balance and the goods. Redemptions are logged.
+  - **Expiry:** points expire 12 months after they're earned (to confirm), oldest
+    first, in a daily task at 00:15 UTC.
+  - **Settings:** POS Managers change these under Setup → Loyalty, or switch loyalty off.
+- **Refunds:** from a sale's page, by someone with an open shift at the sale's branch.
+  - **What comes back:** choose the quantities; each line refunds its share of what was
+    charged, and the last units take what's left.
+  - **Stock:** stock products go back to the till's warehouse at the cost they went
+    out at, unless switched off. Recipe items never go back.
+  - **Money:** it goes back by the tenders paid with, each up to what's left on it
+    (cash less change). Card and transfer need a reference.
+  - **Approval:** a supervisor's PIN and a reason. The lines and money are checked
+    before the PIN is asked for.
+  - **Points:** loyalty points the sale earned come back in proportion, as far as the
+    customer still has them.
+  - **Status:** the sale shows as part refunded or refunded.
+  - **Voids:** a sale completes only once it's paid, so voiding a paid sale is a full
+    refund. Voiding lines already sent to the kitchen comes with the restaurant (15d).
+- **Refunds in the shift journal:** the shift the refund was given on reverses the
+  sale. It debits income and VAT, credits each non-cash tender, and puts restocked
+  stock back (debit inventory, credit cost of sales). Cash refunded comes off the
+  expected cash.
+- **Approvals log** (Point of sale → Approvals, `pos.report.read`):
+  - **What it lists:** every discount, override, refund, loyalty redemption and wrong
+    PIN, with who asked and who approved.
+  - **Filters and export:** filter by sale, branch, kind and dates; download as CSV.
+  - **Totals:** discounts, refunds and wrong PIN tries.
+- **Text receipts:** a short text (business, number, total, time, no link) goes into the
+  SMS outbox for a Nigerian mobile number (stored as +234…).
+  - **Sending:** a worker sweeps the outbox every minute. Until a provider is chosen,
+    texts are logged rather than sent.
+  - **Seeing them:** Setup → Text messages shows the recent ones.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
@@ -147,6 +205,8 @@ works at any branch. Opening a shift and deciding one check it.
   | 6920 | Cash over and short | |
 
 - **Tenders:** Cash; Card to 1330; Bank transfer to 1010. All are allowed offline.
+- **Loyalty:** on; 1 point per ₦100 spent on goods; ₦1 a point; points expire after 12
+  months.
 - **Charges:** service charge 10% on dine-in, off until switched on per branch;
   consumption tax 5% on dine-in, takeaway and delivery, off until switched on.
 - **PIN lock:** 5 wrong tries, then 15 minutes.

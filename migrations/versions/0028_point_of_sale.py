@@ -134,11 +134,14 @@ def _unseed() -> None:
         sa.text("DELETE FROM delegations WHERE permission_key = ANY(:keys)").bindparams(keys=keys)
     )
     op.execute(sa.text("DELETE FROM permissions WHERE key = ANY(:keys)").bindparams(keys=keys))
+    roles = [k for k, _, _ in ROLES]
     op.execute(
-        sa.text("DELETE FROM roles WHERE template_key = ANY(:keys)").bindparams(
-            keys=[k for k, _, _ in ROLES]
-        )
+        sa.text(
+            "DELETE FROM role_assignments WHERE role_id IN "
+            "(SELECT id FROM roles WHERE template_key = ANY(:keys))"
+        ).bindparams(keys=roles)
     )
+    op.execute(sa.text("DELETE FROM roles WHERE template_key = ANY(:keys)").bindparams(keys=roles))
     op.execute(
         sa.text("DELETE FROM number_sequences WHERE key = ANY(:keys)").bindparams(
             keys=[k for k, _ in SEQUENCES]

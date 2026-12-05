@@ -1,0 +1,88 @@
+{# Point of sale → refund a sale (ADR 0037): what comes back (and whether it goes back to
+   stock), how the money goes back by the original tenders, the reason, and a supervisor's
+   PIN. Design: Stitch screen b6d158b41af340cd9231055e53ea7497 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set s = view.sale %}
+{% set v = values %}
+{% set paid_by = [] %}{% for t in can.tenders %}{% set _ = paid_by.append(t.tender.name ~ " " ~ t.paid|money) %}{% endfor %}
+{% call ui.page_header("Refund " ~ s.number, s.sold_at|datetime ~ " · " ~ view.register.code ~ " · Cashier " ~ view.cashier ~ " · Paid " ~ s.total|money ~ " by " ~ paid_by|join(" and "), "neutral" if shift else "warning", "Open shift" if shift else "No open shift") %}
+  <a href="/pos/sales/{{ s.id }}" class="kx-btn-ghost">Back to the sale</a>
+{% endcall %}
+{% if not shift %}<div class="mt-5">{{ ui.alert("warning", "Open a shift first: a refund comes out of your drawer and posts with your shift.") }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<form method="post" action="/pos/sales/{{ s.id }}/refund" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf_field() }}
+  <section class="kx-card overflow-hidden" aria-labelledby="back-h">
+    <div class="flex items-center justify-between px-6 py-4"><h2 id="back-h" class="font-h2 text-h2">What's coming back</h2><span class="text-body-sm text-ink-3">{{ can.lines|length }} line{{ "" if can.lines|length == 1 else "s" }}</span></div>
+    <div class="kx-scroll-x">
+      <table class="w-full min-w-[760px] text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Product</th><th class="px-3 py-3 text-right font-semibold">Sold</th><th class="px-3 py-3 text-right font-semibold">Already refunded</th><th class="px-3 py-3 text-left font-semibold">Refund now</th><th class="px-3 py-3 text-left font-semibold">Back to stock</th><th class="px-6 py-3 text-right font-semibold">Left to refund</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for x in can.lines %}
+          {% set key = "qty_" ~ x.line.id %}
+          <tr class="{{ 'text-ink-3' if x.quantity_left <= 0 }}">
+            <td class="px-6 py-3"><span class="font-medium">{{ x.line.description }}</span><span class="block font-mono text-xs text-ink-3">{{ x.line.amount|money }} for {{ x.line.quantity|plain }}</span></td>
+            <td class="px-3 py-3 text-right tnum">{{ x.line.quantity|plain }}</td>
+            <td class="px-3 py-3 text-right tnum">{{ x.refunded|plain }}</td>
+            <td class="px-3 py-3">{% if x.quantity_left > 0 %}<label class="sr-only" for="f-{{ key }}">Refund how many {{ x.line.description }}</label><input id="f-{{ key }}" name="{{ key }}" inputmode="decimal" class="kx-input h-11 w-24 text-right tnum" value="{{ v.get(key, '') }}" placeholder="0" {% if errors.get('line_' ~ x.line.id) %}aria-invalid="true" aria-describedby="line_{{ x.line.id }}-error"{% endif %}>{{ ui.field_error(errors, "line_" ~ x.line.id) }}{% else %}—{% endif %}</td>
+            <td class="px-3 py-3">{% if x.quantity_left > 0 and x.kind == "stock" %}<input type="checkbox" role="switch" class="kx-switch" name="restock_{{ x.line.id }}" value="1" aria-label="{{ x.line.description }} goes back to stock" {% if not values or v.get("restock_" ~ x.line.id) %}checked{% endif %}>{% elif x.kind == "recipe" %}<span class="text-xs text-ink-3">Recipe items don't go back to stock</span>{% else %}—{% endif %}</td>
+            <td class="px-6 py-3 text-right tnum">{{ x.amount_left|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ ui.field_error(errors, "lines") }}
+    <p class="border-t border-line px-6 py-3 text-xs text-ink-3">Each line refunds its share of what was charged, after discounts. Loyalty points the sale earned come back in proportion.</p>
+  </section>
+
+  <section class="kx-card p-6" aria-labelledby="money-h">
+    <h2 id="money-h" class="font-h2 text-h2">How the money goes back</h2>
+    <div class="mt-4 space-y-3">
+      {% for t in can.tenders %}
+      {% set akey = "amount_" ~ t.tender.id %}
+      {% set rkey = "reference_" ~ t.tender.id %}
+      <div class="flex flex-wrap items-end gap-4 rounded-2xl border border-line bg-surface-sunken/50 p-4">
+        <div class="min-w-[180px] flex-1"><span class="block font-medium">{{ t.tender.name }}{% if t.references %} <span class="font-mono text-xs text-ink-3">(ref {{ t.references|join(", ") }})</span>{% endif %}</span><span class="block text-body-sm text-ink-3 tnum">{{ t.left|money }} max</span></div>
+        <div><label class="kx-label" for="f-{{ akey }}">Amount</label><div class="relative w-40"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><input id="f-{{ akey }}" name="{{ akey }}" inputmode="decimal" class="kx-input pl-8 text-right tnum" value="{{ v.get(akey, '') }}" {% if t.left <= 0 %}disabled{% endif %} {% if errors.get('payment_' ~ t.tender.id) %}aria-invalid="true" aria-describedby="payment_{{ t.tender.id }}-error"{% endif %}></div></div>
+        {% if t.tender.kind != "cash" %}<div class="min-w-[220px] flex-1"><label class="kx-label" for="f-{{ rkey }}">Reference</label><input id="f-{{ rkey }}" name="{{ rkey }}" class="kx-input font-mono" value="{{ v.get(rkey, '') }}" placeholder="Terminal refund or transfer reference"></div>{% endif %}
+        <div class="w-full">{{ ui.field_error(errors, "payment_" ~ t.tender.id) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {{ ui.field_error(errors, "payments") }}
+    <p class="mt-3 text-xs text-ink-3">Money goes back by the tenders the customer paid with. Cash comes out of your drawer.</p>
+  </section>
+
+  <section class="kx-card space-y-4 p-6" aria-labelledby="why-h">
+    <h2 id="why-h" class="font-h2 text-h2">Reason and approval</h2>
+    <div>
+      <label class="kx-label" for="f-reason">Reason <span class="font-normal text-ink-3">(required)</span></label>
+      <textarea id="f-reason" name="reason" rows="2" class="kx-input" {% if errors.get("reason") %}aria-invalid="true" aria-describedby="reason-error"{% endif %}>{{ v.get("reason", "") }}</textarea>
+      {{ ui.field_error(errors, "reason") }}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label class="kx-label" for="f-supervisor_id">Supervisor</label>
+        <select id="f-supervisor_id" name="supervisor_id" class="kx-input" {% if errors.get("supervisor_id") %}aria-invalid="true"{% endif %}><option value="">Choose the supervisor</option>{% for id, name in supervisors %}<option value="{{ id }}" {% if v.get("supervisor_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+        {{ ui.field_error(errors, "supervisor_id") }}
+      </div>
+      <div>
+        <label class="kx-label" for="f-pin">Supervisor PIN</label>
+        <input id="f-pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="kx-input font-mono tracking-[0.3em]" {% if errors.get("pin") %}aria-invalid="true" aria-describedby="pin-error"{% endif %}>
+        {{ ui.field_error(errors, "pin") }}
+      </div>
+    </div>
+    <p class="flex items-center gap-2 text-xs text-ink-3">{{ ui.icon("info", "sm") }} A refund posts with your open shift's journal.</p>
+  </section>
+
+  <div class="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-line bg-surface/80 px-2 py-4 backdrop-blur-md">
+    <a href="/pos/sales/{{ s.id }}" class="kx-btn-ghost">Cancel</a>
+    <button type="submit" class="kx-btn-primary" {% if not shift %}disabled{% endif %}>Give the refund</button>
+  </div>
+</form>
+{% endblock %}

@@ -79,6 +79,10 @@ def _unseed() -> None:
         sa.text("DELETE FROM delegations WHERE permission_key = ANY(:keys)").bindparams(keys=keys)
     )
     op.execute(sa.text("DELETE FROM permissions WHERE key = ANY(:keys)").bindparams(keys=keys))
+    op.execute(
+        "DELETE FROM role_assignments WHERE role_id IN "
+        "(SELECT id FROM roles WHERE template_key = 'cashier')"
+    )
     op.execute("DELETE FROM roles WHERE template_key = 'cashier'")
     op.execute("DELETE FROM number_sequences WHERE key = 'pos_sale'")
     bump_authz_version()

@@ -179,7 +179,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
                 "project_settings, support_settings, support_sla_targets, support_teams, "
                 "support_tickets, vehicles, fleet_drivers, fleet_settings, fleet_expiry_alerts, "
                 "chat_conversations, chat_settings, assistant_settings, assistant_policies, "
-                "assistant_requests, pos_sections, pos_discounts "
+                "assistant_requests, pos_sections, pos_discounts, sms_outbox "
                 "CASCADE"
             )
         )

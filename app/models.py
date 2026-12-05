@@ -199,6 +199,9 @@ from app.modules.payroll.models import (
     TaxBand,
 )
 from app.modules.pos.models import (
+    Approval as PosApproval,
+)
+from app.modules.pos.models import (
     Barcode as PosBarcode,
 )
 from app.modules.pos.models import (
@@ -214,6 +217,9 @@ from app.modules.pos.models import (
     DiscountPreset as PosDiscountPreset,
 )
 from app.modules.pos.models import (
+    LoyaltyEntry as PosLoyaltyEntry,
+)
+from app.modules.pos.models import (
     OpeningHours as PosOpeningHours,
 )
 from app.modules.pos.models import (
@@ -224,6 +230,15 @@ from app.modules.pos.models import (
 )
 from app.modules.pos.models import (
     Product as PosProduct,
+)
+from app.modules.pos.models import (
+    Refund as PosRefund,
+)
+from app.modules.pos.models import (
+    RefundLine as PosRefundLine,
+)
+from app.modules.pos.models import (
+    RefundPayment as PosRefundPayment,
 )
 from app.modules.pos.models import (
     Register as PosRegister,
@@ -291,6 +306,7 @@ from app.org.models import (
     Position,
     PositionAssignment,
 )
+from app.sms.models import SmsOutbox
 
 __all__ = [
     "Account",
@@ -417,14 +433,19 @@ __all__ = [
     "Policy",
     "PolicyPassage",
     "PolicyVersion",
+    "PosApproval",
     "PosBarcode",
     "PosBranchPrice",
     "PosBranchSettings",
     "PosClosedDate",
     "PosDiscountPreset",
+    "PosLoyaltyEntry",
     "PosOpeningHours",
     "PosPayment",
     "PosProduct",
+    "PosRefund",
+    "PosRefundLine",
+    "PosRefundPayment",
     "PosRegister",
     "PosSale",
     "PosSaleLine",
@@ -465,6 +486,7 @@ __all__ = [
     "ShiftAssignment",
     "ShiftPattern",
     "SlaTarget",
+    "SmsOutbox",
     "StaffLoan",
     "StampDutyType",
     "StatementLine",

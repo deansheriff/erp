@@ -1,5 +1,5 @@
 """Till receipts (ADR 0037): what a receipt says, printed from the browser at 80 or 58 mm,
-as a narrow PDF, or emailed. Text receipts arrive with the SMS outbox in 15c."""
+as a narrow PDF, emailed, or texted through the SMS outbox (15c)."""
 
 import io
 import re
@@ -19,6 +19,7 @@ from app.identity.schemas import Actor
 from app.mail import service as mail
 from app.modules.pos import common, selling
 from app.org import service as org
+from app.sms import service as sms
 
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -52,6 +53,10 @@ class Receipt:
     change: Decimal = common.ZERO
     footer: str | None = None
     customer_email: str | None = None
+    customer_phone: str | None = None
+    discount: Decimal = common.ZERO
+    points_redeemed: int = 0
+    points_earned: int = 0
 
     @property
     def local_time(self) -> datetime:
@@ -86,6 +91,10 @@ def receipt(db: Session, actor: Actor, sale_id: uuid.UUID) -> Receipt:
         change=view.sale.change_given,
         footer=common.settings(db).receipt_footer,
         customer_email=view.customer.email if view.customer else None,
+        customer_phone=view.customer.phone if view.customer else None,
+        discount=view.sale.discount,
+        points_redeemed=view.sale.points_redeemed,
+        points_earned=view.sale.points_earned,
     )
 
 
@@ -151,6 +160,8 @@ def pdf(db: Session, actor: Actor, sale_id: uuid.UUID) -> tuple[str, bytes]:  # 
         y -= 4.2 * mm
         pair(f"{_quantity(line.quantity)} x {_amount(line.unit_price)}", _amount(line.amount))
     rule()
+    if r.discount:
+        pair("Discounts", f"({_amount(r.discount)})")
     pair("TOTAL", _amount(r.total), bold=True)
     pair(r.vat_label, _amount(r.vat))
     for name, amount, reference in r.payments:
@@ -215,3 +226,15 @@ def email(db: Session, actor: Actor, sale_id: uuid.UUID, *, to: str) -> str:
     )
     common.audit(db, actor, "receipt.email", "pos_sale", sale_id, to=address)
     return address
+
+
+def text(db: Session, actor: Actor, sale_id: uuid.UUID, *, to: str) -> str:
+    """Text a short receipt (no link) through the SMS outbox. Returns the number."""
+    r = receipt(db, actor, sale_id)
+    body = (
+        f"{r.business}: receipt {r.number}, NGN {_amount(r.total)}, "
+        f"{r.local_time:%d %b %Y %H:%M}. Thank you."
+    )
+    row = sms.queue(db, to=to, body=body, purpose="pos_receipt", reference=r.number)
+    common.audit(db, actor, "receipt.text", "pos_sale", sale_id, to=row.to_number[:7] + "…")
+    return row.to_number

@@ -12,6 +12,8 @@
      data-catalogue="/pos/till/{{ register.id }}/catalogue.json"
      data-sale="/pos/till/{{ register.id }}/sales"
      data-customers="/pos/customers.json"
+     data-approvals="/pos/till/{{ register.id }}/approvals"
+     data-supervisors="/pos/till/{{ register.id }}/supervisors.json"
      data-csrf="{{ csrf }}">
   {# ---- products ---- #}
   <section aria-label="Products" class="min-w-0 space-y-3">
@@ -52,13 +54,21 @@
         </div>
       </details>
     </div>
+    <div x-show="showLoyalty" class="space-y-2 border-b border-line p-5">
+      <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm" x-text="loyaltyText"></p>
+      <div class="flex gap-2"><label class="sr-only" for="redeem">Redeem points</label><input id="redeem" x-ref="redeem" inputmode="numeric" class="kx-input flex-1" placeholder="Points to redeem"><button type="button" class="kx-btn-secondary" @click="usePoints">Use points</button></div>
+      <p class="text-xs text-ink-3">Redeemed points come off the goods as a discount. No supervisor needed.</p>
+    </div>
     <ul x-ref="cart" class="flex-1 divide-y divide-line overflow-y-auto px-5" aria-label="Lines"></ul>
     <p x-ref="empty" class="flex-1 px-5 py-10 text-center text-body-sm text-ink-3">Tap a product or scan a barcode.</p>
-    <template x-ref="line"><li class="flex items-center gap-3 py-3"><span class="min-w-0 flex-1"><span class="block font-medium" data-name></span><span class="block text-body-sm text-ink-3 tnum" data-amount></span></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="less" data-less>−</button><span class="w-8 text-center tnum" data-qty></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="more" data-more>+</button><button type="button" class="kx-btn-icon" @click="drop" data-drop>{{ ui.icon("trash-2", "sm") }}</button></li></template>
+    <template x-ref="line"><li class="flex items-center gap-3 py-3"><span class="min-w-0 flex-1"><span class="block font-medium" data-name></span><span class="block text-body-sm text-ink-3 tnum" data-amount></span><span class="block text-xs font-medium text-ink-2" data-tag></span></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="less" data-less>−</button><span class="w-8 text-center tnum" data-qty></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="more" data-more>+</button><button type="button" class="kx-btn-icon" @click="lineDiscount" data-disc>{{ ui.icon("percent", "sm") }}</button><button type="button" class="kx-btn-icon" @click="drop" data-drop>{{ ui.icon("trash-2", "sm") }}</button></li></template>
     <div class="space-y-3 border-t border-line p-5">
       <div class="flex justify-between text-body-sm text-ink-2"><span>Items</span><span class="tnum" x-text="itemsText">₦0.00</span></div>
+      <div class="flex justify-between text-body-sm text-ink-2" x-show="hasDiscount"><span>Discounts</span><span class="tnum" x-text="discountText"></span></div>
       <div class="flex justify-between text-body-sm text-ink-3"><span>includes VAT</span><span class="tnum" x-text="vatText">₦0.00</span></div>
       <div class="flex items-end justify-between border-t border-line pt-3"><span class="font-h3 text-h3">Total</span><span class="font-display text-display tnum" x-text="totalText">₦0.00</span></div>
+      <p class="text-xs text-ink-3" x-show="earnsPoints" x-text="earnsText"></p>
+      <button type="button" class="kx-btn-ghost -ml-3 text-body-sm" @click="saleDiscount">{{ ui.icon("percent", "sm") }} Discount on the sale</button>
       <p x-ref="saleError" class="text-body-sm text-danger-text" aria-live="assertive"></p>
       <div class="flex gap-3">
         <button type="button" class="kx-btn-secondary h-16 px-6" @click="clear">Clear</button>
@@ -66,6 +76,41 @@
       </div>
     </div>
   </section>
+
+  {# ---- a supervisor's approval: discount or price override ---- #}
+  <div x-show="approving" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="approve-h">
+    <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" @click="closeApproval"></div>
+    <div class="relative z-10 grid max-h-full w-full max-w-5xl gap-4 overflow-y-auto md:grid-cols-2">
+      <section class="space-y-4 rounded-[20px] border border-line bg-surface p-6 shadow-overlay">
+        <h2 id="approve-h" class="font-h1 text-h1" x-text="approvalTitle"></h2>
+        <div class="kx-segment" x-show="canOverride" role="group" aria-label="What to change">
+          <label><input type="radio" name="approval_mode" value="discount" x-ref="modeDiscount" @change="pickMode" checked> Discount</label>
+          <label><input type="radio" name="approval_mode" value="override" @change="pickMode"> Change the price</label>
+        </div>
+        <div x-show="isDiscountMode" class="space-y-4">
+          <div class="kx-segment" role="group" aria-label="Kind of discount">
+            <label><input type="radio" name="approval_basis" value="percent" x-ref="basisPercent" checked> Percentage</label>
+            <label><input type="radio" name="approval_basis" value="amount" x-ref="basisAmount"> Amount (₦)</label>
+          </div>
+          <div><span class="kx-label">Presets</span><div x-ref="presets" class="flex flex-wrap gap-2"></div></div>
+          <label class="block"><span class="kx-label">Or type the discount</span><input x-ref="discountValue" inputmode="decimal" class="kx-input" placeholder="10" @input="clearPreset"></label>
+        </div>
+        <label class="block" x-show="isOverrideMode"><span class="kx-label">New price (VAT included)</span><span class="relative block"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><input x-ref="overrideValue" inputmode="decimal" class="kx-input pl-8 text-right tnum"></span></label>
+        <p class="text-body-sm text-ink-3">The server works out the VAT again on what is charged.</p>
+      </section>
+      <section class="space-y-4 rounded-[20px] border border-line bg-surface p-6 shadow-overlay">
+        <h2 class="font-h1 text-h1">Supervisor approval</h2>
+        <label class="block"><span class="kx-label">Supervisor</span><select x-ref="supervisor" class="kx-input"></select></label>
+        <label class="block"><span class="kx-label">PIN</span><input x-ref="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="kx-input h-14 text-center font-mono text-h2 tracking-[0.5em]"></label>
+        <p x-ref="approvalError" class="text-body-sm font-medium text-danger-text" aria-live="assertive"></p>
+        <div class="grid grid-cols-3 gap-2" aria-label="PIN pad">
+          {% for key in ["1","2","3","4","5","6","7","8","9","clear","0","back"] %}<button type="button" class="kx-btn-secondary h-14 text-h3" data-pin="{{ key }}" @click="pinKey" {% if key == "back" %}aria-label="Delete a digit"{% endif %}>{% if key == "back" %}{{ ui.icon("delete") }}{% elif key == "clear" %}Clear{% else %}{{ key }}{% endif %}</button>{% endfor %}
+        </div>
+        <p class="text-xs text-ink-3">The PIN approves this for {{ cashier }}'s sale. Supervisors can't approve their own.</p>
+        <div class="flex justify-between gap-3 border-t border-line pt-4"><button type="button" class="kx-btn-ghost" @click="closeApproval">Cancel</button><button type="button" class="kx-btn-primary" @click="approve" x-ref="approveButton">Approve</button></div>
+      </section>
+    </div>
+  </div>
 
   {# ---- payment ---- #}
   <div x-show="paying" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pay-h">

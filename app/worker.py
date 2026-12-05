@@ -14,9 +14,11 @@ from app.modules.fleet import tasks as fleet_tasks  # noqa: F401
 from app.modules.hr import tasks as hr_tasks  # noqa: F401
 from app.modules.inventory import tasks as inventory_tasks  # noqa: F401
 from app.modules.leave import tasks as leave_tasks  # noqa: F401
+from app.modules.pos import tasks as pos_tasks  # noqa: F401
 from app.modules.projects import tasks as projects_tasks  # noqa: F401
 from app.modules.support import tasks as support_tasks  # noqa: F401
 from app.notifications import tasks as notifications_tasks  # noqa: F401
+from app.sms import tasks as sms_tasks  # noqa: F401
 from app.wiring import configure_runtime
 
 configure_runtime()

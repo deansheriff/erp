@@ -33,6 +33,7 @@
         <div class="flex justify-between"><dt class="text-ink-2">Opening float</dt><dd>{{ s.opening_float|money }}</dd></div>
         <div class="flex justify-between"><dt class="text-ink-2">Cash taken</dt><dd>{{ view.cash_taken|money }}</dd></div>
         <div class="flex justify-between"><dt class="text-ink-2">Change given</dt><dd>{{ (-view.change_given)|money }}</dd></div>
+        {% if view.cash_refunded %}<div class="flex justify-between"><dt class="text-ink-2">Cash refunded</dt><dd>{{ (-view.cash_refunded)|money }}</dd></div>{% endif %}
         <div class="flex justify-between border-t border-line pt-2"><dt class="text-ink-2">Expected</dt><dd>{{ view.expected|money }}</dd></div>
         <div class="flex justify-between"><dt class="text-ink-2">Counted</dt><dd>{{ s.counted_cash|money if s.counted_cash is not none else "—" }}</dd></div>
         {% if d is not none %}<div class="flex justify-between {{ 'font-semibold text-danger-text' if d < 0 }}"><dt>Difference</dt><dd>{{ d|money }}{% if d %} {{ "Short" if d < 0 else "Over" }}{% endif %}</dd></div>{% endif %}

@@ -23,7 +23,7 @@
 </label>
 {%- endmacro %}
 
-{% set tab_labels = {"tills": "Tills", "tenders": "Tenders", "branches": "Branches", "discounts": "Discounts", "accounts": "Accounts"} %}
+{% set tab_labels = {"tills": "Tills", "tenders": "Tenders", "branches": "Branches", "discounts": "Discounts", "accounts": "Accounts", "loyalty": "Loyalty", "texts": "Text messages"} %}
 {% set v = values %}
 
 {% block content %}
@@ -149,6 +149,51 @@
     {% endif %}
   </section>
 
+  {% elif tab == "loyalty" %}
+  {% set s = settings %}
+  <form method="post" action="/pos/setup/loyalty" class="kx-card max-w-3xl space-y-5 p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <label class="flex items-center justify-between gap-4">
+      <span><span class="block font-h2 text-h2">Loyalty points</span><span class="block text-body-sm text-ink-3">Named customers earn points on what they pay for goods.</span></span>
+      <input type="checkbox" role="switch" class="kx-switch" name="loyalty_on" value="1" {% if (v.get("loyalty_on") if errors else s.loyalty_on) %}checked{% endif %}>
+    </label>
+    <div class="grid gap-4 border-t border-line pt-5">
+      {% for name, label, value in [("spend_per_point", "Spend for 1 point (₦)", s.loyalty_spend_per_point), ("point_value", "Worth of 1 point (₦)", s.loyalty_point_value), ("expiry_months", "Points expire after (months)", s.loyalty_expiry_months)] %}
+      <div>
+        <label class="kx-label" for="f-{{ name }}">{{ label }} {{ ui.badge("warning", "(confirm)") }}</label>
+        <input id="f-{{ name }}" name="{{ name }}" inputmode="decimal" class="kx-input" value="{{ v.get(name, value) }}" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {{ ui.field_error(errors, name) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% set example = 4500 %}
+    {% set earned = (example / s.loyalty_spend_per_point)|int %}
+    <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm">A customer who pays ₦4,500 for goods earns {{ earned }} points, worth {{ (earned * s.loyalty_point_value)|money }}. Service charge, consumption tax and delivery fees earn nothing. Redeemed points come off the goods as a discount, with no supervisor.</p>
+    <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Save loyalty</button></div>
+  </form>
+
+  {% elif tab == "texts" %}
+  <section class="kx-card max-w-3xl p-6" aria-labelledby="texts-h">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="texts-h" class="font-h2 text-h2">Text messages</h2>
+      {{ ui.badge("neutral", "No provider yet · texts are logged, not sent") }}
+    </div>
+    <p class="mt-2 text-body-sm text-ink-3">Text receipts wait in the outbox. A provider (Termii or Africa's Talking, for example) is chosen later; until then each text is logged so you can see what would have gone.</p>
+    {% if texts %}
+    <div class="kx-scroll-x mt-4 rounded-2xl border border-line">
+      <table class="w-full min-w-[520px] text-body-sm">
+        <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-4 py-3 text-left font-semibold">To</th><th class="px-3 py-3 text-left font-semibold">What</th><th class="px-3 py-3 text-left font-semibold">Status</th><th class="px-4 py-3 text-right font-semibold">Time</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for t in texts %}
+          <tr><td class="px-4 py-3 font-mono">{{ t.to_number }}</td><td class="px-3 py-3">{{ "Receipt " ~ t.reference if t.purpose == "pos_receipt" else t.purpose }}</td><td class="px-3 py-3">{{ ui.badge({"queued": "info", "logged": "neutral", "sent": "success", "failed": "danger"}[t.status], t.status|capitalize) }}</td><td class="px-4 py-3 text-right text-ink-2">{{ t.created_at|datetime }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mt-4 text-body-sm text-ink-3">No texts yet.</p>
+    {% endif %}
+  </section>
   {% else %}
   {% set s = settings %}
   <form method="post" action="/pos/setup/accounts" class="kx-card max-w-3xl space-y-5 p-6" novalidate>

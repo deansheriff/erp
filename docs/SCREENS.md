@@ -269,3 +269,5 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **A shift (cash, takings by tender, the journal, approval)** (`pos.shift`) | `GET /pos/shifts/{shift_id}` | the shift's cashier, or pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
 | **Sales** (`pos.sales`) | `GET /pos/sales` | pos.report.read within scope, or pos.sale.create (your own) | directory | Dean Sheriff (2026-12-05) |
 | **A sale (lines, payments, receipt, shift, stock)** (`pos.sale`) | `GET /pos/sales/{sale_id}` | pos.report.read within scope, or the sale's cashier | directory | Dean Sheriff (2026-12-05) |
+| **Refund a sale (lines back, money back by tender, reason, supervisor PIN)** (`pos.refund`) | `GET /pos/sales/{sale_id}/refund` | pos.sale.create (with an open shift at the sale's branch) | directory | Dean Sheriff (2026-12-05) |
+| **Approvals (discounts, overrides, refunds, loyalty redemptions, wrong PINs)** (`pos.approvals`) | `GET /pos/approvals` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |

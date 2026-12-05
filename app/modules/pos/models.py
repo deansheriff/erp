@@ -13,6 +13,7 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     Index,
+    Integer,
     Numeric,
     SmallInteger,
     String,
@@ -60,6 +61,11 @@ class PosSettings(Base):
     receipt_footer: Mapped[str | None] = mapped_column(Text)
     pin_max_tries: Mapped[int] = mapped_column(SmallInteger, server_default="5")
     pin_lock_minutes: Mapped[int] = mapped_column(SmallInteger, server_default="15")
+    # Loyalty (15c): points per spend, what a point is worth, when it expires (confirm).
+    loyalty_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    loyalty_spend_per_point: Mapped[Decimal] = mapped_column(Money, server_default="100")
+    loyalty_point_value: Mapped[Decimal] = mapped_column(Money, server_default="1")
+    loyalty_expiry_months: Mapped[int] = mapped_column(SmallInteger, server_default="12")
 
 
 class BranchSettings(Base):
@@ -235,7 +241,7 @@ class SupervisorPin(Base):
 # ------------------------------------------------------------------ selling (15b)
 
 SHIFT_STATUSES = ("open", "counted", "recount", "posted")
-SALE_STATUSES = ("completed",)  # voids and refunds arrive in 15c
+SALE_STATUSES = ("completed", "part_refunded", "refunded")
 DENOMINATIONS = (1000, 500, 200, 100, 50, 20, 10, 5)  # naira notes; coins are a total
 
 
@@ -298,7 +304,7 @@ class Sale(IdMixin, Base):
 
     number: Mapped[str] = mapped_column(String(20), unique=True)
     client_ref: Mapped[uuid.UUID] = mapped_column(unique=True)
-    status: Mapped[str] = mapped_column(String(10), server_default="completed")
+    status: Mapped[str] = mapped_column(String(14), server_default="completed")
     order_type: Mapped[str] = mapped_column(String(10), server_default="counter")
     shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
     register_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_registers.id"))
@@ -312,6 +318,10 @@ class Sale(IdMixin, Base):
     paid: Mapped[Decimal] = mapped_column(Money)
     change_given: Mapped[Decimal] = mapped_column(Money, server_default="0")
     cost: Mapped[Decimal] = mapped_column(Money, server_default="0")  # stock taken out at cost
+    discount: Mapped[Decimal] = mapped_column(Money, server_default="0")  # every discount
+    points_redeemed: Mapped[int] = mapped_column(Integer, server_default="0")
+    points_earned: Mapped[int] = mapped_column(Integer, server_default="0")
+    refunded: Mapped[Decimal] = mapped_column(Money, server_default="0")
 
 
 class SaleLine(IdMixin, Base):
@@ -328,7 +338,9 @@ class SaleLine(IdMixin, Base):
     product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_products.id"))
     description: Mapped[str] = mapped_column(String(120))
     quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    list_price: Mapped[Decimal] = mapped_column(Money)  # the branch price, before any override
     unit_price: Mapped[Decimal] = mapped_column(Money)  # VAT included
+    discount: Mapped[Decimal] = mapped_column(Money, server_default="0")  # its share of all
     amount: Mapped[Decimal] = mapped_column(Money)  # quantity x price, VAT included
     vat_code: Mapped[str] = mapped_column(String(8))
     vat_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
@@ -353,3 +365,121 @@ class Payment(IdMixin, Base):
     kind: Mapped[str] = mapped_column(String(10))
     amount: Mapped[Decimal] = mapped_column(Money)
     reference: Mapped[str | None] = mapped_column(String(60))
+
+
+# ------------------------------------------------------------ approvals, refunds, loyalty (15c)
+
+APPROVAL_KINDS = (
+    "line_discount",
+    "sale_discount",
+    "price_override",
+    "refund",
+    "loyalty",
+    "wrong_pin",
+)
+
+
+class Approval(IdMixin, Base):
+    """A supervisor's PIN approval at a till, a refused try, or a loyalty redemption (which
+    needs no PIN). Granted approvals are used once, by the sale or refund that names them."""
+
+    __tablename__ = "pos_approvals"
+    __table_args__ = (
+        CheckConstraint(_in("kind", APPROVAL_KINDS), name="kind"),
+        CheckConstraint(
+            "basis IS NULL OR " + _in("basis", (*DISCOUNT_BASES, "price", "points")), name="basis"
+        ),
+    )
+
+    kind: Mapped[str] = mapped_column(String(16))
+    register_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_registers.id"))
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("branches.id"), index=True)
+    shift_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_shifts.id"))
+    product_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_products.id"))
+    basis: Mapped[str | None] = mapped_column(String(8))  # percent, amount, price, points
+    value: Mapped[Decimal | None] = mapped_column(Money)
+    preset_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_discounts.id"))
+    amount: Mapped[Decimal | None] = mapped_column(Money)  # the money it took off, once used
+    requested_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"), index=True)
+    refund_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_refunds.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+    used_at: Mapped[datetime | None]
+
+
+class Refund(IdMixin, Base):
+    """Money back on a sale (`RF-00001`), approved by a supervisor's PIN, posted with the
+    open shift of whoever gives it."""
+
+    __tablename__ = "pos_refunds"
+    __table_args__ = (CheckConstraint("total > 0", name="total"),)
+
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    sale_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_sales.id"), index=True)
+    shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
+    register_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_registers.id"))
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"))
+    total: Mapped[Decimal] = mapped_column(Money)
+    vat: Mapped[Decimal] = mapped_column(Money)
+    net: Mapped[Decimal] = mapped_column(Money)
+    cost_back: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    points_back: Mapped[int] = mapped_column(Integer, server_default="0")
+    reason: Mapped[str] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    approved_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class RefundLine(IdMixin, Base):
+    __tablename__ = "pos_refund_lines"
+    __table_args__ = (CheckConstraint("quantity > 0", name="quantity"),)
+
+    refund_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_refunds.id", ondelete="CASCADE"), index=True
+    )
+    sale_line_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_sale_lines.id"), index=True)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    amount: Mapped[Decimal] = mapped_column(Money)
+    vat: Mapped[Decimal] = mapped_column(Money)
+    net: Mapped[Decimal] = mapped_column(Money)
+    restock: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    cost: Mapped[Decimal] = mapped_column(Money, server_default="0")  # back to stock at
+
+
+class RefundPayment(IdMixin, Base):
+    __tablename__ = "pos_refund_payments"
+    __table_args__ = (CheckConstraint("amount > 0", name="amount"),)
+
+    refund_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_refunds.id", ondelete="CASCADE"), index=True
+    )
+    shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
+    tender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_tenders.id"))
+    kind: Mapped[str] = mapped_column(String(10))
+    amount: Mapped[Decimal] = mapped_column(Money)
+    reference: Mapped[str | None] = mapped_column(String(60))
+
+
+LOYALTY_KINDS = ("earn", "redeem", "reverse", "expire")
+
+
+class LoyaltyEntry(IdMixin, Base):
+    """A customer's points ledger. Earnings keep what's left of them, so redemptions and
+    expiry use the oldest first."""
+
+    __tablename__ = "pos_loyalty_entries"
+    __table_args__ = (
+        CheckConstraint(_in("kind", LOYALTY_KINDS), name="kind"),
+        CheckConstraint("remaining >= 0", name="remaining"),
+    )
+
+    customer_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("customers.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    points: Mapped[int] = mapped_column(Integer)  # signed: earnings add, the rest take away
+    remaining: Mapped[int] = mapped_column(Integer, server_default="0")  # earnings only
+    expires_on: Mapped[date | None]
+    sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))
+    refund_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_refunds.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

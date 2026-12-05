@@ -2960,6 +2960,7 @@ screens:
     template: app/modules/pos/templates/pos/setup.html
     stitch_screens:
       desktop: 6298029069a84f6d990b9120522e6832
+      desktop_loyalty_texts: e7c10bc06a094df98fe5458ddaa14e9f
     stitch_pending: true  # export to save
     permission: pos.settings.manage
     actions:
@@ -2967,6 +2968,7 @@ screens:
       save_tender: pos.settings.manage
       save_accounts: pos.settings.manage
       save_discount: pos.catalogue.manage
+      save_loyalty: pos.settings.manage
     field_classes: []
     approved_by: Dean Sheriff (2026-12-05)
 
@@ -3057,6 +3059,8 @@ screens:
     stitch_screens:
       tablet: 2694ca36ffdf4ee0ad8e016dbf362202
       tablet_payment: c9c0fc85884e4949bd8bbb2747ed7399
+      tablet_approval: 6a56ce44b93b4546bc352b0d4c88ecd5
+      tablet_loyalty: ff96b5a6167f408ba7ecbecb94a335ef
     stitch_pending: true  # export to save
     permission: pos.sale.create (the shift's cashier)
     actions:
@@ -3137,5 +3141,35 @@ screens:
     permission: pos.report.read within scope, or the sale's cashier
     actions:
       email: pos.report.read within scope, or the sale's cashier
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.refund
+    phase: 15
+    module: pos
+    title: Refund a sale (lines back, money back by tender, reason, supervisor PIN)
+    route: GET /pos/sales/{sale_id}/refund
+    template: app/modules/pos/templates/pos/refund.html
+    stitch_screens:
+      desktop: b6d158b41af340cd9231055e53ea7497
+    stitch_pending: true  # export to save
+    permission: pos.sale.create (with an open shift at the sale's branch)
+    actions:
+      refund: pos.sale.create, approved by pos.till.supervise (another person's PIN)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  - id: pos.approvals
+    phase: 15
+    module: pos
+    title: Approvals (discounts, overrides, refunds, loyalty redemptions, wrong PINs)
+    route: GET /pos/approvals
+    template: app/modules/pos/templates/pos/approvals.html
+    stitch_screens:
+      desktop: 5319a83d012f4a358ed5846f1790417b
+    stitch_pending: true  # export to save
+    permission: pos.report.read within scope
+    actions:
+      export_csv: pos.report.read within scope
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)
