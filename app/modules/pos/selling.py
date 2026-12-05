@@ -761,16 +761,28 @@ def _needs(db: Session, p: _Priced) -> list[tuple[uuid.UUID, Decimal]]:
 
 
 def _take_stock(
-    db: Session, actor: Actor, sale: Sale, priced: list[_Priced], *, register: Register, on: date
+    db: Session,
+    actor: Actor,
+    sale: Sale,
+    priced: list[_Priced],
+    *,
+    register: Register,
+    on: date,
+    short_ok: bool = False,
 ) -> None:
-    """Stock products leave the till's warehouse at cost, and a short one stops the sale.
+    """Stock products leave the till's warehouse at cost, and a short one stops the sale
+    (unless `short_ok`: an offline sale already happened, so it's listed short instead).
     Ingredients (recipes and options) are taken as far as there is stock; the rest is a
     shortfall for inventory to resolve (ADR 0037)."""
     link = finance.link()
     source = finance.StockSource("sale", "pos_order", sale.id, sale.number, on, actor.user_id)
     for i, p in enumerate(priced):
         line = p.line
-        if line.item_id is not None:
+        if line.item_id is not None and short_ok:
+            _, line.cost = _take_as_far(
+                db, source, f"line_{i}", line.item_id, line.quantity, register, sale, line
+            )
+        elif line.item_id is not None:
             try:
                 line.cost = link.move_out(
                     db,
@@ -786,32 +798,9 @@ def _take_stock(
                 ) from exc
         used: list[dict[str, str]] = []
         for j, (item_id, need) in enumerate(_needs(db, p)):
-            held = link.on_hand(db, item_id, register.warehouse_id)
-            take = min(need, max(held, ZERO)).quantize(QTY, rounding=ROUND_HALF_UP)
-            cost = ZERO
-            if take > 0:
-                try:
-                    with db.begin_nested():
-                        cost = link.move_out(
-                            db,
-                            source,
-                            finance.StockLine(
-                                f"line_{i}_{j}", item_id, register.warehouse_id, take
-                            ),
-                        )
-                except (ValidationFailed, Conflict):
-                    take, cost = ZERO, ZERO
-            if need > take:
-                db.add(
-                    Shortfall(
-                        branch_id=sale.branch_id,
-                        warehouse_id=register.warehouse_id,
-                        item_id=item_id,
-                        quantity=need - take,
-                        sale_id=sale.id,
-                        sale_line_id=line.id,
-                    )
-                )
+            take, cost = _take_as_far(
+                db, source, f"line_{i}_{j}", item_id, need, register, sale, line
+            )
             used.append(
                 {
                     "item_id": str(item_id),
@@ -823,6 +812,44 @@ def _take_stock(
             line.cost += cost
         line.ingredients = used
     db.flush()
+
+
+def _take_as_far(  # noqa: PLR0917  (one stock movement, fully described)
+    db: Session,
+    source: finance.StockSource,
+    key: str,
+    item_id: uuid.UUID,
+    need: Decimal,
+    register: Register,
+    sale: Sale,
+    line: SaleLine,
+) -> tuple[Decimal, Decimal]:
+    """Take what's on hand of `need`, up to all of it, and list the rest as short.
+    Returns (taken, its cost)."""
+    link = finance.link()
+    held = link.on_hand(db, item_id, register.warehouse_id)
+    take = min(need, max(held, ZERO)).quantize(QTY, rounding=ROUND_HALF_UP)
+    cost = ZERO
+    if take > 0:
+        try:
+            with db.begin_nested():
+                cost = link.move_out(
+                    db, source, finance.StockLine(key, item_id, register.warehouse_id, take)
+                )
+        except (ValidationFailed, Conflict):
+            take, cost = ZERO, ZERO
+    if need > take:
+        db.add(
+            Shortfall(
+                branch_id=sale.branch_id,
+                warehouse_id=register.warehouse_id,
+                item_id=item_id,
+                quantity=need - take,
+                sale_id=sale.id,
+                sale_line_id=line.id,
+            )
+        )
+    return take, cost
 
 
 def ingredient_costs(line: SaleLine) -> list[tuple[uuid.UUID, Decimal]]:

@@ -318,6 +318,7 @@ class SettingsInput:
     receipt_footer: str
     pin_max_tries: str
     pin_lock_minutes: str
+    offline_limit_hours: str = "24"
 
 
 def _whole(value: str, key: str, low: int, high: int, errors: dict[str, str]) -> int:
@@ -348,16 +349,21 @@ def save_settings(db: Session, actor: Actor, data: SettingsInput) -> None:
             picked[key] = found
     tries = _whole(data.pin_max_tries, "pin_max_tries", 3, 10, errors)
     minutes = _whole(data.pin_lock_minutes, "pin_lock_minutes", 1, 1440, errors)
+    hours = _whole(data.offline_limit_hours, "offline_limit_hours", 1, 72, errors)
     footer = data.receipt_footer.strip()
     if len(footer) > 300:
         errors["receipt_footer"] = "Keep the footer to 300 characters."
     if errors:
         raise ValidationFailed(field_errors=errors)
-    before = {key: str(getattr(row, key)) for key in (*wanted, "pin_max_tries", "pin_lock_minutes")}
+    before = {
+        key: str(getattr(row, key))
+        for key in (*wanted, "pin_max_tries", "pin_lock_minutes", "offline_limit_hours")
+    }
     for key, account in picked.items():
         setattr(row, key, account.id)
     row.receipt_footer = footer or None
     row.pin_max_tries, row.pin_lock_minutes = tries, minutes
+    row.offline_limit_hours = hours
     db.flush()
     after = {key: str(getattr(row, key)) for key in before}
     common.audit(

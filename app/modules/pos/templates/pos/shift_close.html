@@ -1,6 +1,7 @@
 {# Point of sale → close shift (ADR 0037): the cashier counts the drawer by note and coin
-   without seeing the expected cash. Design: Stitch screen c99c1bad2c0f419fa634665e7add8532
-   (export to save) #}
+   without seeing the expected cash. The count waits while this till still holds sales it
+   kept offline (15e). Design: Stitch screens c99c1bad2c0f419fa634665e7add8532 and
+   804fd3b390364538ad87286611b02310 (export to save) #}
 {% extends "pos/_counter.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -11,8 +12,16 @@
 
 {% block counter %}
 {% set v = values %}
-<div class="mx-auto max-w-6xl py-4">
+<div class="mx-auto max-w-6xl py-4" x-data="shiftQueue" data-register="{{ view.register.id }}" data-offline="/pos/till/{{ view.register.id }}/offline-sales" data-csrf="{{ csrf }}">
   <h1 class="font-h1 text-h1">Count the cash in the drawer</h1>
+  <section x-show="waiting" class="mt-4 rounded-2xl border border-warning-text/40 bg-warning-bg p-5" role="status" aria-labelledby="queue-h">
+    <h2 id="queue-h" class="flex items-center gap-2 font-h3 text-h3">{{ ui.icon("triangle-alert", "sm") }} <span x-text="waitingTitle"></span></h2>
+    <p class="mt-1 text-body-sm">The shift closes once this till has sent every sale it kept offline. Stay online; they send on their own.</p>
+    <ul x-ref="queueList" class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface"></ul>
+    <p class="mt-2 text-body-sm text-danger-text" x-text="problem"></p>
+    <div class="mt-3 flex gap-2"><button type="button" class="kx-btn-primary" @click="send">Send now</button><a href="/pos/till/{{ view.register.id }}" class="kx-btn-secondary">Back to the till</a></div>
+  </section>
+  <p x-show="sentText" class="mt-4 rounded-xl bg-success-bg px-4 py-3 text-body-sm text-success-text" x-text="sentText" role="status"></p>
   <div class="mt-4">{{ ui.alert("info", "Count without looking at the sales. A supervisor checks any difference before the shift posts.") }}</div>
   {% if view.shift.status == "recount" %}<div class="mt-3">{{ ui.alert("warning", "Count again, please." ~ (" " ~ view.shift.note if view.shift.note else "")) }}</div>{% endif %}
   {% if errors.get("form") %}<div class="mt-3">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
@@ -50,7 +59,7 @@
     </aside>
     <div class="flex items-center justify-between border-t border-line pt-4 lg:col-span-2">
       <a href="/pos/till/{{ view.register.id }}" class="kx-btn-ghost">Back to the till</a>
-      <button type="submit" class="kx-btn-primary h-14 px-8">Submit count</button>
+      <span class="flex items-center gap-3"><span x-show="waiting" class="text-body-sm text-ink-3">Available once every sale is sent</span><button type="submit" class="kx-btn-primary h-14 px-8" x-ref="submit">Submit count</button></span>
     </div>
   </form>
 </div>

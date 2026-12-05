@@ -213,6 +213,10 @@
       {{ ui.text_field("pin_max_tries", "Wrong tries before a PIN locks", v.get("pin_max_tries", s.pin_max_tries), errors=errors, inputmode="numeric") }}
       {{ ui.text_field("pin_lock_minutes", "Minutes it stays locked", v.get("pin_lock_minutes", s.pin_lock_minutes), errors=errors, inputmode="numeric") }}
     </fieldset>
+    <fieldset class="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+      <legend class="mb-2 pt-5 font-semibold">Offline selling {{ ui.badge("warning", "(confirm)") }}</legend>
+      {{ ui.text_field("offline_limit_hours", "Hours a till can keep a sale offline", v.get("offline_limit_hours", s.offline_limit_hours), errors=errors, inputmode="numeric", hint="1 to 72. An older sale waits for a POS Manager under Late offline sales. Tenders are allowed offline on the Tenders tab.") }}
+    </fieldset>
     <div class="border-t border-line pt-5">
       <label class="kx-label" for="f-receipt_footer">Receipt footer</label>
       <span class="kx-hint" id="receipt_footer-hint">Printed at the bottom of every receipt, like a returns policy or a thank-you.</span>

@@ -12,7 +12,7 @@ the screens in `docs/SCREENS.md`.
 | 15b | Selling: shifts, the till, payments, receipts, the shift journal | Built |
 | 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Built |
 | 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Built |
-| 15e | Offline selling | Planned |
+| 15e | Offline selling | Built |
 | 15f | Delivery zones, platforms and the bot's API | Planned |
 | 15g | Reports | Planned |
 
@@ -45,6 +45,7 @@ the screens in `docs/SCREENS.md`.
 | `pos_orders`, `pos_order_lines` | Tabs and kitchen orders: the table, covers, type, the day's order number, status; lines with options, notes, round, and whether they're sent or voided. |
 | `pos_kitchen_tickets` | One per station per round sent: new, preparing, ready or done. |
 | `pos_shortfalls` | Ingredients sold without enough on hand: open, taken out (with its journal) or dismissed. |
+| `pos_offline_sales` | Sales a till kept offline that arrived too late, or didn't add up, as the till sent them: waiting, accepted (with the sale) or rejected, with the POS Manager's reason. |
 
 ## Setup (15a)
 
@@ -253,6 +254,41 @@ the screens in `docs/SCREENS.md`.
 - **Roles:** Waiters take orders; Kitchen Staff work the kitchen screen; Cashiers and
   POS Supervisors take orders too.
 
+## Offline selling (15e)
+
+- **Keeping the till going:** the till registers a service worker (`/pos/sw.js`) that
+  keeps its page, its catalogue and the app's files. Without the server it still opens
+  and sells.
+- **What works offline:** counter and takeaway sales, with options, to walk-in
+  customers, paid with tenders allowed offline (cash, card and transfer by default; set
+  on the Tenders tab). Not offline: named customers and points, discounts and price
+  overrides, tabs, refunds, opening or closing a shift, and the kitchen screen.
+- **The queue:** each offline sale is kept in the browser (IndexedDB) with the id the
+  till chose, a till reference (`LAG-01-0007`, counted per till on that device), the
+  till's time and shift, its lines at the prices charged, any charges, and the payments.
+  The receipt prints with the till reference and "OFFLINE SALE". The status shows how
+  many sales wait. Clearing the browser's data loses them.
+- **Sending:** back online (and every 30 seconds), the till sends the queue in order. A
+  sale sent twice returns the first answer. If the session has expired, the queue waits
+  for sign-in.
+- **On the server:**
+  - The sale takes the prices the till charged and its time. VAT is worked out at the
+    rate on the day it was sold. A line whose price differs from today's is flagged on
+    the sale ("Today's price").
+  - It gets its `POS-` number when it arrives.
+  - Stock it took that wasn't on hand is listed on Short stock, and the sale completes.
+  - Its own shift if that is still open; otherwise the till's open shift, marked late.
+    With no open shift on the till, the queue waits.
+- **Held for a POS Manager** (Point of sale → Late offline sales, `pos.settings.manage`):
+  a sale older than the limit when it arrives (24 hours, 1 to 72, to confirm; Setup →
+  Accounts), or one that doesn't add up (such as payments short of the total, or a
+  tender not allowed offline). The POS Manager sees the till's and today's prices and:
+  - **accepts** it with a reason: it's recorded on the till's open shift, marked late;
+  - **rejects** it with a reason: nothing is recorded, and the money and stock are
+    settled by hand.
+- **Closing a shift:** the count waits while the till's browser still holds sales. The
+  close page sends them and opens the count once they're all in.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
@@ -279,10 +315,11 @@ works at any branch. Opening a shift and deciding one check it.
 - **Charges:** service charge 10% on dine-in, off until switched on per branch;
   consumption tax 5% on dine-in, takeaway and delivery, off until switched on.
 - **PIN lock:** 5 wrong tries, then 15 minutes.
+- **Offline sales:** held for a POS Manager after 24 hours.
 
 ## Screens
 
 Point of sale → Products (with Sections), Kitchen and modifiers, a product's form,
 Setup (Tills, Tenders, Branches, Discounts, Accounts, Loyalty, Text messages), a
 branch's settings, My supervisor PIN, Tills and shifts, the till, Sales, Approvals, the
-Floor, a tab and its bill, the Kitchen, and Short stock.
+Floor, a tab and its bill, the Kitchen, Short stock, and Late offline sales.

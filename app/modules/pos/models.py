@@ -1,7 +1,8 @@
 """Point of sale (ADR 0037). Stage 15a: settings and accounts, branch POS settings with
 opening hours and closed dates, tills, tenders, sections, products with barcodes and
 branch prices, discount presets, and supervisors' PINs. Stage 15b: shifts, sales, their
-lines and payments."""
+lines and payments. 15c approvals, refunds and loyalty; 15d the restaurant; 15e offline
+sales."""
 
 import uuid
 from datetime import date, datetime, time
@@ -51,6 +52,7 @@ class PosSettings(Base):
         CheckConstraint("id = 1", name="one_row"),
         CheckConstraint("pin_max_tries BETWEEN 3 AND 10", name="pin_tries"),
         CheckConstraint("pin_lock_minutes BETWEEN 1 AND 1440", name="pin_lock"),
+        CheckConstraint("offline_limit_hours BETWEEN 1 AND 72", name="offline_limit"),
     )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
@@ -66,6 +68,8 @@ class PosSettings(Base):
     loyalty_spend_per_point: Mapped[Decimal] = mapped_column(Money, server_default="100")
     loyalty_point_value: Mapped[Decimal] = mapped_column(Money, server_default="1")
     loyalty_expiry_months: Mapped[int] = mapped_column(SmallInteger, server_default="12")
+    # Offline selling (15e): a sale older than this when it arrives waits for a POS Manager.
+    offline_limit_hours: Mapped[int] = mapped_column(SmallInteger, server_default="24")
 
 
 class BranchSettings(Base):
@@ -328,6 +332,12 @@ class Sale(IdMixin, Base):
     service_charge: Mapped[Decimal] = mapped_column(Money, server_default="0")
     service_charge_vat: Mapped[Decimal] = mapped_column(Money, server_default="0")
     consumption_tax: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    # 15e: a sale the till kept offline: its own reference and clock, and whether it
+    # arrived after its shift had closed and joined a later one.
+    offline: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    till_ref: Mapped[str | None] = mapped_column(String(30))
+    received_at: Mapped[datetime | None]
+    late: Mapped[bool] = mapped_column(Boolean, server_default="false")
 
 
 class SaleLine(IdMixin, Base):
@@ -360,6 +370,8 @@ class SaleLine(IdMixin, Base):
     # Recipe and modifier stock (15d): [{item_id, quantity, taken, cost}]; what wasn't on
     # hand is a shortfall.
     ingredients: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    # 15e: today's price when an offline sale arrives charging something else.
+    price_now: Mapped[Decimal | None] = mapped_column(Money)
 
 
 class Payment(IdMixin, Base):
@@ -691,3 +703,33 @@ class Shortfall(IdMixin, Base):
     reason: Mapped[str | None] = mapped_column(Text)
     cost: Mapped[Decimal | None] = mapped_column(Money)
     journal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("journals.id"))
+
+
+# ------------------------------------------------------------ offline selling (15e)
+
+OFFLINE_STATUSES = ("waiting", "accepted", "rejected")
+
+
+class OfflineSale(IdMixin, Base):
+    """A sale a till kept offline that arrived too late (or didn't add up): held as the till
+    sent it until a POS Manager accepts it, which records the sale, or rejects it."""
+
+    __tablename__ = "pos_offline_sales"
+    __table_args__ = (CheckConstraint(_in("status", OFFLINE_STATUSES), name="status"),)
+
+    client_ref: Mapped[uuid.UUID] = mapped_column(unique=True)
+    till_ref: Mapped[str] = mapped_column(String(30))
+    register_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_registers.id"))
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"))
+    cashier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    sold_at: Mapped[datetime]  # the till's clock
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    total: Mapped[Decimal] = mapped_column(Money)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)  # as the till sent it
+    why: Mapped[str] = mapped_column(String(200))  # why it's held
+    status: Mapped[str] = mapped_column(String(10), server_default="waiting")
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime | None]
+    reason: Mapped[str | None] = mapped_column(Text)
+    sale_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pos_sales.id"))

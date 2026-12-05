@@ -265,7 +265,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Tills and shifts (open a shift with a float, go to your till, the shifts)** (`pos.home`) | `GET /pos` | pos.sale.create or pos.report.read | directory | Dean Sheriff (2026-12-05) |
 | **The till (search and scan, cart, customer, payment dialog)** (`pos.till`) | `GET /pos/till/{register_id}` | pos.sale.create (the shift's cashier) | directory | Dean Sheriff (2026-12-05) |
 | **Sale complete, with the receipt (print, PDF, email)** (`pos.sale_complete`) | `GET /pos/sales/{sale_id}/done` | the sale's cashier, or pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
-| **Close shift (blind cash count)** (`pos.shift_close`) | `GET /pos/shifts/{shift_id}/close` | pos.sale.create (the shift's cashier) | — | Dean Sheriff (2026-12-05) |
+| **Close shift (blind cash count; waits for sales kept offline)** (`pos.shift_close`) | `GET /pos/shifts/{shift_id}/close` | pos.sale.create (the shift's cashier) | — | Dean Sheriff (2026-12-05) |
 | **A shift (cash, takings by tender, the journal, approval)** (`pos.shift`) | `GET /pos/shifts/{shift_id}` | the shift's cashier, or pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
 | **Sales** (`pos.sales`) | `GET /pos/sales` | pos.report.read within scope, or pos.sale.create (your own) | directory | Dean Sheriff (2026-12-05) |
 | **A sale (lines, payments, receipt, shift, stock)** (`pos.sale`) | `GET /pos/sales/{sale_id}` | pos.report.read within scope, or the sale's cashier | directory | Dean Sheriff (2026-12-05) |
@@ -277,3 +277,4 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **A tab's bill, for printing** (`pos.bill`) | `GET /pos/orders/{order_id}/bill` | pos.order.take (the order's branch) | — | Dean Sheriff (2026-12-05) |
 | **The kitchen screen (tickets by station, new to preparing to ready to done)** (`pos.kitchen`) | `GET /pos/kitchen` | pos.kitchen.use (your branch) | — | Dean Sheriff (2026-12-05) |
 | **Short stock (take out once on hand, or dismiss with a reason)** (`pos.shortfalls`) | `GET /pos/shortfalls` | pos.shortfall.resolve | directory | Dean Sheriff (2026-12-05) |
+| **Late offline sales (accept or reject sales a till kept offline too long)** (`pos.offline_sales`) | `GET /pos/offline` | pos.settings.manage | directory | Dean Sheriff (2026-12-05) |

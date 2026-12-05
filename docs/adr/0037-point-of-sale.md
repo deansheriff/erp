@@ -302,6 +302,9 @@ screen.
 - **Shifts.** A till won't close its shift while its queue holds sales. A sale whose
   shift has already posted joins the till's next shift, marked late.
 - **Signing in again.** If the session expired, the queue waits for sign-in.
+- **Built in 15e:** a sale that doesn't add up when it arrives (payments short of the
+  total, a tender not allowed offline) is held with the late ones for the POS Manager,
+  rather than staying in the till's queue.
 
 ### Delivery, platforms and the bot
 

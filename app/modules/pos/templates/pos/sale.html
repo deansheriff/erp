@@ -12,6 +12,7 @@
   {% if can_refund %}<a href="/pos/sales/{{ s.id }}/refund" class="kx-btn-secondary">{{ ui.icon("undo-2", "sm") }} Refund</a>{% endif %}
 {% endcall %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if s.offline %}<div class="mt-5">{{ ui.alert("warning" if s.late else "info", "Kept offline on the till as " ~ (s.till_ref or "—") ~ ", sold " ~ (s.sold_at|datetime) ~ ", received " ~ (s.received_at|datetime if s.received_at else "—") ~ "." ~ (" It arrived after its shift closed and joined a later shift." if s.late else "") ~ " It took the prices the till charged.") }}</div>{% endif %}
 
 <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
   <div class="space-y-6">
@@ -22,7 +23,7 @@
           <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Product</th><th class="px-3 py-3 text-right font-semibold">Qty</th><th class="px-3 py-3 text-right font-semibold">Price</th><th class="px-3 py-3 text-right font-semibold">VAT</th><th class="px-6 py-3 text-right font-semibold">Amount</th></tr></thead>
           <tbody class="divide-y divide-line">
             {% for line in view.lines %}
-            <tr><td class="px-6 py-3">{{ line.description }}{% if line.modifiers %}<span class="block text-xs text-ink-2">{{ line.modifiers|map(attribute="name")|join(", ") }}</span>{% endif %}{% if line.note %}<span class="block text-xs italic text-ink-3">{{ line.note }}</span>{% endif %}{% if line.discount %}<span class="block text-xs text-ink-3">{{ line.list_price|money }} each before {{ line.discount|money }} off</span>{% endif %}</td><td class="px-3 py-3 text-right">{{ line.quantity|plain }}</td><td class="px-3 py-3 text-right">{{ line.unit_price|money }}</td><td class="px-3 py-3 text-right text-ink-2">{{ ("Standard " ~ line.vat_rate|plain ~ "%") if line.vat_code == "standard" else ("Zero-rated" if line.vat_code == "zero" else "Exempt") }}</td><td class="px-6 py-3 text-right">{{ line.amount|money }}</td></tr>
+            <tr><td class="px-6 py-3">{{ line.description }}{% if line.modifiers %}<span class="block text-xs text-ink-2">{{ line.modifiers|map(attribute="name")|join(", ") }}</span>{% endif %}{% if line.note %}<span class="block text-xs italic text-ink-3">{{ line.note }}</span>{% endif %}{% if line.price_now is not none %}<span class="block text-xs font-medium text-warning-text">Today's price {{ line.price_now|money }}</span>{% endif %}{% if line.discount %}<span class="block text-xs text-ink-3">{{ line.list_price|money }} each before {{ line.discount|money }} off</span>{% endif %}</td><td class="px-3 py-3 text-right">{{ line.quantity|plain }}</td><td class="px-3 py-3 text-right">{{ line.unit_price|money }}</td><td class="px-3 py-3 text-right text-ink-2">{{ ("Standard " ~ line.vat_rate|plain ~ "%") if line.vat_code == "standard" else ("Zero-rated" if line.vat_code == "zero" else "Exempt") }}</td><td class="px-6 py-3 text-right">{{ line.amount|money }}</td></tr>
             {% endfor %}
           </tbody>
           <tfoot class="border-t border-line bg-surface-sunken/60">

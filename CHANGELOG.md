@@ -5,6 +5,21 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15e: Offline selling
+- **The till keeps selling without the server:** a service worker keeps the till page,
+  its catalogue and the app's files.
+- **Offline sales:** counter and takeaway, walk-in customers, tenders allowed offline.
+  Each is queued in the browser with a till reference (`LAG-01-0007`), and its receipt
+  prints with that reference.
+- **Sending:** back online, the queue goes in order; a resend returns the same sale. On
+  the server the sale keeps the till's prices and time, VAT at the rate on its day,
+  flags prices that differ from today's, and lists stock that wasn't there as short.
+- **Late offline sales** (POS Managers): sales older than the limit (24 hours, a
+  setting to confirm) or that don't add up wait to be accepted onto the till's open
+  shift, marked late, or rejected with a reason.
+- **Closing a shift** waits until the till has sent every sale it kept.
+- A sale whose shift has closed joins the till's open shift, marked late.
+
 ### Added — Phase 15d: The restaurant
 - **Menu setup** (Point of sale → Products → Kitchen and modifiers):
   - Kitchen stations, shared by every branch; Kitchen and Bar are seeded.

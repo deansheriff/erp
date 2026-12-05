@@ -1,7 +1,8 @@
 {# Point of sale → the till (ADR 0037): search and scan, section chips, product tiles and
    the cart; the customer picker; and the payment dialog. The cart lives in the browser
    (the till's script, "till" in app.js) and the paid sale goes to the server in one
-   request; the server prices it again. At a restaurant (15d) the till also takes
+   request; the server prices it again. Offline (15e) it keeps counter and takeaway sales
+   for walk-in customers in the browser and sends them when it's back. At a restaurant (15d) the till also takes
    takeaway orders, pays the branch's open tabs, asks for a product's options, and adds
    the branch's charges. Design: Stitch screens 2694ca36ffdf4ee0ad8e016dbf362202,
    c9c0fc85884e4949bd8bbb2747ed7399 and 01f499308d754cb9ab961a8ad8051f14 (options)
@@ -19,7 +20,22 @@
      data-supervisors="/pos/till/{{ register.id }}/supervisors.json"
      data-tabs="/pos/till/{{ register.id }}/tabs.json"
      data-open-tab="{{ open_tab|default('') }}"
+     data-offline="/pos/till/{{ register.id }}/offline-sales"
+     data-register="{{ register.id }}" data-code="{{ register.code }}" data-shift="{{ shift.id }}"
+     data-branch="{{ branch }}" data-cashier="{{ cashier }}"
+     data-business="{{ paper.business }}" data-address="{{ paper.address }}" data-tin="{{ paper.tin }}" data-footer="{{ paper.footer }}"
      data-csrf="{{ csrf }}">
+  {# ---- offline (15e) ---- #}
+  <div x-show="offline" class="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface-sunken px-5 py-3 lg:col-span-2" role="status">
+    <span class="text-ink-2" aria-hidden="true">{{ ui.icon("wifi-off", "sm") }}</span>
+    <p class="min-w-0 flex-1 text-body-sm">You're offline. Counter and takeaway sales for walk-in customers keep working with the tenders allowed offline. Discounts, refunds, tabs and closing the shift wait until you're back online. Sales are kept on this till and sent when the connection returns.</p>
+    <button type="button" class="kx-btn-secondary" @click="sendNow">Send now</button>
+  </div>
+  <div x-show="hasQueue" class="flex flex-wrap items-center gap-3 rounded-2xl border border-line px-5 py-3 lg:col-span-2" role="status">
+    <p class="min-w-0 flex-1 text-body-sm" x-text="queueText"></p>
+    <button type="button" class="kx-btn-secondary" @click="sendNow">Send now</button>
+  </div>
+
   {# ---- products ---- #}
   <section aria-label="Products" class="min-w-0 space-y-3">
     <label class="relative block">
@@ -93,6 +109,27 @@
       </div>
     </div>
   </section>
+
+  {# ---- a sale made offline ---- #}
+  <div x-show="offlineDone" class="fixed inset-0 z-50 overflow-y-auto bg-canvas p-4" role="dialog" aria-modal="true" aria-labelledby="offline-done-h">
+    <div class="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <section class="kx-card space-y-5 p-6">
+        <p class="kx-overline">Kept on this till</p>
+        <h2 id="offline-done-h" class="font-h1 text-h1">Sale complete</h2>
+        <p class="font-display text-display tnum" x-text="offlineChangeText"></p>
+        <p class="text-body-sm text-ink-2">Till reference <span class="font-mono font-medium text-ink" x-text="offlineRefText"></span> · it gets its POS number when it reaches the server.</p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" data-print class="kx-btn-primary">{{ ui.icon("printer", "sm") }} Print receipt</button>
+          <button type="button" class="kx-btn-secondary" @click="newSale">{{ ui.icon("plus", "sm") }} New sale</button>
+        </div>
+        <p class="text-body-sm text-ink-3">Email and text receipts need the connection: send them from the sale once it's on the server.</p>
+        <p class="text-xs text-ink-3">Keep this browser's data: clearing it loses sales that haven't been sent.</p>
+      </section>
+      <div class="kx-print-area rounded-lg bg-white p-6 shadow-raised">
+        <article x-ref="offlinePaper" class="kx-receipt kx-receipt-{{ register.receipt_width }} mx-auto bg-white font-mono text-[12px] leading-snug text-black" aria-label="Receipt"></article>
+      </div>
+    </div>
+  </div>
 
   {# ---- a product's options ---- #}
   <div x-show="optionsFor" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="options-h">

@@ -58,6 +58,91 @@
   }
 
   // ------------------------------------------------------------- Alpine components
+  // ------------------------------------------------------------- the till's offline queue
+  // Sales a till makes without the server (ADR 0037, 15e) wait in IndexedDB, keyed by the
+  // id the till chose, and are sent one at a time when the server is back. A resend
+  // returns the same sale, so sending twice is safe.
+  var kxQueue = (function () {
+    var NAME = "kx-pos", STORE = "sales";
+    function open() {
+      return new Promise(function (resolve, reject) {
+        if (!window.indexedDB) { reject(new Error("This browser can't keep sales offline.")); return; }
+        var req = window.indexedDB.open(NAME, 1);
+        req.onupgradeneeded = function () {
+          req.result.createObjectStore(STORE, { keyPath: "client_ref" }).createIndex("register", "register_id");
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+    function run(mode, work) {
+      return open().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var t = db.transaction(STORE, mode);
+          var request = work(t.objectStore(STORE));
+          t.oncomplete = function () { resolve(request ? request.result : undefined); };
+          t.onerror = function () { reject(t.error); };
+        });
+      });
+    }
+    function all(register) {
+      return run("readonly", function (s) { return s.index("register").getAll(register); }).then(function (rows) {
+        return (rows || []).sort(function (a, b) { return a.sold_at < b.sold_at ? -1 : 1; });
+      });
+    }
+    function put(sale) { return run("readwrite", function (s) { s.put(sale); return null; }); }
+    function drop(ref) { return run("readwrite", function (s) { s.delete(ref); return null; }); }
+    // The till's own reference for a sale, LAG-01-0007, counted per till on this device.
+    function nextRef(code) {
+      var key = "kx.pos.ref." + code;
+      var n = (parseInt(storageGet(key), 10) || 0) + 1;
+      storageSet(key, String(n));
+      return code + "-" + String(n).padStart(4, "0");
+    }
+    function sendOne(url, csrf, sale) {
+      var body = {};
+      Object.keys(sale).forEach(function (k) { if (k !== "register_id" && k !== "receipt") body[k] = sale[k]; });
+      return fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify(body),
+      }).then(function (r) {
+        if (r.status === 401 || r.redirected) return { stop: "Sign in again to send the sales this till kept." };
+        return r.json().then(function (data) {
+          if (r.ok) return { ok: data };
+          var errors = (data && data.errors) || {};
+          var text = Object.keys(errors).map(function (k) { return errors[k]; }).join(" ");
+          return { stop: text || "The server refused a sale." };
+        }, function () { return { stop: "Sign in again to send the sales this till kept." }; });
+      }, function () { return { stop: "offline" }; });
+    }
+    // Send the queue in order, stopping at the first sale that can't go yet.
+    function send(url, csrf, register) {
+      return all(register).then(function (rows) {
+        var sent = [], i = 0;
+        function next() {
+          if (i >= rows.length) return { sent: sent, left: 0, problem: "" };
+          var sale = rows[i];
+          return sendOne(url, csrf, sale).then(function (res) {
+            if (res.stop) return { sent: sent, left: rows.length - i, problem: res.stop };
+            sent.push({ ref: sale.till_ref, number: res.ok.number, held: res.ok.held, late: res.ok.late });
+            i += 1;
+            return drop(sale.client_ref).then(next);
+          });
+        }
+        return next();
+      });
+    }
+    return { all: all, put: put, drop: drop, nextRef: nextRef, send: send };
+  })();
+
+  function registerTillWorker() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/pos/sw.js", { scope: "/pos/" }).catch(function () { /* the till still works online */ });
+    }
+  }
+
   document.addEventListener("alpine:init", function () {
     var Alpine = window.Alpine;
 
@@ -232,6 +317,12 @@
         optionsFor: null,
         choosingTab: false,
         lineSeq: 0,
+        offline: !navigator.onLine,
+        sending: false,
+        queued: 0,
+        sendProblem: "",
+        offlineDone: null,
+        offlineTenders: {},
         init: function () {
           var self = this;
           fetch(this.$root.dataset.catalogue, { credentials: "same-origin" })
@@ -242,6 +333,7 @@
               self.discounts = data.discounts || [];
               (data.groups || []).forEach(function (g) { self.groups[g.id] = g; });
               if (data.charges) self.charges = data.charges;
+              (data.tenders || []).forEach(function (t) { self.offlineTenders[t.id] = !!t.offline; });
               self.products.forEach(function (p) { self.byId[p.id] = p; });
               self.$refs.loading.hidden = true;
               self.renderGrid();
@@ -249,14 +341,139 @@
             })
             .catch(function () { self.$refs.loading.textContent = "Couldn't load the products. Reload the page."; });
           this.renderCart();
-          window.addEventListener("online", function () { self.showOnline(true); });
+          window.addEventListener("online", function () { self.showOnline(true); self.sendQueue(); });
           window.addEventListener("offline", function () { self.showOnline(false); });
+          registerTillWorker();
           this.showOnline(navigator.onLine);
+          this.sendQueue();
+          setInterval(function () { if (!self.offline) self.sendQueue(); }, 30000);
         },
+        // ---- offline (15e)
         showOnline: function (online) {
-          var label = document.querySelector("[data-online-text]");
-          if (label) label.textContent = online ? "Online" : "Offline";
+          this.offline = !online;
+          this.renderStatus();
         },
+        renderStatus: function () {
+          var label = document.querySelector("[data-online-text]");
+          var dot = document.querySelector("[data-online-dot]");
+          var n = this.queued, waiting = n + " sale" + (n === 1 ? "" : "s");
+          var text = this.offline ? "Offline" + (n ? " \u00b7 " + waiting + " waiting to send" : "")
+            : (n ? "Online \u00b7 " + waiting + " to send" : "Online");
+          if (label) label.textContent = text;
+          if (dot) { dot.classList.toggle("bg-success-text", !this.offline && !n); dot.classList.toggle("bg-warning-text", this.offline || !!n); }
+        },
+        get queueText() {
+          if (this.sendProblem && this.sendProblem !== "offline") return this.sendProblem;
+          return this.queued ? this.queued + " sale" + (this.queued === 1 ? "" : "s") + " kept on this till, waiting to send." : "";
+        },
+        get hasQueue() { return this.queued > 0; },
+        countQueue: function () {
+          var self = this;
+          return kxQueue.all(this.$root.dataset.register).then(function (rows) { self.queued = rows.length; self.renderStatus(); }, function () { /* no IndexedDB */ });
+        },
+        sendQueue: function () {
+          var self = this;
+          if (this.sending) return;
+          this.sending = true;
+          kxQueue.send(this.$root.dataset.offline, this.$root.dataset.csrf, this.$root.dataset.register)
+            .then(function (res) {
+              self.sending = false;
+              self.sendProblem = res.problem;
+              if (res.problem === "offline") self.showOnline(false);
+              else if (res.sent.length) self.showOnline(true);
+              return self.countQueue();
+            }, function () { self.sending = false; });
+        },
+        sendNow: function () { this.sendQueue(); },
+        // Why this sale can't be made offline, or "" when it can.
+        offlineProblem: function () {
+          var self = this;
+          if (this.tab) return "Tabs are paid online.";
+          if (this.customer || this.redeem) return "Named customers and points need the connection. Make it a walk-in sale.";
+          if (this.saleDisc || this.lines.some(function (l) { return l.override || l.disc; })) return "Discounts need the connection.";
+          if (this.payments.some(function (p) { return !self.offlineTenders[p.tender_id]; })) return "Pay with a tender allowed offline.";
+          return "";
+        },
+        queueSale: function () {
+          var problem = this.offlineProblem(), self = this;
+          if (problem) {
+            this.busy = false; this.$refs.completeButton.disabled = false;
+            this.$refs.payError.textContent = "You're offline. " + problem;
+            return;
+          }
+          var root = this.$root.dataset, amounts = this.finalAmounts();
+          var sale = {
+            client_ref: this.ref,
+            register_id: root.register,
+            till_ref: kxQueue.nextRef(root.code),
+            shift_id: root.shift,
+            sold_at: new Date().toISOString(),
+            order_type: this.orderType === "takeaway" ? "takeaway" : "counter",
+            lines: this.lines.map(function (l) {
+              return { product_id: l.id, quantity: String(l.qty), price: l.price.toFixed(2),
+                modifiers: (l.mods || []).map(function (m) { return m.id; }), note: l.note || "" };
+            }),
+            service_charge: this.serviceCharge.toFixed(2),
+            consumption_tax: this.consumptionTax.toFixed(2),
+            payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),
+          };
+          var done = {
+            ref: sale.till_ref, total: this.total, vat: this.vat, change: this.paid - this.total,
+            charges: [["Service charge", this.serviceCharge], ["Consumption tax", this.consumptionTax]],
+            lines: this.lines.map(function (l, i) { return { name: l.name + (l.mods && l.mods.length ? " (" + l.mods.map(function (m) { return m.name; }).join(", ") + ")" : ""), qty: l.qty, price: l.price, amount: amounts[i] }; }),
+            payments: this.payments.slice(), at: new Date(),
+          };
+          kxQueue.put(sale).then(function () {
+            self.busy = false; self.$refs.completeButton.disabled = false;
+            self.paying = false;
+            self.offlineDone = done;
+            self.renderOfflineReceipt(done);
+            self.countQueue();
+          }, function () {
+            self.busy = false; self.$refs.completeButton.disabled = false;
+            self.$refs.payError.textContent = "This browser couldn't keep the sale. Don't give the goods until it's recorded.";
+          });
+        },
+        get offlineChangeText() { return this.offlineDone ? (this.offlineDone.change > 0.004 ? "Change to give " + naira(this.offlineDone.change) : "No change to give") : ""; },
+        get offlineRefText() { return this.offlineDone ? this.offlineDone.ref : ""; },
+        renderOfflineReceipt: function (d) {
+          var paper = this.$refs.offlinePaper, root = this.$root.dataset;
+          function row(left, right, bold) {
+            var p = document.createElement("p");
+            p.className = "flex justify-between gap-2" + (bold ? " font-bold" : "");
+            var a = document.createElement("span"); a.textContent = left;
+            var b = document.createElement("span"); b.textContent = right;
+            p.appendChild(a); p.appendChild(b); return p;
+          }
+          function text(value, cls) { var p = document.createElement("p"); p.textContent = value; if (cls) p.className = cls; return p; }
+          function rule() { var hr = document.createElement("hr"); hr.className = "my-2 border-dashed border-black"; return hr; }
+          function money(n) { return (Math.round(n * 100) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+          paper.textContent = "";
+          var head = document.createElement("header"); head.className = "text-center";
+          head.appendChild(text(root.business, "font-bold uppercase"));
+          if (root.address) head.appendChild(text(root.address));
+          if (root.tin) head.appendChild(text("TIN " + root.tin));
+          paper.appendChild(head);
+          var top = document.createElement("div"); top.className = "mt-3";
+          top.appendChild(text(root.branch + " \u00b7 " + root.code));
+          top.appendChild(text("Cashier: " + root.cashier));
+          top.appendChild(row(d.ref, d.at.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })));
+          top.appendChild(text("OFFLINE SALE", "font-bold"));
+          paper.appendChild(top);
+          paper.appendChild(rule());
+          d.lines.forEach(function (l) {
+            paper.appendChild(text(l.name));
+            paper.appendChild(row(l.qty + " x " + money(l.price), money(l.amount)));
+          });
+          paper.appendChild(rule());
+          d.charges.forEach(function (c) { if (c[1] > 0.004) paper.appendChild(row(c[0], money(c[1]))); });
+          paper.appendChild(row("TOTAL", money(d.total), true));
+          paper.appendChild(row("VAT included", money(d.vat)));
+          d.payments.forEach(function (p) { paper.appendChild(row(p.name + (p.reference ? " ref " + p.reference : ""), money(p.amount))); });
+          if (d.change > 0.004) paper.appendChild(row("Change", money(d.change), true));
+          if (root.footer) { paper.appendChild(rule()); paper.appendChild(text(root.footer, "text-center")); }
+        },
+        newSale: function () { this.offlineDone = null; this.clear(); },
         // ---- products
         visible: function () {
           var text = (this.$refs.search.value || "").trim().toLowerCase();
@@ -789,6 +1006,7 @@
           var self = this;
           this.busy = true;
           this.$refs.completeButton.disabled = true;
+          if (this.offline) { this.queueSale(); return; }
           this.post(this.$root.dataset.sale, {
             client_ref: this.ref,
             customer_id: this.customer ? this.customer.id : "",
@@ -807,6 +1025,7 @@
             payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),
           }).then(function (res) {
             if (res.ok) { window.location.assign(res.data.url); return; }
+            if (res.network) { self.showOnline(false); self.queueSale(); return; }
             self.busy = false;
             self.$refs.completeButton.disabled = false;
             self.$refs.payError.textContent = self.message(res.data);
@@ -825,7 +1044,58 @@
             body: JSON.stringify(body),
           }).then(function (r) {
             return r.json().then(function (data) { return { ok: r.ok, data: data }; }, function () { return { ok: false, data: {} }; });
-          }, function () { return { ok: false, data: { errors: { form: "The till can't reach the server. Check the connection." } } }; });
+          }, function () { return { ok: false, network: true, data: { errors: { form: "The till can't reach the server. Check the connection." } } }; });
+        },
+      };
+    });
+
+    // Closing a shift (ADR 0037, 15e): the count waits while this till's browser still holds
+    // sales it kept offline; it sends them and lets the count go once they're all in.
+    Alpine.data("shiftQueue", function () {
+      return {
+        left: [],
+        problem: "",
+        sentText: "",
+        init: function () {
+          var self = this;
+          this.refresh().then(function () { if (self.left.length) self.send(); });
+        },
+        get waiting() { return this.left.length > 0; },
+        get waitingTitle() {
+          var n = this.left.length;
+          return n + " sale" + (n === 1 ? " hasn't" : "s haven't") + " reached the server yet";
+        },
+        refresh: function () {
+          var self = this;
+          return kxQueue.all(this.$root.dataset.register).then(function (rows) {
+            self.left = rows;
+            var list = self.$refs.queueList;
+            list.textContent = "";
+            rows.forEach(function (r) {
+              var li = document.createElement("li");
+              li.className = "flex justify-between gap-3 px-4 py-2 text-body-sm";
+              var a = document.createElement("span"); a.className = "font-mono"; a.textContent = r.till_ref + " · " + new Date(r.sold_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+              var b = document.createElement("span"); b.className = "text-ink-3"; b.textContent = "Waiting";
+              li.appendChild(a); li.appendChild(b); list.appendChild(li);
+            });
+            self.$refs.submit.disabled = rows.length > 0;
+          }, function () { self.left = []; });
+        },
+        send: function () {
+          var self = this, d = this.$root.dataset;
+          return kxQueue.send(d.offline, d.csrf, d.register).then(function (res) {
+            self.problem = res.problem === "offline" ? "The till is offline. They send when the connection returns." : res.problem;
+            if (res.sent.length) {
+              var numbers = res.sent.filter(function (s) { return s.number; }).map(function (s) { return s.number; });
+              var held = res.sent.filter(function (s) { return s.held; }).length;
+              var late = res.sent.filter(function (s) { return s.late; }).length;
+              self.sentText = res.sent.length + " offline sale" + (res.sent.length === 1 ? "" : "s") + " sent" +
+                (numbers.length ? ": " + numbers.join(", ") : "") + "." +
+                (late ? " " + late + " joined this shift, marked late." : "") +
+                (held ? " " + held + " wait for a POS Manager." : "");
+            }
+            return self.refresh();
+          });
         },
       };
     });

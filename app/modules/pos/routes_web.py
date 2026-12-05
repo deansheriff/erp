@@ -14,7 +14,7 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.pos import catalogue, common, loyalty, pins, restaurant, setup
+from app.modules.pos import catalogue, common, loyalty, offline, pins, restaurant, setup
 from app.modules.pos.catalogue import BranchPriceInput, Filters, ProductInput
 from app.modules.pos.models import DISCOUNT_BASES, DISCOUNT_SCOPES, TENDER_KINDS, Register, Tender
 from app.modules.pos.setup import (
@@ -53,6 +53,8 @@ NOTICES = {
     "table": "Table saved.",
     "station": "Station saved.",
     "group": "Modifier group saved.",
+    "accepted": "Sale recorded on the till's open shift, marked late.",
+    "rejected": "Sale rejected. Nothing was recorded.",
 }
 
 
@@ -302,6 +304,7 @@ def save_accounts(request: Request, db: Db, actor: CurrentActor, f: Fields) -> R
         f.get("receipt_footer", ""),
         f.get("pin_max_tries", ""),
         f.get("pin_lock_minutes", ""),
+        f.get("offline_limit_hours", ""),
     )
     try:
         with db.begin_nested():
@@ -598,6 +601,71 @@ def save_group(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Resp
         )
         return _render(request, "pos/modifiers.html", context, 422)
     return _see_other("/pos/modifiers?notice=group")
+
+
+# ------------------------------------------------------------------ late offline sales
+
+
+def _late_context(
+    db: Session, actor: Actor, status: str, branch: str, open_id: str, **extra: Any
+) -> dict[str, Any]:
+    rows, summary = offline.held(db, actor, status=status, branch_id=common.uuid_or_none(branch))
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Late offline sales"),
+        "rows": rows,
+        "summary": summary,
+        "status": status,
+        "branch_id": common.uuid_or_none(branch),
+        "branches": [(b.id, b.name) for b in setup.branches(db)],
+        "opened": next((r for r in rows if str(r.held.id) == open_id), None),
+        "status_labels": offline.STATUS_LABELS,
+        "status_tones": offline.STATUS_TONES,
+        "limit": common.settings(db).offline_limit_hours,
+        "errors": {},
+        "values": {},
+        "notice": None,
+        "page_title": "Late offline sales",
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/pos/offline", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.offline_sales")
+def late_sales_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    status: str = "waiting",
+    branch: str = "",
+    open: str = "",
+    notice: str = "",
+) -> HTMLResponse:
+    context = _late_context(db, actor, status, branch, open, notice=NOTICES.get(notice))
+    return _render(request, "pos/offline_sales.html", context)
+
+
+@router.post("/pos/offline/{held_id:uuid}/{action}", response_class=HTMLResponse)
+@requires("pos.settings.manage")
+@screen("pos.offline_sales")
+def decide_late_sale(
+    request: Request, db: Db, actor: CurrentActor, held_id: uuid.UUID, action: str, f: Fields
+) -> Response:
+    if action not in ("accept", "reject"):
+        raise NotFound()
+    try:
+        with db.begin_nested():
+            if action == "accept":
+                offline.accept(db, actor, held_id, reason=f.get("reason", ""))
+            else:
+                offline.reject(db, actor, held_id, reason=f.get("reason", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _late_context(
+            db, actor, "waiting", "", str(held_id), errors=_errors(exc), values=f
+        )
+        return _render(request, "pos/offline_sales.html", context, 422)
+    return _see_other(f"/pos/offline?notice={'accepted' if action == 'accept' else 'rejected'}")
 
 
 # ------------------------------------------------------------------ products

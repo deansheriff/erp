@@ -3,13 +3,14 @@ catalogue and sales (JSON for the till's script), customers at the till, the fin
 sale with its receipt, the blind count, the supervisor's review, and the sales pages."""
 
 import uuid
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from app.authz.declarations import requires, requires_login, screen
+from app.authz.declarations import public, requires, requires_login, screen
 from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
@@ -21,6 +22,7 @@ from app.modules.pos import (
     common,
     kitchen,
     loyalty,
+    offline,
     orders,
     receipts,
     refunds,
@@ -30,6 +32,7 @@ from app.modules.pos import (
 )
 from app.modules.pos.models import DENOMINATIONS, Register
 from app.modules.pos.selling import LineInput, PaymentInput, SaleFilters, SaleInput
+from app.org import service as org
 from app.web.access import require_actor
 from app.web.forms import all_fields, parse_day
 from app.web.shell import build_shell
@@ -163,6 +166,18 @@ def open_shift(
 # ------------------------------------------------------------------ the till
 
 
+def _paper(db: Session, register: Register) -> dict[str, Any]:
+    """What an offline receipt prints at the top and bottom (ADR 0037, 15e)."""
+    organisation = org.get_organization(db)
+    return {
+        "business": organisation.display_name if organisation else "Kxmeleon",
+        "address": (organisation.address if organisation else None) or "",
+        "tin": (organisation.tin if organisation else None) or "",
+        "footer": common.settings(db).receipt_footer or "",
+        "width": register.receipt_width,
+    }
+
+
 def _till_context(db: Session, actor: Actor, register_id: uuid.UUID) -> dict[str, Any]:
     register = db.get(Register, register_id)
     if register is None:
@@ -183,6 +198,7 @@ def _till_context(db: Session, actor: Actor, register_id: uuid.UUID) -> dict[str
         "restaurant": restaurant.is_restaurant(db, register.branch_id)
         and common.can(db, actor, orders.TAKE),
         "csrf": actor.csrf_token,
+        "paper": _paper(db, register),
         "page_title": f"{register.code} till",
     }
 
@@ -240,7 +256,12 @@ def till_catalogue(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONR
             "charges": restaurant.charge_settings(db, _branch_of(db, register_id)),
             "vat_rate": f"{rate:f}" if (rate := finance.vat_rate_on(db, clock.today())) else "0",
             "tenders": [
-                {"id": str(t.tender.id), "name": t.tender.name, "kind": t.tender.kind}
+                {
+                    "id": str(t.tender.id),
+                    "name": t.tender.name,
+                    "kind": t.tender.kind,
+                    "offline": t.tender.allowed_offline,
+                }
                 for t in setup.tenders(db, active_only=True)
             ],
             "discounts": [
@@ -298,6 +319,43 @@ def till_tabs(db: Db, actor: CurrentActor, register_id: uuid.UUID) -> JSONRespon
                 for t in tabs
             ]
         }
+    )
+
+
+@router.post("/pos/till/{register_id:uuid}/offline-sales", response_class=JSONResponse)
+@requires("pos.sale.create")
+def send_offline_sale(
+    db: Db, actor: CurrentActor, register_id: uuid.UUID, body: Json
+) -> JSONResponse:
+    """One sale the till kept offline (15e): recorded, or held for a POS Manager. Either
+    way the till can drop it from its queue; a resend gets the same answer."""
+    try:
+        with db.begin_nested():
+            got = offline.receive(db, actor, register_id, body)
+    except Problem as exc:
+        return _problem_json(exc)
+    return JSONResponse(
+        {
+            "sale_id": str(got.sale_id) if got.sale_id else None,
+            "number": got.number,
+            "held": got.held,
+            "late": got.late,
+        }
+    )
+
+
+SERVICE_WORKER = Path(__file__).parent / "static" / "pos-sw.js"
+
+
+@router.get("/pos/sw.js")
+@public
+def service_worker() -> Response:
+    """The till's service worker (15e). Served under /pos/ so it can keep the till's page
+    and catalogue for offline use; it holds no data of its own."""
+    return Response(
+        SERVICE_WORKER.read_text(encoding="utf-8"),
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache"},
     )
 
 
@@ -521,6 +579,7 @@ def _shift_context(db: Session, actor: Actor, shift_id: uuid.UUID, **extra: Any)
         "values": {},
         "notice": None,
         "page_title": f"Shift {view.register.code}",
+        "csrf": actor.csrf_token,
         **_labels(),
     }
     context.update(extra)

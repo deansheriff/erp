@@ -1,0 +1,114 @@
+{# Point of sale → late offline sales (ADR 0037, 15e): sales a till kept offline for
+   longer than the limit, or that didn't add up, waiting for a POS Manager. Accepting
+   records the sale on the till's open shift, marked late; rejecting records nothing.
+   Design: Stitch screen 114582fa44e4486183ef5561bfdfdf14 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro link(st=None, open="") -%}
+/pos/offline?status={{ status if st is none else st }}&branch={{ branch_id or "" }}{% if open %}&open={{ open }}{% endif %}
+{%- endmacro %}
+
+{% block content %}
+{% call ui.page_header("Late offline sales", "Sales a till kept offline for longer than " ~ limit ~ " hours (confirm), or that didn't add up. Accept one to record it, or reject it.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") and not opened %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-4 md:grid-cols-3">
+  {{ ui.kpi_tile("Waiting", summary.waiting|string, tone="warning" if summary.waiting else None) }}
+  {{ ui.kpi_tile("Value waiting", summary.value|money, compact=true) }}
+  {{ ui.kpi_tile("Price differences", summary.changed|string) }}
+</div>
+
+<form method="get" class="mt-6 flex flex-wrap items-center gap-2" role="search">
+  <label class="sr-only" for="branch">Branch</label>
+  <select id="branch" name="branch" class="kx-input w-auto"><option value="">All branches</option>{% for id, name in branches %}<option value="{{ id }}" {% if branch_id == id %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <input type="hidden" name="status" value="{{ status }}">
+  <button type="submit" class="kx-btn-secondary">Filter</button>
+  <nav class="ml-auto flex gap-2" aria-label="Status">
+    {% for k, label in status_labels.items() %}<a href="{{ link(k) }}" class="kx-btn min-h-[40px] rounded-full border px-4 {{ 'border-ink bg-ink text-canvas' if status == k else 'border-line-strong bg-surface' }}" {% if status == k %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</form>
+
+<section class="kx-card mt-4 overflow-hidden" aria-label="Late offline sales">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[920px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-5 py-3 text-left font-semibold">Till reference</th><th class="px-3 py-3 text-left font-semibold">Till and cashier</th><th class="px-3 py-3 text-left font-semibold">Sold on the till</th><th class="px-3 py-3 text-left font-semibold">Arrived</th><th class="px-3 py-3 text-right font-semibold">Age</th><th class="px-3 py-3 text-right font-semibold">Total</th><th class="px-3 py-3 text-left font-semibold">Price check</th><th class="px-5 py-3 text-left font-semibold">Status</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        {% set h = r.held %}
+        <tr class="{{ 'text-ink-3' if h.status != 'waiting' }} {{ 'bg-surface-sunken' if opened and opened.held.id == h.id }}">
+          <td class="px-5 py-3"><a href="{{ link(open=h.id) }}" class="font-mono font-medium text-iris underline-offset-2 hover:underline">{{ h.till_ref }}</a></td>
+          <td class="px-3 py-3">{{ r.till }}<span class="block text-xs text-ink-3">{{ r.cashier }}</span></td>
+          <td class="px-3 py-3 font-mono">{{ h.sold_at|datetime }}</td>
+          <td class="px-3 py-3 font-mono">{{ h.received_at|datetime }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.age_hours() }} h</td>
+          <td class="px-3 py-3 text-right font-medium tnum">{{ h.total|money }}</td>
+          <td class="px-3 py-3">{% if r.changed %}{{ ui.badge("warning", r.changed ~ (" price changed" if r.changed == 1 else " prices changed")) }}{% else %}<span class="text-ink-3">Prices as now</span>{% endif %}</td>
+          <td class="px-5 py-3">{{ ui.badge(status_tones[h.status], status_labels[h.status]) }}{% if h.status != "waiting" %}<span class="mt-1 block text-xs">{{ r.decided_by or "" }}{% if h.reason %} · {{ h.reason }}{% endif %}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("cloud-off", "Nothing waiting", "Sales a till kept offline for too long show here for a POS Manager to decide.") }}
+  {% endif %}
+</section>
+
+{% if opened %}
+{% set h = opened.held %}
+{% set v = values %}
+<div class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="held-title">
+  <a href="{{ link() }}" class="fixed inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" aria-label="Close" tabindex="-1"></a>
+  <div class="relative z-10 flex h-full w-[520px] max-w-full p-3">
+    <div class="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay">
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="held-title" class="flex items-center gap-3 font-h2 text-h2"><span class="font-mono">{{ h.till_ref }}</span>{{ ui.badge(status_tones[h.status], status_labels[h.status]) }}</h2>
+        <a href="{{ link() }}" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+      </div>
+      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+        <p class="rounded-xl bg-surface-sunken px-4 py-3 text-body-sm">{{ ui.icon("clock", "sm") }} {{ h.why }}{% if opened.joins %}<span class="block text-ink-2">{{ opened.joins }}</span>{% endif %}</p>
+        <section aria-labelledby="held-lines">
+          <h3 id="held-lines" class="flex justify-between kx-overline"><span>Lines</span><span class="normal-case">Till price vs today's</span></h3>
+          <ul class="mt-2 divide-y divide-line rounded-xl border border-line">
+            {% for x in opened.lines %}
+            <li class="px-4 py-3 {{ 'bg-warning-bg/40' if x.changed }}">
+              <p class="flex items-center justify-between gap-2"><span class="font-medium">{{ x.name }} × {{ x.quantity|plain }}</span>{% if x.changed %}{{ ui.badge("warning", "Price changed") }}{% endif %}</p>
+              <p class="font-mono text-xs text-ink-2">Till {{ x.till_price|money }}{% if x.changed %} · Now {{ x.price_now|money }}{% endif %}</p>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section aria-labelledby="held-tenders">
+          <h3 id="held-tenders" class="kx-overline">Tenders</h3>
+          <dl class="mt-2 divide-y divide-line rounded-xl border border-line text-body-sm tnum">
+            {% for name, amount, ref in opened.tenders %}<div class="flex justify-between px-4 py-2"><dt>{{ name }}{% if ref %} <span class="font-mono text-xs text-ink-3">ref {{ ref }}</span>{% endif %}</dt><dd>{{ amount|money }}</dd></div>{% endfor %}
+            <div class="flex justify-between px-4 py-2 font-semibold"><dt>Total charged</dt><dd>{{ h.total|money }}</dd></div>
+          </dl>
+        </section>
+        {% if h.status == "waiting" %}
+        <form method="post" action="/pos/offline/{{ h.id }}/accept" id="accept-form" class="space-y-2" novalidate>
+          {{ ui.csrf_field() }}
+          <label class="kx-label" for="f-reason">Reason <span class="font-normal text-ink-3">(required)</span></label>
+          <textarea id="f-reason" name="reason" rows="3" class="kx-input" placeholder="Why it's accepted or rejected" {% if errors.get("reason") %}aria-invalid="true" aria-describedby="reason-error"{% endif %}>{{ v.get("reason", "") }}</textarea>
+          {{ ui.field_error(errors, "reason") }}
+        </form>
+        {% endif %}
+      </div>
+      {% if h.status == "waiting" %}
+      <div class="space-y-2 border-t border-line px-6 py-4">
+        <div class="flex gap-3">
+          <button type="submit" form="accept-form" class="kx-btn-primary flex-1">Accept and record the sale</button>
+          <button type="submit" form="accept-form" formaction="/pos/offline/{{ h.id }}/reject" class="kx-btn-secondary">Reject</button>
+        </div>
+        <p class="text-center text-xs text-ink-3">Rejecting records nothing; settle the money and stock by hand.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

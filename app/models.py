@@ -232,6 +232,9 @@ from app.modules.pos.models import (
     ModifierGroup as PosModifierGroup,
 )
 from app.modules.pos.models import (
+    OfflineSale as PosOfflineSale,
+)
+from app.modules.pos.models import (
     OpeningHours as PosOpeningHours,
 )
 from app.modules.pos.models import (
@@ -474,6 +477,7 @@ __all__ = [
     "PosLoyaltyEntry",
     "PosModifier",
     "PosModifierGroup",
+    "PosOfflineSale",
     "PosOpeningHours",
     "PosOrder",
     "PosOrderLine",

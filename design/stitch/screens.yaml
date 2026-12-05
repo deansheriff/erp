@@ -3063,11 +3063,14 @@ screens:
       tablet_payment: c9c0fc85884e4949bd8bbb2747ed7399
       tablet_approval: 6a56ce44b93b4546bc352b0d4c88ecd5
       tablet_loyalty: ff96b5a6167f408ba7ecbecb94a335ef
+      tablet_offline: 60becb9d0b254feaa81db8b188fb542e
+      tablet_offline_done: 6377ec8abb3549b69c1c6e56a2bbc06f
     stitch_pending: true  # export to save
     permission: pos.sale.create (the shift's cashier)
     actions:
       complete_sale: pos.sale.create (the shift's cashier)
       add_customer: pos.sale.create
+      send_offline_sales: pos.sale.create (the shift's cashier; 15e)
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)
 
@@ -3089,11 +3092,12 @@ screens:
   - id: pos.shift_close
     phase: 15
     module: pos
-    title: Close shift (blind cash count)
+    title: Close shift (blind cash count; waits for sales kept offline)
     route: GET /pos/shifts/{shift_id}/close
     template: app/modules/pos/templates/pos/shift_close.html
     stitch_screens:
       tablet: c99c1bad2c0f419fa634665e7add8532
+      tablet_offline_waiting: 804fd3b390364538ad87286611b02310
     stitch_pending: true  # export to save
     permission: pos.sale.create (the shift's cashier)
     actions:
@@ -3271,5 +3275,22 @@ screens:
     actions:
       take_out: pos.shortfall.resolve (posts cost of sales against inventory)
       dismiss: pos.shortfall.resolve
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 15e offline selling
+  - id: pos.offline_sales
+    phase: 15
+    module: pos
+    title: Late offline sales (accept or reject sales a till kept offline too long)
+    route: GET /pos/offline
+    template: app/modules/pos/templates/pos/offline_sales.html
+    stitch_screens:
+      desktop: 114582fa44e4486183ef5561bfdfdf14
+    stitch_pending: true  # export to save
+    permission: pos.settings.manage
+    actions:
+      accept: pos.settings.manage (records the sale on the till's open shift, marked late)
+      reject: pos.settings.manage
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)
