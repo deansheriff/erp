@@ -9,7 +9,7 @@ the screens in `docs/SCREENS.md`.
 | Stage | What it builds | State |
 |---|---|---|
 | 15a | Setup and catalogue | Built |
-| 15b | Selling: shifts, the till, payments, receipts, the shift journal | Planned |
+| 15b | Selling: shifts, the till, payments, receipts, the shift journal | Built |
 | 15c | Supervisor approvals, discounts, voids, refunds, loyalty, SMS | Planned |
 | 15d | Restaurant: tables, modifiers, recipes, the kitchen, charges, short stock | Planned |
 | 15e | Offline selling | Planned |
@@ -31,6 +31,9 @@ the screens in `docs/SCREENS.md`.
 | `pos_branch_prices` | A branch's own price for a product, and whether it sells it now. A branch at the defaults has no row. |
 | `pos_discounts` | Discount presets: a percentage or an amount, on a line or the whole sale. |
 | `pos_pins` | Supervisors' PINs (argon2), failed tries and the lock. |
+| `pos_shifts` | A cashier's shift on a till: the day it opened, the float, the blind count by note, expected and counted cash, one recount at most, who decided and the journal. One live shift per till and per cashier. |
+| `pos_sales`, `pos_sale_lines` | Completed sales (`POS-000001`) with the till's own reference, the customer if named, totals with VAT inside, change and stock cost; their lines at the branch price with VAT worked out and the cost taken out. |
+| `pos_payments` | What was tendered on each sale, with card and transfer references. |
 
 ## Setup (15a)
 
@@ -71,10 +74,62 @@ the screens in `docs/SCREENS.md`.
 - **Discount presets** are kept now and used from 15c. Every discount needs a
   supervisor's PIN.
 
+## Selling (15b)
+
+- **Opening a shift:** a cashier (`pos.sale.create`) opens a shift on a till at their
+  branch with a float. A till has one live shift, and a cashier has one. The branch needs
+  its POS settings first. The shift's day is the day it opens.
+- **The till** is a full-screen page with no sidebar:
+  - **Finding products:** search or scan (a barcode and Enter adds the product), filter
+    by section, or tap a tile. Out-of-stock and unavailable products are greyed out.
+  - **The cart** shows the total and the VAT inside it.
+  - **The customer:** walk-in by default. The cashier can search finance's customers or
+    quick-add one with a name and a phone or email. Quick-added customers get the
+    default terms and no reminders.
+- **Paying:** cash, card or transfer, split across several.
+  - **Rules:** card and transfer need a reference. Only cash gives change, so a card or
+    transfer can't take more than is left to pay.
+  - **Sending the sale:** the whole paid sale goes to the server in one request, with an
+    id the till chose; a resend returns the same sale.
+  - **Pricing:** the server prices every line again at the branch price. Each line's VAT
+    is worked out of its amount at the rate on the day.
+- **Stock** leaves the till's warehouse at cost when the sale completes, earliest-
+  expiring lot first. If a stock product is short, the whole sale is refused and says
+  how many are on hand.
+- **Receipts** show the business, address and TIN, the branch and till, the cashier,
+  the number and time, the lines, the total and VAT, the tenders and change, and the
+  footer. They come:
+  - printed from the browser, sized to the till's paper;
+  - as a narrow PDF;
+  - by email through the mail outbox.
+
+  Text receipts come in 15c.
+- **Closing:** the cashier counts the drawer by note (₦1,000 down to ₦5) and coins,
+  without seeing the expected cash.
+  - **Expected cash** is the float, plus cash taken, less change given.
+  - **No difference:** the shift posts at once. If its month is closed, it waits as
+    counted until the month opens and a supervisor approves it.
+  - **A difference:** the shift waits for a supervisor (`pos.till.supervise`) at the
+    branch, never the cashier. The supervisor approves with a note, or returns it for
+    one recount. POS Managers decide at any branch.
+- **The shift journal** (source `pos`) is dated the shift's day and posts:
+  - **Debits:** each non-cash tender's takings to its account; till cash at the count
+    less the float to the branch's cash account; cost of sales by item category.
+  - **Credits:** income by product account (with the till's cost centre), net of VAT;
+    VAT output; inventory.
+  - **The cash difference:** cash over or short (6920).
+
+  The sales' stock moves point to the journal. The float is expected to be in the
+  cash-at-till account already, so put it there with a transfer when you first set up.
+- **Who sees what:**
+  - Cashiers see their own shifts and sales.
+  - With `pos.report.read`, supervisors see their branch.
+  - Finance Managers, Directors, Auditors and POS Managers see every branch.
+
 ## Branch access
 
 Staff work the tills of the branch on their HR record. Anyone with `pos.settings.manage`
-works at any branch. This is checked when selling starts (15b).
+works at any branch. Opening a shift and deciding one check it.
 
 ## Defaults (confirm before go-live)
 

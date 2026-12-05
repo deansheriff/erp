@@ -28,6 +28,7 @@ SUBJECTS = {
     "fleet_service_due": "Service due: {plan}, {vehicle}",
     "support_sla_alert": "SLA {kind}: {number} {title}",
     "support_ticket_update": "{number}: {title}",
+    "pos_receipt": "Your receipt {number} from {organisation}",
 }
 
 

@@ -1,0 +1,13 @@
+Thank you for shopping with {{ organisation }}.
+
+Receipt {{ number }}, {{ when }}, {{ branch }}.
+
+{% for line in lines %}- {{ line.description }} x {{ line.quantity }}: {{ line.amount }}
+{% endfor %}
+Total: {{ total }}
+{{ vat_label }}: {{ vat }}
+{% for p in payments %}{{ p.name }}: {{ p.amount }}
+{% endfor %}{% if change %}Change: {{ change }}
+{% endif %}{% if footer %}
+{{ footer }}
+{% endif %}

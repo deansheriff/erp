@@ -400,3 +400,13 @@
   }
   ::view-transition-new(root) { animation-name: none; }
 }
+
+/* POS receipts (ADR 0037): printed at the till's paper width, everything else hidden. */
+.kx-receipt-80 { width: 72mm; }
+.kx-receipt-58 { width: 48mm; font-size: 11px; }
+@media print {
+  @page { margin: 0; }
+  body * { visibility: hidden; }
+  .kx-print-area, .kx-print-area * { visibility: visible; }
+  .kx-print-area { position: absolute; inset: 0 auto auto 0; padding: 2mm; box-shadow: none; }
+}

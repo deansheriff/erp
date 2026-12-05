@@ -217,6 +217,9 @@ from app.modules.pos.models import (
     OpeningHours as PosOpeningHours,
 )
 from app.modules.pos.models import (
+    Payment as PosPayment,
+)
+from app.modules.pos.models import (
     PosSettings,
 )
 from app.modules.pos.models import (
@@ -226,7 +229,16 @@ from app.modules.pos.models import (
     Register as PosRegister,
 )
 from app.modules.pos.models import (
+    Sale as PosSale,
+)
+from app.modules.pos.models import (
+    SaleLine as PosSaleLine,
+)
+from app.modules.pos.models import (
     Section as PosSection,
+)
+from app.modules.pos.models import (
+    Shift as PosShift,
 )
 from app.modules.pos.models import (
     SupervisorPin as PosSupervisorPin,
@@ -411,10 +423,14 @@ __all__ = [
     "PosClosedDate",
     "PosDiscountPreset",
     "PosOpeningHours",
+    "PosPayment",
     "PosProduct",
     "PosRegister",
+    "PosSale",
+    "PosSaleLine",
     "PosSection",
     "PosSettings",
+    "PosShift",
     "PosSupervisorPin",
     "PosTender",
     "Position",

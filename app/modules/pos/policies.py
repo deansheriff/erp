@@ -1,8 +1,10 @@
 """Point of sale permissions (ADR 0037). Stage 15a declares setup, the catalogue and the
-supervisor's PIN; selling, the kitchen, reports and the bot's API come with their stages.
+supervisor's PIN; 15b selling and reading sales; the kitchen and the bot's API come with
+their stages.
 Branch limits come from the person's HR branch and are checked in the services."""
 
 from app.authz.permissions import ORG_ONLY, Permission
+from app.authz.sod import SodRule
 
 CATALOGUE_MANAGE = Permission(
     "pos.catalogue.manage",
@@ -26,5 +28,26 @@ TILL_SUPERVISE = Permission(
     scopes=ORG_ONLY,
 )
 
-PERMISSIONS = (CATALOGUE_MANAGE, SETTINGS_MANAGE, TILL_SUPERVISE)
-SOD_RULES = ()
+SALE_CREATE = Permission(
+    "pos.sale.create",
+    "Sell at the till",
+    "Open and close your own shift on a till at your branch, ring up sales, take payments, "
+    "give receipts and add customers at the till.",
+    scopes=ORG_ONLY,
+)
+REPORT_READ = Permission(
+    "pos.report.read",
+    "View POS sales and shifts",
+    "See sales, shifts and their counts. Supervisors see their own branch.",
+    scopes=ORG_ONLY,
+)
+
+PERMISSIONS = (CATALOGUE_MANAGE, SETTINGS_MANAGE, TILL_SUPERVISE, SALE_CREATE, REPORT_READ)
+SOD_RULES = (
+    SodRule(
+        key="pos.no_self_shift_approval",
+        permission=TILL_SUPERVISE.key,
+        conflict="creator_is_actor",
+        message="Another supervisor accepts the count of your own shift.",
+    ),
+)

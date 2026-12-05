@@ -34,13 +34,17 @@ auditor:
   payroll.pay.read: organization
   payroll.payslip.read: organization
   payroll.run.read: organization
+  pos.report.read: organization
   procurement.requisition.read: organization
   procurement.rfq.read: organization
   projects.project.read: organization
   support.report.read: organization
   support.ticket.read: organization
+cashier:
+  pos.sale.create: organization
 director:
   fleet.cost.read: organization
+  pos.report.read: organization
   procurement.requisition.approve_any: organization
   procurement.requisition.approve_director: organization
   procurement.requisition.read: organization
@@ -133,6 +137,7 @@ finance_manager:
   payroll.run.read: organization
   payroll.run.review: organization
   payroll.settings.manage: organization
+  pos.report.read: organization
   procurement.requisition.approve_finance: organization
   procurement.requisition.read: organization
   procurement.rfq.read: organization
@@ -390,6 +395,8 @@ organization_administrator:
   payroll.settings.manage: organization
   payroll.structure.manage: organization
   pos.catalogue.manage: organization
+  pos.report.read: organization
+  pos.sale.create: organization
   pos.settings.manage: organization
   pos.till.supervise: organization
   procurement.requisition.approve: organization
@@ -429,9 +436,13 @@ payroll_officer:
   payroll.structure.manage: organization
 pos_manager:
   pos.catalogue.manage: organization
+  pos.report.read: organization
+  pos.sale.create: organization
   pos.settings.manage: organization
   pos.till.supervise: organization
 pos_supervisor:
+  pos.report.read: organization
+  pos.sale.create: organization
   pos.till.supervise: organization
 procurement_officer:
   finance.purchase.create: organization
@@ -574,6 +585,8 @@ super_administrator:
   payroll.settings.manage: organization
   payroll.structure.manage: organization
   pos.catalogue.manage: organization
+  pos.report.read: organization
+  pos.sale.create: organization
   pos.settings.manage: organization
   pos.till.supervise: organization
   procurement.requisition.approve: organization

@@ -214,6 +214,8 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
 | `pos.catalogue.manage` | Manage products and menus | Organisation |  | Add and change products, sections, prices per branch, availability, barcodes and discount presets. |
+| `pos.report.read` | View POS sales and shifts | Organisation |  | See sales, shifts and their counts. Supervisors see their own branch. |
+| `pos.sale.create` | Sell at the till | Organisation |  | Open and close your own shift on a till at your branch, ring up sales, take payments, give receipts and add customers at the till. |
 | `pos.settings.manage` | Manage POS settings | Organisation |  | Tills, tenders and the accounts they post to, branch POS settings and opening hours, and the PIN lock. Works at any branch. |
 | `pos.till.supervise` | Supervise tills | Organisation |  | Set a supervisor PIN and approve discounts, price overrides, voids, refunds and shift counts with it, never for your own sales. |
 
@@ -398,6 +400,8 @@ Everything, including technical settings. Can't be edited or removed.
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
 | `pos.catalogue.manage` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
 | `pos.settings.manage` | O |
 | `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
@@ -558,6 +562,8 @@ Everything except technical settings such as mail, branding and security.
 | `payroll.settings.manage` | O |
 | `payroll.structure.manage` | O |
 | `pos.catalogue.manage` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
 | `pos.settings.manage` | O |
 | `pos.till.supervise` | O |
 | `procurement.requisition.approve` | O |
@@ -622,6 +628,7 @@ Reads everything, including the audit log. Changes nothing.
 | `payroll.pay.read` | O |
 | `payroll.payslip.read` | O |
 | `payroll.run.read` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
 | `projects.project.read` | O |
@@ -878,6 +885,7 @@ Approves and posts finance documents.
 | `payroll.run.read` | O |
 | `payroll.run.review` | O |
 | `payroll.settings.manage` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.approve_finance` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
@@ -949,6 +957,7 @@ Approves the largest requisitions and steps in when there's no line manager.
 | Permission | Scope |
 |---|---|
 | `fleet.cost.read` | O |
+| `pos.report.read` | O |
 | `procurement.requisition.approve_any` | O |
 | `procurement.requisition.approve_director` | O |
 | `procurement.requisition.read` | O |
@@ -998,6 +1007,8 @@ Point of sale: tills, tenders, products, prices and branches.
 | Permission | Scope |
 |---|---|
 | `pos.catalogue.manage` | O |
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
 | `pos.settings.manage` | O |
 | `pos.till.supervise` | O |
 
@@ -1007,7 +1018,17 @@ Approves at the till with a PIN.
 
 | Permission | Scope |
 |---|---|
+| `pos.report.read` | O |
+| `pos.sale.create` | O |
 | `pos.till.supervise` | O |
+
+### Cashier
+
+Sells at a till: opens and closes their own shift.
+
+| Permission | Scope |
+|---|---|
+| `pos.sale.create` | O |
 
 ## Separation of duties
 
@@ -1041,5 +1062,6 @@ Approves at the till with a PIN.
 | `procurement.no_self_approve_director` | `procurement.requisition.approve_director` | owner_is_actor | You can't approve your own requisition. |
 | `projects.no_self_approve` | `projects.time.approve` | owner_is_actor | You can't approve your own time. |
 | `projects.no_self_approve_any` | `projects.time.approve_any` | owner_is_actor | You can't approve your own time. |
+| `pos.no_self_shift_approval` | `pos.till.supervise` | creator_is_actor | Another supervisor accepts the count of your own shift. |
 
 Also enforced in app/authz/service.py: nobody can grant (to a role, a person or a delegate) a permission they don't hold themselves, or more widely than they hold it. Delegations last at most the configured number of days (default 90) and can't include `authz.*` or `system.*` permissions.

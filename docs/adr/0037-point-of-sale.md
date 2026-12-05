@@ -362,6 +362,8 @@ A new SMS outbox, `app/sms`, works like the mail outbox (ADR 0012).
   count. Shift approval is declared in `policies.py`.
 - **New role templates:** Cashier, Waiter, POS Supervisor, POS Manager, Kitchen Staff,
   Restaurant Bot.
+- **Who reads which branch (15b):** supervisors read their own branch; readers who
+  don't supervise tills (Finance Managers, Directors, Auditors) read every branch.
 
 ### Defaults (confirm before go-live)
 

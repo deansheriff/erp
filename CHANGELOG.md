@@ -5,6 +5,37 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 15b: Selling at the till
+- **Shifts:** a cashier opens a shift on a till at their HR branch with a float. There is
+  one live shift per till and per cashier.
+- **The till:** a full-screen page for a tablet or PC.
+  - Search and barcode scanning, section chips, product tiles that show out of stock.
+  - A cart with the VAT inside its total.
+  - Customers picked from finance or quick-added with a name and a phone or email.
+  - A payment dialog with a keypad, quick cash and split tenders.
+- **Paying:**
+  - Card and transfer need a reference, and only cash gives change.
+  - The sale goes to the server whole, with the till's own reference, so a resend can't
+    record it twice.
+  - The server prices it again at the branch price, with VAT worked out of each line.
+- **Stock:** stock products leave the till's warehouse at cost when the sale completes.
+  A short product stops the sale and says how many are on hand.
+- **Receipts:** printed at 80 or 58 mm from the browser, as a narrow PDF, or emailed.
+- **Closing:** a blind count by note and coin.
+  - With no difference, the shift posts at once.
+  - A difference waits for another supervisor at the branch, who approves it with a
+    note or returns it for one recount.
+- **The shift journal** (new source `pos`) posts tender takings, till cash less the
+  float, income net of VAT by account and the till's cost centre, VAT output, cost of
+  sales against inventory, and cash over or short.
+- **Pages:** tills and shifts, a shift, sales and a sale.
+- **Permissions:** `pos.sale.create` and `pos.report.read`, and the Cashier role
+  template. Finance Managers and Directors read POS reports.
+
+### Changed — Phase 15b
+- **Finance (`finance.service`):** finds customers for the till, quick-adds one, and
+  gives the VAT output account's code.
+
 ### Added — Phase 15a: Point of sale setup and catalogue
 - The point-of-sale design (ADR 0037): retail and restaurant in one web till, decided
   with the product owner on 2026-12-05, built in stages 15a to 15g (`docs/POS.md`).

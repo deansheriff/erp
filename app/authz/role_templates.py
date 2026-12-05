@@ -310,6 +310,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "projects.settings.manage": ORG,
             "fleet.cost.read": ORG,
             "announcements.announcement.post": ORG,
+            "pos.report.read": ORG,
         },
     ),
     RoleTemplate(
@@ -376,6 +377,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "projects.time.approve_any": ORG,
             "projects.settings.manage": ORG,
             "fleet.cost.read": ORG,
+            "pos.report.read": ORG,
         },
     ),
     RoleTemplate(
@@ -419,13 +421,21 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "pos.catalogue.manage": ORG,
             "pos.settings.manage": ORG,
             "pos.till.supervise": ORG,
+            "pos.sale.create": ORG,
+            "pos.report.read": ORG,
         },
     ),
     RoleTemplate(
         "pos_supervisor",
         "POS Supervisor",
         "Approves at the till with a PIN.",
-        grants={"pos.till.supervise": ORG},
+        grants={"pos.till.supervise": ORG, "pos.sale.create": ORG, "pos.report.read": ORG},
+    ),
+    RoleTemplate(
+        "cashier",
+        "Cashier",
+        "Sells at a till: opens and closes their own shift.",
+        grants={"pos.sale.create": ORG},
     ),
 )
 

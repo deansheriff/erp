@@ -184,6 +184,343 @@
       };
     });
 
+    // POS till (ADR 0037): the cart lives here until the sale is paid; then the whole sale
+    // goes to the server in one request with an id the till chose, so a resend can't
+    // record it twice. The server prices everything again; the figures here are a guide.
+    Alpine.data("till", function () {
+      function naira(value) {
+        var n = Math.round(value * 100) / 100;
+        return "₦" + n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function cents(text) {
+        var n = parseFloat(String(text || "").replace(/[^0-9.]/g, ""));
+        return isFinite(n) ? Math.round(n * 100) / 100 : 0;
+      }
+      function newRef() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
+          return (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16);
+        });
+      }
+      return {
+        products: [],
+        byId: {},
+        vatRate: 0,
+        section: "",
+        lines: [],
+        payments: [],
+        customer: null,
+        customerOpen: false,
+        paying: false,
+        tender: null,
+        busy: false,
+        ref: newRef(),
+        searchTimer: null,
+        init: function () {
+          var self = this;
+          fetch(this.$root.dataset.catalogue, { credentials: "same-origin" })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              self.products = data.products || [];
+              self.vatRate = parseFloat(data.vat_rate) || 0;
+              self.products.forEach(function (p) { self.byId[p.id] = p; });
+              self.$refs.loading.hidden = true;
+              self.renderGrid();
+            })
+            .catch(function () { self.$refs.loading.textContent = "Couldn't load the products. Reload the page."; });
+          this.renderCart();
+          window.addEventListener("online", function () { self.showOnline(true); });
+          window.addEventListener("offline", function () { self.showOnline(false); });
+          this.showOnline(navigator.onLine);
+        },
+        showOnline: function (online) {
+          var label = document.querySelector("[data-online-text]");
+          if (label) label.textContent = online ? "Online" : "Offline";
+        },
+        // ---- products
+        visible: function () {
+          var text = (this.$refs.search.value || "").trim().toLowerCase();
+          var section = this.section;
+          return this.products.filter(function (p) {
+            if (section && p.section !== section) return false;
+            if (!text) return true;
+            return p.name.toLowerCase().indexOf(text) >= 0 || p.code.toLowerCase().indexOf(text) >= 0 ||
+              p.barcodes.indexOf(text) >= 0;
+          });
+        },
+        renderGrid: function () {
+          var grid = this.$refs.grid, tile = this.$refs.tile;
+          grid.textContent = "";
+          this.visible().forEach(function (p) {
+            var el = tile.content.firstElementChild.cloneNode(true);
+            el.dataset.product = p.id;
+            el.querySelector("[data-name]").textContent = p.name;
+            el.querySelector("[data-price]").textContent = naira(parseFloat(p.price));
+            var badge = el.querySelector("[data-badge]");
+            if (p.available !== "available") {
+              badge.className = "kx-badge-" + (p.available === "out_of_stock" ? "warning" : "neutral") + " self-start";
+              badge.textContent = p.available === "out_of_stock" ? "Out of stock" : "Unavailable";
+              el.disabled = true;
+            }
+            el.setAttribute("aria-label", "Add " + p.name + ", " + naira(parseFloat(p.price)));
+            grid.appendChild(el);
+          });
+        },
+        filter: function () { this.renderGrid(); },
+        pickSection: function (event) {
+          this.section = event.currentTarget.dataset.section;
+          var chips = this.$refs.chips.querySelectorAll("button");
+          var chosen = event.currentTarget;
+          chips.forEach(function (b) {
+            var on = b === chosen;
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+            b.classList.toggle("bg-iris", on); b.classList.toggle("text-on-iris", on);
+            b.classList.toggle("border-iris", on); b.classList.toggle("bg-surface", !on);
+            b.classList.toggle("border-line-strong", !on);
+          });
+          this.renderGrid();
+        },
+        scan: function () {
+          var text = (this.$refs.search.value || "").trim();
+          if (!text) return;
+          var hit = this.products.filter(function (p) { return p.barcodes.indexOf(text) >= 0; })[0];
+          var shown = this.visible();
+          if (!hit && shown.length === 1) hit = shown[0];
+          if (hit) { this.add(hit); this.$refs.search.value = ""; this.renderGrid(); }
+          else this.$refs.saleError.textContent = "No product has the barcode " + text + ".";
+        },
+        addFromTile: function (event) {
+          var p = this.byId[event.currentTarget.dataset.product];
+          if (p) this.add(p);
+        },
+        add: function (p) {
+          if (p.available !== "available") {
+            this.$refs.saleError.textContent = p.name + " can't be sold now.";
+            return;
+          }
+          this.$refs.saleError.textContent = "";
+          var line = this.lines.filter(function (l) { return l.id === p.id; })[0];
+          if (line) line.qty += 1; else this.lines.push({ id: p.id, name: p.name, price: parseFloat(p.price), vat: p.vat, qty: 1 });
+          this.renderCart();
+        },
+        // ---- the cart
+        lineFor: function (event) {
+          var id = event.currentTarget.closest("[data-line]").dataset.line;
+          return this.lines.filter(function (l) { return l.id === id; })[0];
+        },
+        more: function (event) { this.lineFor(event).qty += 1; this.renderCart(); },
+        less: function (event) {
+          var line = this.lineFor(event);
+          if (line.qty > 1) line.qty -= 1; else this.lines.splice(this.lines.indexOf(line), 1);
+          this.renderCart();
+        },
+        drop: function (event) { this.lines.splice(this.lines.indexOf(this.lineFor(event)), 1); this.renderCart(); },
+        clear: function () {
+          this.lines = []; this.payments = []; this.customer = null; this.ref = newRef();
+          this.$refs.saleError.textContent = ""; this.renderCart();
+        },
+        renderCart: function () {
+          var list = this.$refs.cart, tpl = this.$refs.line;
+          list.textContent = "";
+          this.lines.forEach(function (l) {
+            var el = tpl.content.firstElementChild.cloneNode(true);
+            el.dataset.line = l.id;
+            el.querySelector("[data-name]").textContent = l.name;
+            el.querySelector("[data-amount]").textContent = naira(l.qty * l.price);
+            el.querySelector("[data-qty]").textContent = String(l.qty);
+            el.querySelector("[data-less]").setAttribute("aria-label", "One fewer " + l.name);
+            el.querySelector("[data-more]").setAttribute("aria-label", "One more " + l.name);
+            el.querySelector("[data-drop]").setAttribute("aria-label", "Remove " + l.name);
+            list.appendChild(el);
+          });
+          this.$refs.empty.hidden = this.lines.length > 0;
+          list.hidden = this.lines.length === 0;
+          this.renderPayments();
+        },
+        get total() {
+          return this.lines.reduce(function (sum, l) { return sum + Math.round(l.qty * l.price * 100) / 100; }, 0);
+        },
+        get vat() {
+          var rate = this.vatRate;
+          return this.lines.reduce(function (sum, l) {
+            if (l.vat !== "standard") return sum;
+            var gross = Math.round(l.qty * l.price * 100) / 100;
+            return sum + Math.round(gross * rate / (100 + rate) * 100) / 100;
+          }, 0);
+        },
+        get itemsText() { return naira(this.total); },
+        get vatText() { return naira(this.vat); },
+        get totalText() { return naira(this.total); },
+        get payText() { return "Pay " + naira(this.total); },
+        // ---- customer
+        get customerLabel() { return this.customer ? this.customer.name : "Walk-in customer"; },
+        toggleCustomer: function () {
+          this.customerOpen = !this.customerOpen;
+          var self = this;
+          if (this.customerOpen) this.$nextTick(function () { self.$refs.customerSearch.focus(); });
+        },
+        walkIn: function () { this.customer = null; this.customerOpen = false; },
+        searchCustomers: function () {
+          var self = this, q = this.$refs.customerSearch.value;
+          clearTimeout(this.searchTimer);
+          this.searchTimer = setTimeout(function () {
+            fetch(self.$root.dataset.customers + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+              .then(function (r) { return r.json(); })
+              .then(function (data) { self.showCustomers(data.customers || []); });
+          }, 250);
+        },
+        showCustomers: function (found) {
+          var list = this.$refs.customerResults, self = this;
+          list.textContent = "";
+          found.forEach(function (c) {
+            var li = document.createElement("li");
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "flex min-h-[44px] w-full items-center justify-between rounded-lg bg-surface px-3 text-left";
+            b.textContent = c.name;
+            var detail = document.createElement("span");
+            detail.className = "text-xs text-ink-3";
+            detail.textContent = c.detail || "";
+            b.appendChild(detail);
+            b.addEventListener("click", function () { self.customer = c; self.customerOpen = false; });
+            li.appendChild(b);
+            list.appendChild(li);
+          });
+        },
+        addCustomer: function () {
+          var self = this;
+          this.post(this.$root.dataset.customers, {
+            name: this.$refs.newName.value, phone: this.$refs.newPhone.value, email: this.$refs.newEmail.value,
+          }).then(function (res) {
+            if (res.ok) { self.customer = res.data; self.customerOpen = false; self.$refs.customerError.textContent = ""; }
+            else self.$refs.customerError.textContent = self.message(res.data);
+          });
+        },
+        // ---- payment
+        openPayment: function () {
+          if (!this.lines.length) { this.$refs.saleError.textContent = "Add something to the sale first."; return; }
+          this.paying = true;
+          var first = this.$refs.tenders.querySelector("[data-tender]");
+          if (first && !this.tender) first.click();
+          this.renderPayments();
+        },
+        closePayment: function () { this.paying = false; },
+        pickTender: function (event) {
+          var el = event.currentTarget;
+          this.tender = { id: el.dataset.tender, kind: el.dataset.kind, name: el.dataset.name };
+          this.$refs.tenders.querySelectorAll("[data-tender]").forEach(function (b) {
+            var on = b === el;
+            b.setAttribute("aria-checked", on ? "true" : "false");
+            b.classList.toggle("border-2", on); b.classList.toggle("border-iris", on);
+            b.classList.toggle("border-line", !on);
+          });
+          if (!this.$refs.amount.value) this.exact();
+          this.$refs.amount.focus();
+        },
+        press: function (event) {
+          var key = event.currentTarget.dataset.key, input = this.$refs.amount;
+          input.value = key === "back" ? input.value.slice(0, -1) : input.value + key;
+        },
+        quickCash: function (event) { this.$refs.amount.value = event.currentTarget.dataset.cash; },
+        exact: function () { var due = this.total - this.paid; this.$refs.amount.value = due > 0 ? due.toFixed(2) : ""; },
+        get paid() { return this.payments.reduce(function (sum, p) { return sum + p.amount; }, 0); },
+        get paidText() { return naira(this.paid); },
+        get hasChange() { return this.payments.length > 0 && this.paid > this.total; },
+        get changeText() { return "Change to give " + naira(this.paid - this.total) + " (from cash)"; },
+        get stillToPay() { return this.payments.length > 0 && this.paid < this.total; },
+        get dueText() { return naira(this.total - this.paid) + " still to pay"; },
+        addPayment: function () {
+          var amount = cents(this.$refs.amount.value);
+          var reference = (this.$refs.reference.value || "").trim();
+          if (!this.tender) { this.$refs.payError.textContent = "Choose how they're paying."; return false; }
+          if (amount <= 0) { this.$refs.payError.textContent = "Enter the amount."; return false; }
+          if (this.tender.kind !== "cash" && !reference) {
+            this.$refs.payError.textContent = "Enter the " + this.tender.name.toLowerCase() + " reference.";
+            return false;
+          }
+          this.payments.push({ tender_id: this.tender.id, name: this.tender.name, kind: this.tender.kind, amount: amount, reference: reference });
+          this.$refs.amount.value = ""; this.$refs.reference.value = ""; this.$refs.payError.textContent = "";
+          this.renderPayments();
+          return true;
+        },
+        dropPayment: function (event) {
+          var i = parseInt(event.currentTarget.closest("[data-payment]").dataset.payment, 10);
+          this.payments.splice(i, 1);
+          this.renderPayments();
+        },
+        renderPayments: function () {
+          var list = this.$refs.payments, tpl = this.$refs.payment;
+          if (!list) return;
+          list.textContent = "";
+          this.payments.forEach(function (p, i) {
+            var el = tpl.content.firstElementChild.cloneNode(true);
+            el.dataset.payment = String(i);
+            el.querySelector("[data-text]").textContent = p.name + " " + naira(p.amount) + (p.reference ? " · ref " + p.reference : "");
+            el.querySelector("button").setAttribute("aria-label", "Remove " + p.name + " " + naira(p.amount));
+            list.appendChild(el);
+          });
+        },
+        complete: function () {
+          if (this.busy) return;
+          if (this.$refs.amount.value && !this.addPayment()) return;
+          if (this.paid < this.total) { this.$refs.payError.textContent = naira(this.total - this.paid) + " is still to pay."; return; }
+          var self = this;
+          this.busy = true;
+          this.$refs.completeButton.disabled = true;
+          this.post(this.$root.dataset.sale, {
+            client_ref: this.ref,
+            customer_id: this.customer ? this.customer.id : "",
+            lines: this.lines.map(function (l) { return { product_id: l.id, quantity: String(l.qty) }; }),
+            payments: this.payments.map(function (p) { return { tender_id: p.tender_id, amount: p.amount.toFixed(2), reference: p.reference }; }),
+          }).then(function (res) {
+            if (res.ok) { window.location.assign(res.data.url); return; }
+            self.busy = false;
+            self.$refs.completeButton.disabled = false;
+            self.$refs.payError.textContent = self.message(res.data);
+          });
+        },
+        message: function (data) {
+          var errors = (data && data.errors) || {};
+          var keys = Object.keys(errors);
+          return keys.length ? keys.map(function (k) { return errors[k]; }).join(" ") : "That didn't work. Try again.";
+        },
+        post: function (url, body) {
+          return fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": this.$root.dataset.csrf },
+            body: JSON.stringify(body),
+          }).then(function (r) {
+            return r.json().then(function (data) { return { ok: r.ok, data: data }; }, function () { return { ok: false, data: {} }; });
+          }, function () { return { ok: false, data: { errors: { form: "The till can't reach the server. Check the connection." } } }; });
+        },
+      };
+    });
+
+    // POS cash count: each row's amount and the total, as the cashier types. The server
+    // adds it up again.
+    document.addEventListener("input", function (event) {
+      var input = event.target;
+      if (!input.matches || !input.matches("input[data-note]")) return;
+      var form = input.form, total = 0;
+      form.querySelectorAll("input[data-note]").forEach(function (el) {
+        var note = parseFloat(el.dataset.note);
+        var raw = parseFloat(String(el.value || "").replace(/[^0-9.]/g, "")) || 0;
+        var amount = note === 1 ? raw : note * Math.floor(raw);
+        total += amount;
+        var cell = form.querySelector('[data-row-amount="' + el.dataset.note + '"]');
+        if (cell) cell.textContent = "₦" + amount.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      });
+      var out = form.querySelector("[data-count-total]");
+      if (out) out.textContent = "₦" + total.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    });
+
+    // Print buttons (receipts): window.print() without inline script, for the CSP.
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest && event.target.closest("[data-print]");
+      if (button) window.print();
+    });
+
     Alpine.data("toast", function () {
       return {
         visible: true,

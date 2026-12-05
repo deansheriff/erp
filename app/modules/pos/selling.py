@@ -1,0 +1,967 @@
+"""Selling at the till (ADR 0037, stage 15b): who works where, shifts, the till's
+catalogue, completing a paid sale (stock out at cost), the blind count, and the one
+journal a shift posts when its count is accepted."""
+
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.authz import catalogue as authz_catalogue
+from app.authz import engine, sod
+from app.core import clock, numbering
+from app.core.config import get_settings
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.identity.models import User
+from app.identity.schemas import Actor
+from app.modules.finance import service as finance
+from app.modules.hr import service as hr
+from app.modules.pos import common, setup
+from app.modules.pos.models import (
+    DENOMINATIONS,
+    Barcode,
+    BranchPrice,
+    BranchSettings,
+    Payment,
+    Product,
+    Register,
+    Sale,
+    SaleLine,
+    Shift,
+    Tender,
+)
+from app.org.models import Branch
+
+SELL = "pos.sale.create"
+REPORTS = "pos.report.read"
+SEQUENCE = "pos_sale"
+QTY = Decimal("0.001")
+REFERENCED = frozenset({"card", "transfer", "platform", "online"})
+STATUS_LABELS = {
+    "open": "Open",
+    "counted": "Count to approve",
+    "recount": "Recount asked",
+    "posted": "Posted",
+}
+STATUS_TONES = {"open": "info", "counted": "warning", "recount": "warning", "posted": "success"}
+ZERO = common.ZERO
+CENT = common.CENT
+
+
+def _cents(value: Decimal) -> Decimal:
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+# ------------------------------------------------------------------ who works where
+
+
+def home_branch(db: Session, actor: Actor) -> uuid.UUID | None:
+    """The branch on the actor's HR record."""
+    employee = hr.employee_of_user(db, actor.user_id)
+    return hr.branches_of(db, [employee]).get(employee) if employee else None
+
+
+def any_branch(db: Session, actor: Actor) -> bool:
+    return common.can(db, actor, common.SETTINGS)
+
+
+def works_at(db: Session, actor: Actor, branch_id: uuid.UUID) -> bool:
+    """Staff work their HR branch's tills; POS Managers (settings) work anywhere."""
+    return any_branch(db, actor) or home_branch(db, actor) == branch_id
+
+
+def names(db: Session, user_ids: set[uuid.UUID | None]) -> dict[uuid.UUID, str]:
+    wanted = {u for u in user_ids if u}
+    if not wanted:
+        return {}
+    return dict(db.execute(select(User.id, User.full_name).where(User.id.in_(wanted))).all())
+
+
+# ------------------------------------------------------------------ tills and shifts
+
+
+def live_shift(db: Session, register_id: uuid.UUID) -> Shift | None:
+    return db.scalars(
+        select(Shift).where(Shift.register_id == register_id, Shift.status != "posted")
+    ).first()
+
+
+def my_shift(db: Session, actor: Actor) -> Shift | None:
+    return db.scalars(
+        select(Shift).where(Shift.cashier_id == actor.user_id, Shift.status != "posted")
+    ).first()
+
+
+@dataclass(frozen=True, slots=True)
+class TillCard:
+    register: Register
+    branch: str
+    shift: Shift | None
+    cashier: str | None
+    mine: bool
+
+
+def tills(db: Session, actor: Actor) -> list[TillCard]:
+    """Active tills the actor may work: their branch's, or every branch's for a manager."""
+    common.require(db, actor, SELL)
+    query = select(Register).where(Register.is_active).order_by(Register.code)
+    if not any_branch(db, actor):
+        home = home_branch(db, actor)
+        if home is None:
+            return []
+        query = query.where(Register.branch_id == home)
+    registers = list(db.scalars(query))
+    shifts = {
+        s.register_id: s
+        for s in db.scalars(
+            select(Shift).where(
+                Shift.register_id.in_([r.id for r in registers]), Shift.status != "posted"
+            )
+        )
+    }
+    who = names(db, {s.cashier_id for s in shifts.values()})
+    branch_names = {b.id: b.name for b in setup.branches(db, active_only=False)}
+    return [
+        TillCard(
+            r,
+            branch_names.get(r.branch_id, ""),
+            shifts.get(r.id),
+            who.get(shifts[r.id].cashier_id) if r.id in shifts else None,
+            r.id in shifts and shifts[r.id].cashier_id == actor.user_id,
+        )
+        for r in registers
+    ]
+
+
+def _register(db: Session, register_id: uuid.UUID) -> Register:
+    row = db.get(Register, register_id)
+    if row is None:
+        raise NotFound()
+    return row
+
+
+def open_shift(
+    db: Session, actor: Actor, register_id: uuid.UUID, *, opening_float: str
+) -> uuid.UUID:
+    common.require(db, actor, SELL)
+    register = _register(db, register_id)
+    if not register.is_active:
+        raise Conflict("This till is inactive.")
+    if not works_at(db, actor, register.branch_id):
+        raise PermissionDenied("You work the tills of your own branch.")
+    if db.get(BranchSettings, register.branch_id) is None:
+        raise Conflict("Set up this branch's POS settings before selling here.")
+    errors: dict[str, str] = {}
+    amount = common.parse_money(opening_float, "opening_float", errors)
+    if errors:
+        raise ValidationFailed(field_errors=errors)
+    if live_shift(db, register.id):
+        raise Conflict("This till already has a shift. Close it first.")
+    if my_shift(db, actor):
+        raise Conflict("You already have a shift on another till. Close it first.")
+    row = Shift(
+        register_id=register.id,
+        branch_id=register.branch_id,
+        cashier_id=actor.user_id,
+        business_day=clock.today(),
+        opened_at=clock.now(),
+        opening_float=amount,
+    )
+    db.add(row)
+    db.flush()
+    common.audit(
+        db, actor, "shift.open", "pos_shift", row.id, till=register.code, float=str(amount)
+    )
+    return row.id
+
+
+def _shift_for_selling(db: Session, actor: Actor, register_id: uuid.UUID) -> tuple[Register, Shift]:
+    common.require(db, actor, SELL)
+    register = _register(db, register_id)
+    shift = live_shift(db, register.id)
+    if shift is None or shift.status != "open":
+        raise Conflict("Open a shift on this till first.")
+    if shift.cashier_id != actor.user_id:
+        raise PermissionDenied("Only the shift's cashier takes payments on this till.")
+    return register, shift
+
+
+# ------------------------------------------------------------------ the till's catalogue
+
+
+@dataclass(frozen=True, slots=True)
+class TillProduct:
+    id: uuid.UUID
+    code: str
+    name: str
+    section_id: uuid.UUID | None
+    price: Decimal
+    vat_code: str
+    barcodes: list[str]
+    available: str  # available, unavailable, out_of_stock
+
+
+def till_catalogue(db: Session, actor: Actor, register_id: uuid.UUID) -> list[TillProduct]:
+    """Active products at the till's branch price, with barcodes and availability."""
+    register, _ = _shift_for_selling(db, actor, register_id)
+    products = list(db.scalars(select(Product).where(Product.is_active).order_by(Product.name)))
+    own = {
+        p.product_id: p
+        for p in db.scalars(select(BranchPrice).where(BranchPrice.branch_id == register.branch_id))
+    }
+    codes: dict[uuid.UUID, list[str]] = defaultdict(list)
+    for product_id, code in db.execute(
+        select(Barcode.product_id, Barcode.code).order_by(Barcode.code)
+    ).all():
+        codes[product_id].append(code)
+    link = finance.link()
+    out = []
+    for p in products:
+        mine = own.get(p.id)
+        if mine is not None and not mine.is_available:
+            state = "unavailable"
+        elif (
+            p.kind == "stock"
+            and p.item_id
+            and link.on_hand(db, p.item_id, register.warehouse_id) <= 0
+        ):
+            state = "out_of_stock"
+        else:
+            state = "available"
+        price = mine.price if mine is not None and mine.price is not None else p.price
+        out.append(
+            TillProduct(p.id, p.code, p.name, p.section_id, price, p.vat_code, codes[p.id], state)
+        )
+    return out
+
+
+# ------------------------------------------------------------------ completing a sale
+
+
+@dataclass(frozen=True, slots=True)
+class LineInput:
+    product_id: str
+    quantity: str
+
+
+@dataclass(frozen=True, slots=True)
+class PaymentInput:
+    tender_id: str
+    amount: str
+    reference: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class SaleInput:
+    client_ref: str
+    customer_id: str
+    lines: list[LineInput]
+    payments: list[PaymentInput]
+
+
+@dataclass(frozen=True, slots=True)
+class Completed:
+    sale_id: uuid.UUID
+    number: str
+    change: Decimal
+    repeated: bool = False
+
+
+def _get[T](db: Session, model: type[T], value: str) -> T | None:
+    wanted = common.uuid_or_none(value)
+    return db.get(model, wanted) if wanted else None
+
+
+def _quantity(text: str) -> Decimal | None:
+    try:
+        value = Decimal(text.strip() or "1")
+    except InvalidOperation:
+        return None
+    if not value.is_finite() or value <= 0 or value != value.quantize(QTY) or value > 100000:
+        return None
+    return value
+
+
+def _priced_lines(
+    db: Session, register: Register, lines: list[LineInput], on: date
+) -> list[SaleLine]:
+    if not lines:
+        raise ValidationFailed(field_errors={"lines": "Add something to the sale."})
+    rate = finance.vat_rate_on(db, on)
+    own = {
+        p.product_id: p
+        for p in db.scalars(select(BranchPrice).where(BranchPrice.branch_id == register.branch_id))
+    }
+    out: list[SaleLine] = []
+    for position, line in enumerate(lines, start=1):
+        key = f"line_{position - 1}"
+        product = _get(db, Product, line.product_id)
+        quantity = _quantity(line.quantity)
+        if product is None or not product.is_active:
+            raise ValidationFailed(field_errors={key: "That product isn't sold any more."})
+        mine = own.get(product.id)
+        if mine is not None and not mine.is_available:
+            raise Conflict(f"{product.name} isn't available at this branch.")
+        if quantity is None:
+            raise ValidationFailed(field_errors={key: f"Check the quantity of {product.name}."})
+        price = mine.price if mine is not None and mine.price is not None else product.price
+        amount = _cents(quantity * price)
+        if product.vat_code == "standard":
+            if rate is None:
+                raise Conflict("No VAT rate is set for today. Ask Finance to add one.")
+            vat, vat_rate = common.vat_in(amount, rate), rate
+        else:
+            vat, vat_rate = ZERO, ZERO
+        out.append(
+            SaleLine(
+                position=position,
+                product_id=product.id,
+                description=product.name,
+                quantity=quantity,
+                unit_price=price,
+                amount=amount,
+                vat_code=product.vat_code,
+                vat_rate=vat_rate,
+                vat=vat,
+                net=amount - vat,
+                income_account_id=product.income_account_id,
+                item_id=product.item_id if product.kind == "stock" else None,
+                cost=ZERO,
+            )
+        )
+    return out
+
+
+@dataclass(frozen=True, slots=True)
+class _Tendered:
+    tender: Tender
+    amount: Decimal
+    reference: str | None
+
+
+def _payments(
+    db: Session, payments: list[PaymentInput], total: Decimal
+) -> tuple[list[_Tendered], Decimal]:
+    """Check what was tendered against the total. Returns the payments and the change."""
+    out: list[_Tendered] = []
+    errors: dict[str, str] = {}
+    for i, p in enumerate(payments):
+        key = f"payment_{i}"
+        tender = _get(db, Tender, p.tender_id)
+        amount = common.parse_money(p.amount, key, errors)
+        if tender is None or not tender.is_active:
+            errors[key] = "Choose a way to pay."
+            continue
+        if amount is None or amount <= 0:
+            errors[key] = f"Enter the {tender.name.lower()} amount."
+            continue
+        reference = " ".join(p.reference.split())[:60]
+        if tender.kind in REFERENCED and not reference:
+            errors[key] = f"Enter the {tender.name.lower()} reference."
+            continue
+        out.append(_Tendered(tender, amount, reference or None))
+    if errors:
+        raise ValidationFailed(field_errors=errors)
+    if not out:
+        raise ValidationFailed(field_errors={"payments": "Take a payment first."})
+    paid = sum((t.amount for t in out), ZERO)
+    cash = sum((t.amount for t in out if t.tender.kind == "cash"), ZERO)
+    if paid < total:
+        raise ValidationFailed(field_errors={"payments": f"{total - paid:,.2f} is still to pay."})
+    change = paid - total
+    if change > cash:
+        raise ValidationFailed(
+            field_errors={"payments": "Only cash gives change. Lower the card or transfer amount."}
+        )
+    return out, change
+
+
+def complete_sale(db: Session, actor: Actor, register_id: uuid.UUID, data: SaleInput) -> Completed:
+    """Record a paid sale: price it at the branch, take stock out at cost, number it. A
+    sale sent twice (the same client reference) returns the first."""
+    ref = common.uuid_or_none(data.client_ref)
+    if ref is None:
+        raise ValidationFailed(field_errors={"form": "The till sent a sale without its reference."})
+    existing = db.scalars(select(Sale).where(Sale.client_ref == ref)).first()
+    if existing is not None:
+        if existing.cashier_id != actor.user_id:
+            raise NotFound()
+        return Completed(existing.id, existing.number, existing.change_given, repeated=True)
+    register, shift = _shift_for_selling(db, actor, register_id)
+    customer = None
+    if data.customer_id:
+        customer = finance.find_customer(db, common.uuid_or_none(data.customer_id) or uuid.uuid4())
+        if customer is None:
+            raise ValidationFailed(field_errors={"customer_id": "Choose an active customer."})
+    today = clock.today()
+    lines = _priced_lines(db, register, data.lines, today)
+    total = sum((x.amount for x in lines), ZERO)
+    tendered, change = _payments(db, data.payments, total)
+    sale = Sale(
+        number=numbering.next_number(db, SEQUENCE),
+        client_ref=ref,
+        shift_id=shift.id,
+        register_id=register.id,
+        branch_id=register.branch_id,
+        customer_id=customer.id if customer else None,
+        cashier_id=actor.user_id,
+        sold_at=clock.now(),
+        total=total,
+        vat=sum((x.vat for x in lines), ZERO),
+        net=sum((x.net for x in lines), ZERO),
+        paid=total + change,
+        change_given=change,
+    )
+    db.add(sale)
+    db.flush()
+    _take_stock(db, actor, sale, lines, register=register, on=today)
+    for line in lines:
+        line.sale_id = sale.id
+        db.add(line)
+    for t in tendered:
+        db.add(
+            Payment(
+                sale_id=sale.id,
+                shift_id=shift.id,
+                tender_id=t.tender.id,
+                kind=t.tender.kind,
+                amount=t.amount,
+                reference=t.reference,
+            )
+        )
+    sale.cost = sum((x.cost for x in lines), ZERO)
+    db.flush()
+    common.audit(
+        db,
+        actor,
+        "sale.complete",
+        "pos_sale",
+        sale.id,
+        number=sale.number,
+        total=str(total),
+        tenders=[t.tender.kind for t in tendered],
+    )
+    return Completed(sale.id, sale.number, change)
+
+
+def _take_stock(
+    db: Session, actor: Actor, sale: Sale, lines: list[SaleLine], *, register: Register, on: date
+) -> None:
+    """Stock products leave the till's warehouse at cost; a short one stops the sale."""
+    link = finance.link()
+    source = finance.StockSource("sale", "pos_order", sale.id, sale.number, on, actor.user_id)
+    for i, line in enumerate(lines):
+        if line.item_id is None:
+            continue
+        try:
+            line.cost = link.move_out(
+                db,
+                source,
+                finance.StockLine(f"line_{i}", line.item_id, register.warehouse_id, line.quantity),
+            )
+        except (ValidationFailed, Conflict) as exc:
+            held = link.on_hand(db, line.item_id, register.warehouse_id)
+            raise Conflict(
+                f"Not enough {line.description} in stock: {held.normalize():f} on hand."
+            ) from exc
+
+
+# ------------------------------------------------------------------ the count
+
+
+def cash_figures(db: Session, shift: Shift) -> tuple[Decimal, Decimal, Decimal]:
+    """(cash taken, change given, expected cash) for a shift."""
+    taken = (
+        db.scalar(
+            select(func.coalesce(func.sum(Payment.amount), 0)).where(
+                Payment.shift_id == shift.id, Payment.kind == "cash"
+            )
+        )
+        or ZERO
+    )
+    change = (
+        db.scalar(
+            select(func.coalesce(func.sum(Sale.change_given), 0)).where(Sale.shift_id == shift.id)
+        )
+        or ZERO
+    )
+    return Decimal(taken), Decimal(change), shift.opening_float + Decimal(taken) - Decimal(change)
+
+
+def _count(values: dict[str, str]) -> tuple[dict[str, Any], Decimal]:
+    errors: dict[str, str] = {}
+    count: dict[str, Any] = {}
+    total = ZERO
+    for note in DENOMINATIONS:
+        text = (values.get(str(note)) or "0").strip()
+        if not text.isdigit() or int(text) > 100000:
+            errors[f"count_{note}"] = "Enter how many, as a whole number."
+            continue
+        count[str(note)] = int(text)
+        total += note * int(text)
+    coins = common.parse_money(values.get("coins") or "0", "count_coins", errors)
+    if errors:
+        raise ValidationFailed(field_errors=errors)
+    count["coins"] = str(coins)
+    return count, total + (coins or ZERO)
+
+
+def _locked_shift(db: Session, shift_id: uuid.UUID) -> Shift:
+    row = db.scalars(select(Shift).where(Shift.id == shift_id).with_for_update()).first()
+    if row is None:
+        raise NotFound()
+    return row
+
+
+def submit_count(db: Session, actor: Actor, shift_id: uuid.UUID, values: dict[str, str]) -> str:
+    """The cashier's blind count. With no difference the shift posts at once (unless its
+    month is closed); any difference waits for a supervisor. Returns the new status."""
+    common.require(db, actor, SELL)
+    shift = _locked_shift(db, shift_id)
+    if shift.cashier_id != actor.user_id:
+        raise PermissionDenied("Only the shift's cashier counts its cash.")
+    if shift.status not in ("open", "recount"):
+        raise Conflict("This shift's count is already in.")
+    count, counted = _count(values)
+    _, _, expected = cash_figures(db, shift)
+    shift.count, shift.counted_cash, shift.expected_cash = count, counted, expected
+    shift.counted_at, shift.status = clock.now(), "counted"
+    db.flush()
+    common.audit(db, actor, "shift.count", "pos_shift", shift.id, counted=str(counted))
+    if counted == expected:
+        try:
+            with db.begin_nested():
+                _post(db, actor, shift)
+        except Conflict:
+            pass  # e.g. a closed month: it waits, and the shift page says why
+    return shift.status
+
+
+def _sod_blocked(db: Session, actor: Actor, shift: Shift) -> bool:
+    held = frozenset(engine.load_grants(db, actor.user_id).by_permission)
+    return bool(
+        sod.violations(
+            authz_catalogue.sod_rules(),
+            common.SUPERVISE,
+            actor.user_id,
+            {"created_by": shift.cashier_id},
+            held,
+        )
+    )
+
+
+def _check_supervisor(db: Session, actor: Actor, shift: Shift) -> None:
+    common.require(db, actor, common.SUPERVISE)
+    if _sod_blocked(db, actor, shift):
+        raise PermissionDenied("Another supervisor accepts the count of your own shift.")
+    if not works_at(db, actor, shift.branch_id):
+        raise PermissionDenied("Supervisors decide shifts at their own branch.")
+
+
+def approve(db: Session, actor: Actor, shift_id: uuid.UUID, *, note: str) -> None:
+    """Accept a counted shift's difference and post its journal."""
+    shift = _locked_shift(db, shift_id)
+    _check_supervisor(db, actor, shift)
+    if shift.status != "counted":
+        raise Conflict("Only a counted shift waiting for approval can be approved.")
+    text = " ".join(note.split())
+    if shift.counted_cash != shift.expected_cash and len(text) < 5:
+        raise ValidationFailed(field_errors={"note": "Say what happened to the difference."})
+    shift.note = text or None
+    _post(db, actor, shift)
+
+
+def ask_recount(db: Session, actor: Actor, shift_id: uuid.UUID, *, note: str) -> None:
+    """Send a count back to the cashier, once."""
+    shift = _locked_shift(db, shift_id)
+    _check_supervisor(db, actor, shift)
+    if shift.status != "counted":
+        raise Conflict("Only a counted shift can go back for a recount.")
+    if shift.recounts >= 1:
+        raise Conflict("This shift has had its recount. Approve it with a note.")
+    shift.status, shift.recounts = "recount", shift.recounts + 1
+    shift.note = " ".join(note.split()) or None
+    db.flush()
+    common.audit(db, actor, "shift.recount", "pos_shift", shift.id, note=shift.note)
+
+
+# ------------------------------------------------------------------ the shift journal
+
+
+@dataclass(frozen=True, slots=True)
+class JournalLine:
+    code: str
+    name: str
+    centre: uuid.UUID | None
+    debit: Decimal
+    credit: Decimal
+
+
+def journal_lines(db: Session, shift: Shift) -> list[JournalLine]:
+    """What the shift posts (ADR 0037): each tender's takings, till cash at the count less
+    the float, any over or short, income by account and the till's cost centre, VAT, and
+    cost of sales against inventory."""
+    register = _register(db, shift.register_id)
+    settings = common.settings(db)
+    branch = db.get(BranchSettings, shift.branch_id)
+    accounts = {a.id: a for a in finance.all_accounts(db)}
+    net: dict[tuple[uuid.UUID, uuid.UUID | None], Decimal] = defaultdict(lambda: ZERO)  # debit +
+    for account_id, amount in db.execute(
+        select(Tender.account_id, func.sum(Payment.amount))
+        .join(Tender, Tender.id == Payment.tender_id)
+        .where(Payment.shift_id == shift.id, Payment.kind != "cash")
+        .group_by(Tender.account_id)
+    ).all():
+        if account_id is not None:  # every tender but cash names one
+            net[(account_id, None)] += Decimal(amount)
+    counted = shift.counted_cash if shift.counted_cash is not None else ZERO
+    expected = shift.expected_cash if shift.expected_cash is not None else ZERO
+    if branch is not None:
+        net[(branch.cash_account_id, None)] += counted - shift.opening_float
+    net[(settings.over_short_account_id, None)] += expected - counted
+    sales = select(Sale.id).where(Sale.shift_id == shift.id)
+    vat_total = ZERO
+    for line in db.scalars(select(SaleLine).where(SaleLine.sale_id.in_(sales))):
+        net[(line.income_account_id, register.cost_centre_id)] -= line.net
+        vat_total += line.vat
+        if line.item_id and line.cost:
+            item = finance.link().item(db, line.item_id)
+            assert item is not None  # noqa: S101  (a stock line names a real item)
+            net[(item.cogs_account_id, None)] += line.cost
+            net[(item.inventory_account_id, None)] -= line.cost
+    vat_code = finance.vat_output_code(db)
+    vat_account = next(a for a in accounts.values() if a.code == vat_code)
+    net[(vat_account.id, None)] -= vat_total
+    out = [
+        JournalLine(
+            accounts[account].code,
+            accounts[account].name,
+            centre,
+            amount if amount > 0 else ZERO,
+            -amount if amount < 0 else ZERO,
+        )
+        for (account, centre), amount in net.items()
+        if amount
+    ]
+    return sorted(out, key=lambda x: (x.credit > 0, x.code))
+
+
+def _post(db: Session, actor: Actor, shift: Shift) -> None:
+    register = _register(db, shift.register_id)
+    lines = journal_lines(db, shift)
+    if lines:
+        journal = finance.post_document_journal(
+            db,
+            source_id=shift.id,
+            journal_date=shift.business_day,
+            memo=f"POS shift {register.code}, {shift.business_day:%d %b %Y}",
+            lines=[(x.code, x.centre, x.debit, x.credit) for x in lines],
+            poster=actor.user_id,
+            source="pos",
+        )
+        shift.journal_id = journal.id
+        link = finance.link()
+        for sale_id in db.scalars(select(Sale.id).where(Sale.shift_id == shift.id)):
+            link.set_journal(db, "pos_order", sale_id, journal.id)
+    shift.status, shift.decided_by, shift.decided_at = "posted", actor.user_id, clock.now()
+    db.flush()
+    common.audit(
+        db,
+        actor,
+        "shift.post",
+        "pos_shift",
+        shift.id,
+        expected=str(shift.expected_cash),
+        counted=str(shift.counted_cash),
+        note=shift.note,
+    )
+
+
+# ------------------------------------------------------------------ views
+
+
+@dataclass(frozen=True, slots=True)
+class ShiftRow:
+    shift: Shift
+    register: str
+    cashier: str
+    sales: int
+    takings: Decimal
+
+    @property
+    def difference(self) -> Decimal | None:
+        s = self.shift
+        if s.counted_cash is None or s.expected_cash is None or s.status in ("open", "recount"):
+            return None
+        return s.counted_cash - s.expected_cash
+
+
+def _can_see_branch(db: Session, actor: Actor, branch_id: uuid.UUID) -> bool:
+    return any_branch(db, actor) or home_branch(db, actor) == branch_id
+
+
+def shifts(db: Session, actor: Actor, *, limit: int = 100) -> list[ShiftRow]:
+    """Shifts the actor may see: everyone's with reports (a supervisor's own branch), else
+    their own."""
+    if not common.can(db, actor, REPORTS):
+        common.require(db, actor, SELL)
+    query = select(Shift).order_by(Shift.opened_at.desc()).limit(limit)
+    if common.can(db, actor, REPORTS):
+        if not any_branch(db, actor) and not _wide_reader(db, actor):
+            query = query.where(Shift.branch_id == home_branch(db, actor))
+    else:
+        query = query.where(Shift.cashier_id == actor.user_id)
+    rows = list(db.scalars(query))
+    totals = dict(
+        db.execute(
+            select(Sale.shift_id, func.count())
+            .where(Sale.shift_id.in_([s.id for s in rows]))
+            .group_by(Sale.shift_id)
+        ).all()
+    )
+    money = dict(
+        db.execute(
+            select(Sale.shift_id, func.coalesce(func.sum(Sale.total), 0))
+            .where(Sale.shift_id.in_([s.id for s in rows]))
+            .group_by(Sale.shift_id)
+        ).all()
+    )
+    codes = {r.id: r.code for r in db.scalars(select(Register))}
+    who = names(db, {s.cashier_id for s in rows})
+    return [
+        ShiftRow(
+            s,
+            codes.get(s.register_id, ""),
+            who.get(s.cashier_id, ""),
+            totals.get(s.id, 0),
+            Decimal(money.get(s.id, 0)),
+        )
+        for s in rows
+    ]
+
+
+def _wide_reader(db: Session, actor: Actor) -> bool:
+    """Finance Managers, Directors and Auditors read every branch: anyone with reports who
+    doesn't supervise a till."""
+    return not common.can(db, actor, common.SUPERVISE)
+
+
+@dataclass(frozen=True, slots=True)
+class TenderTotal:
+    name: str
+    amount: Decimal
+
+
+@dataclass
+class ShiftView:
+    shift: Shift
+    register: Register
+    branch: str
+    cashier: str
+    decided_by: str | None
+    sales: int
+    takings: Decimal
+    cash_taken: Decimal
+    change_given: Decimal
+    expected: Decimal
+    tenders: list[TenderTotal] = field(default_factory=list)
+    journal: list[JournalLine] = field(default_factory=list)
+    journal_number: str | None = None
+    can_decide: bool = False
+    decide_blocked: str | None = None
+    can_count: bool = False
+    show_expected: bool = True
+
+    @property
+    def difference(self) -> Decimal | None:
+        if self.shift.counted_cash is None:
+            return None
+        return self.shift.counted_cash - self.expected
+
+
+def _visible_shift(db: Session, actor: Actor, shift_id: uuid.UUID) -> Shift:
+    shift = db.get(Shift, shift_id)
+    if shift is None:
+        raise NotFound()
+    if shift.cashier_id == actor.user_id and common.can(db, actor, SELL):
+        return shift
+    common.require(db, actor, REPORTS)
+    if not _wide_reader(db, actor) and not _can_see_branch(db, actor, shift.branch_id):
+        raise NotFound()
+    return shift
+
+
+def shift_view(db: Session, actor: Actor, shift_id: uuid.UUID) -> ShiftView:
+    shift = _visible_shift(db, actor, shift_id)
+    register = _register(db, shift.register_id)
+    branch = db.get(Branch, shift.branch_id)
+    taken, change, expected = cash_figures(db, shift)
+    if shift.expected_cash is not None and shift.status == "posted":
+        expected = shift.expected_cash
+    count, takings = db.execute(
+        select(func.count(), func.coalesce(func.sum(Sale.total), 0)).where(
+            Sale.shift_id == shift.id
+        )
+    ).one()
+    tenders = [
+        TenderTotal(name, Decimal(amount))
+        for name, amount in db.execute(
+            select(Tender.name, func.sum(Payment.amount))
+            .join(Tender, Tender.id == Payment.tender_id)
+            .where(Payment.shift_id == shift.id)
+            .group_by(Tender.name, Tender.position)
+            .order_by(Tender.position)
+        ).all()
+    ]
+    who = names(db, {shift.cashier_id, shift.decided_by})
+    view = ShiftView(
+        shift=shift,
+        register=register,
+        branch=branch.name if branch else "",
+        cashier=who.get(shift.cashier_id, ""),
+        decided_by=who.get(shift.decided_by) if shift.decided_by else None,
+        sales=count,
+        takings=Decimal(takings),
+        cash_taken=taken,
+        change_given=change,
+        expected=expected,
+        tenders=tenders,
+        journal=journal_lines(db, shift) if shift.status in ("counted", "posted") else [],
+    )
+    if shift.journal_id:
+        view.journal_number = finance.statuses(db, "pos", [shift.id]).get(shift.id, ("", None))[1]
+    mine = shift.cashier_id == actor.user_id
+    view.can_count = mine and shift.status in ("open", "recount")
+    view.show_expected = not (mine and shift.status in ("open", "recount"))
+    if shift.status == "counted" and common.can(db, actor, common.SUPERVISE):
+        if _sod_blocked(db, actor, shift):
+            view.decide_blocked = "You can't approve your own shift."
+        elif not works_at(db, actor, shift.branch_id):
+            view.decide_blocked = "Supervisors decide shifts at their own branch."
+        else:
+            view.can_decide = True
+    return view
+
+
+@dataclass(frozen=True, slots=True)
+class SaleRow:
+    sale: Sale
+    register: str
+    cashier: str
+    customer: str | None
+    items: Decimal
+    tenders: str
+
+
+@dataclass(frozen=True, slots=True)
+class SaleFilters:
+    q: str = ""
+    branch_id: uuid.UUID | None = None
+    register_id: uuid.UUID | None = None
+    day: date | None = None
+
+
+def sales(db: Session, actor: Actor, filters: SaleFilters, *, limit: int = 200) -> list[SaleRow]:
+    """Sales the actor may see: reports by branch, or a cashier's own."""
+    query = select(Sale).order_by(Sale.sold_at.desc()).limit(limit)
+    if common.can(db, actor, REPORTS):
+        if not _wide_reader(db, actor) and not any_branch(db, actor):
+            query = query.where(Sale.branch_id == home_branch(db, actor))
+    else:
+        common.require(db, actor, SELL)
+        query = query.where(Sale.cashier_id == actor.user_id)
+    if filters.q.strip():
+        query = query.where(Sale.number.ilike(f"%{filters.q.strip()}%"))
+    if filters.branch_id:
+        query = query.where(Sale.branch_id == filters.branch_id)
+    if filters.register_id:
+        query = query.where(Sale.register_id == filters.register_id)
+    if filters.day:
+        start = datetime.combine(filters.day, time.min, ZoneInfo(get_settings().timezone))
+        query = query.where(Sale.sold_at >= start, Sale.sold_at < start + timedelta(days=1))
+    rows = list(db.scalars(query))
+    ids = [s.id for s in rows]
+    items = dict(
+        db.execute(
+            select(SaleLine.sale_id, func.sum(SaleLine.quantity))
+            .where(SaleLine.sale_id.in_(ids))
+            .group_by(SaleLine.sale_id)
+        ).all()
+    )
+    paid: dict[uuid.UUID, list[str]] = defaultdict(list)
+    for sale_id, name in db.execute(
+        select(Payment.sale_id, Tender.name)
+        .join(Tender, Tender.id == Payment.tender_id)
+        .where(Payment.sale_id.in_(ids))
+        .order_by(Tender.position)
+    ).all():
+        if name not in paid[sale_id]:
+            paid[sale_id].append(name)
+    codes = {r.id: r.code for r in db.scalars(select(Register))}
+    who = names(db, {s.cashier_id for s in rows})
+    customers = finance.customer_names(db, {s.customer_id for s in rows if s.customer_id})
+    return [
+        SaleRow(
+            s,
+            codes.get(s.register_id, ""),
+            who.get(s.cashier_id, ""),
+            customers.get(s.customer_id) if s.customer_id else None,
+            Decimal(items.get(s.id, 0)),
+            ", ".join(paid[s.id]),
+        )
+        for s in rows
+    ]
+
+
+@dataclass
+class SaleView:
+    sale: Sale
+    register: Register
+    branch: str
+    cashier: str
+    customer: finance.CustomerMatch | None
+    lines: list[SaleLine]
+    payments: list[tuple[str, Payment]]
+    shift: Shift
+    warehouse: str
+
+
+def sale_view(db: Session, actor: Actor, sale_id: uuid.UUID) -> SaleView:
+    sale = db.get(Sale, sale_id)
+    if sale is None:
+        raise NotFound()
+    if sale.cashier_id != actor.user_id:
+        common.require(db, actor, REPORTS)
+        if not _wide_reader(db, actor) and not _can_see_branch(db, actor, sale.branch_id):
+            raise NotFound()
+    else:
+        common.require(db, actor, SELL)
+    register = _register(db, sale.register_id)
+    branch = db.get(Branch, sale.branch_id)
+    shift = db.get(Shift, sale.shift_id)
+    assert shift is not None  # noqa: S101  (foreign key)
+    tender_names = {t.id: t.name for t in db.scalars(select(Tender))}
+    return SaleView(
+        sale=sale,
+        register=register,
+        branch=branch.name if branch else "",
+        cashier=names(db, {sale.cashier_id}).get(sale.cashier_id, ""),
+        customer=finance.find_customer(db, sale.customer_id) if sale.customer_id else None,
+        lines=list(
+            db.scalars(
+                select(SaleLine).where(SaleLine.sale_id == sale.id).order_by(SaleLine.position)
+            )
+        ),
+        payments=[
+            (tender_names.get(p.tender_id, ""), p)
+            for p in db.scalars(select(Payment).where(Payment.sale_id == sale.id))
+        ],
+        shift=shift,
+        warehouse=dict(finance.link().warehouses(db)).get(register.warehouse_id, ""),
+    )

@@ -1,0 +1,46 @@
+{# Point of sale → sales (ADR 0037): completed sales you may see, by number, branch, till
+   and day. Design: Stitch screen 4532bbb4a5c7465084bd00ac5f52d6b7 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Sales", "Completed sales at the tills, newest first.") %}{% endcall %}
+<form method="get" class="kx-card mt-6 flex flex-wrap items-center gap-2 p-3" role="search">
+  <label class="sr-only" for="q">Sale number</label>
+  <input id="q" name="q" type="search" value="{{ filters.q }}" class="kx-input min-w-[220px] flex-1" placeholder="Search sale number">
+  <label class="sr-only" for="branch">Branch</label>
+  <select id="branch" name="branch" class="kx-input w-auto"><option value="">All branches</option>{% for b in branches %}<option value="{{ b.id }}" {% if filters.branch_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+  <label class="sr-only" for="till">Till</label>
+  <select id="till" name="till" class="kx-input w-auto"><option value="">All tills</option>{% for r in registers %}<option value="{{ r.id }}" {% if filters.register_id == r.id %}selected{% endif %}>{{ r.code }} {{ r.name }}</option>{% endfor %}</select>
+  <label class="sr-only" for="day">Day</label>
+  <input id="day" name="day" type="date" value="{{ day }}" class="kx-input w-auto">
+  <button type="submit" class="kx-btn-secondary">Filter</button>
+</form>
+
+<section class="kx-card mt-4 overflow-hidden" aria-label="Sales">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[960px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Number</th><th class="px-3 py-3 text-left font-semibold">Time</th><th class="px-3 py-3 text-left font-semibold">Till</th><th class="px-3 py-3 text-left font-semibold">Cashier</th><th class="px-3 py-3 text-left font-semibold">Customer</th><th class="px-3 py-3 text-right font-semibold">Items</th><th class="px-3 py-3 text-right font-semibold">Total</th><th class="px-3 py-3 text-left font-semibold">Tenders</th><th class="px-6 py-3 text-left font-semibold">Status</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        <tr>
+          <td class="px-6 py-3"><a href="/pos/sales/{{ r.sale.id }}" class="font-mono font-medium text-iris underline-offset-2 hover:underline">{{ r.sale.number }}</a></td>
+          <td class="px-3 py-3 text-ink-2">{{ r.sale.sold_at|datetime }}</td>
+          <td class="px-3 py-3 font-mono text-ink-2">{{ r.register }}</td>
+          <td class="px-3 py-3">{{ r.cashier }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ r.customer or "Walk-in customer" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.items|plain }}</td>
+          <td class="px-3 py-3 text-right font-medium tnum">{{ r.sale.total|money }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ r.tenders }}</td>
+          <td class="px-6 py-3">{{ ui.badge("success", "Paid") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("receipt", "No sales here", "Sales appear once a cashier completes one at a till.") }}
+  {% endif %}
+</section>
+{% endblock %}

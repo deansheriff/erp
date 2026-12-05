@@ -1,0 +1,32 @@
+{# One receipt as it prints (ADR 0037): `r` is a receipts.Receipt. Monospace, sized to the
+   till's paper (80 or 58 mm) when printed. #}
+<article class="kx-receipt kx-receipt-{{ r.width }} mx-auto bg-white font-mono text-[12px] leading-snug text-black" aria-label="Receipt {{ r.number }}">
+  <header class="text-center">
+    <p class="font-bold uppercase">{{ r.business }}</p>
+    {% if r.address %}<p>{{ r.address }}</p>{% endif %}
+    {% if r.tin %}<p>TIN {{ r.tin }}</p>{% endif %}
+  </header>
+  <div class="mt-3">
+    <p>{{ r.branch }} · {{ r.till }}</p>
+    <p>Cashier: {{ r.cashier }}</p>
+    <p class="flex justify-between"><span>{{ r.number }}</span><span>{{ r.local_time.strftime("%d %b %Y %H:%M") }}</span></p>
+    {% if r.customer %}<p>Customer: {{ r.customer }}</p>{% endif %}
+  </div>
+  <hr class="my-2 border-dashed border-black">
+  {% for line in r.lines %}
+  <div class="py-0.5">
+    <p>{{ line.description }}</p>
+    <p class="flex justify-between"><span>{{ line.quantity.normalize() }} x {{ "{:,.2f}".format(line.unit_price) }}</span><span>{{ "{:,.2f}".format(line.amount) }}</span></p>
+  </div>
+  {% endfor %}
+  <hr class="my-2 border-dashed border-black">
+  <p class="flex justify-between text-[14px] font-bold"><span>TOTAL</span><span>{{ "{:,.2f}".format(r.total) }}</span></p>
+  <p class="flex justify-between"><span>{{ r.vat_label }}</span><span>{{ "{:,.2f}".format(r.vat) }}</span></p>
+  <div class="mt-1">
+    {% for name, amount, reference in r.payments %}
+    <p class="flex justify-between gap-2"><span>{{ name }}{% if reference %} ref {{ reference }}{% endif %}</span><span>{{ "{:,.2f}".format(amount) }}</span></p>
+    {% endfor %}
+    {% if r.change %}<p class="flex justify-between font-bold"><span>Change</span><span>{{ "{:,.2f}".format(r.change) }}</span></p>{% endif %}
+  </div>
+  {% if r.footer %}<hr class="my-2 border-dashed border-black"><p class="text-center">{{ r.footer }}</p>{% endif %}
+</article>

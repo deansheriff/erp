@@ -11,11 +11,15 @@ from sqlalchemy import select
 
 from app.core import clock
 from app.identity.models import User
+from app.modules.finance import periods
 from app.modules.finance import service as finance
 from app.modules.finance.models import Account
+from app.modules.hr.models import Employee
 from app.modules.inventory.models import Item, ItemCategory, Unit, Warehouse
-from app.modules.pos import setup
-from app.modules.pos.setup import RegisterInput
+from app.modules.pos import catalogue, setup
+from app.modules.pos.catalogue import ProductInput
+from app.modules.pos.models import Tender
+from app.modules.pos.setup import BranchInput, RegisterInput
 from app.org.models import Branch
 from tests.authz.conftest import People, people  # noqa: F401  (re-exported fixtures)
 from tests.hr.conftest import Hr, hr  # noqa: F401
@@ -88,3 +92,93 @@ def shop(hr: Hr) -> Shop:  # noqa: F811
         db.flush()
         s.items[name.split()[0]] = item.id
     return s
+
+
+@dataclass
+class Counter:
+    """A Lekki till ready to sell: the 2026 year open, Femi a cashier at Lekki, Dayo a
+    supervisor at Lekki, Efe a supervisor at Wuse, Bola a Finance Manager; Coca-Cola (stock,
+    24 at ₦400 each) and Delivery packaging (a service), both VAT standard-rated."""
+
+    shop: Shop
+    till: uuid.UUID
+    coke: uuid.UUID
+    packaging: uuid.UUID
+    peak: uuid.UUID
+
+    @property
+    def db(self):  # type: ignore[no-untyped-def]
+        return self.shop.db
+
+    def actor(self, who: str):  # type: ignore[no-untyped-def]
+        return self.shop.actor(who)
+
+    def tender(self, kind: str) -> uuid.UUID:
+        return self.db.scalars(select(Tender.id).where(Tender.kind == kind)).first()
+
+
+def _place(db, staff: Hr, who: str, branch: uuid.UUID) -> None:  # type: ignore[no-untyped-def]
+    employee = db.get(Employee, staff.org.employees[who])
+    employee.branch_id = branch
+    db.flush()
+
+
+@pytest.fixture()
+def counter(shop: Shop) -> Counter:
+    db, people_ = shop.db, shop.hr
+    for who, template in (("Femi", "cashier"), ("Bola", "finance_manager")):
+        user = db.get(User, people_.org.users[who])
+        assert user is not None
+        people_.people.give(user, template)
+    _place(db, people_, "Femi", shop.branches["Lekki"])
+    _place(db, people_, "Dayo", shop.branches["Lekki"])
+    _place(db, people_, "Efe", shop.branches["Wuse"])
+    periods.open_year(db, people_.actor("Bola"), clock.today().year)
+    setup.save_branch(
+        db,
+        shop.actor("Chi"),
+        shop.branches["Lekki"],
+        BranchInput(
+            False,
+            str(shop.account("1030").id),
+            [(True, "08:00", "22:00")] * 7,
+            False,
+            "10",
+            ["dine_in"],
+            False,
+            "5",
+            ["dine_in"],
+        ),
+    )
+    till = shop.till()
+    shop.receive("Coca-Cola", "24", "9600.00")
+    shop.receive("Peak", "2", "5000.00")
+    income = str(shop.account("4100").id)
+
+    def product(name: str, kind: str, item: str, price: str, vat: str = "standard") -> uuid.UUID:
+        return catalogue.save_product(
+            db,
+            shop.actor("Chi"),
+            None,
+            ProductInput(
+                kind,
+                str(shop.items[item]) if item else "",
+                name,
+                "",
+                "",
+                price,
+                vat,
+                income,
+                [],
+                [],
+                True,
+            ),
+        )
+
+    return Counter(
+        shop,
+        till,
+        product("Coca-Cola 50cl", "stock", "Coca-Cola", "500.00"),
+        product("Delivery packaging", "service", "", "200.00"),
+        product("Peak milk tin", "stock", "Peak", "3200.00", "exempt"),
+    )

@@ -48,9 +48,10 @@ SOURCE_LABELS = {
     "tax": "Tax payment",
     "asset": "Fixed assets",
     "stock": "Inventory",
+    "pos": "Point of sale",
 }
 # Journals of finance's own documents, reversed from the document, not the Journals screen.
-DOCUMENT_SOURCES = frozenset({"receivable", "payable", "bank", "tax", "asset", "stock"})
+DOCUMENT_SOURCES = frozenset({"receivable", "payable", "bank", "tax", "asset", "stock", "pos"})
 TABS = ("draft", "posted", "held")
 
 # (account code, cost centre, debit, credit) as other modules hand them over

@@ -167,6 +167,92 @@ def save(
     return row.id
 
 
+# ------------------------------------------------------------------ for the till (ADR 0037)
+
+
+@dataclass(frozen=True, slots=True)
+class CustomerMatch:
+    id: uuid.UUID
+    code: str
+    name: str
+    phone: str | None
+    email: str | None
+
+
+def _match(row: Customer) -> CustomerMatch:
+    return CustomerMatch(row.id, row.code, row.name, row.phone, row.email)
+
+
+def search(db: Session, text: str, *, limit: int = 10) -> list[CustomerMatch]:
+    """Active customers whose name, code, phone or email contains the text. Callers check
+    their own permission (the till checks `pos.sale.create`)."""
+    words = text.strip()
+    if len(words) < 2:
+        return []
+    like = f"%{words}%"
+    return [
+        _match(c)
+        for c in db.scalars(
+            select(Customer)
+            .where(
+                Customer.is_active,
+                or_(
+                    Customer.name.ilike(like),
+                    Customer.code.ilike(like),
+                    Customer.phone.ilike(like),
+                    Customer.email.ilike(like),
+                ),
+            )
+            .order_by(Customer.name)
+            .limit(limit)
+        )
+    ]
+
+
+def find(db: Session, customer_id: uuid.UUID) -> CustomerMatch | None:
+    """An active customer, for the till."""
+    row = db.get(Customer, customer_id)
+    return _match(row) if row is not None and row.is_active else None
+
+
+def quick_add(db: Session, actor: Actor, *, name: str, phone: str, email: str) -> CustomerMatch:
+    """A customer added at the till: a name and a phone or email, the default terms and no
+    reminders. Callers check their own permission; this is audited like any customer."""
+    errors: dict[str, str] = {}
+    clean = " ".join(name.split())
+    mail_address = email.strip().lower()
+    number = phone.strip()
+    if not clean:
+        errors["customer_name"] = "Enter the customer's name."
+    elif db.scalar(select(Customer.id).where(func.lower(Customer.name) == clean.lower())):
+        errors["customer_name"] = "A customer already has that name. Search for them instead."
+    if mail_address and not EMAIL.match(mail_address):
+        errors["customer_email"] = "Enter an email address, like amaka@example.com."
+    if not number and not mail_address:
+        errors["customer_phone"] = "Enter a phone number or an email address."
+    if errors:
+        raise ValidationFailed(field_errors=errors)
+    row = Customer(
+        code=numbering.next_number(db, SEQUENCE),
+        name=clean[:200],
+        phone=number[:40] or None,
+        email=mail_address or None,
+        payment_terms_days=default_terms(db),
+        reminders=False,
+    )
+    db.add(row)
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "finance.customer.quick_add",
+        entity_type="customer",
+        entity_id=str(row.id),
+        changes={"name": {"from": None, "to": row.name}},
+    )
+    return _match(row)
+
+
 # ------------------------------------------------------------------ reminders
 
 

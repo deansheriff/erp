@@ -1,0 +1,57 @@
+{# Point of sale → close shift (ADR 0037): the cashier counts the drawer by note and coin
+   without seeing the expected cash. Design: Stitch screen c99c1bad2c0f419fa634665e7add8532
+   (export to save) #}
+{% extends "pos/_counter.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% set register = view.register %}
+{% set branch = view.branch %}
+{% set shift = view.shift %}
+{% set cashier = view.cashier %}
+
+{% block counter %}
+{% set v = values %}
+<div class="mx-auto max-w-6xl py-4">
+  <h1 class="font-h1 text-h1">Count the cash in the drawer</h1>
+  <div class="mt-4">{{ ui.alert("info", "Count without looking at the sales. A supervisor checks any difference before the shift posts.") }}</div>
+  {% if view.shift.status == "recount" %}<div class="mt-3">{{ ui.alert("warning", "Count again, please." ~ (" " ~ view.shift.note if view.shift.note else "")) }}</div>{% endif %}
+  {% if errors.get("form") %}<div class="mt-3">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+  <form method="post" action="/pos/shifts/{{ view.shift.id }}/close" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] lg:items-start" novalidate>
+    {{ ui.csrf_field() }}
+    <section class="kx-card overflow-hidden" aria-label="The count">
+      <table class="w-full text-body-sm">
+        <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Denomination</th><th class="px-3 py-3 text-left font-semibold">How many</th><th class="px-6 py-3 text-right font-semibold">Amount</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for note in denominations %}
+          {% set key = "count_" ~ note %}
+          <tr>
+            <th scope="row" class="px-6 py-2 text-left font-medium">₦{{ "{:,}".format(note) }}{{ " notes" if loop.first }}</th>
+            <td class="px-3 py-2"><label class="sr-only" for="f-{{ key }}">How many ₦{{ note }}</label><input id="f-{{ key }}" name="{{ key }}" inputmode="numeric" data-note="{{ note }}" class="kx-input h-12 w-32 text-right tnum" value="{{ v.get(key, '') }}" placeholder="0" {% if errors.get(key) %}aria-invalid="true" aria-describedby="{{ key }}-error"{% endif %}>{{ ui.field_error(errors, key) }}</td>
+            <td class="px-6 py-2 text-right tnum text-ink-2" data-row-amount="{{ note }}">₦0.00</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <th scope="row" class="px-6 py-2 text-left font-medium">Coins (total)</th>
+            <td class="px-3 py-2"><label class="sr-only" for="f-count_coins">Coins in naira</label><input id="f-count_coins" name="count_coins" inputmode="decimal" data-note="1" class="kx-input h-12 w-32 text-right tnum" value="{{ v.get('count_coins', '') }}" placeholder="0.00" {% if errors.get("count_coins") %}aria-invalid="true" aria-describedby="count_coins-error"{% endif %}>{{ ui.field_error(errors, "count_coins") }}</td>
+            <td class="px-6 py-2 text-right tnum text-ink-2" data-row-amount="1">₦0.00</td>
+          </tr>
+        </tbody>
+        <tfoot class="border-t border-line bg-surface-sunken"><tr><th scope="row" colspan="2" class="px-6 py-4 text-left font-h3 text-h3">Counted</th><td class="px-6 py-4 text-right font-h1 text-h1 tnum" data-count-total>₦0.00</td></tr></tfoot>
+      </table>
+    </section>
+    <aside class="kx-card p-6" aria-labelledby="this-h">
+      <h2 id="this-h" class="font-h2 text-h2">This shift</h2>
+      <dl class="mt-3 divide-y divide-line text-body-sm">
+        <div class="flex justify-between py-2"><dt class="text-ink-2">Opened</dt><dd>{{ view.shift.opened_at|clock }} by {{ view.cashier }}</dd></div>
+        <div class="flex justify-between py-2"><dt class="text-ink-2">Opening float</dt><dd class="tnum">{{ view.shift.opening_float|money }}</dd></div>
+        <div class="flex justify-between py-2"><dt class="text-ink-2">Sales</dt><dd class="tnum">{{ view.sales }}</dd></div>
+      </dl>
+      <p class="mt-3 text-xs text-ink-3">Expected cash is shown to the supervisor.</p>
+    </aside>
+    <div class="flex items-center justify-between border-t border-line pt-4 lg:col-span-2">
+      <a href="/pos/till/{{ view.register.id }}" class="kx-btn-ghost">Back to the till</a>
+      <button type="submit" class="kx-btn-primary h-14 px-8">Submit count</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

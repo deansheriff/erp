@@ -1,0 +1,114 @@
+{# Point of sale → the till (ADR 0037): search and scan, section chips, product tiles and
+   the cart; the customer picker; and the payment dialog. The cart lives in the browser
+   (the till's script, "till" in app.js) and the paid sale goes to the server in one
+   request; the server prices it again. Design: Stitch screens
+   2694ca36ffdf4ee0ad8e016dbf362202 and c9c0fc85884e4949bd8bbb2747ed7399 (export to save) #}
+{% extends "pos/_counter.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block main_class %}p-0{% endblock %}
+{% block counter %}
+<div x-data="till" class="grid min-h-[calc(100vh-57px)] gap-4 p-4 lg:grid-cols-[minmax(0,62fr)_minmax(340px,38fr)]"
+     data-catalogue="/pos/till/{{ register.id }}/catalogue.json"
+     data-sale="/pos/till/{{ register.id }}/sales"
+     data-customers="/pos/customers.json"
+     data-csrf="{{ csrf }}">
+  {# ---- products ---- #}
+  <section aria-label="Products" class="min-w-0 space-y-3">
+    <label class="relative block">
+      <span class="sr-only">Scan a barcode or search products</span>
+      <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">{{ ui.icon("scan-barcode") }}</span>
+      <input x-ref="search" type="search" autocomplete="off" autofocus @input="filter" @keydown.enter.prevent="scan"
+             class="kx-input h-14 pl-12 text-body" placeholder="Scan a barcode or search products">
+    </label>
+    <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Sections" x-ref="chips">
+      <button type="button" class="kx-btn min-h-[48px] rounded-full border border-iris bg-iris px-5 text-on-iris" data-section="" @click="pickSection" aria-pressed="true">All</button>
+      {% for s in sections %}
+      <button type="button" class="kx-btn min-h-[48px] rounded-full border border-line-strong bg-surface px-5" data-section="{{ s.section.id }}" @click="pickSection" aria-pressed="false">{{ s.section.name }}</button>
+      {% endfor %}
+    </div>
+    <p x-ref="loading" class="text-body-sm text-ink-3">Loading products…</p>
+    <div x-ref="grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"></div>
+    <template x-ref="tile"><button type="button" class="flex min-h-[132px] flex-col justify-between rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-line-strong disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-3" @click="addFromTile"><span class="font-h3 text-h3" data-name></span><span data-badge></span><span class="flex items-center justify-between"><span class="font-h2 text-h2 tnum" data-price></span><span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-surface-sunken" aria-hidden="true">+</span></span></button></template>
+  </section>
+
+  {# ---- the sale ---- #}
+  <section aria-labelledby="sale-h" class="flex min-h-[480px] flex-col rounded-2xl border border-line bg-surface shadow-card">
+    <div class="flex items-center justify-between gap-3 border-b border-line p-5">
+      <h1 id="sale-h" class="font-h1 text-h1">Sale</h1>
+      <button type="button" class="kx-btn-secondary" @click="toggleCustomer" aria-haspopup="dialog">{{ ui.icon("user", "sm") }} <span x-text="customerLabel">Walk-in customer</span></button>
+    </div>
+    <div x-show="customerOpen" class="space-y-3 border-b border-line bg-surface-sunken p-5">
+      <label class="block"><span class="kx-label">Find a customer</span><input x-ref="customerSearch" @input="searchCustomers" class="kx-input" placeholder="Name, phone or email" autocomplete="off"></label>
+      <ul x-ref="customerResults" class="space-y-1" aria-live="polite"></ul>
+      <details class="rounded-xl border border-line bg-surface p-3">
+        <summary class="min-h-[44px] cursor-pointer py-2 text-label font-medium">Add a new customer</summary>
+        <div class="mt-2 grid gap-2">
+          <input x-ref="newName" class="kx-input" placeholder="Name" aria-label="Customer's name">
+          <input x-ref="newPhone" class="kx-input" placeholder="Phone" inputmode="tel" aria-label="Customer's phone">
+          <input x-ref="newEmail" class="kx-input" placeholder="Email" inputmode="email" aria-label="Customer's email">
+          <p x-ref="customerError" class="text-body-sm text-danger-text" aria-live="assertive"></p>
+          <div class="flex justify-end gap-2"><button type="button" class="kx-btn-ghost" @click="walkIn">Walk-in customer</button><button type="button" class="kx-btn-primary" @click="addCustomer">Add customer</button></div>
+        </div>
+      </details>
+    </div>
+    <ul x-ref="cart" class="flex-1 divide-y divide-line overflow-y-auto px-5" aria-label="Lines"></ul>
+    <p x-ref="empty" class="flex-1 px-5 py-10 text-center text-body-sm text-ink-3">Tap a product or scan a barcode.</p>
+    <template x-ref="line"><li class="flex items-center gap-3 py-3"><span class="min-w-0 flex-1"><span class="block font-medium" data-name></span><span class="block text-body-sm text-ink-3 tnum" data-amount></span></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="less" data-less>−</button><span class="w-8 text-center tnum" data-qty></span><button type="button" class="kx-btn-secondary h-12 w-12 p-0" @click="more" data-more>+</button><button type="button" class="kx-btn-icon" @click="drop" data-drop>{{ ui.icon("trash-2", "sm") }}</button></li></template>
+    <div class="space-y-3 border-t border-line p-5">
+      <div class="flex justify-between text-body-sm text-ink-2"><span>Items</span><span class="tnum" x-text="itemsText">₦0.00</span></div>
+      <div class="flex justify-between text-body-sm text-ink-3"><span>includes VAT</span><span class="tnum" x-text="vatText">₦0.00</span></div>
+      <div class="flex items-end justify-between border-t border-line pt-3"><span class="font-h3 text-h3">Total</span><span class="font-display text-display tnum" x-text="totalText">₦0.00</span></div>
+      <p x-ref="saleError" class="text-body-sm text-danger-text" aria-live="assertive"></p>
+      <div class="flex gap-3">
+        <button type="button" class="kx-btn-secondary h-16 px-6" @click="clear">Clear</button>
+        <button type="button" class="kx-btn-primary h-16 flex-1 text-body" @click="openPayment" x-text="payText">Pay</button>
+      </div>
+    </div>
+  </section>
+
+  {# ---- payment ---- #}
+  <div x-show="paying" class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pay-h">
+    <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" @click="closePayment"></div>
+    <div class="relative z-10 flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[20px] border border-line bg-surface shadow-overlay">
+      <div class="flex items-center justify-between border-b border-line px-6 py-4"><h2 id="pay-h" class="font-h1 text-h1">Take payment</h2><span class="font-display text-display tnum" x-text="totalText"></span></div>
+      <div class="grid flex-1 overflow-y-auto md:grid-cols-2">
+        <div class="space-y-4 border-line p-6 md:border-r">
+          <div class="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Tender" x-ref="tenders">
+            {% for t in tenders %}
+            <button type="button" role="radio" aria-checked="false" class="flex min-h-[88px] flex-col justify-between rounded-2xl border border-line p-4 text-left" data-tender="{{ t.tender.id }}" data-kind="{{ t.tender.kind }}" data-name="{{ t.tender.name }}" @click="pickTender"><span class="font-h3 text-h3">{{ t.tender.name }}</span><span class="text-xs text-ink-3">{{ "Gives change" if t.tender.kind == "cash" else "Needs a reference" }}</span></button>
+            {% endfor %}
+          </div>
+          <label class="block"><span class="kx-label">Amount</span><span class="relative block"><span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true">₦</span><input x-ref="amount" inputmode="decimal" class="kx-input h-16 pl-10 text-right font-h1 text-h1 tnum" autocomplete="off"></span></label>
+          <div class="grid grid-cols-3 gap-2" aria-label="Keypad">
+            {% for key in ["1","2","3","4","5","6","7","8","9","00","0"] %}<button type="button" class="kx-btn-secondary h-14 text-h3" data-key="{{ key }}" @click="press">{{ key }}</button>{% endfor %}
+            <button type="button" class="kx-btn-secondary h-14" data-key="back" @click="press" aria-label="Delete a digit">{{ ui.icon("delete") }}</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {% for n in [1000, 2000, 5000, 10000] %}<button type="button" class="kx-btn-secondary" data-cash="{{ n }}" @click="quickCash">₦{{ "{:,}".format(n) }}</button>{% endfor %}
+            <button type="button" class="kx-btn-secondary" @click="exact">Exact</button>
+          </div>
+          <label class="block"><span class="kx-label">Reference <span class="font-normal text-ink-3">(required for card and transfer)</span></span><input x-ref="reference" class="kx-input" autocomplete="off" placeholder="Terminal approval or transfer reference"></label>
+        </div>
+        <div class="flex flex-col p-6">
+          <h3 class="font-h2 text-h2">Payments</h3>
+          <ul x-ref="payments" class="mt-3 flex-1 space-y-2"></ul>
+          <template x-ref="payment"><li class="flex items-center justify-between gap-3 rounded-xl border border-line px-4 py-3"><span data-text class="tnum"></span><button type="button" class="kx-btn-icon" @click="dropPayment">{{ ui.icon("x", "sm") }}</button></li></template>
+          <dl class="mt-4 space-y-2 border-t border-line pt-4">
+            <div class="flex justify-between"><dt class="text-ink-2">Total</dt><dd class="tnum" x-text="totalText"></dd></div>
+            <div class="flex justify-between"><dt class="text-ink-2">Paid</dt><dd class="tnum" x-text="paidText"></dd></div>
+          </dl>
+          <p class="mt-3 rounded-xl bg-success-bg px-4 py-3 text-success-text" x-show="hasChange" x-text="changeText"></p>
+          <p class="mt-3 rounded-xl bg-warning-bg px-4 py-3 text-warning-text" x-show="stillToPay" x-text="dueText"></p>
+          <p class="mt-3 text-body-sm text-ink-3">Only cash gives change. A split payment can use several tenders.</p>
+          <p x-ref="payError" class="mt-3 text-body-sm text-danger-text" aria-live="assertive"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-3 border-t border-line px-6 py-4">
+        <button type="button" class="kx-btn-ghost" @click="closePayment">Back to sale</button>
+        <div class="flex gap-3"><button type="button" class="kx-btn-secondary" @click="addPayment">Add payment</button><button type="button" class="kx-btn-primary h-14 px-8" @click="complete" x-ref="completeButton">Complete sale</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

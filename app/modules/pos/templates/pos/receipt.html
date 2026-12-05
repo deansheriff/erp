@@ -1,0 +1,12 @@
+{# A receipt on its own, for reprinting from a sale (ADR 0037). #}
+{% extends "base.html" %}
+{% block body_class %}bg-surface-sunken{% endblock %}
+{% block body %}
+<main id="main" class="mx-auto max-w-md p-6">
+  <div class="mb-4 flex justify-between gap-2 print:hidden">
+    <a href="/pos/sales/{{ r.sale_id }}" class="kx-btn-ghost">Back to the sale</a>
+    <button type="button" data-print class="kx-btn-primary">Print receipt</button>
+  </div>
+  <div class="kx-print-area rounded-lg bg-white p-6 shadow-raised">{% include "pos/_receipt_paper.html" %}</div>
+</main>
+{% endblock %}

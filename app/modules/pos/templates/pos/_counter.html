@@ -1,0 +1,25 @@
+{# The till's own layout (ADR 0037): no sidebar, a slim bar with the till, the shift and
+   whether the till is online, for a tablet or PC at the counter. #}
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block body_class %}bg-canvas text-ink{% endblock %}
+{% block body %}
+<header class="sticky top-0 z-30 flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-surface/80 px-4 py-2 backdrop-blur-md">
+  <a href="/pos" class="inline-flex min-h-[44px] items-center gap-2" aria-label="Back to tills and shifts">
+    <span class="rounded-lg border border-line bg-surface-sunken px-2 py-0.5 font-mono text-xs">{{ register.code }}</span>
+    <span class="font-h3 text-h3">{{ register.name }} · {{ branch }}</span>
+  </a>
+  {% if shift and shift.status == "open" %}
+  <span class="hidden items-center gap-2 rounded-full border border-line bg-surface-sunken px-3 py-1 text-body-sm md:inline-flex"><span class="h-2 w-2 rounded-full bg-lime" aria-hidden="true"></span>Shift open since {{ shift.opened_at|clock }} · {{ cashier }}</span>
+  {% endif %}
+  <nav class="ml-auto flex items-center gap-1" aria-label="Till">
+    <a href="/pos/sales" class="kx-btn-ghost">{{ ui.icon("receipt", "sm") }} Sales</a>
+    {% if shift and shift.status == "open" %}<a href="/pos/shifts/{{ shift.id }}/close" class="kx-btn-ghost">{{ ui.icon("lock", "sm") }} Close shift</a>{% endif %}
+    <span class="ml-2 inline-flex items-center gap-1.5 text-label font-medium" data-online-status><span class="h-2 w-2 rounded-full bg-success-text" aria-hidden="true"></span><span data-online-text>Online</span></span>
+  </nav>
+</header>
+<main id="main" class="{% block main_class %}p-4{% endblock %}">
+  {% block counter %}{% endblock %}
+</main>
+{% endblock %}

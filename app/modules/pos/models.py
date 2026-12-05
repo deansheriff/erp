@@ -1,6 +1,7 @@
 """Point of sale (ADR 0037). Stage 15a: settings and accounts, branch POS settings with
 opening hours and closed dates, tills, tenders, sections, products with barcodes and
-branch prices, discount presets, and supervisors' PINs."""
+branch prices, discount presets, and supervisors' PINs. Stage 15b: shifts, sales, their
+lines and payments."""
 
 import uuid
 from datetime import date, datetime, time
@@ -11,6 +12,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     ForeignKey,
+    Index,
     Numeric,
     SmallInteger,
     String,
@@ -228,3 +230,126 @@ class SupervisorPin(Base):
     failed_tries: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     locked_until: Mapped[datetime | None]
     last_used_at: Mapped[datetime | None]
+
+
+# ------------------------------------------------------------------ selling (15b)
+
+SHIFT_STATUSES = ("open", "counted", "recount", "posted")
+SALE_STATUSES = ("completed",)  # voids and refunds arrive in 15c
+DENOMINATIONS = (1000, 500, 200, 100, 50, 20, 10, 5)  # naira notes; coins are a total
+
+
+class Shift(IdMixin, Base):
+    """One cashier's shift on one till: the float, the blind count, and the journal that
+    posts when the count is accepted."""
+
+    __tablename__ = "pos_shifts"
+    __table_args__ = (
+        CheckConstraint(_in("status", SHIFT_STATUSES), name="status"),
+        CheckConstraint("opening_float >= 0", name="float"),
+        CheckConstraint("recounts BETWEEN 0 AND 1", name="recounts"),
+    )
+
+    register_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_registers.id"), index=True)
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"))
+    cashier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(8), server_default="open")
+    business_day: Mapped[date]  # the day it opened; its journal is dated this day
+    opened_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    opening_float: Mapped[Decimal] = mapped_column(Money)
+    counted_at: Mapped[datetime | None]
+    count: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB
+    )  # {"1000": 18, ..., "coins": "0.00"}
+    counted_cash: Mapped[Decimal | None] = mapped_column(Money)
+    expected_cash: Mapped[Decimal | None] = mapped_column(Money)
+    recounts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    note: Mapped[str | None] = mapped_column(Text)
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime | None]
+    journal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("journals.id"))
+
+
+# One live shift per till, and per cashier.
+Index(
+    "uq_pos_shifts_live_register",
+    Shift.register_id,
+    unique=True,
+    postgresql_where=Shift.status != "posted",
+)
+Index(
+    "uq_pos_shifts_live_cashier",
+    Shift.cashier_id,
+    unique=True,
+    postgresql_where=Shift.status != "posted",
+)
+
+
+class Sale(IdMixin, Base):
+    """A completed sale. The till sends it whole once it is paid; `client_ref` makes a
+    resend return the same sale."""
+
+    __tablename__ = "pos_sales"
+    __table_args__ = (
+        CheckConstraint(_in("status", SALE_STATUSES), name="status"),
+        CheckConstraint(_in("order_type", ORDER_TYPES), name="order_type"),
+        CheckConstraint("total >= 0 AND paid >= total AND change_given >= 0", name="amounts"),
+    )
+
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    client_ref: Mapped[uuid.UUID] = mapped_column(unique=True)
+    status: Mapped[str] = mapped_column(String(10), server_default="completed")
+    order_type: Mapped[str] = mapped_column(String(10), server_default="counter")
+    shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
+    register_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_registers.id"))
+    branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"), index=True)
+    customer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"))
+    cashier_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    sold_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    total: Mapped[Decimal] = mapped_column(Money)  # what the customer pays, VAT included
+    vat: Mapped[Decimal] = mapped_column(Money)
+    net: Mapped[Decimal] = mapped_column(Money)
+    paid: Mapped[Decimal] = mapped_column(Money)
+    change_given: Mapped[Decimal] = mapped_column(Money, server_default="0")
+    cost: Mapped[Decimal] = mapped_column(Money, server_default="0")  # stock taken out at cost
+
+
+class SaleLine(IdMixin, Base):
+    __tablename__ = "pos_sale_lines"
+    __table_args__ = (
+        CheckConstraint(_in("vat_code", VAT_CODES), name="vat_code"),
+        CheckConstraint("quantity > 0", name="quantity"),
+    )
+
+    sale_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_sales.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(SmallInteger)
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_products.id"))
+    description: Mapped[str] = mapped_column(String(120))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    unit_price: Mapped[Decimal] = mapped_column(Money)  # VAT included
+    amount: Mapped[Decimal] = mapped_column(Money)  # quantity x price, VAT included
+    vat_code: Mapped[str] = mapped_column(String(8))
+    vat_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2))
+    vat: Mapped[Decimal] = mapped_column(Money)
+    net: Mapped[Decimal] = mapped_column(Money)
+    income_account_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("finance_accounts.id"))
+    item_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("items.id"))
+    cost: Mapped[Decimal] = mapped_column(Money, server_default="0")
+
+
+class Payment(IdMixin, Base):
+    """What was tendered. Change comes off the sale's cash."""
+
+    __tablename__ = "pos_payments"
+    __table_args__ = (CheckConstraint("amount > 0", name="amount"),)
+
+    sale_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("pos_sales.id", ondelete="CASCADE"), index=True
+    )
+    shift_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_shifts.id"), index=True)
+    tender_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("pos_tenders.id"))
+    kind: Mapped[str] = mapped_column(String(10))
+    amount: Mapped[Decimal] = mapped_column(Money)
+    reference: Mapped[str | None] = mapped_column(String(60))
