@@ -1,0 +1,100 @@
+{# Chat bot → a knowledge file (ADR 0038, 16a): the Markdown editor beside a sanitised
+   preview, a version note, and the versions (view an old one with its changes, or make it
+   current). An imported document opens here unsaved.
+   Design: requested from Stitch (pending); built from the design system meanwhile. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set action = "/chatbot/knowledge/" ~ file.id if file else "/chatbot/knowledge/new" %}
+<nav class="text-body-sm text-ink-3" aria-label="Breadcrumb"><a href="/chatbot/knowledge" class="underline-offset-2 hover:underline">Knowledge</a> › <span class="text-ink">{{ filename or "New file" }}</span></nav>
+{% if imported %}
+  {% call ui.page_header(filename or "New file", None, "info", "Imported from " ~ imported ~ " · not saved yet") %}{% endcall %}
+{% elif file and file.deleted_at %}
+  {% call ui.page_header(filename, None, "neutral", "Deleted") %}{% endcall %}
+{% elif viewing %}
+  {% call ui.page_header(filename, None, "neutral", "Viewing version " ~ viewing) %}{% endcall %}
+{% else %}
+  {% call ui.page_header(filename or "New file") %}{% endcall %}
+{% endif %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if imported or not file %}<div class="mt-5">{{ ui.alert("warning", "Check the text. Nothing is live until you save a version. Prices written here are never quoted to customers.") }}</div>{% endif %}
+{% for w in warnings %}<div class="mt-3">{{ ui.alert("info", w) }}</div>{% endfor %}
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+  <div class="min-w-0 space-y-6">
+    {% if viewing %}
+    <section class="kx-card p-6" aria-labelledby="old-h">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="old-h" class="font-h2 text-h2">Version {{ viewing }}</h2>
+        <div class="flex gap-2">
+          <a href="/chatbot/knowledge/{{ file.id }}" class="kx-btn-ghost">Back to the current version</a>
+          {% if not file.deleted_at %}<form method="post" action="/chatbot/knowledge/{{ file.id }}/versions/{{ viewing }}/restore">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-primary">{{ ui.icon("undo-2", "sm") }} Make this the current version</button></form>{% endif %}
+        </div>
+      </div>
+      <h3 class="mt-5 kx-overline">What changed from this version to the current one</h3>
+      {% if diff %}
+      <pre class="mt-2 max-h-[28rem] overflow-auto rounded-lg bg-surface-sunken p-4 font-mono text-xs leading-5">{% for line in diff %}<span class="{{ 'text-success-text' if line.startswith('+') and not line.startswith('+++') else ('text-danger-text' if line.startswith('-') and not line.startswith('---') else 'text-ink-2') }}">{{ line }}</span>
+{% endfor %}</pre>
+      {% else %}<p class="mt-2 text-body-sm text-ink-3">The same text as the current version.</p>{% endif %}
+      <h3 class="mt-5 kx-overline">Preview</h3>
+      <div class="kx-prose mt-2 rounded-lg border border-line p-4">{{ preview | safe }}</div>
+    </section>
+    {% else %}
+    <form method="post" action="{{ action }}" class="space-y-4" novalidate>
+      {{ ui.csrf_field() }}
+      {% if not file %}<div class="max-w-sm">{{ ui.text_field("filename", "File name", filename, errors=errors, hint="Lower-case letters, numbers, - or _, ending in .md.") }}</div>{% endif %}
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div>
+          <label class="kx-label" for="f-content">Markdown</label>
+          <textarea id="f-content" name="content" rows="26" spellcheck="true" class="kx-input font-mono text-body-sm" {% if file and file.deleted_at %}readonly{% endif %} {% if errors.get("content") %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ text }}</textarea>
+          {{ ui.field_error(errors, "content") }}
+          <p class="mt-1 text-xs text-ink-3 tnum">{{ "{:,}".format(text|length) }} of {{ "{:,}".format(max_chars) }} characters · {{ sections }} section{{ "" if sections == 1 else "s" }} the bot will search</p>
+        </div>
+        <div>
+          <span class="kx-label">Preview (sanitised)</span>
+          <div class="kx-prose min-h-[20rem] rounded-lg border border-line bg-surface p-4">{% if preview %}{{ preview | safe }}{% else %}<p class="text-ink-3">Nothing to show yet.</p>{% endif %}</div>
+        </div>
+      </div>
+      {% if not (file and file.deleted_at) %}
+      <div class="max-w-xl">{{ ui.text_field("note", "Version note (optional)", note, errors=errors) }}</div>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" name="action" value="save" class="kx-btn-primary">Save version</button>
+        <button type="submit" name="action" value="preview" class="kx-btn-secondary">Update preview</button>
+        <a href="/chatbot/knowledge" class="kx-btn-ghost">{{ "Discard" if imported or not file else "Cancel" }}</a>
+      </div>
+      {% else %}
+      {{ ui.alert("info", "This file is deleted. Restore it on the Knowledge page to change it.") }}
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-4">
+    {% if versions %}
+    <section id="versions" class="kx-card p-5" aria-labelledby="versions-h">
+      <h2 id="versions-h" class="font-h3 text-h3">Versions</h2>
+      <ol class="mt-3 space-y-3 text-body-sm">
+        {% for ver in versions %}
+        <li class="border-b border-line pb-3 last:border-0 last:pb-0">
+          <div class="flex items-center gap-2"><span class="font-semibold tnum">v{{ ver.version }}</span>{% if ver.current %}<span class="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-ink">Current</span>{% endif %}</div>
+          <p class="text-ink-2">{{ ver.saved_at | datetime }}{% if ver.saved_by %} · {{ ver.saved_by }}{% endif %}</p>
+          {% if ver.note %}<p class="text-ink-3">"{{ ver.note }}"</p>{% endif %}
+          {% if not ver.current %}<a href="/chatbot/knowledge/{{ file.id }}?version={{ ver.version }}" class="font-medium text-iris underline underline-offset-2">View and restore</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+    <section class="kx-card p-5 text-body-sm text-ink-2">
+      <h2 class="font-h3 text-h3 text-ink">Writing for the bot</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <li>Start each topic with a heading (<code class="font-mono">##</code>). Each heading's text is one passage the bot can find.</li>
+        <li>Put customers' questions as headings, with the answer under them.</li>
+        <li>Leave out prices and delivery fees: the bot reads them from the menu and zones.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

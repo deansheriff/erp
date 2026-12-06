@@ -4,6 +4,10 @@ accounts. Inventory posts its own documents' journals through `post_document_jou
 (source `stock`, ADR 0028). Procurement drafts purchase orders and reads suppliers' order
 history through `procurement_link` (ADR 0030)."""
 
+import uuid
+from dataclasses import dataclass
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.modules.finance import periods
@@ -20,7 +24,7 @@ from app.modules.finance.journals import (
     post_system_journal,
     statuses,
 )
-from app.modules.finance.models import VAT_CODES, Account
+from app.modules.finance.models import VAT_CODES, Account, BankAccount
 from app.modules.finance.procurement_link import (
     OrderFacts,
     OrderLineDraft,
@@ -70,6 +74,7 @@ __all__ = [
     "StockSource",
     "SupplierInfo",
     "SystemLine",
+    "TransferAccount",
     "VehicleCost",
     "VehicleLink",
     "all_accounts",
@@ -102,6 +107,8 @@ __all__ = [
     "supplier_choices",
     "supplier_history",
     "suppliers_by_id",
+    "transfer_account",
+    "transfer_accounts",
     "vat_amount",
     "vat_output_code",
     "vat_rate_on",
@@ -113,3 +120,39 @@ __all__ = [
 def vat_output_code(db: Session) -> str:
     """The VAT output account's code, for journals other modules hand over (ADR 0037)."""
     return periods.settings(db).vat_output_code
+
+
+@dataclass(frozen=True, slots=True)
+class TransferAccount:
+    """A bank account customers can pay into by transfer (the chat bot, ADR 0038)."""
+
+    id: uuid.UUID
+    bank_name: str
+    account_number: str
+    account_name: str
+
+    @property
+    def label(self) -> str:
+        return f"{self.account_name} · {self.bank_name} · {self.account_number}"
+
+
+def transfer_accounts(db: Session) -> list[TransferAccount]:
+    """Active bank accounts with a bank, number and name, for customers to pay into."""
+    rows = db.scalars(
+        select(BankAccount)
+        .where(
+            BankAccount.is_active,
+            BankAccount.bank_name.is_not(None),
+            BankAccount.account_number.is_not(None),
+            BankAccount.account_name.is_not(None),
+        )
+        .order_by(BankAccount.account_name)
+    )
+    return [
+        TransferAccount(r.id, r.bank_name or "", r.account_number or "", r.account_name or "")
+        for r in rows
+    ]
+
+
+def transfer_account(db: Session, account_id: uuid.UUID) -> TransferAccount | None:
+    return next((a for a in transfer_accounts(db) if a.id == account_id), None)

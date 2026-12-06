@@ -57,6 +57,18 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `chat.conversation.use` | Use chat | Self, Team, Department, Organisation |  | Send direct messages, start groups and take part in the conversations you belong to. |
 | `chat.settings.manage` | Manage chat settings | Organisation |  | Change the edit window, the unread email delay and how long messages are kept. |
 
+### chatbot
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `chatbot.bot.switch` | Turn the chat bot on or off | Organisation |  | Turn the restaurant chat bot on, paused or off for every conversation. |
+| `chatbot.customer.manage` | Manage chat bot customer data | Organisation | yes | Search and read what the bot remembers about customers and their chats, and delete it. |
+| `chatbot.knowledge.manage` | Manage the chat bot's knowledge | Organisation |  | Write, import, version, restore and delete the files the bot answers from. |
+| `chatbot.panel.use` | Use the chat bot panel in Chatwoot | Organisation |  | Inside a Chatwoot conversation: see why the bot handed off, draft and translate replies, take over, send, and edit the customer's memory. |
+| `chatbot.playground.use` | Use the chat bot playground | Organisation |  | Ask the bot questions and simulate handoffs without Chatwoot. Uses AI credit. |
+| `chatbot.report.read` | Read chat bot reports | Organisation |  | The overview and analytics: chats, handoffs, unanswered questions, orders and AI spend, with CSV. They include what customers asked. |
+| `chatbot.settings.manage` | Manage the chat bot's settings | Organisation | yes | The Chatwoot connection and its secrets, which inbox answers for which branch and its transfer account, handoff rules, limits, the daily AI spend cap and the messages. |
+
 ### expenses
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -302,6 +314,13 @@ Everything, including technical settings. Can't be edited or removed.
 | `chat.channel.moderate` | O |
 | `chat.conversation.use` | O |
 | `chat.settings.manage` | O |
+| `chatbot.bot.switch` | O |
+| `chatbot.customer.manage` | O |
+| `chatbot.knowledge.manage` | O |
+| `chatbot.panel.use` | O |
+| `chatbot.playground.use` | O |
+| `chatbot.report.read` | O |
+| `chatbot.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
@@ -469,6 +488,13 @@ Everything except technical settings such as mail, branding and security.
 | `chat.channel.moderate` | O |
 | `chat.conversation.use` | O |
 | `chat.settings.manage` | O |
+| `chatbot.bot.switch` | O |
+| `chatbot.customer.manage` | O |
+| `chatbot.knowledge.manage` | O |
+| `chatbot.panel.use` | O |
+| `chatbot.playground.use` | O |
+| `chatbot.report.read` | O |
+| `chatbot.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
@@ -613,6 +639,7 @@ Reads everything, including the audit log. Changes nothing.
 | `attendance.record.read` | O |
 | `audit.log.read` | O |
 | `authz.role.read` | O |
+| `chatbot.report.read` | O |
 | `expenses.claim.read` | O |
 | `finance.account.read` | O |
 | `finance.asset.read` | O |
@@ -1076,6 +1103,28 @@ Works the kitchen screen.
 | Permission | Scope |
 |---|---|
 | `pos.kitchen.use` | O |
+
+### Bot Manager
+
+Runs the restaurant chat bot: its settings, knowledge, playground, reports and customer data, and the panel in Chatwoot.
+
+| Permission | Scope |
+|---|---|
+| `chatbot.bot.switch` | O |
+| `chatbot.customer.manage` | O |
+| `chatbot.knowledge.manage` | O |
+| `chatbot.panel.use` | O |
+| `chatbot.playground.use` | O |
+| `chatbot.report.read` | O |
+| `chatbot.settings.manage` | O |
+
+### Chat Agent
+
+Answers customers in Chatwoot, with the chat bot's panel.
+
+| Permission | Scope |
+|---|---|
+| `chatbot.panel.use` | O |
 
 ## Separation of duties
 

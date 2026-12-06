@@ -1,0 +1,221 @@
+{# Chat bot → settings (ADR 0038, 16a): the switch; the Chatwoot connection with Test
+   connection and what the bot still needs; branch inboxes with transfer accounts; the
+   handoff rules, limits and messages.
+   Design: Stitch screens 960b79ded39b4bc3ba39a12f06f27a0c (Connection),
+   1ec002b601234065910bd2e53f28313e (Branch inboxes), 86ca0ae05e264ed39f6b66bf69b0108b
+   (Rules and messages) (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro textarea(name, label, value, errors, rows=3, hint=None) -%}
+<div>
+  <label class="kx-label" for="f-{{ name }}">{{ label }}</label>
+  {% if hint %}<span class="kx-hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  <textarea id="f-{{ name }}" name="{{ name }}" rows="{{ rows }}" class="kx-input" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% elif hint %}aria-describedby="{{ name }}-hint"{% endif %}>{{ value }}</textarea>
+  {{ ui.field_error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro secret(name, label, hint_value, errors) -%}
+<div>
+  <label class="kx-label" for="f-{{ name }}">{{ label }}</label>
+  {% if hint_value %}<span class="kx-hint" id="{{ name }}-hint">Saved, ending ••••{{ hint_value }}. Leave this blank to keep it; paste a new one to replace it.</span>{% endif %}
+  <input id="f-{{ name }}" name="{{ name }}" type="password" autocomplete="off" class="kx-input" value="" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% elif hint_value %}aria-describedby="{{ name }}-hint"{% endif %}>
+  {{ ui.field_error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% set v = values %}
+
+{% block content %}
+{% call ui.page_header("Chat bot settings", "The restaurant bot that answers customers in Chatwoot.", "success" if s.switch == "on" else ("warning" if s.switch == "paused" else "neutral"), switch_labels[s.switch]) %}
+  {% if can_switch %}
+  <form method="post" action="/chatbot/settings/switch" class="flex flex-wrap items-center gap-3">
+    {{ ui.csrf_field() }}<input type="hidden" name="tab" value="{{ tab }}">
+    <div class="inline-flex rounded-lg border border-line bg-surface-sunken p-1" role="group" aria-label="The bot's switch">
+      {% for value, label in switch_labels.items() %}
+      <button type="submit" name="switch" value="{{ value }}" class="min-h-[36px] rounded-md px-4 text-label {{ 'bg-iris text-on-iris font-semibold' if s.switch == value else 'text-ink-2 hover:text-ink' }}" {% if s.switch == value %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>{{ label }}</button>
+      {% endfor %}
+    </div>
+    <span class="text-body-sm text-ink-3">{{ switch_hints[s.switch] }}</span>
+  </form>
+  {% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if errors.get("switch") %}<div class="mt-5">{{ ui.alert("danger", errors["switch"]) }}</div>{% endif %}
+
+<nav class="mt-6 flex gap-6 overflow-x-auto border-b border-line" aria-label="Settings">
+  {% for t in tabs %}
+  <a href="/chatbot/settings?tab={{ t }}" class="-mb-px inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-0.5 text-label {{ 'border-iris font-semibold text-ink' if tab == t else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == t %}aria-current="page"{% endif %}>{{ tab_labels[t] }}</a>
+  {% endfor %}
+</nav>
+
+{% if tab == "connection" %}
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+  <section class="kx-card space-y-5 p-6" aria-labelledby="conn-h">
+    <h2 id="conn-h" class="font-h2 text-h2">Connection</h2>
+    <form method="post" action="/chatbot/settings/connection" class="space-y-5" novalidate>
+      {{ ui.csrf_field() }}
+      {{ ui.text_field("url", "Chatwoot URL (server)", v.get("url", ""), errors=errors, hint="How the ERP reaches Chatwoot. On the same server, its internal address.", autocomplete="off") }}
+      {{ ui.text_field("public_url", "Chatwoot URL (browser)", v.get("public_url", ""), errors=errors, hint="Used for the panel inside Chatwoot. Leave blank if it's the same.", autocomplete="off") }}
+      <div class="max-w-[12rem]">{{ ui.text_field("account_id", "Account id", v.get("account_id", ""), errors=errors, inputmode="numeric") }}</div>
+      {{ secret("bot_token", "Agent bot token", s.bot_token_hint, errors) }}
+      {{ secret("webhook_secret", "Webhook secret", s.webhook_secret_hint, errors) }}
+      <div>
+        <span class="kx-label">Webhook URL to paste in Chatwoot</span>
+        <div class="flex items-center gap-2" x-data="copyText" data-copy="{{ webhook_url }}">
+          <code class="flex-1 truncate rounded-lg bg-surface-sunken px-3 py-2.5 font-mono text-body-sm">{{ webhook_url }}</code>
+          <button type="button" class="kx-btn-secondary" x-on:click="copy"><span x-show="copied" x-cloak class="text-success-text">{{ ui.icon("check", "sm") }}</span><span x-show="notCopied">{{ ui.icon("copy", "sm") }}</span> Copy</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" class="kx-btn-primary">Save</button>
+        <button type="submit" formaction="/chatbot/settings/test" class="kx-btn-secondary">Test connection</button>
+      </div>
+    </form>
+    {% if check %}
+    <div class="rounded-lg bg-surface-sunken p-4 text-body-sm" role="status">
+      {{ ui.badge("success", "Connected") if check.token_ok else ui.badge("danger", "Not connected") }}
+      {% if check.reachable %}<p class="mt-2">Chatwoot reached in {{ check.milliseconds }} ms</p>{% endif %}
+      <p class="{{ 'text-ink-2' if check.token_ok else 'text-danger-text' }}">{{ check.message }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="space-y-4">
+    <section class="kx-card p-6" aria-labelledby="ready-h">
+      <h2 id="ready-h" class="font-h3 text-h3">Before the bot can answer</h2>
+      <ul class="mt-4 space-y-4 text-body-sm">
+        <li class="flex gap-3">{% if ready.connected %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-warning-text">{{ ui.icon("triangle-alert") }}</span>{% endif %}
+          <span>Chatwoot connected{% if not ready.connected %}<span class="mt-1 block">{{ ui.badge("warning", "Not yet") }}</span>{% endif %}</span></li>
+        <li class="flex gap-3">{% if ready.inboxes %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-warning-text">{{ ui.icon("triangle-alert") }}</span>{% endif %}
+          <span>At least one inbox linked to a branch<span class="block text-ink-3">{{ ready.inboxes }} inbox{{ "" if ready.inboxes == 1 else "es" }}</span></span></li>
+        <li class="flex gap-3">{% if ready.ai_accepted %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-warning-text">{{ ui.icon("triangle-alert") }}</span>{% endif %}
+          <span>Customer chats accepted in Assistant settings
+            {% if not ready.ai_accepted %}<span class="mt-1 block">{{ ui.badge("warning", "Not accepted") }}</span><span class="mt-1 block text-ink-3">{{ ai_problem }}</span><a href="/assistant/settings" class="mt-1 inline-block font-medium text-iris underline underline-offset-2">Open Assistant settings</a>{% endif %}
+          </span></li>
+        <li class="flex gap-3">{% if ready.knowledge_files %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-ink-3">{{ ui.icon("info") }}</span>{% endif %}
+          <span>Knowledge files<span class="block text-ink-3">{{ ready.knowledge_files }} file{{ "" if ready.knowledge_files == 1 else "s" }}</span></span></li>
+      </ul>
+    </section>
+    <p class="px-1 text-body-sm text-ink-3">The AI provider, model and key are set in Assistant → Settings by a Super Administrator. The bot's daily spend cap is ${{ "%.2f"|format(s.daily_cap_usd) }} (Rules and messages).</p>
+  </div>
+</div>
+
+{% elif tab == "inboxes" %}
+<p class="mt-6 max-w-3xl text-body-sm text-ink-2">Each Chatwoot inbox answers for one branch: its menu, prices, hours and delivery zones. Messages from an inbox that isn't linked go to people.</p>
+<section class="kx-card mt-4 overflow-hidden" aria-label="Linked inboxes">
+  {% if inboxes %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[760px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr>
+        <th class="px-6 py-3 text-left font-semibold">Chatwoot inbox</th>
+        <th class="px-3 py-3 text-left font-semibold">Branch</th>
+        <th class="px-3 py-3 text-left font-semibold">Transfer account <span class="block font-normal">shown to customers who pay by transfer</span></th>
+        <th class="px-3 py-3 text-left font-semibold">Status</th>
+        <th class="px-6 py-3 text-right font-semibold">Actions</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for i in inboxes %}
+        <tr>
+          <td class="px-6 py-3 font-medium"><span class="tnum">{{ i.inbox_id }}</span> · {{ i.name }}</td>
+          <td class="px-3 py-3">{{ i.branch }}</td>
+          <td class="px-3 py-3 text-ink-2">{% if i.transfer %}{{ i.transfer }}{% else %}No transfer account {{ ui.badge("warning", "Collection only") }}{% endif %}</td>
+          <td class="px-3 py-3">{{ ui.badge("success", "Linked") }}</td>
+          <td class="px-6 py-2 text-right">
+            <a href="/chatbot/settings?tab=inboxes&edit={{ i.id }}" class="kx-btn-ghost" aria-label="Edit inbox {{ i.inbox_id }}">Edit</a>
+            <form method="post" action="/chatbot/settings/inboxes/{{ i.id }}/remove" class="inline" onsubmit="return confirm('Remove this inbox? Its messages will go to people.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost" aria-label="Remove inbox {{ i.inbox_id }}">Remove</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("inbox", "No inboxes linked", "Link each Chatwoot inbox to the branch it answers for. Until then the bot hands every chat to people.") }}
+  {% endif %}
+</section>
+
+<section class="kx-card mt-6 p-6" aria-labelledby="link-h">
+  <h2 id="link-h" class="font-h2 text-h2">{{ "Change inbox " ~ editing.inbox_id if editing else "Link an inbox" }}</h2>
+  {% if not branches %}<div class="mt-4">{{ ui.alert("warning", "No restaurant branches yet. Mark a branch as a restaurant in POS setup first.") }}</div>{% endif %}
+  <form method="post" action="/chatbot/settings/inboxes" class="mt-4 grid items-start gap-4 md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto]" novalidate>
+    {{ ui.csrf_field() }}
+    {% if editing %}<input type="hidden" name="edit" value="{{ editing.id }}">{% endif %}
+    {{ ui.text_field("inbox_id", "Inbox id", v.get("inbox_id", ""), errors=errors, inputmode="numeric") }}
+    {{ ui.text_field("inbox_name", "Inbox name", v.get("inbox_name", ""), errors=errors) }}
+    <div>
+      <label class="kx-label" for="f-branch_id">Branch</label>
+      <select id="f-branch_id" name="branch_id" class="kx-input" {% if errors.get("branch_id") %}aria-invalid="true" aria-describedby="branch_id-error"{% endif %}>
+        <option value="">Select branch</option>
+        {% for b in branches %}<option value="{{ b.id }}" {% if v.get("branch_id") == b.id|string %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+      {{ ui.field_error(errors, "branch_id") }}
+    </div>
+    <div>
+      <label class="kx-label" for="f-transfer_account_id">Transfer account</label>
+      <select id="f-transfer_account_id" name="transfer_account_id" class="kx-input" {% if errors.get("transfer_account_id") %}aria-invalid="true" aria-describedby="transfer_account_id-error"{% endif %}>
+        <option value="">None: pay on collection only</option>
+        {% for a in accounts %}<option value="{{ a.id }}" {% if v.get("transfer_account_id") == a.id|string %}selected{% endif %}>{{ a.label }}</option>{% endfor %}
+      </select>
+      {{ ui.field_error(errors, "transfer_account_id") }}
+    </div>
+    <div class="md:pt-6 flex gap-2"><button type="submit" class="kx-btn-primary">{{ "Save" if editing else "Link inbox" }}</button>{% if editing %}<a href="/chatbot/settings?tab=inboxes" class="kx-btn-ghost">Cancel</a>{% endif %}</div>
+  </form>
+  <p class="mt-4 text-body-sm text-ink-3">Transfer accounts come from Finance → Bank accounts. The cashier confirms each transfer's reference before accepting the order.</p>
+</section>
+
+{% else %}
+<form method="post" action="/chatbot/settings/rules" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf_field() }}
+  <section class="kx-card p-6" aria-labelledby="kw-h">
+    <h2 id="kw-h" class="font-h2 text-h2">Hand to a person when the customer mentions</h2>
+    <p class="mt-1 text-body-sm text-ink-3">Words and phrases, separated by commas. They're matched as whole words, in any case.</p>
+    <div class="mt-4 divide-y divide-line">
+      {% for c in categories %}
+      <div class="grid gap-3 py-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <label for="f-kw_{{ c }}" class="flex items-center gap-2 font-medium">{{ category_labels[c] }} {{ ui.badge("danger", "Red flag") }}</label>
+        <div>
+          <textarea id="f-kw_{{ c }}" name="kw_{{ c }}" rows="2" class="kx-input" {% if errors.get("kw_" ~ c) %}aria-invalid="true" aria-describedby="kw_{{ c }}-error"{% endif %}>{{ v.get("kw_" ~ c, "") }}</textarea>
+          {{ ui.field_error(errors, "kw_" ~ c) }}
+        </div>
+      </div>
+      {% endfor %}
+      <div class="grid gap-3 py-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <label for="f-phrases" class="font-medium">Asking for a person</label>
+        <div>
+          <textarea id="f-phrases" name="phrases" rows="2" class="kx-input" {% if errors.get("phrases") %}aria-invalid="true" aria-describedby="phrases-error"{% endif %}>{{ v.get("phrases", "") }}</textarea>
+          {{ ui.field_error(errors, "phrases") }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kx-card p-6" aria-labelledby="limits-h">
+    <h2 id="limits-h" class="font-h2 text-h2">Limits</h2>
+    <div class="mt-4 grid gap-5 md:grid-cols-2">
+      {{ ui.text_field("max_turns", "Bot turns before a person (confirm)", v.get("max_turns", ""), errors=errors, inputmode="numeric") }}
+      {{ ui.text_field("confidence", "Hand off when confidence is below (confirm)", v.get("confidence", ""), errors=errors, inputmode="decimal", hint="From 0 to 1.") }}
+      {{ ui.text_field("daily_cap", "Daily AI spend cap, US$ (confirm)", v.get("daily_cap", ""), errors=errors, inputmode="decimal", hint="At the cap every new message goes to people. Covers the bot, Playground and copilot.") }}
+      {{ ui.text_field("keep_days", "Keep transcripts and bot decisions for, days (confirm)", v.get("keep_days", ""), errors=errors, inputmode="numeric") }}
+    </div>
+  </section>
+
+  <section class="kx-card p-6" aria-labelledby="msg-h">
+    <h2 id="msg-h" class="font-h2 text-h2">Messages</h2>
+    <div class="mt-4 grid gap-5 md:grid-cols-2">
+      {{ textarea("greeting", "Greeting", v.get("greeting", ""), errors) }}
+      {{ textarea("holding_message", "Holding message on handoff", v.get("holding_message", ""), errors) }}
+      {{ textarea("accepted_message", "Order accepted", v.get("accepted_message", ""), errors) }}
+      {{ textarea("rejected_message", "Order rejected", v.get("rejected_message", ""), errors) }}
+    </div>
+    <p class="mt-4 text-body-sm text-ink-3">Placeholders: <code class="font-mono">{number}</code> in both order messages, and <code class="font-mono">{reason}</code> in Order rejected.</p>
+  </section>
+
+  <div class="flex justify-end gap-3">
+    <a href="/chatbot/settings?tab=rules" class="kx-btn-ghost">Cancel</a>
+    <button type="submit" class="kx-btn-primary">Save changes</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

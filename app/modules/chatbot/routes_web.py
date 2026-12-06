@@ -1,0 +1,478 @@
+"""Chat bot web routes (ADR 0038, stage 16a): the settings (switch, Chatwoot connection,
+branch inboxes, rules and messages) and the knowledge files (list, search, import,
+editor with preview, versions, delete and restore). Routes translate forms and render;
+the services do the work."""
+
+import uuid
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy.orm import Session
+
+from app.authz.declarations import requires, screen
+from app.core.db import get_db
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.files.web import ReceivedUpload, upload_body
+from app.identity.schemas import Actor
+from app.modules.chatbot import common, importer, knowledge, setup
+from app.modules.chatbot.models import CATEGORIES
+from app.modules.finance import service as finance
+from app.modules.pos import service as pos
+from app.web.access import require_actor
+from app.web.forms import all_fields
+from app.web.shell import build_shell
+from app.web.templating import templates
+
+router = APIRouter(include_in_schema=False)
+
+Db = Annotated[Session, Depends(get_db)]
+CurrentActor = Annotated[Actor, Depends(require_actor)]
+Fields = Annotated[dict[str, str], Depends(all_fields)]
+Upload = Annotated[ReceivedUpload, Depends(upload_body(importer.MAX_BYTES))]
+Problem = ValidationFailed | Conflict | PermissionDenied
+
+TABS = ("connection", "inboxes", "rules")
+TAB_LABELS = {
+    "connection": "Connection",
+    "inboxes": "Branch inboxes",
+    "rules": "Rules and messages",
+}
+NOTICES = {
+    "switch": "The bot's switch is changed.",
+    "connection": "Connection saved.",
+    "inbox": "Inbox linked.",
+    "removed": "Inbox removed. Its messages now go to people.",
+    "rules": "Rules and messages saved.",
+    "saved": "Version saved. The bot uses it now.",
+    "deleted": "File deleted. The bot no longer uses it.",
+    "restored": "File restored. The bot uses it again.",
+    "purged": "File deleted forever, with its versions.",
+    "rolled_back": "That version is now the current one.",
+}
+
+
+def _render(
+    request: Request, template: str, context: dict[str, Any], status: int = 200
+) -> HTMLResponse:
+    return templates.TemplateResponse(request, template, context, status_code=status)
+
+
+def _errors(exc: Problem) -> dict[str, str]:
+    return getattr(exc, "field_errors", None) or {"form": exc.message}
+
+
+def _shell(db: Session, actor: Actor, section: str, *crumbs: str) -> Any:
+    return build_shell(
+        db,
+        actor,
+        active_module="chatbot",
+        active_section=section,
+        crumbs=["Chat bot", section, *crumbs],
+    )
+
+
+def _see_other(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=303)
+
+
+def _uuid(value: str) -> uuid.UUID:
+    try:
+        return uuid.UUID(value)
+    except ValueError as exc:
+        raise NotFound() from exc
+
+
+# ------------------------------------------------------------------ settings
+
+
+def _settings_values(db: Session) -> dict[str, Any]:
+    row = common.settings(db)
+    values: dict[str, Any] = {
+        "url": row.chatwoot_url or "",
+        "public_url": row.chatwoot_public_url or "",
+        "account_id": str(row.chatwoot_account_id or ""),
+        "phrases": ", ".join(row.human_phrases or []),
+        "max_turns": str(row.max_turns),
+        "confidence": f"{row.confidence:.2f}",
+        "daily_cap": f"{row.daily_cap_usd:.2f}",
+        "keep_days": str(row.keep_days),
+        "greeting": row.greeting,
+        "holding_message": row.holding_message,
+        "accepted_message": row.accepted_message,
+        "rejected_message": row.rejected_message,
+    }
+    for c in CATEGORIES:
+        values[f"kw_{c}"] = ", ".join((row.handoff_keywords or {}).get(c, []))
+    return values
+
+
+def _settings_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict[str, Any]:
+    tab = tab if tab in TABS else "connection"
+    row = common.settings(db)
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Settings"),
+        "page_title": "Chat bot settings",
+        "s": row,
+        "tab": tab,
+        "tabs": TABS,
+        "tab_labels": TAB_LABELS,
+        "switch_labels": common.SWITCH_LABELS,
+        "switch_hints": common.SWITCH_HINTS,
+        "can_switch": common.can(db, actor.user_id, common.SWITCH),
+        "ready": common.readiness(db),
+        "ai_problem": common.ai_problem(db),
+        "inboxes": setup.inboxes(db),
+        "branches": pos.restaurant_branches(db),
+        "accounts": finance.transfer_accounts(db),
+        "categories": CATEGORIES,
+        "category_labels": common.CATEGORY_LABELS,
+        "webhook_url": "",
+        "values": _settings_values(db),
+        "editing": None,
+        "errors": {},
+        "notice": None,
+        "check": None,
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/chatbot/settings", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def settings_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    tab: str = "connection",
+    edit: str = "",
+    notice: str = "",
+) -> HTMLResponse:
+    context = _settings_context(db, actor, tab, notice=NOTICES.get(notice))
+    if edit:
+        found = next((i for i in context["inboxes"] if str(i.id) == edit), None)
+        if found is not None:
+            context["editing"] = found
+            context["values"].update(
+                {
+                    "inbox_id": str(found.inbox_id),
+                    "inbox_name": found.name,
+                    "branch_id": str(found.branch_id),
+                    "transfer_account_id": str(found.transfer_account_id or ""),
+                }
+            )
+    context["webhook_url"] = str(request.base_url).rstrip("/") + "/webhooks/chatwoot"
+    return _render(request, "chatbot/settings.html", context)
+
+
+def _settings_problem(
+    request: Request, db: Session, actor: Actor, tab: str, f: dict[str, str], exc: Problem
+) -> HTMLResponse:
+    context = _settings_context(db, actor, tab, errors=_errors(exc))
+    context["values"].update(f)
+    context["webhook_url"] = str(request.base_url).rstrip("/") + "/webhooks/chatwoot"
+    if f.get("edit"):
+        context["editing"] = next((i for i in context["inboxes"] if str(i.id) == f["edit"]), None)
+    return _render(request, "chatbot/settings.html", context, 422)
+
+
+@router.post("/chatbot/settings/switch", response_class=HTMLResponse)
+@requires("chatbot.bot.switch")
+@screen("chatbot.settings")
+def switch(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    tab = f.get("tab", "connection")
+    try:
+        with db.begin_nested():
+            setup.set_switch(db, actor, f.get("switch", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        if not common.can(db, actor.user_id, common.SETTINGS):
+            raise
+        return _settings_problem(request, db, actor, tab, {}, exc)
+    return _see_other(f"/chatbot/settings?tab={tab}&notice=switch")
+
+
+@router.post("/chatbot/settings/connection", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def save_connection(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    data = setup.ConnectionInput(
+        f.get("url", ""),
+        f.get("public_url", ""),
+        f.get("account_id", ""),
+        f.get("bot_token", ""),
+        f.get("webhook_secret", ""),
+    )
+    try:
+        with db.begin_nested():
+            setup.save_connection(db, actor, data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        safe = {k: v for k, v in f.items() if k not in ("bot_token", "webhook_secret")}
+        return _settings_problem(request, db, actor, "connection", safe, exc)
+    return _see_other("/chatbot/settings?tab=connection&notice=connection")
+
+
+@router.post("/chatbot/settings/test", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def test_connection(request: Request, db: Db, actor: CurrentActor) -> Response:
+    try:
+        with db.begin_nested():
+            result = setup.test_connection(db, actor)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        return _settings_problem(request, db, actor, "connection", {}, exc)
+    context = _settings_context(db, actor, "connection", check=result)
+    context["webhook_url"] = str(request.base_url).rstrip("/") + "/webhooks/chatwoot"
+    return _render(request, "chatbot/settings.html", context)
+
+
+@router.post("/chatbot/settings/inboxes", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def save_inbox(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    edit = f.get("edit", "")
+    data = setup.InboxInput(
+        f.get("inbox_id", ""),
+        f.get("inbox_name", ""),
+        f.get("branch_id", ""),
+        f.get("transfer_account_id", ""),
+    )
+    try:
+        with db.begin_nested():
+            setup.save_inbox(db, actor, _uuid(edit) if edit else None, data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        return _settings_problem(request, db, actor, "inboxes", f, exc)
+    return _see_other("/chatbot/settings?tab=inboxes&notice=inbox")
+
+
+@router.post("/chatbot/settings/inboxes/{row_id}/remove", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def remove_inbox(request: Request, db: Db, actor: CurrentActor, row_id: str) -> Response:
+    with db.begin_nested():
+        setup.remove_inbox(db, actor, _uuid(row_id))
+    return _see_other("/chatbot/settings?tab=inboxes&notice=removed")
+
+
+@router.post("/chatbot/settings/rules", response_class=HTMLResponse)
+@requires("chatbot.settings.manage")
+@screen("chatbot.settings")
+def save_rules(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    data = setup.RulesInput(
+        {c: f.get(f"kw_{c}", "") for c in CATEGORIES},
+        f.get("phrases", ""),
+        f.get("max_turns", ""),
+        f.get("confidence", ""),
+        f.get("daily_cap", ""),
+        f.get("keep_days", ""),
+        f.get("greeting", ""),
+        f.get("holding_message", ""),
+        f.get("accepted_message", ""),
+        f.get("rejected_message", ""),
+    )
+    try:
+        with db.begin_nested():
+            setup.save_rules(db, actor, data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        return _settings_problem(request, db, actor, "rules", f, exc)
+    return _see_other("/chatbot/settings?tab=rules&notice=rules")
+
+
+# ------------------------------------------------------------------ knowledge
+
+
+def _knowledge_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
+    rows = knowledge.files(db, actor)
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Knowledge"),
+        "page_title": "Knowledge",
+        "files": [r for r in rows if r.deleted_at is None],
+        "deleted": [r for r in rows if r.deleted_at is not None],
+        "q": "",
+        "hits": None,
+        "values": {},
+        "errors": {},
+        "notice": None,
+        "max_mb": importer.MAX_BYTES // 1_000_000,
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/chatbot/knowledge", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge")
+def knowledge_page(
+    request: Request, db: Db, actor: CurrentActor, q: str = "", notice: str = ""
+) -> HTMLResponse:
+    q = q.strip()[:200]
+    hits = knowledge.search(db, q) if q else None
+    context = _knowledge_context(db, actor, q=q, hits=hits, notice=NOTICES.get(notice))
+    return _render(request, "chatbot/knowledge.html", context)
+
+
+def _edit_context(
+    db: Session,
+    actor: Actor,
+    row: Any,
+    text: str,
+    **extra: Any,
+) -> dict[str, Any]:
+    name = row.filename if row is not None else extra.pop("filename", "")
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Knowledge", name or "New file"),
+        "page_title": name or "New file",
+        "file": row,
+        "filename": name,
+        "text": text,
+        "preview": knowledge.preview(text) if text.strip() else "",
+        "sections": len(knowledge.sections(name or "file.md", text)),
+        "versions": knowledge.versions(db, actor, row.id) if row is not None else [],
+        "max_chars": knowledge.MAX_BYTES,
+        "note": "",
+        "imported": None,
+        "warnings": [],
+        "viewing": None,
+        "diff": [],
+        "errors": {},
+        "notice": None,
+    }
+    context.update(extra)
+    return context
+
+
+@router.post("/chatbot/knowledge/import", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def import_document(request: Request, db: Db, actor: CurrentActor, upload: Upload) -> Response:
+    """Convert the upload and open it in the editor. Nothing is saved until a person
+    reviews it and saves a version."""
+    try:
+        common.require(db, actor, common.KNOWLEDGE)
+        if upload.errors:
+            raise ValidationFailed(field_errors=upload.errors)
+        converted = importer.convert(upload.data, upload.filename or "")
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _knowledge_context(db, actor, values=upload.fields, errors=_errors(exc))
+        return _render(request, "chatbot/knowledge.html", context, 422)
+    wanted = (upload.fields.get("save_as") or "").strip().lower() or converted.filename
+    if not wanted.endswith(".md"):
+        wanted += ".md"
+    context = _edit_context(
+        db,
+        actor,
+        None,
+        converted.markdown,
+        filename=wanted,
+        imported=upload.filename or "the document",
+        warnings=converted.warnings,
+        note=f"Imported from {upload.filename or 'a document'}"[:200],
+    )
+    return _render(request, "chatbot/knowledge_edit.html", context)
+
+
+@router.get("/chatbot/knowledge/new", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def new_file(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse:
+    common.require(db, actor, common.KNOWLEDGE)
+    text = "# Title\n\n## A question customers ask\n\nThe answer.\n"
+    return _render(request, "chatbot/knowledge_edit.html", _edit_context(db, actor, None, text))
+
+
+@router.post("/chatbot/knowledge/new", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def create_file(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    text, name, note = f.get("content", ""), f.get("filename", ""), f.get("note", "")
+    if f.get("action") == "preview":
+        context = _edit_context(db, actor, None, text, filename=name, note=note)
+        return _render(request, "chatbot/knowledge_edit.html", context)
+    try:
+        with db.begin_nested():
+            file_id = knowledge.save(db, actor, None, name, text, note=note)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _edit_context(
+            db, actor, None, text, filename=name, note=note, errors=_errors(exc)
+        )
+        return _render(request, "chatbot/knowledge_edit.html", context, 422)
+    return _see_other(f"/chatbot/knowledge/{file_id}?notice=saved")
+
+
+@router.get("/chatbot/knowledge/{file_id}", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def edit_file(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    file_id: str,
+    version: int | None = None,
+    notice: str = "",
+) -> HTMLResponse:
+    row = knowledge.get(db, actor, _uuid(file_id))
+    current = knowledge.content(db, row)
+    extra: dict[str, Any] = {"notice": NOTICES.get(notice)}
+    text = current
+    if version is not None and version != row.version:
+        old = knowledge.content(db, row, version)
+        extra["viewing"] = version
+        extra["diff"] = knowledge.diff(old, current, f"v{version}", f"v{row.version}")
+        text = old
+    context = _edit_context(db, actor, row, text, **extra)
+    return _render(request, "chatbot/knowledge_edit.html", context)
+
+
+@router.post("/chatbot/knowledge/{file_id}", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def save_file(request: Request, db: Db, actor: CurrentActor, file_id: str, f: Fields) -> Response:
+    row = knowledge.get(db, actor, _uuid(file_id))
+    text, note = f.get("content", ""), f.get("note", "")
+    if f.get("action") == "preview":
+        context = _edit_context(db, actor, row, text, note=note)
+        return _render(request, "chatbot/knowledge_edit.html", context)
+    try:
+        with db.begin_nested():
+            knowledge.save(db, actor, row.id, row.filename, text, note=note)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _edit_context(db, actor, row, text, note=note, errors=_errors(exc))
+        return _render(request, "chatbot/knowledge_edit.html", context, 422)
+    return _see_other(f"/chatbot/knowledge/{row.id}?notice=saved")
+
+
+@router.post("/chatbot/knowledge/{file_id}/versions/{version}/restore", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge_edit")
+def roll_back(
+    request: Request, db: Db, actor: CurrentActor, file_id: str, version: int
+) -> Response:
+    row_id = _uuid(file_id)
+    try:
+        with db.begin_nested():
+            knowledge.restore_version(db, actor, row_id, version)
+    except (ValidationFailed, Conflict) as exc:
+        row = knowledge.get(db, actor, row_id)
+        context = _edit_context(db, actor, row, knowledge.content(db, row), errors=_errors(exc))
+        return _render(request, "chatbot/knowledge_edit.html", context, 422)
+    return _see_other(f"/chatbot/knowledge/{row_id}?notice=rolled_back")
+
+
+@router.post("/chatbot/knowledge/{file_id}/{action}", response_class=HTMLResponse)
+@requires("chatbot.knowledge.manage")
+@screen("chatbot.knowledge")
+def file_action(
+    request: Request, db: Db, actor: CurrentActor, file_id: str, action: str
+) -> Response:
+    """delete, restore or purge (delete forever)."""
+    run = {"delete": knowledge.remove, "restore": knowledge.restore, "purge": knowledge.purge}
+    if action not in run:
+        raise NotFound()
+    try:
+        with db.begin_nested():
+            run[action](db, actor, _uuid(file_id))
+    except Conflict as exc:
+        context = _knowledge_context(db, actor, errors=_errors(exc))
+        return _render(request, "chatbot/knowledge.html", context, 409)
+    notice = {"delete": "deleted", "restore": "restored", "purge": "purged"}[action]
+    return _see_other(f"/chatbot/knowledge?notice={notice}")

@@ -1,0 +1,183 @@
+"""The chat bot's 16a screens through the browser's eyes (ADR 0038): every page renders;
+the connection saves without ever showing its secrets; an inbox is linked to a
+restaurant branch; the switch refuses On until the bot is ready; a knowledge file is
+written, searched, versioned and deleted; an imported document opens unsaved for review."""
+
+import html
+import re
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.core.db import session_scope
+from app.modules.finance.models import Account
+from app.modules.pos.models import BranchSettings
+from app.org.models import Branch
+from tests.conftest import csrf_token
+from tests.web.test_finance_screens import admin  # noqa: F401  (fixture)
+
+pytestmark = pytest.mark.db
+TOKEN = "bot-token-abcd1234"
+SECRET = "hook-secret-wxyz9876"
+
+
+def _post(client: TestClient, url: str, data: dict[str, Any]) -> Any:
+    return client.post(url, data={**data, "csrf_token": csrf_token(client)})
+
+
+def _restaurant() -> str:
+    with session_scope() as db:
+        branch = Branch(code="LKK", name="Lagos Lekki")
+        db.add(branch)
+        db.flush()
+        cash = db.scalars(select(Account.id).where(Account.code == "1030")).one()
+        db.add(BranchSettings(branch_id=branch.id, is_restaurant=True, cash_account_id=cash))
+        return str(branch.id)
+
+
+def test_every_chatbot_page_renders(admin: TestClient) -> None:  # noqa: F811
+    for page in (
+        "/chatbot/settings",
+        "/chatbot/settings?tab=inboxes",
+        "/chatbot/settings?tab=rules",
+        "/chatbot/knowledge",
+        "/chatbot/knowledge?q=delivery",
+        "/chatbot/knowledge/new",
+    ):
+        assert admin.get(page).status_code == 200, page
+    nav = admin.get("/chatbot/knowledge").text
+    assert 'href="/chatbot/settings"' in nav
+    page = html.unescape(admin.get("/chatbot/settings").text)
+    assert "Customer chats accepted in Assistant settings" in page
+    assert "http://localhost:8000/webhooks/chatwoot" in page
+
+
+def test_connect_link_an_inbox_and_switch(admin: TestClient) -> None:  # noqa: F811
+    r = _post(
+        admin,
+        "/chatbot/settings/connection",
+        {
+            "url": "https://chat.example.ng",
+            "public_url": "",
+            "account_id": "3",
+            "bot_token": TOKEN,
+            "webhook_secret": "short",
+        },
+    )
+    page = html.unescape(r.text)
+    assert r.status_code == 422 and "Copy it again from Chatwoot." in page
+    assert TOKEN not in page  # a refused secret isn't sent back either
+    r = _post(
+        admin,
+        "/chatbot/settings/connection",
+        {
+            "url": "https://chat.example.ng",
+            "public_url": "",
+            "account_id": "3",
+            "bot_token": TOKEN,
+            "webhook_secret": SECRET,
+        },
+    )
+    page = html.unescape(r.text)
+    assert "Connection saved." in page and "ending ••••1234" in page and "ending ••••9876" in page
+    assert TOKEN not in page and SECRET not in page
+
+    branch = _restaurant()
+    r = _post(
+        admin,
+        "/chatbot/settings/inboxes",
+        {
+            "inbox_id": "4",
+            "inbox_name": "WhatsApp Lekki",
+            "branch_id": branch,
+            "transfer_account_id": "",
+        },
+    )
+    page = html.unescape(r.text)
+    assert "Inbox linked." in page and "WhatsApp Lekki" in page and "Collection only" in page
+
+    r = _post(admin, "/chatbot/settings/switch", {"switch": "on", "tab": "connection"})
+    assert r.status_code == 422 and "The AI assistant is off" in html.unescape(r.text)
+    r = _post(admin, "/chatbot/settings/switch", {"switch": "paused", "tab": "inboxes"})
+    assert "The bot's switch is changed." in html.unescape(r.text)
+
+    r = _post(
+        admin,
+        "/chatbot/settings/rules",
+        {
+            "kw_refund": "refund",
+            "kw_complaint": "complaint",
+            "kw_allergy": "allergy",
+            "kw_food_poisoning": "food poisoning",
+            "kw_legal": "",
+            "phrases": "human",
+            "max_turns": "6",
+            "confidence": "0.6",
+            "daily_cap": "5",
+            "keep_days": "90",
+            "greeting": "Hi",
+            "holding_message": "Wait",
+            "accepted_message": "{number} in",
+            "rejected_message": "{number}: {reason}",
+        },
+    )
+    assert r.status_code == 422 and "Keep at least one word." in html.unescape(r.text)
+
+
+def test_write_search_version_and_delete_knowledge(admin: TestClient) -> None:  # noqa: F811
+    text = "# Delivery\n\n## Do you deliver to Ajah?\n\nYes, every day.\n"
+    r = _post(
+        admin,
+        "/chatbot/knowledge/new",
+        {"filename": "delivery.md", "content": text, "note": "", "action": "preview"},
+    )
+    assert r.status_code == 200 and "<h2>Do you deliver to Ajah?</h2>" in r.text
+    r = _post(
+        admin,
+        "/chatbot/knowledge/new",
+        {"filename": "delivery.md", "content": text, "note": "First", "action": "save"},
+    )
+    assert "Version saved. The bot uses it now." in html.unescape(r.text)
+    file_url = str(r.url.path)
+    r = admin.get("/chatbot/knowledge?q=deliver+to+ajah")
+    assert "delivery.md " + chr(0x203A) + " Delivery &gt; Do you deliver to Ajah?" in r.text
+    r = _post(
+        admin,
+        file_url,
+        {"content": text + "\n## Pickup\n\nAny time.\n", "note": "", "action": "save"},
+    )
+    assert "v2" in r.text and "View and restore" in r.text
+    assert "Any time." in admin.get(f"{file_url}?version=2").text
+    r = admin.get(f"{file_url}?version=1")
+    assert "Make this the current version" in r.text and "+Any time." in html.unescape(r.text)
+    r = _post(admin, f"{file_url}/versions/1/restore", {})
+    assert "That version is now the current one." in html.unescape(r.text)
+    file_id = file_url.rsplit("/", 1)[1]
+    r = _post(admin, f"/chatbot/knowledge/{file_id}/delete", {})
+    page = html.unescape(r.text)
+    assert "File deleted." in page and "Deleted files (the bot no longer uses them)" in page
+    r = _post(admin, f"/chatbot/knowledge/{file_id}/purge", {})
+    assert "File deleted forever" in html.unescape(r.text)
+
+
+def test_an_imported_document_opens_unsaved(admin: TestClient) -> None:  # noqa: F811
+    r = admin.post(
+        "/chatbot/knowledge/import",
+        data={"save_as": "faq"},
+        files={"file": ("FAQ.txt", b"Can I pay by transfer?\nYes.\n", "text/plain")},
+        headers={"X-CSRF-Token": csrf_token(admin)},
+    )
+    page = html.unescape(r.text)
+    assert r.status_code == 200 and "Imported from FAQ.txt · not saved yet" in page
+    assert re.search(r'name="filename"[^>]*value="faq.md"', r.text)
+    assert "## Can I pay by transfer?" in page
+    assert "No knowledge yet" in html.unescape(admin.get("/chatbot/knowledge").text)
+    r = admin.post(
+        "/chatbot/knowledge/import",
+        data={"save_as": ""},
+        files={"file": ("menu.doc", b"\xd0\xcf\x11\xe0rest", "application/msword")},
+        headers={"X-CSRF-Token": csrf_token(admin)},
+    )
+    assert r.status_code == 422 and "Old Word .doc files" in html.unescape(r.text)

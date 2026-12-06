@@ -464,6 +464,27 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
         "Works the kitchen screen.",
         grants={"pos.kitchen.use": ORG},
     ),
+    RoleTemplate(
+        "bot_manager",
+        "Bot Manager",
+        "Runs the restaurant chat bot: its settings, knowledge, playground, reports and "
+        "customer data, and the panel in Chatwoot.",
+        grants={
+            "chatbot.bot.switch": ORG,
+            "chatbot.settings.manage": ORG,
+            "chatbot.knowledge.manage": ORG,
+            "chatbot.playground.use": ORG,
+            "chatbot.report.read": ORG,
+            "chatbot.customer.manage": ORG,
+            "chatbot.panel.use": ORG,
+        },
+    ),
+    RoleTemplate(
+        "chat_agent",
+        "Chat Agent",
+        "Answers customers in Chatwoot, with the chat bot's panel.",
+        grants={"chatbot.panel.use": ORG},
+    ),
 )
 
 

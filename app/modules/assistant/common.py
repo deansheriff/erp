@@ -32,6 +32,7 @@ KIND_LABELS = {
     "directory": "Directory",
     "work_records": "Work records",
     "support_tickets": "Support tickets",
+    "customer_chats": "Customer chats",
 }
 KIND_HINTS = {
     "policies": "The text of the policy library.",
@@ -41,6 +42,11 @@ KIND_HINTS = {
         "in and late, and days on leave (never the leave type)."
     ),
     "support_tickets": "A ticket's subject, description and public replies, and category names.",
+    "customer_chats": (
+        "For the restaurant chat bot (ADR 0038): what customers write in Chatwoot, what the "
+        "bot remembers about them (name, language, preferences, past-chat summaries, never "
+        "the phone), knowledge passages, and the menu, hours, zones and order results."
+    ),
 }
 FEATURE_LABELS = {
     "policy": "Policy question",

@@ -1,0 +1,114 @@
+{# Chat bot → knowledge (ADR 0038, 16a): import a document, the files, try the search,
+   and deleted files (restore or delete forever).
+   Design: Stitch screen 8bfb24983c5e4fd4b36ed4ec1dc80fb0 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Knowledge", "What the bot answers from. Prices come only from the menu and fees from delivery zones, never from these files.") %}
+  <a href="#import" class="kx-btn-secondary">{{ ui.icon("file-text", "sm") }} Import a document</a>
+  <a href="/chatbot/knowledge/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New file</a>
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<section id="import" class="kx-card mt-6 p-6" aria-labelledby="import-h">
+  <h2 id="import-h" class="font-h2 text-h2">Import a document</h2>
+  <form method="post" action="/chatbot/knowledge/import" enctype="multipart/form-data" class="mt-4 space-y-4" novalidate>
+    {{ ui.csrf_field() }}
+    <label for="f-file" class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line-strong px-6 py-8 text-center text-body-sm">
+      <span class="text-ink-2">{{ ui.icon("cloud-upload", "lg") }}</span>
+      <span class="font-medium">Choose a PDF, Word (.docx), .txt or .md file, up to {{ max_mb }} MB</span>
+      <input id="f-file" name="file" type="file" accept=".pdf,.docx,.txt,.md,.markdown" class="text-body-sm" {% if errors.get("file") %}aria-invalid="true" aria-describedby="file-error"{% endif %}>
+    </label>
+    {{ ui.field_error(errors, "file") }}
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="w-full max-w-sm">{{ ui.text_field("save_as", "Save as (optional)", values.get("save_as", ""), errors=errors, hint="For example faq.md. By default the name comes from the file.") }}</div>
+      <button type="submit" class="kx-btn-primary">Convert</button>
+    </div>
+    <p class="text-body-sm text-ink-3">You review the converted text before anything is live. Scanned PDFs can't be read. The uploaded file itself isn't kept.</p>
+  </form>
+</section>
+
+<section class="kx-card mt-6 overflow-hidden" aria-labelledby="files-h">
+  <div class="flex items-center justify-between border-b border-line px-6 py-4">
+    <h2 id="files-h" class="font-h2 text-h2">Files</h2>
+    <span class="text-body-sm text-ink-3">{{ files|length }} active file{{ "" if files|length == 1 else "s" }}</span>
+  </div>
+  {% if files %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[760px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr>
+        <th class="px-6 py-3 text-left font-semibold">File</th>
+        <th class="px-3 py-3 text-left font-semibold">Sections</th>
+        <th class="px-3 py-3 text-left font-semibold">Version</th>
+        <th class="px-3 py-3 text-left font-semibold">Last saved</th>
+        <th class="px-3 py-3 text-left font-semibold">By</th>
+        <th class="px-6 py-3 text-right font-semibold">Actions</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for f in files %}
+        <tr>
+          <td class="px-6 py-3 font-medium"><a href="/chatbot/knowledge/{{ f.id }}" class="underline-offset-2 hover:underline">{{ f.filename }}</a></td>
+          <td class="px-3 py-3 text-ink-2 tnum">{{ f.sections }} section{{ "" if f.sections == 1 else "s" }}</td>
+          <td class="px-3 py-3"><span class="rounded-md bg-surface-sunken px-2 py-0.5 text-xs tnum">v{{ f.version }}</span></td>
+          <td class="px-3 py-3 text-ink-2">{{ f.saved_at | datetime if f.saved_at else "—" }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ f.saved_by or "—" }}</td>
+          <td class="px-6 py-2 text-right whitespace-nowrap">
+            <a href="/chatbot/knowledge/{{ f.id }}" class="kx-btn-ghost">Edit</a>
+            <a href="/chatbot/knowledge/{{ f.id }}#versions" class="kx-btn-ghost">History</a>
+            <form method="post" action="/chatbot/knowledge/{{ f.id }}/delete" class="inline" onsubmit="return confirm('Delete {{ f.filename }}? The bot stops using it now. You can restore it.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Delete</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ ui.empty_state("book-open", "No knowledge yet", "Write a file or import a document: hours, delivery, payment, allergies, FAQs.") }}
+  {% endif %}
+</section>
+
+<section class="kx-card mt-6 p-6" aria-labelledby="search-h">
+  <h2 id="search-h" class="font-h2 text-h2">Try the search</h2>
+  <p class="mt-1 text-body-sm text-ink-3">See which passages the bot would read for a customer's question.</p>
+  <form method="get" action="/chatbot/knowledge" class="mt-4 flex gap-3" role="search">
+    <label for="f-q" class="sr-only">Customer question</label>
+    <input id="f-q" name="q" type="search" value="{{ q }}" class="kx-input flex-1" placeholder="do you deliver to ajah">
+    <button type="submit" class="kx-btn-primary">Search</button>
+  </form>
+  {% if hits is not none %}
+    {% if hits %}
+    <ul class="mt-4 divide-y divide-line rounded-lg border border-line">
+      {% for h in hits %}
+      <li class="flex gap-4 px-4 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="font-medium">{{ h.filename }} › {{ h.heading }}</p>
+          <p class="mt-1 line-clamp-3 text-body-sm text-ink-2">{{ h.body }}</p>
+        </div>
+        <span class="h-fit rounded-md bg-surface-sunken px-2 py-0.5 text-xs tnum">{{ "%.2f"|format(h.score) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-4 text-body-sm text-ink-3">Nothing matched. The bot would say it doesn't have that information and hand the chat to a person.</p>
+    {% endif %}
+  {% endif %}
+</section>
+
+{% if deleted %}
+<section class="mt-6 rounded-xl bg-surface-sunken p-6" aria-labelledby="deleted-h">
+  <h2 id="deleted-h" class="font-h3 text-h3 text-ink-2">Deleted files (the bot no longer uses them)</h2>
+  <ul class="mt-4 space-y-3">
+    {% for f in deleted %}
+    <li class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-body-sm">
+      <span>{{ f.filename }} · v{{ f.version }} · deleted {{ f.deleted_at | datetime }}{% if f.deleted_by %} by {{ f.deleted_by }}{% endif %}</span>
+      <span class="flex gap-2">
+        <form method="post" action="/chatbot/knowledge/{{ f.id }}/restore">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Restore</button></form>
+        <form method="post" action="/chatbot/knowledge/{{ f.id }}/purge" onsubmit="return confirm('Delete {{ f.filename }} forever, with all its versions? This can\'t be undone.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-danger">Delete forever</button></form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

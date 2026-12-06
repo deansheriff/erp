@@ -76,6 +76,13 @@ from app.modules.chat.models import (
 from app.modules.chat.models import (
     Reaction as ChatReaction,
 )
+from app.modules.chatbot.models import (
+    ChatbotInbox,
+    ChatbotSettings,
+    KnowledgeFile,
+    KnowledgePassage,
+    KnowledgeVersion,
+)
 from app.modules.expenses.models import (
     AdvanceRepayment,
     ExpenseCategory,
@@ -388,6 +395,8 @@ __all__ = [
     "ChatPin",
     "ChatReaction",
     "ChatSettings",
+    "ChatbotInbox",
+    "ChatbotSettings",
     "Checklist",
     "ChecklistTask",
     "ChecklistTemplate",
@@ -436,6 +445,9 @@ __all__ = [
     "ItemValue",
     "Journal",
     "JournalLine",
+    "KnowledgeFile",
+    "KnowledgePassage",
+    "KnowledgeVersion",
     "LeaveAdjustment",
     "LeaveDecision",
     "LeaveRequest",

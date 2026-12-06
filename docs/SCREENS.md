@@ -281,3 +281,11 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Incoming bot orders at the till (accept to the kitchen, or reject with a reason)** (`pos.incoming`) | `GET /pos/till/{register_id}/incoming` | pos.sale.create (the till's open shift) | directory | Dean Sheriff (2026-12-05) |
 | **Today (the POS home for managers)** (`pos.today`) | `GET /pos/today` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
 | **Reports (sales grouped, tax and charges, shift history; CSV)** (`pos.reports`) | `GET /pos/reports` | pos.report.read within scope | directory | Dean Sheriff (2026-12-05) |
+
+## Phase 16
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Chat bot settings (switch, Chatwoot connection, branch inboxes, rules and messages)** (`chatbot.settings`) | `GET /chatbot/settings` | chatbot.settings.manage | sensitive | Dean Sheriff (2026-12-06) |
+| **Chat bot knowledge (files, import a document, try the search, deleted files)** (`chatbot.knowledge`) | `GET /chatbot/knowledge` | chatbot.knowledge.manage | — | Dean Sheriff (2026-12-06) |
+| **A knowledge file (Markdown editor, sanitised preview, versions and rollback)** (`chatbot.knowledge_edit`) | `GET /chatbot/knowledge/{file_id}` | chatbot.knowledge.manage | — | pending |

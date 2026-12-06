@@ -3348,3 +3348,56 @@ screens:
       export_csv: pos.report.read within scope
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-05)
+
+  # ---------------------------------------------------------------- 16a chat bot setup
+  - id: chatbot.settings
+    phase: 16
+    module: chatbot
+    title: Chat bot settings (switch, Chatwoot connection, branch inboxes, rules and messages)
+    route: GET /chatbot/settings
+    template: app/modules/chatbot/templates/chatbot/settings.html
+    stitch_screens:
+      desktop_connection: 960b79ded39b4bc3ba39a12f06f27a0c
+      desktop_inboxes: 1ec002b601234065910bd2e53f28313e
+      desktop_rules: 86ca0ae05e264ed39f6b66bf69b0108b
+    stitch_pending: true  # export to save
+    permission: chatbot.settings.manage
+    actions:
+      switch: chatbot.bot.switch (on needs the connection, an inbox and the AI acceptance)
+      save_connection: chatbot.settings.manage (token and secret encrypted, never shown)
+      test_connection: chatbot.settings.manage
+      link_inbox: chatbot.settings.manage
+      save_rules: chatbot.settings.manage
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-06)
+
+  - id: chatbot.knowledge
+    phase: 16
+    module: chatbot
+    title: Chat bot knowledge (files, import a document, try the search, deleted files)
+    route: GET /chatbot/knowledge
+    template: app/modules/chatbot/templates/chatbot/knowledge.html
+    stitch_screens:
+      desktop: 8bfb24983c5e4fd4b36ed4ec1dc80fb0
+    stitch_pending: true  # export to save
+    permission: chatbot.knowledge.manage
+    actions:
+      import: chatbot.knowledge.manage (opens the editor; nothing saved)
+      delete: chatbot.knowledge.manage (restorable)
+      restore: chatbot.knowledge.manage
+      purge: chatbot.knowledge.manage (deletes every version)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-06)
+
+  - id: chatbot.knowledge_edit
+    phase: 16
+    module: chatbot
+    title: A knowledge file (Markdown editor, sanitised preview, versions and rollback)
+    route: GET /chatbot/knowledge/{file_id}
+    template: app/modules/chatbot/templates/chatbot/knowledge_edit.html
+    stitch_pending: true  # requested 2026-12-05; not arrived, built from the design system
+    permission: chatbot.knowledge.manage
+    actions:
+      save_version: chatbot.knowledge.manage
+      restore_version: chatbot.knowledge.manage
+    field_classes: []

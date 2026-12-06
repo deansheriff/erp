@@ -116,6 +116,20 @@
   /* Cards and surfaces */
   .kx-card { @apply rounded-2xl border border-line bg-surface shadow-card; }
   .kx-card-body { @apply p-4 md:p-6; }
+  /* Rendered Markdown (the chat bot's knowledge preview, ADR 0038). */
+  .kx-prose { @apply space-y-3 text-body-sm text-ink; }
+  .kx-prose h1 { @apply font-h1 text-h1; }
+  .kx-prose h2 { @apply pt-2 font-h2 text-h2; }
+  .kx-prose h3, .kx-prose h4, .kx-prose h5, .kx-prose h6 { @apply pt-1 font-h3 text-h3; }
+  .kx-prose ul { @apply list-disc space-y-1 pl-5; }
+  .kx-prose ol { @apply list-decimal space-y-1 pl-5; }
+  .kx-prose a { @apply text-iris underline underline-offset-2; }
+  .kx-prose code { @apply rounded bg-surface-sunken px-1 font-mono text-xs; }
+  .kx-prose pre { @apply overflow-x-auto rounded-lg bg-surface-sunken p-3; }
+  .kx-prose blockquote { @apply border-l-2 border-line-strong pl-3 text-ink-2; }
+  .kx-prose table { @apply w-full border-collapse text-left; }
+  .kx-prose th { @apply border-b border-line bg-surface-sunken px-2 py-1.5 font-semibold; }
+  .kx-prose td { @apply border-b border-line px-2 py-1.5; }
   .kx-overline { @apply font-overline text-overline uppercase text-ink-3; }
 
   /* Status badges: always a word, never colour alone. */
