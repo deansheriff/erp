@@ -95,6 +95,8 @@
           <span>Customer chats accepted in Assistant settings
             {% if not ready.ai_accepted %}<span class="mt-1 block">{{ ui.badge("warning", "Not accepted") }}</span><span class="mt-1 block text-ink-3">{{ ai_problem }}</span><a href="/assistant/settings" class="mt-1 inline-block font-medium text-iris underline underline-offset-2">Open Assistant settings</a>{% endif %}
           </span></li>
+        <li class="flex gap-3">{% if ready.pos_bot %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-warning-text">{{ ui.icon("triangle-alert") }}</span>{% endif %}
+          <span>The Restaurant bot set up in POS{% if not ready.pos_bot %}<span class="mt-1 block">{{ ui.badge("warning", "Not set up") }}</span><a href="/pos/setup?tab=bot" class="mt-1 inline-block font-medium text-iris underline underline-offset-2">Open POS setup</a>{% else %}<span class="block text-ink-3">The bot reads the menu, hours and zones as this account.</span>{% endif %}</span></li>
         <li class="flex gap-3">{% if ready.knowledge_files %}<span class="text-success-text">{{ ui.icon("circle-check") }}</span>{% else %}<span class="text-ink-3">{{ ui.icon("info") }}</span>{% endif %}
           <span>Knowledge files<span class="block text-ink-3">{{ ready.knowledge_files }} file{{ "" if ready.knowledge_files == 1 else "s" }}</span></span></li>
       </ul>

@@ -15,6 +15,7 @@ from app.core.errors import PermissionDenied
 from app.identity.schemas import Actor
 from app.modules.assistant import service as assistant
 from app.modules.chatbot.models import ChatbotInbox, ChatbotSettings, KnowledgeFile
+from app.modules.pos import service as pos
 
 SWITCH = "chatbot.bot.switch"
 SETTINGS = "chatbot.settings.manage"
@@ -159,10 +160,11 @@ class Readiness:
     inboxes: int
     ai_accepted: bool
     knowledge_files: int
+    pos_bot: bool  # the Restaurant bot service account is set up in POS (15f)
 
     @property
     def ready(self) -> bool:
-        return self.connected and self.inboxes > 0 and self.ai_accepted
+        return self.connected and self.inboxes > 0 and self.ai_accepted and self.pos_bot
 
 
 def readiness(db: Session) -> Readiness:
@@ -182,4 +184,6 @@ def readiness(db: Session) -> Readiness:
         )
         or 0
     )
-    return Readiness(connected, inboxes, ai_problem(db) is None, files)
+    return Readiness(
+        connected, inboxes, ai_problem(db) is None, files, pos.bot_actor(db) is not None
+    )

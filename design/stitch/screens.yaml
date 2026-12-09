@@ -3395,9 +3395,45 @@ screens:
     title: A knowledge file (Markdown editor, sanitised preview, versions and rollback)
     route: GET /chatbot/knowledge/{file_id}
     template: app/modules/chatbot/templates/chatbot/knowledge_edit.html
-    stitch_pending: true  # requested 2026-12-05; not arrived, built from the design system
+    stitch_screens:
+      desktop: b3e21eb20cef49bb8bec57906dd1a07a
+    stitch_pending: true  # export to save
     permission: chatbot.knowledge.manage
     actions:
       save_version: chatbot.knowledge.manage
       restore_version: chatbot.knowledge.manage
     field_classes: []
+    approved_by: Dean Sheriff (2026-12-06)
+
+  # ---------------------------------------------------------------- 16b the bot answers
+  - id: chatbot.overview
+    phase: 16
+    module: chatbot
+    title: Chat bot overview (switch, today's chats, handoffs by reason, unanswered questions, branches, webhook, AI spend, recent turns)
+    route: GET /chatbot
+    template: app/modules/chatbot/templates/chatbot/overview.html
+    stitch_screens:
+      desktop: d808f082dc4241c5bbd6fd88b5092ec2
+    stitch_pending: true  # export to save
+    permission: chatbot.report.read
+    actions:
+      switch: chatbot.bot.switch
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-06)
+
+  - id: chatbot.playground
+    phase: 16
+    module: chatbot
+    title: Chat bot Playground (ask the bot; simulate a handoff; real AI calls, nothing sent to Chatwoot)
+    route: GET /chatbot/playground
+    template: app/modules/chatbot/templates/chatbot/playground.html
+    stitch_screens:
+      desktop_ask: b5b7c369dcb74eda9f058113284aed9f
+      desktop_simulate: 1ff9589ca6654d1d912cb8db6a8b0dfe
+    stitch_pending: true  # export to save
+    permission: chatbot.playground.use
+    actions:
+      ask: chatbot.playground.use (uses AI credit)
+      simulate: chatbot.playground.use (uses AI credit)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-06)

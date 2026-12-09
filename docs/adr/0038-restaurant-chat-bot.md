@@ -78,7 +78,8 @@ that account's permissions (`pos.api.read`, `pos.api.order`) and audit trail.
       constant-time compare;
     - a 1 MB limit;
     - de-duplication by message id;
-    - a per-conversation rate limit in Redis.
+    - a per-conversation rate limit, counted from the transcript in Postgres (so every
+      web process sees the same count; built in 16b instead of Redis).
   - **What it does:** answers 200 at once, and a Celery task does the work.
   - **What the bot answers:** only `incoming` messages from a contact, and only while
     the conversation is `pending`. It never answers its own messages or private notes.
@@ -172,7 +173,7 @@ that account's permissions (`pos.api.read`, `pos.api.order`) and audit trail.
   - **At the cap:** the bot hands every new message to people.
   - **Who it covers:** the cap covers the bot, the Playground and the copilot. The
     per-person monthly cap doesn't apply to customers.
-  - **Usage:** shown on the Assistant settings page under the feature *Customer bot*.
+  - **Usage:** shown on the chat bot's overview, against the cap (16b).
 - **Audit:** every AI call is audited with the feature, provider, model and kinds of
   data, never the text (as ADR 0035).
 

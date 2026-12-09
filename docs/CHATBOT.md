@@ -11,7 +11,7 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | Stage | What it builds | State |
 |---|---|---|
 | 16a | Setup and knowledge | Built |
-| 16b | The bot answers | Planned |
+| 16b | The bot answers | Built |
 | 16c | Orders in the chat | Planned |
 | 16d | The Chatwoot panel | Planned |
 | 16e | Customer data, analytics and keeping | Planned |
@@ -25,6 +25,12 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | `chatbot_knowledge_files` | Knowledge files by name, with the current version, and who deleted one and when. |
 | `chatbot_knowledge_versions` | Every version's text, its SHA-256, a note, who saved it and when. |
 | `chatbot_knowledge_passages` | The current version split at headings into passages of about 900 characters, with a full-text index (headings weigh more). Deleted files have none. |
+| `chatbot_conversations` | Each Chatwoot conversation the bot has seen: its contact, inbox and branch, whether the bot is active or has handed it off (why and when), its turn count and last status. |
+| `chatbot_messages` | The bot's copy of each conversation's messages (in and out, private or not). |
+| `chatbot_turns` | Each decision: the question, the reply or handoff and its reason, the passages and tool calls used, confidence, cost and model. Playground runs are marked as dry runs. |
+| `chatbot_webhook_events` | What arrived from Chatwoot and what became of it (accepted, ignored, duplicate, rejected, error), never the text. |
+| `chatbot_usage` | Every AI call: provider, model, purpose, tokens and cost in US dollars. |
+| `chatbot_contacts` | What the bot remembers about a Chatwoot contact: name, phone (never sent to the AI), language, preferences, notes and the last five chat summaries. |
 
 ## Turning it on (16a)
 
@@ -88,6 +94,66 @@ PDF, Word (`.docx`), `.txt` or `.md`, up to 10 MB.
   Office files, and Word files that unpack too large.
 - **The upload itself isn't kept;** only the text you save.
 
+## The bot answers (16b)
+
+1. **Chatwoot posts** each message to `/webhooks/chatwoot`. The ERP checks the signature
+   (an HMAC of the timestamp and raw body with the webhook secret, within five
+   minutes), keeps the message, answers 200 and queues the work for a Celery worker.
+   Duplicates are ignored, and more than 12 messages a minute in one conversation are
+   too (confirm).
+2. **The worker answers** only an incoming message from a contact in a **pending**
+   conversation. Once a person owns it (open, snoozed, resolved) the bot stays silent;
+   set back to pending, it starts again with a fresh turn count.
+3. **The switch:** Paused does nothing. Off sets new chats to open, with no AI calls.
+4. **Handed to people before the model runs:**
+   - the inbox isn't linked to a branch;
+   - the daily AI cap is reached;
+   - a handoff keyword (refund, complaint, allergy, food poisoning, legal) as a whole
+     word, or asking for a person;
+   - the turn limit is reached.
+5. **Answering:** the top 4 knowledge passages, the last 10 messages and what the bot
+   remembers about the customer go to the model, which may call:
+
+   | Tool | What it reads, for the inbox's branch |
+   |---|---|
+   | `menu_lookup` | Products by name or section at the branch price (VAT included), whether available now, and their options |
+   | `delivery_check` | Whether an area is in one of the branch's zones, with the fee and minimum |
+   | `opening_status` | Open now, today's hours, closed dates ahead, when it next opens |
+   | `order_status` | The orders this bot took for the chat's phone (from 16c) |
+
+   The tools act as the **Restaurant bot** service account from POS Setup, so the bot
+   can't be switched on until it's set up.
+6. **Handed to people after the model:** a ₦ amount no tool returned, the model saying it
+   can't answer, or confidence below the threshold.
+7. **A handoff:** the holding message to the customer, the chat set to open, a private
+   summary note (🚩 for refund, complaint, allergy, food poisoning and legal) and, when
+   the knowledge covers it, a private suggested reply.
+8. **Memory:** when a chat is resolved, a one- or two-sentence summary is added to the
+   customer's memory.
+9. **The first reply** in a chat starts with the greeting.
+
+**AI calls** go to the provider in Assistant → Settings, only while *Customer chats* is
+accepted. Each call is recorded with its cost and audited (provider, model, purpose and
+the kind of data, never the text). At the daily cap every new message goes to people.
+
+**Prices** for the cap, US dollars per million tokens (input / output), from the
+providers' published prices on 2026-12-06 (confirm): Claude Opus 5.5 $4 / $20, Sonnet 5.5
+$2 / $10, Haiku 5.5 $0.10 / $0.50, Fable 5.2 $8 / $40; OpenAI and Gemini as bott priced
+them. An unknown model is priced at $10 / $50, so the cap errs on the safe side.
+
+### Overview and Playground
+
+- **Chat bot → Overview** (`chatbot.report.read`): the switch; today's chats, answered
+  and handed off, and spend against the cap; handoffs by reason; unanswered questions;
+  each branch; whether Chatwoot's messages are arriving and any rejected signatures;
+  the latest turns. Playground runs aren't counted.
+- **Chat bot → Playground** (`chatbot.playground.use`):
+  - **Ask the bot:** a branch, an optional name and phone, and a message. Shows the
+    reply, confidence, language and cost, and why (passages and tool calls).
+  - **Simulate handoff:** a short conversation (`Customer:` / `Bot:` lines), with the
+    real rules or always a handoff. Shows what would happen in Chatwoot.
+  - The AI calls are real and count toward the cap. Nothing is sent to Chatwoot.
+
 ## Defaults (confirm before go-live)
 
 | Setting | Default |
@@ -97,6 +163,7 @@ PDF, Word (`.docx`), `.txt` or `.md`, up to 10 MB.
 | Confidence | below 0.6 hands off |
 | Daily AI spend cap | $5 |
 | Keeping chats | 90 days |
+| Webhook rate limit | 12 messages a minute per conversation |
 | Handoff keywords | refund, complaint, allergy, food poisoning, legal (bott's lists) |
 | Asking for a person | human, real person, manager, customer care, an agent… |
 | Messages | bott's greeting and holding message; "Your order {number} is accepted and on its way to the kitchen."; "Sorry, we couldn't take order {number}: {reason}." |

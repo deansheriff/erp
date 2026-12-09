@@ -1,0 +1,106 @@
+{# Chat bot → overview (ADR 0038, 16b): the switch; today's chats, answered and handed
+   off, and AI spend against the cap; handoffs by reason; unanswered questions; each
+   branch; the webhook's health; the latest turns.
+   Design: Stitch screen d808f082dc4241c5bbd6fd88b5092ec2 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Chat bot", "Today, Lagos time.", "success" if s.switch == "on" else ("warning" if s.switch == "paused" else "neutral"), switch_labels[s.switch]) %}
+  {% if can_switch %}
+  <form method="post" action="/chatbot/switch" class="flex flex-wrap items-center gap-3">
+    {{ ui.csrf_field() }}
+    <div class="inline-flex rounded-lg border border-line bg-surface-sunken p-1" role="group" aria-label="The bot's switch">
+      {% for value, label in switch_labels.items() %}
+      <button type="submit" name="switch" value="{{ value }}" class="min-h-[36px] rounded-md px-4 text-label {{ 'bg-iris text-on-iris font-semibold' if s.switch == value else 'text-ink-2 hover:text-ink' }}" aria-pressed="{{ 'true' if s.switch == value else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+  </form>
+  {% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if not ready.ready %}<div class="mt-5">{{ ui.alert("warning", "The bot isn't ready to answer yet. Settings shows what's missing.") }}</div>{% endif %}
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Chats today</p><p class="mt-2 font-h1 text-stat tnum">{{ o.chats }}</p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Answered by the bot</p><p class="mt-2 font-h1 text-stat tnum">{{ o.answered }} <span class="text-body-sm font-normal text-ink-3">({{ o.answered_share }}%)</span></p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Handed to people</p><p class="mt-2 font-h1 text-stat tnum">{{ o.handed_off }}</p></div>
+  <div class="kx-card p-5">
+    <p class="text-body-sm text-ink-2">AI spend today</p>
+    <p class="mt-2 font-h1 text-stat tnum">${{ "%.2f"|format(o.spent) }} <span class="text-body-sm font-normal text-ink-3">of ${{ "%.2f"|format(o.cap) }}</span></p>
+    <div class="mt-3 h-1.5 rounded-full bg-surface-sunken" role="progressbar" aria-valuenow="{{ o.spend_share }}" aria-valuemin="0" aria-valuemax="100" aria-label="Share of today's cap"><div class="h-1.5 rounded-full bg-iris" style="width: {{ o.spend_share }}%"></div></div>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+  <div class="space-y-6">
+    <section class="kx-card overflow-hidden" aria-labelledby="reasons-h">
+      <h2 id="reasons-h" class="px-6 py-4 font-h2 text-h2">Handed to people, by reason</h2>
+      {% if o.reasons %}
+      <table class="w-full text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Reason</th><th class="px-6 py-3 text-right font-semibold">Count</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for category, label, flag, n in o.reasons %}
+          <tr><td class="px-6 py-3">{{ label }} {% if flag %}{{ ui.badge("danger", "Red flag") }}{% endif %}</td><td class="px-6 py-3 text-right tnum">{{ n }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">No handoffs today.</p>{% endif %}
+    </section>
+
+    <section class="kx-card overflow-hidden" aria-labelledby="unanswered-h">
+      <h2 id="unanswered-h" class="px-6 py-4 font-h2 text-h2">Unanswered questions</h2>
+      {% if o.unanswered %}
+      <ul class="divide-y divide-line border-t border-line">
+        {% for t in o.unanswered %}
+        <li class="flex items-center justify-between gap-4 px-6 py-3">
+          <div class="min-w-0"><p class="truncate">"{{ t.question }}"</p><p class="text-body-sm text-ink-3">{{ t.at | datetime }}{% if t.branch %} · {{ t.branch }}{% endif %}</p></div>
+          {% if can_knowledge %}<a href="/chatbot/knowledge/new" class="shrink-0 text-body-sm font-medium text-iris underline underline-offset-2">Add to knowledge</a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">None today.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="space-y-6">
+    <section class="kx-card overflow-hidden" aria-labelledby="branch-h">
+      <h2 id="branch-h" class="px-6 py-4 font-h2 text-h2">By branch</h2>
+      {% if o.branches %}
+      <table class="w-full text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-right font-semibold">Chats</th><th class="px-6 py-3 text-right font-semibold">Answered</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for b in o.branches %}
+          <tr><td class="px-6 py-3">{{ b.branch }}{% if b.inboxes %} <span class="text-ink-3">(inbox {{ b.inboxes }})</span>{% endif %}</td><td class="px-3 py-3 text-right tnum">{{ b.chats }}</td><td class="px-6 py-3 text-right tnum">{{ b.answered }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">No inboxes linked yet.</p>{% endif %}
+    </section>
+
+    <section class="kx-card overflow-hidden" aria-labelledby="hook-h">
+      <h2 id="hook-h" class="px-6 py-4 font-h2 text-h2">Webhook</h2>
+      <dl class="divide-y divide-line border-t border-line text-body-sm">
+        <div class="flex items-center justify-between px-6 py-3"><dt class="text-ink-2">Last message received</dt><dd>{% if o.last_received %}{{ o.last_received | datetime }} {{ ui.badge("success", "Receiving") }}{% else %}{{ ui.badge("neutral", "Nothing yet") }}{% endif %}</dd></div>
+        <div class="flex items-center justify-between px-6 py-3"><dt class="text-ink-2">Rejected signatures today</dt><dd class="tnum">{{ o.rejected }}{% if o.rejected %} {{ ui.badge("warning", "Check the secret") }}{% endif %}</dd></div>
+        <div class="flex items-center justify-between px-6 py-3"><dt class="text-ink-2">Duplicates ignored</dt><dd class="tnum">{{ o.duplicates }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="kx-card overflow-hidden" aria-labelledby="recent-h">
+      <h2 id="recent-h" class="px-6 py-4 font-h2 text-h2">Recent bot turns</h2>
+      {% if o.recent %}
+      <ul class="divide-y divide-line border-t border-line">
+        {% for t in o.recent %}
+        <li class="flex items-center justify-between gap-3 px-6 py-3">
+          <div class="min-w-0"><p class="truncate">"{{ t.question }}"</p><p class="text-body-sm text-ink-3">{{ t.at | datetime }}{% if t.branch %} · {{ t.branch }}{% endif %}</p></div>
+          {{ ui.badge("success" if not t.handoff else ("danger" if t.red_flag else "warning"), t.label) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">No chats today.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

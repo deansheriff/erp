@@ -1,7 +1,8 @@
 """The restaurant chat bot (ADR 0038). Stage 16a: its settings (the switch, the Chatwoot
 connection with encrypted secrets, the handoff rules, limits and messages), the Chatwoot
 inboxes linked to branches, and the knowledge files with their versions and searchable
-passages."""
+passages. Stage 16b: conversations, the transcript, the bot's turns, webhook events, AI
+usage and what the bot remembers about each customer."""
 
 import uuid
 from datetime import datetime
@@ -9,6 +10,7 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Computed,
     ForeignKey,
@@ -19,6 +21,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
@@ -27,6 +30,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.db import Base, IdMixin
 
 SWITCH = ("on", "paused", "off")
+BOT_STATES = ("active", "handed_off")
 CATEGORIES = ("refund", "complaint", "allergy", "food_poisoning", "legal")
 
 
@@ -133,3 +137,121 @@ class KnowledgePassage(IdMixin, Base):
             persisted=True,
         ),
     )
+
+
+# ------------------------------------------------------------------ 16b conversations
+
+
+class ChatbotConversation(IdMixin, Base):
+    """A Chatwoot conversation the bot has seen (by its display id), with the bot's state:
+    active, or handed off to people until they set it back to pending."""
+
+    __tablename__ = "chatbot_conversations"
+    __table_args__ = (
+        CheckConstraint("bot_state IN ('active', 'handed_off')", name="bot_state"),
+        Index("ix_chatbot_conversations_contact_id", "contact_id"),
+    )
+
+    conversation_id: Mapped[int] = mapped_column(Integer, unique=True)
+    contact_id: Mapped[int | None] = mapped_column(Integer)
+    inbox_id: Mapped[int | None] = mapped_column(Integer)
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("branches.id"))
+    bot_state: Mapped[str] = mapped_column(String(10), server_default="active")
+    bot_turns: Mapped[int] = mapped_column(Integer, server_default="0")
+    handoff_reason: Mapped[str | None] = mapped_column(String(300))
+    handoff_category: Mapped[str | None] = mapped_column(String(20))
+    handoff_at: Mapped[datetime | None]
+    last_status: Mapped[str | None] = mapped_column(String(10))
+    last_message_at: Mapped[datetime | None]
+    summarized_at: Mapped[datetime | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ChatbotMessage(IdMixin, Base):
+    """The bot's copy of a conversation's messages. Kept for the keeping period."""
+
+    __tablename__ = "chatbot_messages"
+    __table_args__ = (
+        Index("ix_chatbot_messages_conversation_id_created_at", "conversation_id", "created_at"),
+    )
+
+    conversation_id: Mapped[int] = mapped_column(Integer)
+    chatwoot_message_id: Mapped[int | None] = mapped_column(Integer, unique=True)
+    direction: Mapped[str] = mapped_column(String(10))  # incoming or outgoing
+    sender_type: Mapped[str] = mapped_column(String(12), server_default="")
+    private: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    content: Mapped[str] = mapped_column(Text, server_default="")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ChatbotTurn(IdMixin, Base):
+    """One decision of the bot: the question, the reply or handoff and why, the passages
+    and tool calls it used, its confidence and cost. Playground turns are dry runs."""
+
+    __tablename__ = "chatbot_turns"
+    __table_args__ = (
+        Index("ix_chatbot_turns_created_at", "created_at"),
+        Index("ix_chatbot_turns_conversation_id", "conversation_id"),
+    )
+
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    conversation_id: Mapped[int | None] = mapped_column(Integer)
+    branch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("branches.id"))
+    message_id: Mapped[int | None] = mapped_column(Integer)
+    question: Mapped[str] = mapped_column(Text, server_default="")
+    reply: Mapped[str] = mapped_column(Text, server_default="")
+    confidence: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
+    passages: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    tool_calls: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    handoff: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    handoff_reason: Mapped[str | None] = mapped_column(String(300))
+    handoff_category: Mapped[str | None] = mapped_column(String(20))
+    unanswered: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
+    model: Mapped[str] = mapped_column(String(80), server_default="")
+    dry_run: Mapped[bool] = mapped_column(Boolean, server_default=false())
+
+
+class ChatbotWebhookEvent(IdMixin, Base):
+    """What arrived from Chatwoot and what became of it (never the message text)."""
+
+    __tablename__ = "chatbot_webhook_events"
+    __table_args__ = (Index("ix_chatbot_webhook_events_received_at", "received_at"),)
+
+    received_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    event: Mapped[str] = mapped_column(String(64), server_default="")
+    conversation_id: Mapped[int | None] = mapped_column(Integer)
+    outcome: Mapped[str] = mapped_column(String(12))  # accepted ignored rejected duplicate error
+    reason: Mapped[str] = mapped_column(String(64), server_default="")
+
+
+class ChatbotUsage(IdMixin, Base):
+    """Each AI call the bot, the Playground and the copilot make, with its cost."""
+
+    __tablename__ = "chatbot_usage"
+    __table_args__ = (Index("ix_chatbot_usage_created_at", "created_at"),)
+
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    provider: Mapped[str] = mapped_column(String(10))
+    model: Mapped[str] = mapped_column(String(80))
+    purpose: Mapped[str] = mapped_column(String(20))  # answer summary copilot playground…
+    input_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
+    output_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
+    conversation_id: Mapped[int | None] = mapped_column(Integer)
+
+
+class ChatbotContact(IdMixin, Base):
+    """What the bot remembers about a Chatwoot contact, kept until deleted."""
+
+    __tablename__ = "chatbot_contacts"
+
+    contact_id: Mapped[int] = mapped_column(Integer, unique=True)
+    name: Mapped[str] = mapped_column(String(255), server_default="")
+    phone: Mapped[str] = mapped_column(String(32), server_default="")
+    preferred_language: Mapped[str] = mapped_column(String(8), server_default="")
+    preferences: Mapped[str] = mapped_column(Text, server_default="")
+    notes: Mapped[str] = mapped_column(Text, server_default="")
+    summaries: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

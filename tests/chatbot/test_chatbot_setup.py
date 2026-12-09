@@ -15,6 +15,7 @@ from app.core.errors import Conflict, PermissionDenied, ValidationFailed
 from app.core.secrets import decrypt
 from app.modules.chatbot import chatwoot, common, setup
 from app.modules.chatbot.setup import ConnectionInput, InboxInput, RulesInput
+from app.modules.pos import bot as pos_bot
 from tests.chatbot.conftest import Bot
 
 pytestmark = pytest.mark.db
@@ -166,6 +167,9 @@ def test_the_switch_waits_for_what_the_bot_needs(bot: Bot) -> None:
     with pytest.raises(Conflict, match="inbox"):
         setup.set_switch(bot.db, chi, "on")
     _inbox(bot)
+    with pytest.raises(Conflict, match="Restaurant bot in POS"):
+        setup.set_switch(bot.db, chi, "on")
+    pos_bot.set_up(bot.db, chi)  # the POS service account the tools act as
     with pytest.raises(Conflict, match="AI assistant is off"):
         setup.set_switch(bot.db, chi, "on")
     bot.accept_customer_chats()

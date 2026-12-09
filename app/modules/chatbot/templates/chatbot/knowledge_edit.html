@@ -1,7 +1,7 @@
 {# Chat bot → a knowledge file (ADR 0038, 16a): the Markdown editor beside a sanitised
    preview, a version note, and the versions (view an old one with its changes, or make it
    current). An imported document opens here unsaved.
-   Design: requested from Stitch (pending); built from the design system meanwhile. #}
+   Design: Stitch screen b3e21eb20cef49bb8bec57906dd1a07a (export to save) #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -46,23 +46,23 @@
       {{ ui.csrf_field() }}
       {% if not file %}<div class="max-w-sm">{{ ui.text_field("filename", "File name", filename, errors=errors, hint="Lower-case letters, numbers, - or _, ending in .md.") }}</div>{% endif %}
       <div class="grid gap-6 lg:grid-cols-2">
-        <div>
-          <label class="kx-label" for="f-content">Markdown</label>
-          <textarea id="f-content" name="content" rows="26" spellcheck="true" class="kx-input font-mono text-body-sm" {% if file and file.deleted_at %}readonly{% endif %} {% if errors.get("content") %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ text }}</textarea>
-          {{ ui.field_error(errors, "content") }}
-          <p class="mt-1 text-xs text-ink-3 tnum">{{ "{:,}".format(text|length) }} of {{ "{:,}".format(max_chars) }} characters · {{ sections }} section{{ "" if sections == 1 else "s" }} the bot will search</p>
+        <div class="kx-card overflow-hidden">
+          <div class="flex items-center justify-between border-b border-line bg-surface-sunken px-4 py-3"><label class="font-medium" for="f-content">Markdown</label><span class="kx-overline text-ink-3">Source</span></div>
+          <textarea id="f-content" name="content" rows="24" spellcheck="true" class="block w-full resize-y border-0 bg-surface p-4 font-mono text-body-sm focus:ring-2 focus:ring-iris" {% if file and file.deleted_at %}readonly{% endif %} {% if errors.get("content") %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ text }}</textarea>
+          <div class="px-4">{{ ui.field_error(errors, "content") }}</div>
         </div>
-        <div>
-          <span class="kx-label">Preview (sanitised)</span>
-          <div class="kx-prose min-h-[20rem] rounded-lg border border-line bg-surface p-4">{% if preview %}{{ preview | safe }}{% else %}<p class="text-ink-3">Nothing to show yet.</p>{% endif %}</div>
+        <div class="kx-card overflow-hidden">
+          <div class="flex items-center justify-between border-b border-line bg-surface-sunken px-4 py-3"><span class="font-medium">Preview (sanitised)</span><span class="kx-overline text-ink-3">Rendered</span></div>
+          <div class="kx-prose min-h-[20rem] p-4">{% if preview %}{{ preview | safe }}{% else %}<p class="text-ink-3">Nothing to show yet.</p>{% endif %}</div>
         </div>
       </div>
       {% if not (file and file.deleted_at) %}
-      <div class="max-w-xl">{{ ui.text_field("note", "Version note (optional)", note, errors=errors) }}</div>
-      <div class="flex flex-wrap gap-3">
+      <div class="kx-card flex flex-wrap items-end gap-4 p-5">
+        <div class="min-w-[16rem] flex-1">{{ ui.text_field("note", "Version note", note, errors=errors) }}</div>
+        <span class="pb-3 text-body-sm text-ink-3 tnum">{{ "{:,}".format(text|length) }} of {{ "{:,}".format(max_chars) }}</span>
+        <button type="submit" name="action" value="preview" class="kx-btn-ghost">Update preview</button>
+        <a href="/chatbot/knowledge" class="kx-btn-secondary">{{ "Discard" if imported or not file else "Cancel" }}</a>
         <button type="submit" name="action" value="save" class="kx-btn-primary">Save version</button>
-        <button type="submit" name="action" value="preview" class="kx-btn-secondary">Update preview</button>
-        <a href="/chatbot/knowledge" class="kx-btn-ghost">{{ "Discard" if imported or not file else "Cancel" }}</a>
       </div>
       {% else %}
       {{ ui.alert("info", "This file is deleted. Restore it on the Knowledge page to change it.") }}
@@ -81,12 +81,13 @@
           <div class="flex items-center gap-2"><span class="font-semibold tnum">v{{ ver.version }}</span>{% if ver.current %}<span class="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-ink">Current</span>{% endif %}</div>
           <p class="text-ink-2">{{ ver.saved_at | datetime }}{% if ver.saved_by %} · {{ ver.saved_by }}{% endif %}</p>
           {% if ver.note %}<p class="text-ink-3">"{{ ver.note }}"</p>{% endif %}
-          {% if not ver.current %}<a href="/chatbot/knowledge/{{ file.id }}?version={{ ver.version }}" class="font-medium text-iris underline underline-offset-2">View and restore</a>{% endif %}
+          {% if not ver.current %}<span class="mt-1 flex gap-3"><a href="/chatbot/knowledge/{{ file.id }}?version={{ ver.version }}" class="font-medium text-iris underline underline-offset-2">View</a>{% if not file.deleted_at %}<form method="post" action="/chatbot/knowledge/{{ file.id }}/versions/{{ ver.version }}/restore">{{ ui.csrf_field() }}<button type="submit" class="font-medium text-iris underline underline-offset-2">Restore</button></form>{% endif %}</span>{% endif %}
         </li>
         {% endfor %}
       </ol>
     </section>
     {% endif %}
+    <section class="kx-card flex items-center justify-between gap-4 p-5"><span class="text-body-sm text-ink-2">Sections the bot will search</span><span class="font-h2 text-h2 tnum">{{ sections }}</span></section>
     <section class="kx-card p-5 text-body-sm text-ink-2">
       <h2 class="font-h3 text-h3 text-ink">Writing for the bot</h2>
       <ul class="mt-2 list-disc space-y-1 pl-5">

@@ -1,7 +1,7 @@
-"""Chat bot web routes (ADR 0038, stage 16a): the settings (switch, Chatwoot connection,
-branch inboxes, rules and messages) and the knowledge files (list, search, import,
-editor with preview, versions, delete and restore). Routes translate forms and render;
-the services do the work."""
+"""Chat bot web routes (ADR 0038): the overview and the Playground (16b), the settings
+(switch, Chatwoot connection, branch inboxes, rules and messages) and the knowledge files
+(list, search, import, editor with preview, versions, delete and restore) (16a). Routes
+translate forms and render; the services do the work."""
 
 import uuid
 from typing import Annotated, Any
@@ -15,7 +15,7 @@ from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
-from app.modules.chatbot import common, importer, knowledge, setup
+from app.modules.chatbot import common, importer, knowledge, overview, playground, setup, spend
 from app.modules.chatbot.models import CATEGORIES
 from app.modules.finance import service as finance
 from app.modules.pos import service as pos
@@ -476,3 +476,123 @@ def file_action(
         return _render(request, "chatbot/knowledge.html", context, 409)
     notice = {"delete": "deleted", "restore": "restored", "purge": "purged"}[action]
     return _see_other(f"/chatbot/knowledge?notice={notice}")
+
+
+# ------------------------------------------------------------------ overview (16b)
+
+
+@router.get("/chatbot", response_class=HTMLResponse)
+@requires("chatbot.report.read")
+@screen("chatbot.overview")
+def overview_page(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> HTMLResponse:
+    row = common.settings(db)
+    context = {
+        "shell": _shell(db, actor, "Overview"),
+        "page_title": "Chat bot",
+        "s": row,
+        "o": overview.today(db, actor),
+        "ready": common.readiness(db),
+        "can_switch": common.can(db, actor.user_id, common.SWITCH),
+        "can_knowledge": common.can(db, actor.user_id, common.KNOWLEDGE),
+        "switch_labels": common.SWITCH_LABELS,
+        "switch_hints": common.SWITCH_HINTS,
+        "notice": NOTICES.get(notice),
+        "errors": {},
+    }
+    return _render(request, "chatbot/overview.html", context)
+
+
+@router.post("/chatbot/switch", response_class=HTMLResponse)
+@requires("chatbot.bot.switch")
+@screen("chatbot.overview")
+def overview_switch(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    try:
+        with db.begin_nested():
+            setup.set_switch(db, actor, f.get("switch", ""))
+    except (ValidationFailed, Conflict) as exc:
+        if not common.can(db, actor.user_id, common.REPORT):
+            raise
+        context = {
+            "shell": _shell(db, actor, "Overview"),
+            "page_title": "Chat bot",
+            "s": common.settings(db),
+            "o": overview.today(db, actor),
+            "ready": common.readiness(db),
+            "can_switch": True,
+            "can_knowledge": common.can(db, actor.user_id, common.KNOWLEDGE),
+            "switch_labels": common.SWITCH_LABELS,
+            "switch_hints": common.SWITCH_HINTS,
+            "notice": None,
+            "errors": _errors(exc),
+        }
+        return _render(request, "chatbot/overview.html", context, 422)
+    if not common.can(db, actor.user_id, common.REPORT):
+        return _see_other("/chatbot/settings?notice=switch")
+    return _see_other("/chatbot?notice=switch")
+
+
+# ------------------------------------------------------------------ playground (16b)
+
+PLAYGROUND_TABS = {"ask": "Ask the bot", "simulate": "Simulate handoff"}
+
+
+def _playground_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict[str, Any]:
+    usage = spend.usage_today(db)
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Playground"),
+        "page_title": "Playground",
+        "tab": tab if tab in PLAYGROUND_TABS else "ask",
+        "tabs": PLAYGROUND_TABS,
+        "branches": [
+            (b, [i.inbox_id for i in setup.inboxes(db) if i.branch_id == b.id])
+            for b in pos.restaurant_branches(db)
+        ],
+        "spent": usage["spent"],
+        "cap": usage["cap"],
+        "values": {},
+        "errors": {},
+        "result": None,
+        "summary_note": "",
+        "ai_problem": common.ai_problem(db),
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/chatbot/playground", response_class=HTMLResponse)
+@requires("chatbot.playground.use")
+@screen("chatbot.playground")
+def playground_page(
+    request: Request, db: Db, actor: CurrentActor, tab: str = "ask"
+) -> HTMLResponse:
+    context = _playground_context(db, actor, tab)
+    return _render(request, "chatbot/playground.html", context)
+
+
+@router.post("/chatbot/playground", response_class=HTMLResponse)
+@requires("chatbot.playground.use")
+@screen("chatbot.playground")
+def playground_run(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    tab = f.get("tab", "ask")
+    text = f.get("transcript", "") if tab == "simulate" else f.get("message", "")
+    try:
+        with db.begin_nested():
+            result = playground.run(
+                db,
+                actor,
+                f.get("branch_id", ""),
+                text,
+                name=f.get("name", ""),
+                phone=f.get("phone", ""),
+                force_handoff=tab == "simulate" and f.get("mode") == "force",
+            )
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        errors = _errors(exc)
+        if tab == "ask" and "transcript" in errors:
+            errors["message"] = "Write the customer's message."
+        context = _playground_context(db, actor, tab, values=f, errors=errors)
+        return _render(request, "chatbot/playground.html", context, 422)
+    context = _playground_context(
+        db, actor, tab, values=f, result=result, summary_note=playground.summary_note(result)
+    )
+    return _render(request, "chatbot/playground.html", context)

@@ -4,6 +4,7 @@ restaurant branch; the switch refuses On until the bot is ready; a knowledge fil
 written, searched, versioned and deleted; an imported document opens unsaved for review."""
 
 import html
+import json
 import re
 from typing import Any
 
@@ -99,7 +100,7 @@ def test_connect_link_an_inbox_and_switch(admin: TestClient) -> None:  # noqa: F
     assert "Inbox linked." in page and "WhatsApp Lekki" in page and "Collection only" in page
 
     r = _post(admin, "/chatbot/settings/switch", {"switch": "on", "tab": "connection"})
-    assert r.status_code == 422 and "The AI assistant is off" in html.unescape(r.text)
+    assert r.status_code == 422 and "Set up the Restaurant bot in POS" in html.unescape(r.text)
     r = _post(admin, "/chatbot/settings/switch", {"switch": "paused", "tab": "inboxes"})
     assert "The bot's switch is changed." in html.unescape(r.text)
 
@@ -148,7 +149,7 @@ def test_write_search_version_and_delete_knowledge(admin: TestClient) -> None:  
         file_url,
         {"content": text + "\n## Pickup\n\nAny time.\n", "note": "", "action": "save"},
     )
-    assert "v2" in r.text and "View and restore" in r.text
+    assert "v2" in r.text and ">View</a>" in r.text and ">Restore</button>" in r.text
     assert "Any time." in admin.get(f"{file_url}?version=2").text
     r = admin.get(f"{file_url}?version=1")
     assert "Make this the current version" in r.text and "+Any time." in html.unescape(r.text)
@@ -181,3 +182,74 @@ def test_an_imported_document_opens_unsaved(admin: TestClient) -> None:  # noqa:
         headers={"X-CSRF-Token": csrf_token(admin)},
     )
     assert r.status_code == 422 and "Old Word .doc files" in html.unescape(r.text)
+
+
+# ------------------------------------------------------------------ 16b
+
+
+def test_the_overview_and_playground_render(admin: TestClient) -> None:  # noqa: F811
+    page = html.unescape(admin.get("/chatbot").text)
+    assert "Chats today" in page and "No chats today." in page
+    assert "The bot isn't ready to answer yet." in page
+    for url in ("/chatbot/playground", "/chatbot/playground?tab=simulate"):
+        assert admin.get(url).status_code == 200, url
+    r = _post(admin, "/chatbot/playground", {"tab": "ask", "branch_id": "", "message": ""})
+    page = html.unescape(r.text)
+    assert r.status_code == 422 and "Choose a restaurant branch." in page
+    r = _post(admin, "/chatbot/switch", {"switch": "on"})
+    assert r.status_code == 422 and "Connect Chatwoot before turning the bot on." in html.unescape(
+        r.text
+    )
+    r = _post(admin, "/chatbot/switch", {"switch": "paused"})
+    assert "The bot's switch is changed." in html.unescape(r.text)
+
+
+def test_the_webhook_checks_its_signature(
+    admin: TestClient,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.core import clock
+    from app.modules.chatbot import pipeline, routes_webhook
+
+    queued: list[tuple[str, int | None]] = []
+    monkeypatch.setattr(routes_webhook, "dispatch", lambda a, _p, c: queued.append((a, c)))
+    _post(
+        admin,
+        "/chatbot/settings/connection",
+        {
+            "url": "https://chat.example.ng",
+            "public_url": "",
+            "account_id": "3",
+            "bot_token": TOKEN,
+            "webhook_secret": SECRET,
+        },
+    )
+    body = json.dumps(
+        {
+            "event": "message_created",
+            "id": 501,
+            "message_type": "incoming",
+            "private": False,
+            "content": "Hello",
+            "sender": {"type": "contact", "id": 55, "name": "Ada"},
+            "conversation": {"display_id": 7, "status": "pending", "inbox_id": 4},
+        }
+    ).encode()
+    stamp = str(int(clock.now().timestamp()))
+    good = {
+        "x-chatwoot-timestamp": stamp,
+        "x-chatwoot-signature": pipeline.signature(SECRET, stamp, body),
+        "content-type": "application/json",
+    }
+    anonymous = TestClient(admin.app, base_url="http://localhost:8000")
+    r = anonymous.post(
+        "/webhooks/chatwoot", content=body, headers={**good, "x-chatwoot-signature": "sha256=00"}
+    )
+    assert r.status_code == 401
+    r = anonymous.post("/webhooks/chatwoot", content=body, headers=good)
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    assert queued == [("process", 7)]
+    r = anonymous.post("/webhooks/chatwoot", content=body, headers=good)
+    assert queued[-1] == ("duplicate", 7)
+    page = html.unescape(admin.get("/chatbot").text)
+    assert "Receiving" in page and "Check the secret" in page  # one rejected today

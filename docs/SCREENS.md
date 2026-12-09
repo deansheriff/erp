@@ -288,4 +288,6 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 |---|---|---|---|---|
 | **Chat bot settings (switch, Chatwoot connection, branch inboxes, rules and messages)** (`chatbot.settings`) | `GET /chatbot/settings` | chatbot.settings.manage | sensitive | Dean Sheriff (2026-12-06) |
 | **Chat bot knowledge (files, import a document, try the search, deleted files)** (`chatbot.knowledge`) | `GET /chatbot/knowledge` | chatbot.knowledge.manage | — | Dean Sheriff (2026-12-06) |
-| **A knowledge file (Markdown editor, sanitised preview, versions and rollback)** (`chatbot.knowledge_edit`) | `GET /chatbot/knowledge/{file_id}` | chatbot.knowledge.manage | — | pending |
+| **A knowledge file (Markdown editor, sanitised preview, versions and rollback)** (`chatbot.knowledge_edit`) | `GET /chatbot/knowledge/{file_id}` | chatbot.knowledge.manage | — | Dean Sheriff (2026-12-06) |
+| **Chat bot overview (switch, today's chats, handoffs by reason, unanswered questions, branches, webhook, AI spend, recent turns)** (`chatbot.overview`) | `GET /chatbot` | chatbot.report.read | sensitive | Dean Sheriff (2026-12-06) |
+| **Chat bot Playground (ask the bot; simulate a handoff; real AI calls, nothing sent to Chatwoot)** (`chatbot.playground`) | `GET /chatbot/playground` | chatbot.playground.use | — | Dean Sheriff (2026-12-06) |

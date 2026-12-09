@@ -2,11 +2,33 @@
 (ADR 0038) shares the assistant's provider, model and key, and may only send what's been
 accepted to leave: the *Customer chats* kind."""
 
+from dataclasses import dataclass
+
 from sqlalchemy.orm import Session
 
+from app.core.errors import Conflict
 from app.modules.assistant import common
+from app.modules.assistant.providers import (
+    Message,
+    Provider,
+    ProviderError,
+    ToolCall,
+    ToolSpec,
+    Turn,
+)
+from app.modules.assistant.run import provider_for
 
-__all__ = ["CUSTOMER_CHATS", "customer_chats_problem"]
+__all__ = [
+    "CUSTOMER_CHATS",
+    "BotProvider",
+    "Message",
+    "ProviderError",
+    "ToolCall",
+    "ToolSpec",
+    "Turn",
+    "customer_chats_problem",
+    "customer_chats_provider",
+]
 
 CUSTOMER_CHATS = "customer_chats"
 
@@ -19,3 +41,20 @@ def customer_chats_problem(db: Session) -> str | None:
     if CUSTOMER_CHATS not in (row.accepted_kinds or []):
         return "Customer chats haven't been accepted to go to the AI provider."
     return None
+
+
+@dataclass(frozen=True, slots=True)
+class BotProvider:
+    provider: Provider
+    name: str  # anthropic, openai or gemini
+    model: str
+
+
+def customer_chats_provider(db: Session) -> BotProvider:
+    """The provider the chat bot may use. Raises Conflict when customer chats may not
+    leave, or the key can't be read."""
+    problem = customer_chats_problem(db)
+    if problem:
+        raise Conflict(problem)
+    row = common.settings(db)
+    return BotProvider(provider_for(db), row.provider, row.model)

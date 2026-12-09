@@ -26,8 +26,61 @@ class ProviderError(Exception):
         self.message = message
 
 
+@dataclass(frozen=True, slots=True)
+class ToolSpec:
+    """A tool the model may call (the restaurant chat bot, ADR 0038)."""
+
+    name: str
+    description: str
+    parameters: dict[str, Any]  # JSON schema of the arguments
+
+
+@dataclass(frozen=True, slots=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class Turn:
+    """One model turn in a conversation with tools: its text, the tools it asked for, the
+    tokens it used and, in `raw`, what the provider needs back unchanged on the next turn
+    (Anthropic's content blocks, Gemini's content with thought signatures)."""
+
+    text: str | None
+    tool_calls: tuple[ToolCall, ...] = ()
+    input_tokens: int = 0
+    output_tokens: int = 0
+    model: str = ""
+    raw: Any = None
+    refused: bool = False
+
+
+# Messages for `converse` are provider-neutral dicts:
+#   {"role": "user", "content": str}
+#   {"role": "assistant", "content": str | None, "tool_calls": [ToolCall], "raw": Any}
+#   {"role": "tool", "tool_call_id": str, "name": str, "content": str (JSON)}
+Message = dict[str, Any]
+CONVERSE_MAX_TOKENS = 8000  # adaptive thinking counts against it on Anthropic models
+
+
 class Provider(Protocol):
     def generate(self, *, system: str, prompt: str, schema: dict[str, Any], name: str) -> Reply: ...
+
+    def converse(
+        self,
+        *,
+        system: str,
+        messages: list[Message],
+        tools: list[ToolSpec] | None = None,
+        json_reply: bool = False,
+        max_tokens: int = CONVERSE_MAX_TOKENS,
+    ) -> Turn:
+        """One turn of a conversation that may call tools (ADR 0038). `json_reply` asks
+        for a JSON object where the provider can enforce it without tools; the prompt
+        must ask for JSON too."""
+        ...
 
 
 Factory = Callable[[str, str, str], Provider]  # (provider, model, api key) -> Provider

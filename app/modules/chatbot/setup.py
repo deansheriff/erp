@@ -38,6 +38,8 @@ def set_switch(db: Session, actor: Actor, value: str) -> None:
             raise Conflict("Connect Chatwoot before turning the bot on.")
         if not ready.inboxes:
             raise Conflict("Link a Chatwoot inbox to a branch before turning the bot on.")
+        if not ready.pos_bot:
+            raise Conflict("Set up the Restaurant bot in POS Setup before turning the bot on.")
         problem = common.ai_problem(db)
         if problem:
             raise Conflict(problem)

@@ -9,6 +9,7 @@ from app.mail import tasks as mail_tasks  # noqa: F401
 from app.modules.assistant import tasks as assistant_tasks  # noqa: F401
 from app.modules.attendance import tasks as attendance_tasks  # noqa: F401
 from app.modules.chat import tasks as chat_tasks  # noqa: F401
+from app.modules.chatbot import tasks as chatbot_tasks  # noqa: F401
 from app.modules.finance import tasks as finance_tasks  # noqa: F401
 from app.modules.fleet import tasks as fleet_tasks  # noqa: F401
 from app.modules.hr import tasks as hr_tasks  # noqa: F401
