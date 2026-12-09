@@ -29,6 +29,8 @@ SUBJECTS = {
     "support_sla_alert": "SLA {kind}: {number} {title}",
     "support_ticket_update": "{number}: {title}",
     "pos_receipt": "Your receipt {number} from {organisation}",
+    # Recruitment (17c): HR writes the subject in the settings, so it passes through.
+    "recruitment_rejection": "{email_subject}",
 }
 
 

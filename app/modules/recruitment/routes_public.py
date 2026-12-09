@@ -13,16 +13,18 @@ from app.core.db import get_db
 from app.core.errors import Conflict, ValidationFailed
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_files
-from app.modules.recruitment import careers, common
+from app.modules.recruitment import careers, common, pipeline
 from app.modules.recruitment.careers import ApplyInput, Upload
 from app.modules.recruitment.files import MAX_BYTES
 from app.web.access import client_ip
+from app.web.forms import all_fields
 from app.web.templating import templates
 
 router = APIRouter(include_in_schema=False)
 
 Db = Annotated[Session, Depends(get_db)]
 Form = Annotated[ReceivedUpload, Depends(upload_files(MAX_BYTES, 2))]
+Fields = Annotated[dict[str, str], Depends(all_fields)]
 
 
 def _render(
@@ -80,6 +82,26 @@ def _job_context(db: Session, slug: str, **extra: Any) -> dict[str, Any]:
         "page_title": p.job.title,
     }
     return _base(db, **{**context, **extra})
+
+
+@router.get("/careers/withdraw/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.withdraw")
+def withdraw_page(request: Request, db: Db, token: str) -> HTMLResponse:
+    w = pipeline.withdrawal(db, token)
+    return _render(
+        request, "careers/withdraw.html", _base(db, w=w, token=token, page_title="Withdraw")
+    )
+
+
+@router.post("/careers/withdraw/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.withdraw")
+def withdraw(request: Request, db: Db, token: str, f: Fields) -> HTMLResponse:
+    with db.begin_nested():
+        w = pipeline.withdraw_by_candidate(db, token, f.get("note", ""))
+    context = _base(db, w=w, token=token, done=True, page_title="Application withdrawn")
+    return _render(request, "careers/withdraw.html", context)
 
 
 @router.get("/careers/{slug}", response_class=HTMLResponse)

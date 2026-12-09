@@ -69,6 +69,9 @@ class RecruitmentSettings(Base):
     # Changing the notice starts a new version; applicants consent to the one they saw.
     privacy_version: Mapped[int] = mapped_column(Integer, server_default="1")
     privacy_updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The rejection email (17c): {first_name}, {job} and {organisation} are filled in.
+    rejection_subject: Mapped[str] = mapped_column(String(200), server_default="")
+    rejection_body: Mapped[str] = mapped_column(Text, server_default="")
 
 
 class JobRequisition(IdMixin, Base):
@@ -213,6 +216,9 @@ class Application(IdMixin, Base):
     talent_pool: Mapped[bool] = mapped_column(Boolean, server_default=false())
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # First opened by HR or the hiring manager: until then it's marked new (17c).
+    viewed_at: Mapped[datetime | None]
+    withdrawn_note: Mapped[str | None] = mapped_column(Text)
 
 
 class ApplicationAnswer(IdMixin, Base):
@@ -239,3 +245,55 @@ class ApplicationAttempt(IdMixin, Base):
 
     address_hash: Mapped[str] = mapped_column(String(64), index=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
+
+
+REJECTION_EMAIL_STATUSES = ("waiting", "held", "sent", "cancelled")
+
+
+class StageChange(IdMixin, Base):
+    """One move of an application: its stage and status before and after, who moved it
+    (None for the careers page or the candidate) and why (17c)."""
+
+    __tablename__ = "recruitment_stage_changes"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), index=True
+    )
+    from_stage: Mapped[str | None] = mapped_column(String(40))
+    from_status: Mapped[str | None] = mapped_column(String(10))
+    to_stage: Mapped[str] = mapped_column(String(40))
+    to_status: Mapped[str] = mapped_column(String(10))
+    reason: Mapped[str | None] = mapped_column(String(200))
+    moved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    moved_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class CandidateNote(IdMixin, Base):
+    """A note on an application, seen by HR and the hiring manager (17c)."""
+
+    __tablename__ = "recruitment_notes"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), index=True
+    )
+    author_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class RejectionEmail(IdMixin, Base):
+    """The rejection email waiting to go (17c): sent after the delay unless HR holds it;
+    HR can change its text. Cancelled when the candidate is moved back."""
+
+    __tablename__ = "recruitment_rejection_emails"
+    __table_args__ = (CheckConstraint(_in("status", REJECTION_EMAIL_STATUSES), name="status"),)
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), unique=True
+    )
+    send_at: Mapped[datetime] = mapped_column(index=True)
+    subject: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(10), server_default="waiting")
+    edited_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    sent_at: Mapped[datetime | None]

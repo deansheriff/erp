@@ -267,6 +267,9 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
+| `recruitment.applicant.move` | Move applicants | Self, Organisation |  | Move applicants between stages, reject them (which queues the rejection email) and mark them withdrawn. Self scope: your jobs as hiring manager. |
+| `recruitment.applicant.read` | See applicants | Self, Organisation |  | See a job's applicants, their CVs, answers and notes, and add notes. Self scope: the jobs you're the hiring manager for; Organisation scope: every job. |
+| `recruitment.applicant.salary` | See applicants' pay answers | Organisation | yes | See HR-only answers such as expected salary, and hold or edit rejection emails. |
 | `recruitment.application.submit` | Send applications | Organisation |  | Attach an applicant's CV and cover letter to their application. Held only by the Careers page service account, which can't sign in. |
 | `recruitment.job.manage` | Manage jobs | Organisation | yes | See every requisition with its budget; write, publish and close jobs, with their screening questions and salary ranges. |
 | `recruitment.requisition.approve` | Approve job requisitions | Organisation | yes | Approve or reject requisitions, except ones you raised. Approving a requisition for a new position creates the position, vacant. See the budget. |
@@ -460,6 +463,9 @@ Everything, including technical settings. Can't be edited or removed.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.applicant.move` | O |
+| `recruitment.applicant.read` | O |
+| `recruitment.applicant.salary` | O |
 | `recruitment.application.submit` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
@@ -639,6 +645,9 @@ Everything except technical settings such as mail, branding and security.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.applicant.move` | O |
+| `recruitment.applicant.read` | O |
+| `recruitment.applicant.salary` | O |
 | `recruitment.application.submit` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
@@ -695,6 +704,7 @@ Reads everything, including the audit log. Changes nothing.
 | `procurement.requisition.read` | O |
 | `procurement.rfq.read` | O |
 | `projects.project.read` | O |
+| `recruitment.applicant.read` | O |
 | `support.report.read` | O |
 | `support.ticket.read` | O |
 
@@ -734,6 +744,8 @@ Self-service: their own profile, requests and payslips.
 | `procurement.requisition.create` | S |
 | `procurement.requisition.read` | S |
 | `projects.time.log` | S |
+| `recruitment.applicant.move` | S |
+| `recruitment.applicant.read` | S |
 | `support.ticket.create` | S |
 | `support.ticket.read` | S |
 
@@ -791,6 +803,9 @@ Day-to-day HR records and requests.
 | `leave.request.read` | O |
 | `org.structure.read` | O |
 | `payroll.relief.verify` | O |
+| `recruitment.applicant.move` | O |
+| `recruitment.applicant.read` | O |
+| `recruitment.applicant.salary` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.raise` | O |
 
@@ -837,6 +852,9 @@ All HR records, including sensitive ones.
 | `leave.request.read` | O |
 | `leave.settings.manage` | O |
 | `org.structure.read` | O |
+| `recruitment.applicant.move` | O |
+| `recruitment.applicant.read` | O |
+| `recruitment.applicant.salary` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |

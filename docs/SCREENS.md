@@ -311,3 +311,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **A job on the careers page and its application form (public)** (`careers.job`) | `GET /careers/{slug}` | public | personal | Dean Sheriff (2026-12-09) |
 | **Application sent (public confirmation; no email is sent)** (`careers.applied`) | `POST /careers/{slug}` | public | — | Dean Sheriff (2026-12-09) |
 | **The careers privacy notice with its version (public)** (`careers.privacy`) | `GET /careers/privacy` | public | — | Dean Sheriff (2026-12-09) |
+| **A job's applicants (list with stage tabs and bulk moves, or a board by stage)** (`recruitment.applicants`) | `GET /hr/recruitment/jobs/{id}/applicants` | recruitment.applicant.read (Self scope for the job's hiring manager; Organisation scope for HR) | personal | Dean Sheriff (2026-12-10) |
+| **A candidate (contact, CV and cover letter, answers, notes, rejection email, stage history, other applications)** (`recruitment.candidate`) | `GET /hr/recruitment/applicants/{id}` | recruitment.applicant.read | personal, compensation | Dean Sheriff (2026-12-10) |
+| **The rejection email's wording, with merge fields and a preview** (`recruitment.rejection_template`) | `GET /hr/recruitment/settings/emails/rejection` | recruitment.settings.manage | — | Dean Sheriff (2026-12-10) |
+| **Withdrawing an application through the candidate's private link (public)** (`careers.withdraw`) | `GET /careers/withdraw/{token}` | public (a signed link) | — | Dean Sheriff (2026-12-10) |

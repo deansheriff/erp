@@ -47,6 +47,7 @@ QUESTION_LABELS = {"yes_no": "Yes/No", "choice": "Choice", "text": "Short text",
 FIXED_BEFORE = (("applied", "Applied"),)
 FIXED_AFTER = (("offer", "Offer"), ("hired", "Hired"))
 FIXED_CLOSED = (("rejected", "Rejected"), ("withdrawn", "Withdrawn"))
+SCREENING_REASON = "Screening answer"  # a knock-out answer (17b)
 
 
 def can(db: Session, actor: Actor, permission: str) -> bool:

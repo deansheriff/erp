@@ -1,0 +1,29 @@
+{# Careers → withdraw (ADR 0040, 17c): a candidate withdrawing through their private link.
+   Public. Design: design/stitch/exports/careers.withdraw.html (pending) #}
+{% extends "careers/_layout.html" %}
+
+{% block header_link %}{% endblock %}
+
+{% block content %}
+<section class="kx-card mx-auto mt-6 max-w-md p-6 md:mt-16 md:p-8">
+  {% if done or w.status == "withdrawn" %}
+  <div class="text-center">
+    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink text-canvas">{{ ui.icon("check", "lg") }}</span>
+    <h1 class="mt-5 font-h1 text-h1">Application withdrawn</h1>
+    <p class="mt-3 text-body text-ink-2">Thanks for letting us know. Your application {{ w.number }} for {{ w.job_title }} won't be considered any further.</p>
+    <a href="/careers" class="kx-btn-secondary mt-6 w-full">See other jobs</a>
+  </div>
+  {% elif w.status == "hired" %}
+  <h1 class="font-h1 text-h1">This application can't be withdrawn here</h1>
+  <p class="mt-3 text-body text-ink-2">You've been offered the job. Please contact HR.</p>
+  {% else %}
+  <h1 class="font-h1 text-h1">Withdraw your application?</h1>
+  <p class="mt-3 text-body text-ink-2">Your application {{ w.number }} for <span class="text-ink">{{ w.job_title }}</span>. If you withdraw, we'll stop considering you for this job. This can't be undone.</p>
+  <form method="post" action="/careers/withdraw/{{ token }}" class="mt-5 space-y-4" hx-boost="true" hx-push-url="false">
+    <div><label class="kx-label" for="note">Tell us why <span class="font-normal text-ink-3">(optional)</span></label><textarea id="note" name="note" rows="3" maxlength="1000" class="kx-input"></textarea></div>
+    <button type="submit" class="kx-btn-primary w-full">Withdraw my application</button>
+    <a href="/careers" class="kx-btn-secondary w-full">Keep my application</a>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

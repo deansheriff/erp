@@ -198,3 +198,30 @@ def save_careers(
             },
         ),
     )
+
+
+MERGE_FIELDS = ("{first_name}", "{job}", "{organisation}")
+
+
+def save_rejection_email(db: Session, actor: Actor, *, subject: str, body: str) -> None:
+    """The rejection email's wording (17c). {first_name}, {job} and {organisation} are
+    filled in when it's queued; each waiting email can still be changed on its own."""
+    common.require(db, actor, common.SETTINGS)
+    errors: dict[str, str] = {}
+    if not subject.strip():
+        errors["rejection_subject"] = "Write a subject."
+    if not body.strip():
+        errors["rejection_body"] = "Write the message."
+    if errors:
+        raise ValidationFailed(field_errors=errors)
+    row = common.settings(db, lock=True)
+    row.rejection_subject, row.rejection_body = subject.strip()[:200], body.strip()[:5000]
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "recruitment.settings.update",
+        entity_type="recruitment_settings",
+        entity_id="1",
+        changes={"rejection_email": "changed"},
+    )

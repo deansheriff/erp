@@ -42,11 +42,36 @@ APPLICATION_SUBMIT = Permission(
     scopes=ORG_ONLY,
 )
 
+APPLICANT_READ = Permission(
+    "recruitment.applicant.read",
+    "See applicants",
+    "See a job's applicants, their CVs, answers and notes, and add notes. Self scope: the "
+    "jobs you're the hiring manager for; Organisation scope: every job.",
+    scopes=(Scope.SELF, Scope.ORGANIZATION),
+)
+APPLICANT_MOVE = Permission(
+    "recruitment.applicant.move",
+    "Move applicants",
+    "Move applicants between stages, reject them (which queues the rejection email) and "
+    "mark them withdrawn. Self scope: your jobs as hiring manager.",
+    scopes=(Scope.SELF, Scope.ORGANIZATION),
+)
+APPLICANT_SALARY = Permission(
+    "recruitment.applicant.salary",
+    "See applicants' pay answers",
+    "See HR-only answers such as expected salary, and hold or edit rejection emails.",
+    sensitive=True,
+    scopes=ORG_ONLY,
+)
+
 PERMISSIONS = (
     REQUISITION_RAISE,
     REQUISITION_APPROVE,
     JOB_MANAGE,
     SETTINGS_MANAGE,
     APPLICATION_SUBMIT,
+    APPLICANT_READ,
+    APPLICANT_MOVE,
+    APPLICANT_SALARY,
 )
 SOD_RULES = ()

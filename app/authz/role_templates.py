@@ -121,6 +121,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "fleet.vehicle.use": SELF,
             "chat.conversation.use": SELF,
             "assistant.policy.ask": SELF,
+            "recruitment.applicant.read": SELF,  # the jobs they're hiring manager for
+            "recruitment.applicant.move": SELF,
         },
     ),
     RoleTemplate(
@@ -178,6 +180,9 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "announcements.announcement.post": ORG,
             "recruitment.requisition.raise": ORG,
             "recruitment.job.manage": ORG,
+            "recruitment.applicant.read": ORG,
+            "recruitment.applicant.move": ORG,
+            "recruitment.applicant.salary": ORG,
         },
     ),
     RoleTemplate(
@@ -196,6 +201,9 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.requisition.approve": ORG,
             "recruitment.job.manage": ORG,
             "recruitment.settings.manage": ORG,
+            "recruitment.applicant.read": ORG,
+            "recruitment.applicant.move": ORG,
+            "recruitment.applicant.salary": ORG,
         },
     ),
     RoleTemplate(

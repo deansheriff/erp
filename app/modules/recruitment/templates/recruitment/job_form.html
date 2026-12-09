@@ -10,6 +10,7 @@
 {% set closed = job and job.status == "closed" %}
 {% include "recruitment/_subnav.html" %}
 {% call ui.page_header(job.title if job else "New job", ((("From " ~ view.requisition.number) if view and view.requisition else "Standalone") ~ ((" · Hiring manager " ~ view.hiring_manager) if view and view.hiring_manager else "")) if job else "Write the listing, then add screening questions and publish it.", job_tones[job.status] if job else None, job_labels[job.status] if job else None) %}
+  {% if job and job.status != "draft" %}<a href="/hr/recruitment/jobs/{{ job.id }}/applicants" class="kx-btn-secondary">{{ ui.icon("users", "sm") }} Applicants</a>{% endif %}
   {% if job and job.status == "published" %}
   <form method="post" action="/hr/recruitment/jobs/{{ job.id }}/close">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Close the job</button></form>
   {% endif %}

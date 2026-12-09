@@ -1,0 +1,137 @@
+{# HR → Recruitment → a candidate (ADR 0040, 17c): contact details, CV and cover letter,
+   screening answers (HR-only ones for HR), notes, the waiting rejection email, the stage
+   history and their other applications. Design: design/stitch/exports/recruitment.candidate.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% include "recruitment/_subnav.html" %}
+{% set closed = a.status in ("rejected", "withdrawn") %}
+{% set subtitle = [a.number, "Applied " ~ (a.created_at | date), source_labels[a.source], "Talent pool" if a.talent_pool else None] | select | join(" · ") %}
+{% call ui.page_header(a.first_name ~ " " ~ a.last_name, subtitle, status_tones[a.status] if a.status != "active" else "info", status_labels[a.status] if a.status != "active" else stage_labels.get(a.stage, a.stage)) %}
+  <a href="/hr/recruitment/jobs/{{ c.job.id }}/applicants" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} {{ c.job.title }}</a>
+  {% if c.can_move %}
+  {% if c.next_stage %}
+  <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/move">{{ ui.csrf_field() }}<button type="submit" name="to" value="{{ c.next_stage[0] }}" class="kx-btn-primary">Move to {{ c.next_stage[1] }}</button></form>
+  {% endif %}
+  <details class="relative">
+    <summary class="kx-btn-secondary cursor-pointer list-none">{{ "Move back to…" if closed else "Move to…" }} {{ ui.icon("chevron-down", "sm") }}</summary>
+    <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/move" class="kx-card absolute right-0 z-20 mt-1 w-56 space-y-1 p-2 text-body-sm shadow-raised">
+      {{ ui.csrf_field() }}
+      {% for key, label in c.stages %}{% if closed or key != a.stage %}<button type="submit" name="to" value="{{ key }}" class="block w-full rounded-lg px-3 py-2 text-left hover:bg-surface-sunken">{{ label }}</button>{% endif %}{% endfor %}
+      {% if a.status != "withdrawn" %}<button type="submit" name="to" value="withdrawn" class="block w-full rounded-lg border-t border-line px-3 py-2 text-left hover:bg-surface-sunken">Mark withdrawn</button>{% endif %}
+    </form>
+  </details>
+  {% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if a.status == "rejected" %}<div class="mt-5">{{ ui.alert("danger", "Rejected" ~ (": " ~ a.rejection_reason if a.rejection_reason else "") ~ (" (knocked out by a screening answer)" if c.knocked_out else "")) }}</div>{% endif %}
+{% if a.status == "withdrawn" and a.withdrawn_note %}<div class="mt-5">{{ ui.alert("info", "Withdrawn: “" ~ a.withdrawn_note ~ "”") }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+  <div class="space-y-6">
+    <section class="kx-card p-5 md:p-6" aria-labelledby="contact-h">
+      <h2 id="contact-h" class="font-h3 text-h3">Contact</h2>
+      <dl class="mt-3 grid gap-4 text-body-sm sm:grid-cols-3">
+        <div><dt class="text-xs text-ink-3">Email</dt><dd class="mt-0.5 break-all"><a href="mailto:{{ a.email }}" class="underline-offset-4 hover:underline">{{ a.email }}</a></dd></div>
+        <div><dt class="text-xs text-ink-3">Phone</dt><dd class="mt-0.5"><a href="tel:{{ a.phone | replace(' ', '') }}" class="underline-offset-4 hover:underline">{{ a.phone }}</a></dd></div>
+        <div><dt class="text-xs text-ink-3">Lives in</dt><dd class="mt-0.5">{{ a.location or "—" }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="files-h">
+      <h2 id="files-h" class="font-h3 text-h3">CV and cover letter</h2>
+      <ul class="mt-3 space-y-2 text-body-sm">
+        {% for label, f in [("CV", c.cv), ("Cover letter", c.cover)] %}{% if f %}
+        <li class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2"><span class="flex items-center gap-2">{{ ui.icon("file-text", "sm") }} <span class="font-medium">{{ f.name }}</span> <span class="text-ink-3">{{ label }}{% if f.size %} · {{ f.size | filesize }}{% endif %}</span></span><a href="/files/{{ f.file_id }}" target="_blank" rel="noopener" class="kx-btn-ghost">Open</a></li>
+        {% endif %}{% endfor %}
+        {% if not c.cv and not c.cover %}<li class="text-ink-3">No files.</li>{% endif %}
+      </ul>
+      {% if a.cover_letter %}<p class="mt-4 whitespace-pre-line border-t border-line pt-4 text-body-sm">{{ a.cover_letter }}</p>{% endif %}
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="answers-h">
+      <h2 id="answers-h" class="font-h3 text-h3">Screening answers</h2>
+      {% if c.answers %}
+      <dl class="mt-3 divide-y divide-line text-body-sm">
+        {% for ans in c.answers %}
+        <div class="flex flex-wrap items-start justify-between gap-2 py-2"><dt class="text-ink-2">{{ ans.question }}</dt><dd class="flex items-center gap-2 font-medium">{{ {"yes": "Yes", "no": "No"}.get(ans.value, ans.value) or "—" }}{% if ans.hr_only %}<span class="kx-badge-neutral">{{ ui.icon("lock", "sm") }} HR only</span>{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
+      {% else %}<p class="mt-2 text-body-sm text-ink-3">No questions were asked.</p>{% endif %}
+      {% if c.hidden_answers %}<p class="mt-2 text-xs text-ink-3">{{ ui.icon("lock", "sm") }} {{ c.hidden_answers }} HR-only answer{{ "s" if c.hidden_answers != 1 }} not shown.</p>{% endif %}
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="notes-h">
+      <h2 id="notes-h" class="font-h3 text-h3">Notes</h2>
+      <ul class="mt-3 space-y-3 text-body-sm">
+        {% for n in c.notes %}
+        <li class="rounded-lg bg-surface-sunken p-3"><p class="text-xs text-ink-3">{{ n.author }} · {{ n.note.created_at | datetime }}</p><p class="mt-1 whitespace-pre-line">{{ n.note.text }}</p></li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/notes" class="mt-4 space-y-2 border-t border-line pt-4" novalidate>
+        {{ ui.csrf_field() }}
+        <label class="sr-only" for="note">Add a note</label>
+        <textarea id="note" name="note" rows="3" maxlength="2000" class="kx-input" placeholder="Add a note">{{ values.get("note", "") }}</textarea>{{ ui.field_error(errors, "note") }}
+        <div class="flex justify-end"><button type="submit" class="kx-btn-secondary">Add note</button></div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="space-y-4">
+    {% if c.rejection %}
+    {% set e = c.rejection %}
+    <section class="kx-card border-l-4 {{ 'border-l-warning-text' if e.status == 'waiting' else 'border-l-line-strong' }} p-5 text-body-sm" aria-labelledby="email-h">
+      <div class="flex items-center justify-between gap-2"><h2 id="email-h" class="font-h3 text-h3">Rejection email</h2>{{ ui.badge("warning" if e.status == "waiting" else "neutral", "Waiting" if e.status == "waiting" else "Held") }}</div>
+      <p class="mt-1 text-ink-2">{% if e.status == "held" %}Held: it won't be sent.{% else %}Goes to {{ a.email }} on {{ e.send_at | datetime }}.{% endif %}</p>
+      {% if c.sees_pay %}
+      {% if editing_email %}
+      <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/rejection-email" class="mt-3 space-y-2" novalidate>
+        {{ ui.csrf_field() }}
+        <div><label class="kx-label" for="subject">Subject</label><input id="subject" name="subject" maxlength="200" class="kx-input" value="{{ values.get('subject', e.subject) }}">{{ ui.field_error(errors, "subject") }}</div>
+        <div><label class="kx-label" for="body">Message</label><textarea id="body" name="body" rows="9" class="kx-input">{{ values.get("body", e.body) }}</textarea>{{ ui.field_error(errors, "body") }}</div>
+        <div class="flex justify-end gap-2"><a href="/hr/recruitment/applicants/{{ a.id }}" class="kx-btn-ghost">Cancel</a><button type="submit" class="kx-btn-primary">Save</button></div>
+      </form>
+      {% else %}
+      <div class="mt-3 rounded-lg bg-surface-sunken p-3"><p class="font-medium">{{ e.subject }}</p><p class="mt-1 line-clamp-4 whitespace-pre-line text-ink-2">{{ e.body }}</p></div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/rejection-email/hold">{{ ui.csrf_field() }}<input type="hidden" name="held" value="{{ '0' if e.status == 'held' else '1' }}"><button type="submit" class="kx-btn-secondary">{{ "Let it go" if e.status == "held" else "Hold it" }}</button></form>
+        <a href="/hr/recruitment/applicants/{{ a.id }}?edit=email" class="kx-btn-secondary">Edit</a>
+      </div>
+      {% endif %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if c.can_move and a.status == "active" %}
+    <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/move" class="kx-card space-y-3 p-5 text-body-sm" novalidate>
+      {{ ui.csrf_field() }}
+      <h2 class="font-h3 text-h3">Reject</h2>
+      <div><label class="kx-label" for="reason">Reason</label><select id="reason" name="reason" class="kx-input"><option value="">Choose</option>{% for r in reasons %}<option value="{{ r }}" {% if values.get("reason") == r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>{{ ui.field_error(errors, "reason") }}</div>
+      <p class="text-xs text-ink-3">The rejection email goes after the delay set in Recruitment settings, unless HR holds it.</p>
+      <button type="submit" name="to" value="rejected" class="kx-btn-danger w-full">Reject…</button>
+    </form>
+    {% endif %}
+
+    <section class="kx-card p-5" aria-labelledby="history-h">
+      <h2 id="history-h" class="font-h3 text-h3">Stage history</h2>
+      <ol class="mt-3 space-y-3 text-body-sm">
+        {% for h in c.history | reverse %}
+        {% set ch = h.change %}
+        <li class="flex gap-3"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ 'bg-ink' if loop.first else 'bg-line-strong' }}" aria-hidden="true"></span><span><span class="block font-medium">{% if ch.to_status in ("rejected", "withdrawn") %}{{ status_labels[ch.to_status] }}{% else %}{{ stage_labels.get(ch.to_stage, ch.to_stage) }}{% endif %}</span><span class="block text-xs text-ink-3">{{ ch.moved_at | date }} · {{ h.by or ("Careers page" if loop.last else "The candidate") }}{% if ch.reason %} · {{ ch.reason }}{% endif %}</span></span></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    {% if c.others %}
+    <section class="kx-card p-5" aria-labelledby="others-h">
+      <h2 id="others-h" class="font-h3 text-h3">Other applications</h2>
+      <ul class="mt-3 space-y-2 text-body-sm">
+        {% for o in c.others %}<li><a href="/hr/recruitment/applicants/{{ o.app.id }}" class="font-medium underline-offset-4 hover:underline">{{ o.job_title }}</a> <span class="text-ink-3">— {{ status_labels[o.app.status] if o.app.status != "active" else stage_labels.get(o.app.stage, o.app.stage) }} ({{ o.app.created_at | date }})</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

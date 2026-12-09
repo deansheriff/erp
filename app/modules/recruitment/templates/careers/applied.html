@@ -12,5 +12,8 @@
   <p class="mt-4 text-body-sm text-ink-3">We don't send a confirmation email. Keep this page if you need a record.</p>
   {% if received %}<p class="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface-sunken px-4 py-1.5 text-body-sm text-ink-3">Reference <span class="font-mono text-ink">{{ received.number }}</span></p>{% endif %}
   <a href="/careers" class="kx-btn-secondary mt-6 w-full">See other jobs</a>
+  {% if received and received.withdraw_token %}
+  <p class="mt-5 border-t border-line pt-4 text-body-sm text-ink-3">Changed your mind? <a href="/careers/withdraw/{{ received.withdraw_token }}" class="text-ink underline underline-offset-4">Withdraw your application</a>. Keep this link: it's private to you.</p>
+  {% endif %}
 </section>
 {% endblock %}

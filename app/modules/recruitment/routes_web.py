@@ -13,7 +13,7 @@ from app.authz.declarations import requires, screen
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.recruitment import common, jobs, requisitions, setup
+from app.modules.recruitment import careers, common, jobs, pipeline, requisitions, setup
 from app.modules.recruitment.jobs import JobInput, QuestionInput
 from app.modules.recruitment.models import QUESTION_KINDS, WORK_PATTERNS
 from app.modules.recruitment.requisitions import RequisitionInput
@@ -692,3 +692,262 @@ def save_settings(
         context = _settings_context(db, actor, values=f, errors=_errors(exc), section=section)
         return _render(request, "recruitment/settings.html", context, 422)
     return _see_other(f"{BASE}/settings?notice=saved#{section}")
+
+
+# ------------------------------------------------------------------ the pipeline (17c)
+
+PIPELINE_NOTICES = {
+    "moved": "Moved.",
+    "rejected": "Rejected. The rejection email goes after the delay unless it's held.",
+    "withdrawn": "Marked withdrawn.",
+    "note": "Note added.",
+    "held": "Rejection email held. It won't be sent.",
+    "released": "Rejection email will be sent at its time.",
+    "edited": "Rejection email changed.",
+    "bulk": "Applicants moved.",
+    "need_reason": "Choose a reason before rejecting.",
+}
+
+
+def _pipeline_labels(db: Session) -> dict[str, Any]:
+    return {
+        "stage_labels": pipeline.stage_labels(db),
+        "status_labels": pipeline.STATUS_LABELS,
+        "status_tones": pipeline.STATUS_TONES,
+        "source_labels": pipeline.SOURCE_LABELS,
+        "reasons": common.settings(db).rejection_reasons,
+        "movable": pipeline.movable_stages(db),
+    }
+
+
+@router.get(f"{BASE}/jobs/{{job_id:uuid}}/applicants", response_class=HTMLResponse)
+@requires("recruitment.applicant.read")
+@screen("recruitment.applicants")
+def applicants_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    job_id: uuid.UUID,
+    view: str = "list",
+    tab: str = "all",
+    q: str = "",
+    pool: str = "",
+    notice: str = "",
+) -> HTMLResponse:
+    job, rows = pipeline.applicants(db, actor, job_id, tab=tab, search=q, pool_only=pool == "1")
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Jobs", job.title),
+        "job": job,
+        "rows": rows,
+        "counts": pipeline.counts(db, job.id),
+        "view": "board" if view == "board" else "list",
+        "tab": tab,
+        "filters": {"q": q, "pool": pool},
+        "can_move": pipeline.can(db, actor, pipeline.MOVE, job),
+        "can_edit_job": common.can(db, actor, common.JOBS),
+        "notice": PIPELINE_NOTICES.get(notice),
+        "errors": {},
+        "page_title": f"{job.title} — applicants",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+    }
+    if context["view"] == "board":
+        _, context["columns"], context["closed"] = pipeline.board(db, actor, job_id)
+    return _render(request, "recruitment/applicants.html", context)
+
+
+@router.post(f"{BASE}/jobs/{{job_id:uuid}}/applicants/move", response_class=HTMLResponse)
+@requires("recruitment.applicant.move")
+@screen("recruitment.applicants")
+def move_applicants(
+    request: Request, db: Db, actor: CurrentActor, job_id: uuid.UUID, f: Fields
+) -> Response:
+    ids = [i for k in f if k.startswith("app_") and (i := common.uuid_or_none(k[4:]))]
+    to, reason = f.get("to", ""), f.get("reason", "")
+    if to == "rejected" and reason not in common.settings(db).rejection_reasons:
+        return _see_other(f"{BASE}/jobs/{job_id}/applicants?notice=need_reason")
+    with db.begin_nested():
+        pipeline.move_many(db, actor, ids, to=to, reason=reason)
+    return _see_other(f"{BASE}/jobs/{job_id}/applicants?view={f.get('view', 'list')}&notice=bulk")
+
+
+def _candidate_context(
+    db: Session, actor: Actor, application_id: uuid.UUID, **extra: Any
+) -> dict[str, Any]:
+    c = pipeline.candidate(db, actor, application_id)
+    return {
+        "shell": _shell(db, actor, "Jobs", c.job.title, f"{c.app.first_name} {c.app.last_name}"),
+        "c": c,
+        "a": c.app,
+        "values": {},
+        "errors": {},
+        "notice": None,
+        "editing_email": False,
+        "page_title": f"{c.app.first_name} {c.app.last_name}",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/applicants/{{application_id:uuid}}", response_class=HTMLResponse)
+@requires("recruitment.applicant.read")
+@screen("recruitment.candidate")
+def candidate_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    application_id: uuid.UUID,
+    notice: str = "",
+    edit: str = "",
+) -> HTMLResponse:
+    context = _candidate_context(
+        db,
+        actor,
+        application_id,
+        notice=PIPELINE_NOTICES.get(notice),
+        editing_email=edit == "email",
+    )
+    return _render(request, "recruitment/candidate.html", context)
+
+
+def _candidate_action(
+    request: Request,
+    db: Session,
+    actor: Actor,
+    application_id: uuid.UUID,
+    f: dict[str, str],
+    action: Any,
+    notice: str,
+    **extra: Any,
+) -> Response:
+    try:
+        with db.begin_nested():
+            action()
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _candidate_context(
+            db, actor, application_id, values=f, errors=_errors(exc), **extra
+        )
+        return _render(request, "recruitment/candidate.html", context, 422)
+    return _see_other(f"{BASE}/applicants/{application_id}?notice={notice}")
+
+
+@router.post(f"{BASE}/applicants/{{application_id:uuid}}/move", response_class=HTMLResponse)
+@requires("recruitment.applicant.move")
+@screen("recruitment.candidate")
+def move_candidate(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    to = f.get("to", "")
+    notice = to if to in ("rejected", "withdrawn") else "moved"
+    return _candidate_action(
+        request,
+        db,
+        actor,
+        application_id,
+        f,
+        lambda: pipeline.move(db, actor, application_id, to=to, reason=f.get("reason", "")),
+        notice,
+    )
+
+
+@router.post(f"{BASE}/applicants/{{application_id:uuid}}/notes", response_class=HTMLResponse)
+@requires("recruitment.applicant.read")
+@screen("recruitment.candidate")
+def add_candidate_note(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    return _candidate_action(
+        request,
+        db,
+        actor,
+        application_id,
+        f,
+        lambda: pipeline.add_note(db, actor, application_id, f.get("note", "")),
+        "note",
+    )
+
+
+@router.post(
+    f"{BASE}/applicants/{{application_id:uuid}}/rejection-email/hold", response_class=HTMLResponse
+)
+@requires("recruitment.applicant.salary")
+@screen("recruitment.candidate")
+def hold_rejection(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    held = f.get("held") == "1"
+    return _candidate_action(
+        request,
+        db,
+        actor,
+        application_id,
+        f,
+        lambda: pipeline.hold(db, actor, application_id, held=held),
+        "held" if held else "released",
+    )
+
+
+@router.post(
+    f"{BASE}/applicants/{{application_id:uuid}}/rejection-email", response_class=HTMLResponse
+)
+@requires("recruitment.applicant.salary")
+@screen("recruitment.candidate")
+def edit_rejection(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    return _candidate_action(
+        request,
+        db,
+        actor,
+        application_id,
+        f,
+        lambda: pipeline.edit_email(
+            db, actor, application_id, subject=f.get("subject", ""), body=f.get("body", "")
+        ),
+        "edited",
+        editing_email=True,
+    )
+
+
+def _template_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
+    row = setup.get(db, actor)
+    organisation = careers.page_context(db)["org_name"]
+    return {
+        "shell": _shell(db, actor, "Settings", "Rejection email"),
+        "s": row,
+        "values": {
+            "rejection_subject": row.rejection_subject,
+            "rejection_body": row.rejection_body,
+        },
+        "errors": {},
+        "merge_fields": setup.MERGE_FIELDS,
+        "example": {"first_name": "Ngozi", "job": "Sales Executive", "organisation": organisation},
+        "page_title": "Rejection email",
+        **_tabs(db, actor, "settings"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/settings/emails/rejection", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.rejection_template")
+def rejection_template(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse:
+    return _render(request, "recruitment/rejection_template.html", _template_context(db, actor))
+
+
+@router.post(f"{BASE}/settings/emails/rejection", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.rejection_template")
+def save_rejection_template(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    try:
+        with db.begin_nested():
+            setup.save_rejection_email(
+                db, actor, subject=f.get("rejection_subject", ""), body=f.get("rejection_body", "")
+            )
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _template_context(db, actor, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/rejection_template.html", context, 422)
+    return _see_other(f"{BASE}/settings?notice=saved#rejection")

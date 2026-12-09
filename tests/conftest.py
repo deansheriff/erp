@@ -206,6 +206,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
         _migration("0033_point_of_sale_delivery_and_bot.py").seed_defaults(conn)
         _migration("0034_chatbot_setup_and_knowledge.py").seed_defaults(conn)
         _migration("0038_recruitment.py").seed_defaults(conn)
+        _migration("0040_recruitment_pipeline.py").seed_defaults(conn)
         conn.execute(
             text(
                 "UPDATE installation SET installed_at = NULL, setup_token_hash = NULL, "

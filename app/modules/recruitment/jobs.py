@@ -20,6 +20,7 @@ from app.modules.recruitment import common
 from app.modules.recruitment.models import (
     QUESTION_KINDS,
     WORK_PATTERNS,
+    Application,
     Job,
     JobQuestion,
     JobRequisition,
@@ -55,7 +56,7 @@ def _row(db: Session, job_id: uuid.UUID, *, lock: bool = False) -> Job:
     return row
 
 
-RESERVED_SLUGS = {"privacy"}  # /careers/privacy is the privacy notice
+RESERVED_SLUGS = {"privacy", "withdraw"}  # /careers/privacy and /careers/withdraw/…
 
 
 def _unique_slug(db: Session, text: str, own: uuid.UUID | None) -> str:
@@ -447,17 +448,33 @@ def list_jobs(
     )
     departments = {d.id: d.name for d in org.list_departments(db, include_inactive=True)}
     branches = {b.id: b.name for b in org.list_reference(db, "branches")}
+    tally = _tally(db, [j.id for j in rows])
     return [
         Row(
             j,
             departments.get(j.department_id) if j.department_id else None,
             location_label(j, branches),
-            applicants=0,  # applications arrive in 17b
-            new_applicants=0,
-            filled=0,
+            *tally.get(j.id, (0, 0, 0)),
         )
         for j in rows
     ]
+
+
+def _tally(db: Session, job_ids: list[uuid.UUID]) -> dict[uuid.UUID, tuple[int, int, int]]:
+    """Per job: applications, new ones (not yet opened, still in the running), and hires."""
+    if not job_ids:
+        return {}
+    rows = db.execute(
+        select(
+            Application.job_id,
+            func.count(),
+            func.count().filter(Application.viewed_at.is_(None), Application.status == "active"),
+            func.count().filter(Application.status == "hired"),
+        )
+        .where(Application.job_id.in_(job_ids))
+        .group_by(Application.job_id)
+    ).all()
+    return {job_id: (total, new, hired) for job_id, total, new, hired in rows}
 
 
 def location_label(job: Job, branches: dict[uuid.UUID, str]) -> str:

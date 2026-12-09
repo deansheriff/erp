@@ -35,7 +35,7 @@ from app.files import service as files
 from app.files.purposes import MB
 from app.identity import service as identity
 from app.identity.schemas import Actor
-from app.modules.recruitment import common
+from app.modules.recruitment import common, pipeline
 from app.modules.recruitment.jobs import location_label
 from app.modules.recruitment.models import (
     Application,
@@ -50,7 +50,7 @@ EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PHONE = re.compile(r"^\+?[0-9 ()-]{7,20}$")
 COVER_LETTER_LIMIT = 5000
 TRAP_FIELD = "website"  # hidden from people; bots fill it in
-SCREENING_REASON = "Screening answer"
+SCREENING_REASON = common.SCREENING_REASON
 MARKDOWN_TAGS = {
     "p", "br", "strong", "em", "ul", "ol", "li", "h2", "h3", "h4", "a", "blockquote", "hr",
 }  # fmt: skip
@@ -208,6 +208,7 @@ class Received:
     first_name: str
     email: str
     job_title: str
+    withdraw_token: str = ""  # the private link shown on the confirmation (17c)
 
 
 def address_hash(address: str | None) -> str:
@@ -341,6 +342,7 @@ def apply(db: Session, slug: str, data: ApplyInput, *, address: str | None) -> R
     ).first()
     if row is not None and (row.stage != "applied" or row.status != "active"):
         raise Conflict("You've already applied for this job. HR has your application.")
+    is_new = row is None
     if row is None:
         row = Application(
             number=numbering.next_number(db, "application"),
@@ -402,7 +404,13 @@ def apply(db: Session, slug: str, data: ApplyInput, *, address: str | None) -> R
         entity_id=str(row.id),
         changes={"knocked_out": knocked_out} if knocked_out else None,
     )
-    return Received(row.number, row.first_name, row.email, job.title)
+    if is_new:
+        pipeline.first_stage_change(db, row)
+        pipeline.tell_hiring_manager(db, row, job)
+        db.flush()
+    return Received(
+        row.number, row.first_name, row.email, job.title, pipeline.withdraw_token(row.id)
+    )
 
 
 def prune_attempts(db: Session) -> int:

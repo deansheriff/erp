@@ -1,6 +1,7 @@
 """File purposes for recruitment (ADR 0040): an applicant's CV and cover letter, on their
 application. The careers page attaches them as its service account (which holds only
-`recruitment.application.submit`); HR opens them."""
+`recruitment.application.submit`); HR and the job's hiring manager open them
+(`recruitment.applicant.read`, the hiring manager at Self scope)."""
 
 import uuid
 from datetime import timedelta
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.engine import Resource
 from app.files.purposes import MB, FilePurpose
-from app.modules.recruitment.models import Application
+from app.modules.recruitment.models import Application, Job
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 DOC = "application/msword"
@@ -23,7 +24,11 @@ def _application(db: Session, entity_id: str) -> Resource | None:
         key = uuid.UUID(entity_id)
     except ValueError:
         return None
-    return Resource() if db.get(Application, key) else None
+    row = db.get(Application, key)
+    if row is None:
+        return None
+    job = db.get(Job, row.job_id)
+    return Resource(owner_employee_id=job.hiring_manager_id if job else None)
 
 
 def _purpose(key: str, label: str) -> FilePurpose:
@@ -34,7 +39,7 @@ def _purpose(key: str, label: str) -> FilePurpose:
         allowed_types=DOCUMENTS,
         max_bytes=MAX_BYTES,
         attach_permission="recruitment.application.submit",
-        view_permission="recruitment.job.manage",
+        view_permission="recruitment.applicant.read",
         retention=timedelta(days=30),
         inline=False,
         classification="personal",

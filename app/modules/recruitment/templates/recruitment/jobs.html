@@ -52,7 +52,7 @@
           <td class="px-3 py-3 text-ink-2">{{ row.department or "—" }}</td>
           <td class="px-3 py-3">{{ j.employment_type }}</td>
           <td class="px-3 py-3 tnum">{% if j.talent_pool %}—{% else %}{{ row.filled }} of {{ j.openings }}{% endif %}</td>
-          <td class="px-3 py-3 tnum">{{ row.applicants }}{% if row.new_applicants %} <span class="kx-badge-new">+{{ row.new_applicants }} new</span>{% endif %}</td>
+          <td class="px-3 py-3 tnum"><a href="/hr/recruitment/jobs/{{ j.id }}/applicants" class="font-medium underline-offset-4 hover:underline">{{ row.applicants }}</a>{% if row.new_applicants %} <span class="kx-badge-new">+{{ row.new_applicants }} new</span>{% endif %}</td>
           <td class="px-3 py-3 text-ink-2">{{ ("Closes " ~ (j.closing_date | date)) if j.closing_date else "No closing date" }}</td>
           <td class="px-5 py-3">{{ ui.badge(job_tones[j.status], job_labels[j.status]) }}</td>
         </tr>

@@ -5,6 +5,24 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17c: The hiring pipeline
+- **A job's applicants** as a list (stage tabs, search, talent-pool filter, bulk moves,
+  "new" until first opened) or a board by stage.
+- **The candidate page:** contact details, the CV and cover letter, screening answers
+  (HR-only ones for HR), notes, the waiting rejection email, the stage history and their
+  other applications.
+- **Moving between stages** up to Offer; Rejected with a reason and Withdrawn are
+  statuses, so moving back makes the application active again. Every move is kept.
+- **The rejection email** goes after the delay unless HR holds it, and HR can change it
+  per candidate. The wording is in the settings, with {first_name}, {job} and
+  {organisation}. Moving back cancels it. A task sends due emails every 15 minutes.
+- **Withdrawing:** HR marks it, or the candidate uses the private link now shown on the
+  confirmation page.
+- **The hiring manager** sees and moves their own jobs' applicants (Self scope, through
+  the Employee role), opens their CVs, and gets an inbox note for each application that
+  passes screening. HR-only answers are for HR (`recruitment.applicant.salary`).
+- Migration 0040, tests and docs.
+
 ### Added — Phase 17b: The careers page
 - **`/careers`:** the organisation's open public jobs with filters, and "New" on jobs
   from the last week. Each job's page has its description (Markdown, made safe), the

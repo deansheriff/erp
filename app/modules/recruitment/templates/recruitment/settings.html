@@ -59,6 +59,7 @@
       <label class="kx-label" for="rejection_delay_days">Send after</label>
       <div class="flex items-center gap-2"><input id="rejection_delay_days" name="rejection_delay_days" type="number" min="0" max="30" class="kx-input w-24" value="{{ values.get('rejection_delay_days', s.rejection_delay_days) if section == 'rejection' else s.rejection_delay_days }}"><span class="text-body-sm text-ink-3">days</span>{{ confirm() }}</div>
       <p class="kx-hint">HR can hold or edit an email while it waits.</p>
+      <a href="/hr/recruitment/settings/emails/rejection" class="mt-2 inline-block text-body-sm font-medium underline underline-offset-4">Edit the email</a>
       <div class="mt-4 flex justify-end border-t border-line pt-4"><button type="submit" class="kx-btn-primary">Save</button></div>
     </form>
 

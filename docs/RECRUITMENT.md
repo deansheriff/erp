@@ -3,9 +3,11 @@
 Phase 17 (ADR 0040). Built so far:
 - **17a:** requisitions, jobs with screening questions, and the settings.
 - **17b:** the public careers page and applying.
+- **17c:** the pipeline: applicants, the candidate page, stages, notes, rejection emails
+  and withdrawing.
 
-Still to come: the pipeline (17c), interviews (17d), offers and hiring (17e), and
-employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
+Still to come: interviews (17d), offers and hiring (17e), and employees applying and
+keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
 
 ## Tables
 
@@ -17,6 +19,9 @@ employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.
 | `recruitment_job_questions` | A job's screening questions in order: yes/no, choice, short text or number; required; HR only; and the knock-out answer. |
 | `recruitment_applications` | Applications (`APP-`): the job, name, email (lower case), phone, where they live, the cover letter (typed) and the CV and cover letter files, the stage and status (active, rejected, withdrawn, hired) with the rejection reason, the source, the privacy notice version they agreed to and when, and the talent-pool choice. |
 | `recruitment_answers` | Each answer with the question's text as it was asked, and whether it's HR only. |
+| `recruitment_stage_changes` | Every move of an application: the stage and status before and after, the reason, who (none for the careers page or the candidate) and when. |
+| `recruitment_notes` | Notes on an application, by HR and the hiring manager. |
+| `recruitment_rejection_emails` | The rejection email for an application: when it goes, its subject and text, and waiting, held, sent or cancelled. |
 | `recruitment_attempts` | One row per post of the careers form: a salted hash of the visitor's address and the time, for the hourly limit. Deleted after a day. |
 
 ## Who does what
@@ -122,6 +127,52 @@ Public pages; nobody signs in.
 - **Signed-in staff:** they can apply from the same page. The form is sent by htmx, so
   it carries their CSRF token.
 
+## The pipeline (17c)
+
+**Who sees what:**
+- **HR (Organisation scope):** HR Officers and HR Managers see and move every job's
+  applicants. They also see HR-only answers, such as expected salary, and hold or edit
+  rejection emails (`recruitment.applicant.salary`).
+- **The hiring manager (Self scope, through the Employee role):** sees and moves their
+  own jobs' applicants, opens their CVs and adds notes. They don't see HR-only answers.
+  They get an inbox note for each application that passes screening; knocked-out ones
+  don't notify.
+
+**The applicants page** (`/hr/recruitment/jobs/{id}/applicants`):
+- **List:** stage tabs with counts, plus Offer, Hired, Rejected and Withdrawn. Search by
+  name or email, and a talent-pool filter.
+- **New:** a lime dot marks an application nobody has opened yet.
+- **Moving:** a menu on each row, and bulk moves on the selected rows.
+- **Board:** a column per stage, with Rejected and Withdrawn as counts at the end.
+
+**Stages:**
+- **Where people can move an application:** Applied and the organisation's own stages.
+  Offer and Hired come through offers (17e).
+- **Rejected and Withdrawn are statuses:** the application keeps the stage it reached,
+  and moving it back to a stage makes it active again.
+- **History:** every move is kept in the stage history.
+
+**Rejecting:**
+- **A reason is needed:** one from the settings' list.
+- **The email:** rejecting queues the rejection email from the settings' wording, with
+  {first_name}, {job} and {organisation} filled in. It goes after the delay (2 days, to
+  confirm); a task checks every 15 minutes.
+- **Before it goes:** HR can hold it (it never sends) or change its text for that
+  candidate.
+- **Moving back:** moving the candidate back cancels it. Someone already told isn't
+  emailed again.
+
+**Withdrawing:** HR marks it, or the candidate uses the private link on their
+confirmation page (`/careers/withdraw/{token}`, signed with the server's secret). They
+can leave a reason. It can't be undone, and it cancels a waiting rejection email.
+
+**The candidate page:**
+- what they sent: contact details, the CV and cover letter, and their answers;
+- notes (HR and the hiring manager);
+- the waiting rejection email;
+- the stage history;
+- their other applications, by the same email, on jobs you can see.
+
 ## Settings
 
 Every figure is a default **to confirm** before go-live:
@@ -138,6 +189,7 @@ Every figure is a default **to confirm** before go-live:
 | Scorecard criteria | Skills, Experience, Communication, Culture |
 | Employment types | Full-time, Part-time, Contract, Internship |
 | Privacy notice | A short notice (version 1) |
+| Rejection email | "Your application for {job}" and a short, kind message |
 
 - A renamed stage keeps its key, so applications in it stay put.
 - Changing the privacy notice starts a new version. Applicants consent to the version

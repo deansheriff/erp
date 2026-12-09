@@ -3676,3 +3676,63 @@ screens:
     actions: {}
     field_classes: []
     approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.applicants
+    phase: 17
+    module: recruitment
+    title: A job's applicants (list with stage tabs and bulk moves, or a board by stage)
+    route: GET /hr/recruitment/jobs/{id}/applicants
+    template: app/modules/recruitment/templates/recruitment/applicants.html
+    stitch_screens:
+      desktop: 70dc605ba50a4741b9310ea272877e5a
+      desktop_board: ce6c2ea61b4b413fb649a3e478c9cc31
+    stitch_pending: true  # export to save
+    permission: recruitment.applicant.read (Self scope for the job's hiring manager; Organisation scope for HR)
+    actions:
+      move: recruitment.applicant.move (stages up to Offer, Rejected with a reason, Withdrawn)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.candidate
+    phase: 17
+    module: recruitment
+    title: A candidate (contact, CV and cover letter, answers, notes, rejection email, stage history, other applications)
+    route: GET /hr/recruitment/applicants/{id}
+    template: app/modules/recruitment/templates/recruitment/candidate.html
+    stitch_screens:
+      desktop: 0c528cb7c7104be1a56eda2939771cc0
+    stitch_pending: true  # export to save
+    permission: recruitment.applicant.read
+    actions:
+      move: recruitment.applicant.move
+      add_note: recruitment.applicant.read
+      hold_or_edit_rejection_email: recruitment.applicant.salary (HR only)
+      hr_only_answers: recruitment.applicant.salary
+    field_classes: [personal, compensation]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.rejection_template
+    phase: 17
+    module: recruitment
+    title: The rejection email's wording, with merge fields and a preview
+    route: GET /hr/recruitment/settings/emails/rejection
+    template: app/modules/recruitment/templates/recruitment/rejection_template.html
+    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    permission: recruitment.settings.manage
+    actions:
+      save: recruitment.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: careers.withdraw
+    phase: 17
+    module: recruitment
+    title: Withdrawing an application through the candidate's private link (public)
+    route: GET /careers/withdraw/{token}
+    template: app/modules/recruitment/templates/careers/withdraw.html
+    stitch_pending: true  # requested 2026-12-10 (mobile); ids and export to add
+    permission: public (a signed link)
+    actions:
+      withdraw: public (the signed link)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-10)
