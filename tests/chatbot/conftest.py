@@ -160,12 +160,19 @@ class Chatwoot:
     status: str = "pending"
     requests: list[httpx.Request] = field(default_factory=list)
 
-    def handle(self, request: httpx.Request) -> httpx.Response:
+    def handle(self, request: httpx.Request) -> httpx.Response:  # noqa: PLR0911
         if request.url.path.startswith("/rails/active_storage/"):
             return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
         self.requests.append(request)
-        if request.method == "GET" and request.url.path.endswith("/conversations/7"):
-            return httpx.Response(200, json={"status": self.status})
+        token = request.headers.get("api_access_token")
+        if request.url.path == "/api/v1/profile":
+            if token == "wrong-token-0000":
+                return httpx.Response(401, json={"error": "unauthorised"})
+            return httpx.Response(200, json={"id": 12, "name": "Chi Test"})
+        if request.method == "GET" and "/conversations/" in request.url.path:
+            if request.url.path.endswith(("/conversations/7", "/conversations/8")):
+                return httpx.Response(200, json={"status": self.status})
+            return httpx.Response(404, json={"error": "not found"})
         if request.url.path.endswith("/messages"):
             return httpx.Response(200, json={"id": 9000 + len(self.requests)})
         return httpx.Response(200, json={})

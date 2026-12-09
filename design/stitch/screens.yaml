@@ -3439,3 +3439,41 @@ screens:
       simulate: chatbot.playground.use (uses AI credit)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-06)
+
+  # ---------------------------------------------------------------- 16d the Chatwoot panel
+  - id: chatbot.panel_link
+    phase: 16
+    module: chatbot
+    title: Chatwoot panel (your Chatwoot token, confirm a panel's code, linked panels)
+    route: GET /chatbot/panel-link
+    template: app/modules/chatbot/templates/chatbot/panel_link.html
+    stitch_screens:
+      desktop: 3aa31e006db04d76b0dcb6e3675888ce
+    stitch_pending: true  # export to save
+    permission: chatbot.panel.use (your own token and panels)
+    actions:
+      save_token: chatbot.panel.use (encrypted, checked with Chatwoot)
+      confirm_code: chatbot.panel.use
+      sign_out: chatbot.panel.use (your own panels)
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: chatbot.panel
+    phase: 16
+    module: chatbot
+    title: The chat bot's panel inside Chatwoot (link code; a conversation with the copilot, take over, send, memory)
+    route: GET /chatbot/panel/
+    template: app/modules/chatbot/templates/chatbot/panel.html
+    stitch_screens:
+      mobile_link: 0b80690c37594efb9025ecc15bfc9755
+      mobile_conversation: 69f19f69106249e6b78875c9eeb3e322
+    stitch_pending: true  # export to save
+    permission: public page; its data needs a linked panel's bearer token and chatbot.panel.use
+    actions:
+      take_over: chatbot.panel.use (as the person, with their Chatwoot token)
+      send: chatbot.panel.use (as the person)
+      draft: chatbot.panel.use (uses AI credit)
+      translate: chatbot.panel.use (uses AI credit)
+      memory: chatbot.panel.use
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-09)

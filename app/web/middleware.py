@@ -82,7 +82,12 @@ class RequestContextMiddleware:
                 response_started = True
                 headers = MutableHeaders(scope=message)
                 headers["X-Request-ID"] = str(request_id)
+                framed = "frame-ancestors 'none'" not in headers.get(
+                    "content-security-policy", "frame-ancestors 'none'"
+                )
                 for key, value in SECURITY_HEADERS.items():
+                    if key == "X-Frame-Options" and framed:
+                        continue  # the page chose who may frame it (the chat bot's panel)
                     headers.setdefault(key, value)
                 if self.hsts:
                     headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"

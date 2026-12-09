@@ -279,6 +279,7 @@ MODULES: tuple[NavModule, ...] = (
             NavSection("Overview", "/chatbot", permission="chatbot.report.read"),
             NavSection("Knowledge", "/chatbot/knowledge", permission="chatbot.knowledge.manage"),
             NavSection("Playground", "/chatbot/playground", permission="chatbot.playground.use"),
+            NavSection("Chatwoot panel", "/chatbot/panel-link", permission="chatbot.panel.use"),
             NavSection("Settings", "/chatbot/settings", permission="chatbot.settings.manage"),
         ),
     ),

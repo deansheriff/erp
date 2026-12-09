@@ -15,7 +15,16 @@ from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
-from app.modules.chatbot import common, importer, knowledge, overview, playground, setup, spend
+from app.modules.chatbot import (
+    common,
+    importer,
+    knowledge,
+    overview,
+    panel,
+    playground,
+    setup,
+    spend,
+)
 from app.modules.chatbot.models import CATEGORIES
 from app.modules.finance import service as finance
 from app.modules.pos import service as pos
@@ -597,3 +606,68 @@ def playground_run(request: Request, db: Db, actor: CurrentActor, f: Fields) -> 
         db, actor, tab, values=f, result=result, summary_note=playground.summary_note(result)
     )
     return _render(request, "chatbot/playground.html", context)
+
+
+# ------------------------------------------------------------------ the Chatwoot panel (16d)
+
+PANEL_NOTICES = {
+    "token": "Your Chatwoot token is saved.",
+    "token_removed": "Your Chatwoot token is removed. The panel can't send as you without one.",
+    "linked": 'The panel is linked. Go back to Chatwoot and choose "I\'ve confirmed it".',
+    "signed_out": "Signed out.",
+}
+
+
+def _panel_link_context(db: Session, actor: Actor, code: str = "", **extra: Any) -> dict[str, Any]:
+    context: dict[str, Any] = {
+        "shell": _shell(db, actor, "Chatwoot panel"),
+        "page_title": "Chatwoot panel",
+        "token": panel.agent_token(db, actor),
+        "sessions": panel.sessions(db, actor),
+        "code": panel.normalise_code(code) or code[:9],
+        "connected": bool(common.settings(db).chatwoot_url),
+        "errors": {},
+        "notice": None,
+    }
+    context.update(extra)
+    return context
+
+
+@router.get("/chatbot/panel-link", response_class=HTMLResponse)
+@requires("chatbot.panel.use")
+@screen("chatbot.panel_link")
+def panel_link_page(
+    request: Request, db: Db, actor: CurrentActor, code: str = "", notice: str = ""
+) -> HTMLResponse:
+    context = _panel_link_context(db, actor, code, notice=PANEL_NOTICES.get(notice))
+    return _render(request, "chatbot/panel_link.html", context)
+
+
+@router.post("/chatbot/panel-link/{action}", response_class=HTMLResponse)
+@requires("chatbot.panel.use")
+@screen("chatbot.panel_link")
+def panel_link_action(
+    request: Request, db: Db, actor: CurrentActor, action: str, f: Fields
+) -> Response:
+    """token, remove-token, confirm or sign-out (one panel with `session`, else all)."""
+    try:
+        with db.begin_nested():
+            if action == "token":
+                panel.save_token(db, actor, f.get("token", ""))
+                notice = "token"
+            elif action == "remove-token":
+                panel.remove_token(db, actor)
+                notice = "token_removed"
+            elif action == "confirm":
+                panel.confirm(db, actor, f.get("code", ""))
+                notice = "linked"
+            elif action == "sign-out":
+                session_id = f.get("session", "")
+                panel.sign_out(db, actor, _uuid(session_id) if session_id else None)
+                notice = "signed_out"
+            else:
+                raise NotFound()
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _panel_link_context(db, actor, f.get("code", ""), errors=_errors(exc))
+        return _render(request, "chatbot/panel_link.html", context, 422)
+    return _see_other(f"/chatbot/panel-link?notice={notice}")

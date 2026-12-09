@@ -1,0 +1,53 @@
+{# The chat bot's panel inside Chatwoot (ADR 0038, 16d): framed by Chatwoot only. No
+   cookies: it links itself to a person with a one-time code, keeps a bearer token in
+   sessionStorage, and loads each conversation's view from /chatbot/panel/api.
+   Design: Stitch screens 0b80690c37594efb9025ecc15bfc9755 (link) and
+   69f19f69106249e6b78875c9eeb3e322 (conversation) (export to save) #}
+{% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block body_class %}bg-canvas text-body-sm{% endblock %}
+{% block body %}
+<main id="main" class="mx-auto min-h-screen max-w-[480px]" data-panel data-chatwoot-origin="{{ chatwoot_origin }}">
+  <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
+    <p class="flex items-center gap-2 font-h3 text-h3"><span class="h-2 w-2 rounded-full bg-ink" aria-hidden="true"></span>Kxmeleon · Restaurant bot</p>
+    <span class="kx-overline text-ink-3">Copilot</span>
+  </header>
+
+  <div class="space-y-4 p-4">
+    <p data-panel-message class="hidden rounded-lg bg-surface p-3 text-ink-2" role="status"></p>
+    {% if not connected %}{{ ui.alert("warning", "Chatwoot isn't connected to the ERP yet.") }}{% endif %}
+
+    <section data-panel-link class="hidden rounded-xl border border-line bg-surface p-5" aria-labelledby="link-h">
+      <h1 id="link-h" class="font-h2 text-h2">Link this panel to your ERP account</h1>
+      <p class="mt-1 text-ink-2">The panel doesn't use cookies inside Chatwoot. Link it once with a code; it stays linked for this browser tab.</p>
+      <ol class="mt-4 space-y-4 border-t border-line pt-4">
+        <li>
+          <p class="flex items-start gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-iris text-xs font-semibold text-on-iris">1</span>Open the link page in a new tab and sign in to the ERP</p>
+          <a data-panel-open href="#" target="_blank" rel="noopener" class="kx-btn-primary mt-2 w-full justify-center">Open the link page ↗</a>
+        </li>
+        <li>
+          <p class="flex items-start gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-iris text-xs font-semibold text-on-iris">2</span>Check this code there and confirm it</p>
+          <div class="mt-2 flex items-center justify-between rounded-lg border border-line bg-surface-sunken px-4 py-3">
+            <code data-panel-code class="font-mono text-h2 tracking-widest">····-····</code>
+            <button type="button" data-panel-copy class="kx-btn-secondary">Copy</button>
+          </div>
+          <p data-panel-expires class="mt-1 text-ink-3"></p>
+        </li>
+        <li>
+          <p class="flex items-start gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-iris text-xs font-semibold text-on-iris">3</span>Confirm once linked</p>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" data-panel-claim class="kx-btn-primary justify-center">I've confirmed it</button>
+            <button type="button" data-panel-new class="kx-btn-secondary justify-center">New code</button>
+          </div>
+        </li>
+      </ol>
+      <div class="mt-4">{{ ui.alert("warning", "Only confirm a code you see in your own Chatwoot.") }}</div>
+    </section>
+
+    <div data-panel-view aria-live="polite"></div>
+    <p data-panel-wait class="text-center text-ink-3">Waiting for Chatwoot to say which conversation this is…</p>
+  </div>
+</main>
+<script src="/chatbot/panel/panel.js" defer></script>
+{% endblock %}

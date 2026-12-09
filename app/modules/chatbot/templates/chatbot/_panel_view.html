@@ -1,0 +1,90 @@
+{# One conversation in the chat bot's panel (ADR 0038, 16d), loaded by panel.js with the
+   panel's bearer token. Forms post through panel.js (data-panel-form) and come back as
+   this fragment. Design: Stitch screen 69f19f69106249e6b78875c9eeb3e322 #}
+{% import "components/ui.html" as ui with context %}
+{% set s = v.state %}
+<div class="space-y-4" data-conversation="{{ v.conversation_id }}">
+  {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+  {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+  {% if v.spend_cap_reached %}{{ ui.alert("warning", "Today's AI spend cap is reached: the bot hands every chat to people.") }}{% endif %}
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-label="The bot in this conversation">
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="font-h3 text-h3">Conversation #{{ v.conversation_id }}{% if v.branch %} · {{ v.branch }}{% endif %}</h2>
+      {% if s and s.bot_state == "handed_off" %}{{ ui.badge("warning", "Handed off") }}{% elif v.chatwoot_status == "pending" %}{{ ui.badge("success", "Bot active") }}{% else %}{{ ui.badge("neutral", (v.chatwoot_status or "unknown")|capitalize) }}{% endif %}
+    </div>
+    {% if v.switch != "on" %}<p class="mt-1 text-xs text-warning-text">The bot is switched {{ v.switch }} for everyone.</p>{% endif %}
+    {% if s and s.handoff_reason %}
+    <p class="mt-3 rounded-lg px-3 py-2 {{ 'bg-danger-bg text-danger-text' if v.red_flag else 'bg-warning-bg text-warning-text' }}">{% if v.red_flag %}🚩 {{ v.label }} · {% endif %}{{ s.handoff_reason }}{% if s.handoff_at %} · {{ s.handoff_at | clock }}{% endif %}</p>
+    {% endif %}
+    <form data-panel-form="{{ 'return' if (s and s.bot_state == 'handed_off') or v.chatwoot_status != 'pending' else 'take-over' }}" class="mt-3">
+      {% if (s and s.bot_state == "handed_off") or v.chatwoot_status != "pending" %}
+      <button type="submit" class="kx-btn-secondary w-full justify-center">{{ ui.icon("bot", "sm") }} Return to bot</button>
+      {% else %}
+      <button type="submit" class="kx-btn-primary w-full justify-center" data-confirm="Take over? The bot stops replying in this conversation.">Take over</button>
+      {% endif %}
+    </form>
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="latest-h">
+    <h2 id="latest-h" class="font-h3 text-h3">Latest bot decision</h2>
+    {% set t = v.latest %}
+    {% if t %}
+    <p class="text-xs text-ink-3">{{ t.created_at | clock }} · confidence {{ "%.2f"|format(t.confidence) if t.confidence is not none else "—" }}{% if t.handoff %} · handed off ({{ t.handoff_category }}){% endif %}</p>
+    <p class="mt-2 rounded-lg border-l-2 border-ink bg-surface-sunken px-3 py-2"><span class="text-ink-2">Customer:</span> {{ t.question }}</p>
+    {% if t.reply %}<p class="mt-2 whitespace-pre-line"><span class="text-ink-2">{{ "Suggested" if t.handoff else "Bot" }}:</span> {{ t.reply }}</p>{% endif %}
+    <details class="mt-2 rounded-lg border border-line"><summary class="cursor-pointer px-3 py-2">Knowledge passages ({{ t.passages|length }})</summary>
+      <ul class="space-y-1 border-t border-line px-3 py-2 text-xs">{% for p in t.passages %}<li>{{ p.source }} › {{ p.heading }} · {{ p.score }}</li>{% else %}<li class="text-ink-3">None.</li>{% endfor %}</ul></details>
+    <details class="mt-2 rounded-lg border border-line"><summary class="cursor-pointer px-3 py-2">Tool calls ({{ t.tool_calls|length }})</summary>
+      <div class="space-y-2 border-t border-line px-3 py-2">{% for c in t.tool_calls %}<pre class="overflow-x-auto rounded bg-surface-sunken p-2 font-mono text-xs">{{ c.name }} {{ c.args | tojson }}
+{{ c.output | tojson(indent=1) }}</pre>{% else %}<p class="text-xs text-ink-3">None.</p>{% endfor %}</div></details>
+    {% else %}<p class="mt-1 text-ink-3">The bot hasn't handled this conversation.</p>{% endif %}
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="messages-h">
+    <h2 id="messages-h" class="font-h3 text-h3">Recent messages</h2>
+    <div class="mt-3 max-h-80 space-y-2 overflow-y-auto">
+      {% for m in v.transcript %}
+      {% set mine = m.direction != "incoming" %}
+      <div class="{{ 'bg-warning-bg' if m.private else ('ml-8 border border-line bg-surface' if mine else 'mr-8 bg-surface-sunken') }} rounded-lg px-3 py-2" {% if m.direction == "incoming" and not m.private %}data-last-incoming{% endif %}>
+        <p class="text-xs font-semibold text-ink-3">{% if m.private %}Note{% elif m.direction == "incoming" %}{{ v.contact_name or "Customer" }}{% elif m.sender_type == "agent_bot" %}Bot{% else %}Agent{% endif %} · {{ m.created_at | clock }}</p>
+        <p class="whitespace-pre-line" data-text>{{ m.content }}</p>
+      </div>
+      {% else %}<p class="text-ink-3">No messages kept yet.</p>{% endfor %}
+    </div>
+    <button type="button" data-panel-translate-last="en" class="mt-2 font-medium text-iris underline underline-offset-2">Translate last message → English</button>
+    <p data-panel-translation class="mt-2 hidden rounded-lg bg-surface-sunken px-3 py-2"></p>
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="copilot-h">
+    <div class="flex items-center justify-between"><h2 id="copilot-h" class="font-h3 text-h3">Copilot reply</h2><button type="button" data-panel-draft class="kx-btn-secondary">Generate draft</button></div>
+    <form data-panel-form="send" class="mt-3 space-y-2">
+      <label class="sr-only" for="panel-draft">Reply to the customer</label>
+      <textarea id="panel-draft" name="content" rows="4" class="kx-input" data-panel-draft-text {% if errors.get("content") %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ draft }}</textarea>
+      {{ ui.field_error(errors, "content") }}
+      <div class="grid grid-cols-[1fr_auto] gap-2"><button type="submit" class="kx-btn-primary justify-center" data-confirm="Send this to the customer as you?">Send as me</button><button type="button" data-panel-copy-draft class="kx-btn-secondary">Copy</button></div>
+      <div class="flex flex-wrap gap-2">{% for code, label in languages.items() %}<button type="button" data-panel-translate-draft="{{ code }}" class="rounded-full border border-line-strong px-3 py-1 text-xs">→ {{ label }}</button>{% endfor %}</div>
+    </form>
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="note-h">
+    <h2 id="note-h" class="font-h3 text-h3">Private note</h2>
+    <form data-panel-form="note" class="mt-2 flex gap-2"><label class="sr-only" for="panel-note">Note</label><input id="panel-note" name="content" maxlength="4000" placeholder="Visible to agents only" class="kx-input flex-1"><button type="submit" class="kx-btn-secondary">Add note</button></form>
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-4" aria-labelledby="memory-h">
+    <h2 id="memory-h" class="font-h3 text-h3">Customer memory{% if v.contact_name %} · {{ v.contact_name }}{% endif %}</h2>
+    {% set c = v.contact %}
+    <form data-panel-form="memory" class="mt-2 space-y-3">
+      <div><label class="kx-label" for="m-name">Name</label><input id="m-name" name="name" value="{{ c.name if c else v.contact_name }}" class="kx-input"></div>
+      <div><label class="kx-label" for="m-lang">Preferred language</label>
+        <select id="m-lang" name="preferred_language" class="kx-input">{% for code, label in [("", "Auto")] + languages.items()|list %}<option value="{{ code }}" {% if c and c.preferred_language == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label class="kx-label" for="m-pref">Preferences</label><textarea id="m-pref" name="preferences" rows="2" class="kx-input">{{ c.preferences if c else "" }}</textarea></div>
+      <div><label class="kx-label" for="m-notes">Notes</label><textarea id="m-notes" name="notes" rows="2" class="kx-input" placeholder="Add customer notes…">{{ c.notes if c else "" }}</textarea></div>
+      {% if c and c.summaries %}<details class="rounded-lg border border-line"><summary class="cursor-pointer px-3 py-2">Past chats ({{ c.summaries|length }})</summary><ul class="space-y-1 border-t border-line px-3 py-2">{% for x in c.summaries|reverse %}<li><span class="text-ink-3">{{ x.date }}:</span> {{ x.summary }}</li>{% endfor %}</ul></details>{% endif %}
+      <button type="submit" class="kx-btn-primary w-full justify-center" {% if not (s and s.contact_id) %}disabled{% endif %}>Save memory</button>
+    </form>
+  </section>
+
+  <p class="pb-4 text-center text-ink-3">Signed in as <span class="font-medium text-ink">{{ v.user }}</span> · <button type="button" data-panel-logout class="underline underline-offset-2">Sign out</button></p>
+</div>

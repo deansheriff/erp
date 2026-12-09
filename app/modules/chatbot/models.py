@@ -276,3 +276,53 @@ class ChatbotNotice(IdMixin, Base):
     attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     sent_at: Mapped[datetime | None]
+
+
+# ------------------------------------------------------------------ 16d the Chatwoot panel
+
+
+class ChatbotAgentToken(IdMixin, Base):
+    """A person's own Chatwoot access token, encrypted (ADR 0011), so what they send from
+    the panel goes out under their name and their access to a conversation is checked."""
+
+    __tablename__ = "chatbot_agent_tokens"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), unique=True
+    )
+    token_encrypted: Mapped[str] = mapped_column(Text)
+    token_hint: Mapped[str] = mapped_column(String(8))
+    chatwoot_user_id: Mapped[int | None] = mapped_column(Integer)
+    chatwoot_name: Mapped[str | None] = mapped_column(String(255))
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class ChatbotPanelLink(IdMixin, Base):
+    """A one-time code the panel shows, confirmed by its person in a signed-in ERP tab,
+    then exchanged once for a panel session. Expires after ten minutes."""
+
+    __tablename__ = "chatbot_panel_links"
+
+    nonce_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    code: Mapped[str] = mapped_column(String(9), unique=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    expires_at: Mapped[datetime]
+    confirmed_at: Mapped[datetime | None]
+    claimed_at: Mapped[datetime | None]
+
+
+class ChatbotPanelSession(IdMixin, Base):
+    """A linked panel: a bearer token (only its hash is kept) with its own CSRF token;
+    30 minutes idle or 12 hours at most."""
+
+    __tablename__ = "chatbot_panel_sessions"
+    __table_args__ = (Index("ix_chatbot_panel_sessions_user_id", "user_id"),)
+
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    csrf_token: Mapped[str] = mapped_column(String(64))
+    user_agent: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    last_seen_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    revoked_at: Mapped[datetime | None]

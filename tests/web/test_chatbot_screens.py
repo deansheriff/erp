@@ -255,3 +255,55 @@ def test_the_webhook_checks_its_signature(
     assert queued[-1] == ("duplicate", 7)
     page = html.unescape(admin.get("/chatbot").text)
     assert "Receiving" in page and "Check the secret" in page  # one rejected today
+
+
+# ------------------------------------------------------------------ 16d
+
+
+def test_only_the_panel_may_be_framed_and_only_by_chatwoot(admin: TestClient) -> None:  # noqa: F811
+    _post(
+        admin,
+        "/chatbot/settings/connection",
+        {
+            "url": "https://chat.example.ng",
+            "public_url": "",
+            "account_id": "3",
+            "bot_token": TOKEN,
+            "webhook_secret": SECRET,
+        },
+    )
+    anonymous = TestClient(admin.app, base_url="http://localhost:8000")
+    page = anonymous.get("/chatbot/panel/")
+    assert page.status_code == 200 and "Link this panel to your ERP account" in html.unescape(
+        page.text
+    )
+    assert "frame-ancestors https://chat.example.ng" in page.headers["content-security-policy"]
+    assert "x-frame-options" not in page.headers
+    other = admin.get("/chatbot/knowledge")
+    assert other.headers["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in other.headers["content-security-policy"]
+    script = anonymous.get("/chatbot/panel/panel.js")
+    assert script.status_code == 200 and "chatwoot-dashboard-app:fetch-info" in script.text
+    # No bearer, no conversation.
+    r = anonymous.get("/chatbot/panel/api/conversations/7")
+    assert r.status_code == 401 and "Link it again" in r.json()["error"]
+
+
+def test_linking_a_panel_through_the_erp(admin: TestClient) -> None:  # noqa: F811
+    anonymous = TestClient(admin.app, base_url="http://localhost:8000")
+    link = anonymous.post("/chatbot/panel/api/link").json()
+    assert link["link_url"].endswith(f"/chatbot/panel-link?code={link['code']}")
+    waiting = anonymous.post("/chatbot/panel/api/claim", data={"nonce": link["nonce"]})
+    assert waiting.status_code == 202
+    page = html.unescape(admin.get(f"/chatbot/panel-link?code={link['code']}").text)
+    assert f'value="{link["code"]}"' in page and "Only confirm a code you see" in page
+    r = _post(admin, "/chatbot/panel-link/confirm", {"code": link["code"]})
+    assert "The panel is linked." in html.unescape(r.text)
+    got = anonymous.post("/chatbot/panel/api/claim", data={"nonce": link["nonce"]})
+    assert got.status_code == 200 and got.json()["token"]
+    assert (
+        anonymous.post("/chatbot/panel/api/claim", data={"nonce": link["nonce"]}).status_code == 410
+    )
+    assert "1 active" in admin.get("/chatbot/panel-link").text
+    r = _post(admin, "/chatbot/panel-link/sign-out", {})
+    assert "Signed out." in r.text and "No panels linked." in r.text

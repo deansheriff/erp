@@ -13,7 +13,7 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | 16a | Setup and knowledge | Built |
 | 16b | The bot answers | Built |
 | 16c | Orders in the chat | Built |
-| 16d | The Chatwoot panel | Planned |
+| 16d | The Chatwoot panel | Built |
 | 16e | Customer data, analytics and keeping | Planned |
 
 ## Tables
@@ -31,6 +31,9 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | `chatbot_webhook_events` | What arrived from Chatwoot and what became of it (accepted, ignored, duplicate, rejected, error), never the text. |
 | `chatbot_usage` | Every AI call: provider, model, purpose, tokens and cost in US dollars. |
 | `chatbot_notices` | Messages telling a customer their order was accepted or rejected: waiting, sent or failed (after five tries). |
+| `chatbot_agent_tokens` | Each person's own Chatwoot access token, encrypted, with who Chatwoot says they are. |
+| `chatbot_panel_links` | One-time codes that link a panel: the code, its secret's hash, who confirmed it and when, and when it was used (ten minutes). |
+| `chatbot_panel_sessions` | Linked panels: the bearer token's hash, its CSRF token, the browser, when it was made and last used, and when it was signed out. |
 | `chatbot_contacts` | What the bot remembers about a Chatwoot contact: name, phone (never sent to the AI), language, preferences, notes and the last five chat summaries. |
 
 ## Turning it on (16a)
