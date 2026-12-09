@@ -29,6 +29,28 @@ result: {{ c.output | tojson(indent=2) }}</pre>
   {% endif %}
 {%- endmacro %}
 
+{% macro order_card(o) -%}
+<div class="mt-5 rounded-xl border border-line p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-h3 text-h3">Order the bot would send to the till's Incoming queue</h3>{{ ui.badge("info", "Not sent (Playground)") }}</div>
+  <dl class="mt-4 grid grid-cols-[7rem_minmax(0,1fr)] gap-y-2 text-body-sm">
+    <dt class="text-ink-2">Type</dt><dd>{{ "Delivery to " ~ o.address if o.type == "delivery" else "Takeaway" }}</dd>
+    <dt class="text-ink-2">Customer</dt><dd>{{ o.customer }}{% if o.phone %}, {{ o.phone }}{% endif %}</dd>
+    <dt class="text-ink-2">Payment</dt><dd>{{ o.payment }}{% if "transfer" in o.payment|lower %} {{ ui.badge("warning", "Cashier confirms the transfer") }}{% endif %}</dd>
+  </dl>
+  <table class="mt-4 w-full text-body-sm">
+    <thead class="bg-surface-sunken text-xs text-ink-3"><tr><th class="px-3 py-2 text-left font-semibold">Item</th><th class="px-3 py-2 text-right font-semibold">Qty</th><th class="px-3 py-2 text-right font-semibold">Price</th><th class="px-3 py-2 text-right font-semibold">Amount</th></tr></thead>
+    <tbody class="divide-y divide-line">{% for x in o.lines %}<tr><td class="px-3 py-2">{{ x.name }}</td><td class="px-3 py-2 text-right tnum">{{ x.quantity }}</td><td class="px-3 py-2 text-right tnum">₦{{ "{:,.0f}".format(x.price) }}</td><td class="px-3 py-2 text-right tnum">₦{{ "{:,.0f}".format(x.amount) }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <dl class="ml-auto mt-3 max-w-xs space-y-1 text-body-sm tnum">
+    <div class="flex justify-between"><dt class="text-ink-2">Goods</dt><dd>₦{{ "{:,.0f}".format(o.goods) }}</dd></div>
+    {% if o.service_charge %}<div class="flex justify-between"><dt class="text-ink-2">Service charge</dt><dd>₦{{ "{:,.0f}".format(o.service_charge) }}</dd></div>{% endif %}
+    {% if o.consumption_tax %}<div class="flex justify-between"><dt class="text-ink-2">Consumption tax</dt><dd>₦{{ "{:,.0f}".format(o.consumption_tax) }}</dd></div>{% endif %}
+    {% if o.delivery_fee %}<div class="flex justify-between"><dt class="text-ink-2">Delivery fee</dt><dd>₦{{ "{:,.0f}".format(o.delivery_fee) }}</dd></div>{% endif %}
+    <div class="flex justify-between border-t border-line pt-1 font-semibold"><dt>Total</dt><dd>{{ o.total_display }}</dd></div>
+  </dl>
+</div>
+{%- endmacro %}
+
 {% block content %}
 {% call ui.page_header("Playground", "Test the bot without Chatwoot. AI calls are real and count toward today's cap ($" ~ "%.2f"|format(spent) ~ " of $" ~ "%.2f"|format(cap) ~ ").") %}{% endcall %}
 {% if ai_problem %}<div class="mt-5">{{ ui.alert("warning", ai_problem) }}</div>{% endif %}
@@ -61,12 +83,13 @@ result: {{ c.output | tojson(indent=2) }}</pre>
       {{ ui.text_field("name", "Customer name (optional)", values.get("name", ""), errors=errors) }}
       {{ ui.text_field("phone", "Phone (optional)", values.get("phone", ""), errors=errors, inputmode="tel") }}
     </div>
+    <label class="flex items-start gap-2 text-body-sm"><input type="checkbox" name="receipt" value="1" class="mt-1" {% if values.get("receipt") %}checked{% endif %}> <span>The customer has sent a transfer receipt in this chat <span class="block text-xs text-ink-3">The Playground can't attach files; this stands in for one.</span></span></label>
     <fieldset class="space-y-2 text-body-sm">
       <legend class="sr-only">Rules</legend>
       <label class="flex items-center gap-2"><input type="radio" name="mode" value="real" {% if values.get("mode", "real") != "force" %}checked{% endif %}> Use the bot's real rules</label>
       <label class="flex items-center gap-2"><input type="radio" name="mode" value="force" {% if values.get("mode") == "force" %}checked{% endif %}> Always show a handoff</label>
     </fieldset>
-    <div class="flex items-center gap-4"><button type="submit" class="kx-btn-primary">Simulate</button><span class="text-body-sm text-ink-3">Nothing is sent to Chatwoot.</span></div>
+    <div class="flex items-center gap-4"><button type="submit" class="kx-btn-primary">Simulate</button><span class="text-body-sm text-ink-3">Nothing is sent to Chatwoot or the till.</span></div>
     {% else %}
     {{ ui.text_field("name", "Customer name (optional)", values.get("name", ""), errors=errors) }}
     {{ ui.text_field("phone", "Phone (optional)", values.get("phone", ""), errors=errors, inputmode="tel", hint="Used for order lookups.") }}
@@ -90,10 +113,11 @@ result: {{ c.output | tojson(indent=2) }}</pre>
       {% if result.reply.language %}<span class="rounded-md border border-line px-2 py-0.5 text-body-sm">Language {{ result.reply.language }}</span>{% endif %}
       <span class="rounded-md border border-line px-2 py-0.5 text-body-sm">Cost ${{ "%.4f"|format(result.reply.cost_usd) }}</span>
     </div>
+    {% if result.order %}{{ order_card(result.order) }}{% endif %}
     <div class="mt-5 border-t border-line pt-5">{{ why(result) }}</div>
     {% if result.every_amount_checked %}<p class="mt-5 flex items-center gap-2 border-t border-line pt-4 text-body-sm"><span class="text-success-text">{{ ui.icon("circle-check", "sm") }}</span> Every ₦ amount in the reply came from a tool.</p>{% endif %}
     {% else %}
-    <h2 id="result-h" class="font-h2 text-h2">{{ "What would happen in Chatwoot" if result.handed_off else "The bot would answer" }}</h2>
+    <h2 id="result-h" class="font-h2 text-h2">{{ "What would happen in Chatwoot" if result.handed_off else "What would happen" }}</h2>
     {% for n in result.notes %}<div class="mt-3">{{ ui.alert("info", n) }}</div>{% endfor %}
     {% if result.handed_off %}
     <ol class="mt-5 space-y-4">
@@ -113,7 +137,9 @@ result: {{ c.output | tojson(indent=2) }}</pre>
       {% endif %}
     </ol>
     {% else %}
-    <div class="mt-4 whitespace-pre-line rounded-lg bg-surface-sunken p-4">{{ result.sent }}</div>
+    <div class="mt-4 rounded-lg bg-surface-sunken p-4"><p class="kx-overline">Message to the customer</p><p class="mt-1 whitespace-pre-line">{{ result.sent }}</p></div>
+    {% if result.order %}{{ order_card(result.order) }}{% endif %}
+    {% if result.every_amount_checked %}<p class="mt-4 flex items-center gap-2 text-body-sm"><span class="text-success-text">{{ ui.icon("circle-check", "sm") }}</span> Every ₦ amount in the reply came from a tool.</p>{% endif %}
     {% endif %}
     {% if result.reply %}
     <details class="mt-5 border-t border-line pt-4"><summary class="cursor-pointer font-h3 text-h3">Why <span class="text-body-sm font-normal text-ink-3">{{ result.reply.passages|length }} knowledge passage{{ "" if result.reply.passages|length == 1 else "s" }} · {{ result.reply.tool_calls|length }} tool call{{ "" if result.reply.tool_calls|length == 1 else "s" }}</span></summary><div class="mt-3">{{ why(result) }}</div></details>

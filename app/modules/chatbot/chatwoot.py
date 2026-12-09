@@ -13,7 +13,9 @@ internet."""
 import logging
 import time
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -131,3 +133,39 @@ def check_connection(base_url: str, account_id: int, token: str) -> ConnectionCh
     return ConnectionCheck(
         True, False, ms, f"Chatwoot answered {probe.status_code} to the token check."
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Fetched:
+    data: bytes
+    content_type: str | None
+    filename: str
+
+
+def fetch(url: str, allowed_hosts: set[str], max_bytes: int) -> Fetched:
+    """A file a customer sent (their transfer receipt). Only from Chatwoot's own address
+    (it may then redirect to its storage over https), and no more than `max_bytes`."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or (parts.hostname or "") not in allowed_hosts:
+        raise ChatwootError(None, "The file isn't on Chatwoot.")
+    try:
+        with (
+            httpx.Client(timeout=20.0, transport=_transport, follow_redirects=True) as http,
+            http.stream("GET", url) as response,
+        ):
+            if response.status_code >= 400:
+                raise ChatwootError(response.status_code, "Chatwoot didn't return the file.")
+            if any(r.url.scheme != "https" for r in response.history[1:]) or (
+                response.history and response.url.scheme != "https"
+            ):
+                raise ChatwootError(None, "The file was redirected somewhere unsafe.")
+            chunks, size = [], 0
+            for chunk in response.iter_bytes():
+                size += len(chunk)
+                if size > max_bytes:
+                    raise ChatwootError(None, "The file is too large.")
+                chunks.append(chunk)
+            name = PurePosixPath(response.url.path).name or "transfer-receipt"
+            return Fetched(b"".join(chunks), response.headers.get("content-type"), name[:120])
+    except httpx.HTTPError as exc:
+        raise ChatwootError(None, "Chatwoot couldn't be reached.") from exc

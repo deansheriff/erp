@@ -314,6 +314,7 @@ def test_the_bot_answers_from_the_menu(live: Live) -> None:
         "order_status",
         "delivery_check",
         "opening_status",
+        "place_order",
     ]
     # A resend of the same message is a duplicate; the greeting isn't repeated next time.
     assert pipeline.ingest(db, payload) == ("duplicate", 7)

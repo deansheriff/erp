@@ -14,6 +14,7 @@ A POS Manager sets up the bot's service account and API key under Setup."""
 
 import uuid
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -57,6 +58,23 @@ PAYMENT_LABELS = {
 }
 TYPE_LABELS = {"takeaway": "Takeaway", "delivery": "Delivery"}
 BOT_ROLE = "restaurant_bot"
+
+# Told, in the same transaction, when a cashier accepts or rejects a bot order (the chat
+# bot tells the customer, ADR 0038). Registered by app/wiring.py.
+DecisionListener = Callable[[Session, BotOrder], None]
+_listeners: list[DecisionListener] = []
+
+
+def on_decision(listener: DecisionListener) -> None:
+    if listener not in _listeners:
+        _listeners.append(listener)
+
+
+def _decided(db: Session, row: BotOrder) -> None:
+    for listener in _listeners:
+        listener(db, row)
+
+
 BOT_PERMISSIONS = [READ, ORDER]
 
 
@@ -556,6 +574,7 @@ def accept(
     row.status, row.decided_by, row.decided_at = "accepted", actor.user_id, now
     db.flush()
     common.audit(db, actor, "bot.accept", "pos_bot_order", row.id, number=row.number)
+    _decided(db, row)
     return row
 
 
@@ -604,6 +623,20 @@ def reject(
     row.decided_by, row.decided_at = actor.user_id, clock.now()
     db.flush()
     common.audit(db, actor, "bot.reject", "pos_bot_order", row.id, number=row.number, reason=text)
+    _decided(db, row)
+
+
+def receipts(db: Session, rows: list[BotOrder]) -> dict[uuid.UUID, Any]:
+    """The transfer receipt the chat bot sent with each order, when there is one
+    (ADR 0038). Pending ones are still being scanned."""
+    from app.files import service as files  # noqa: PLC0415  (only the queue needs it)
+
+    out: dict[uuid.UUID, Any] = {}
+    for r in rows:
+        found = files.current_file(db, purpose_key="pos_transfer_receipt", entity_id=str(r.id))
+        if found is not None:
+            out[r.id] = found
+    return out
 
 
 def payment_label(row: BotOrder) -> str:

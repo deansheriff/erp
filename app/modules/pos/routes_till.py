@@ -349,6 +349,7 @@ def _incoming_context(
                 (r for r in rows if str(r.order.id) == chosen), rows[0] if rows else None
             ),
             "accepted": accepted,
+            "receipts": bot.receipts(db, [r.order for r in rows]),
             "accepted_labels": bot.accepted_labels(db, accepted),
             "payment_label": bot.payment_label,
             "type_labels": bot.TYPE_LABELS,

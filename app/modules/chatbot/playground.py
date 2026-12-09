@@ -72,6 +72,7 @@ class Result:
     lines: list[str] = field(default_factory=list)
     suggestion: str | None = None
     notes: list[str] = field(default_factory=list)
+    order: dict[str, Any] | None = None  # what place_order would have sent
 
     @property
     def handed_off(self) -> bool:
@@ -106,6 +107,7 @@ def run(
     name: str = "",
     phone: str = "",
     force_handoff: bool = False,
+    receipt_sent: bool = False,
 ) -> Result:
     common.require(db, actor, common.PLAYGROUND)
     branch_id = _branch(db, branch)
@@ -113,7 +115,15 @@ def run(
     past, question = messages[:-1], messages[-1]["content"]
     turns = sum(1 for m in past if m["role"] == "assistant")
     profile: dict[str, Any] = {"name": name[:120]} if name.strip() else {}
-    ctx = tools.ToolContext(db, branch_id, phone.strip()[:32] or None, None)
+    ctx = tools.ToolContext(
+        db,
+        branch_id,
+        phone.strip()[:32] or None,
+        None,
+        contact_name=name.strip()[:120],
+        dry_run=True,  # orders are priced and checked, never sent
+        receipt_sent=receipt_sent,
+    )
     place = pipeline.where(db, branch_id)
     turn = ChatbotTurn(branch_id=branch_id, question=question[:4000], dry_run=True)
     db.add(turn)
@@ -124,7 +134,7 @@ def run(
     if reply is not None:
         pipeline.record(turn, reply)
         turn.reply = reply.reply
-    result = Result(question, decision, reply)
+    result = Result(question, decision, reply, order=ctx.placed[-1] if ctx.placed else None)
     if decision is None and force_handoff:
         decision = handoff.Decision("Simulated in the Playground", "forced")
         result.decision, result.forced = decision, True

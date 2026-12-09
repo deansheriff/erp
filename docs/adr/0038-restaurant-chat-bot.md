@@ -38,8 +38,9 @@ The product owner settled the rules on 2026-12-05:
   and the bot's own daily spend cap.
 - **Payment for bot orders:**
   - pay on collection, for takeaway only;
-  - bank transfer, with the branch's account details. The cashier confirms the
-    reference before accepting.
+  - bank transfer, with the branch's account details. The customer sends the
+    transfer receipt in the chat, and the bot sends it to the cashier with the order
+    (decided 2026-12-09). The cashier confirms the transfer before accepting.
 
   No online payment link in this phase.
 - **Bott's data.** Nothing is migrated. The ERP starts fresh.
@@ -143,10 +144,17 @@ that account's permissions (`pos.api.read`, `pos.api.order`) and audit trail.
   the first.
 - **Paying:**
   - **On collection:** takeaway only.
-  - **Bank transfer:** the bot gives the branch's transfer account (a bank account
-    from Finance, linked to the branch in the bot's settings) and asks for the
-    transfer's reference, which goes on the order. The cashier confirms it before
-    accepting, as in 15f.
+  - **Bank transfer** (decided 2026-12-09): the bot gives the branch's transfer
+    account (a bank account from Finance, linked to the branch in the bot's
+    settings) and asks for the **transfer receipt**, a screenshot or PDF sent in the
+    chat. The order is sent only once a receipt has arrived, and the receipt goes with
+    it:
+    - the bot saves it from Chatwoot (only from Chatwoot's own address) through the
+      files service, which scans it, as a *transfer receipt* on the bot order (PNG,
+      JPEG, WebP or PDF, up to 10 MB; kept six years like other financial records, to
+      confirm);
+    - the cashier sees it in the till's Incoming queue, and confirms the transfer with
+      its reference before accepting, as in 15f. The bot doesn't check the receipt.
 - **Telling the customer:** when a cashier accepts or rejects a bot order, a Celery task
   posts a message in the conversation, with the order number or the reason. The
   wording is editable.

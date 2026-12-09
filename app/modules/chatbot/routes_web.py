@@ -533,7 +533,7 @@ def overview_switch(request: Request, db: Db, actor: CurrentActor, f: Fields) ->
 
 # ------------------------------------------------------------------ playground (16b)
 
-PLAYGROUND_TABS = {"ask": "Ask the bot", "simulate": "Simulate handoff"}
+PLAYGROUND_TABS = {"ask": "Ask the bot", "simulate": "Simulate a chat"}
 
 
 def _playground_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict[str, Any]:
@@ -585,6 +585,7 @@ def playground_run(request: Request, db: Db, actor: CurrentActor, f: Fields) -> 
                 name=f.get("name", ""),
                 phone=f.get("phone", ""),
                 force_handoff=tab == "simulate" and f.get("mode") == "force",
+                receipt_sent=tab == "simulate" and bool(f.get("receipt")),
             )
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         errors = _errors(exc)

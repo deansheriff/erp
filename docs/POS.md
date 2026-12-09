@@ -333,6 +333,9 @@ the screens in `docs/SCREENS.md`.
     - Pay on collection becomes an open order under the customer's name in the till's
       Tabs, paid when they collect.
   - **Reject** needs a reason, which the bot reads and tells the customer.
+  - **Transfer receipts (ADR 0038, 16c):** an order the chat bot took by transfer comes
+    with the customer's receipt (file purpose *Transfer receipt*), shown beside the
+    reference field once it's been scanned.
 - **In the shift journal and refunds:** the delivery fee less its VAT is credited to
   4310 (with the till's cost centre) and its VAT to VAT output; a refund returns the
   fee in proportion, and the last refund takes what's left.

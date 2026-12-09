@@ -1,12 +1,13 @@
 """Chat bot background tasks (ADR 0038): answering a customer's message and summarising a
-resolved chat, queued by the webhook so Chatwoot gets its 200 at once."""
+resolved chat, queued by the webhook so Chatwoot gets its 200 at once; and, every minute,
+sending the messages that tell customers their order was accepted or rejected (16c)."""
 
 import logging
 from typing import Any
 
 from app.core.db import session_scope
 from app.core.worker import celery_app
-from app.modules.chatbot import memory, pipeline
+from app.modules.chatbot import memory, notices, pipeline
 
 log = logging.getLogger(__name__)
 
@@ -30,3 +31,15 @@ def summarise(conversation_id: int) -> None:
             memory.summarise_closed(db, conversation_id)
     except Exception:
         log.exception("chatbot.summarise_failed", extra={"conversation_id": conversation_id})
+
+
+@celery_app.task(name="chatbot.send_notices")  # type: ignore[untyped-decorator]
+def send_notices() -> int:
+    with session_scope() as db:
+        return notices.send_pending(db)
+
+
+celery_app.conf.beat_schedule = {
+    **(celery_app.conf.beat_schedule or {}),
+    "chatbot-send-notices": {"task": "chatbot.send_notices", "schedule": 60.0},
+}

@@ -148,11 +148,35 @@ def should_answer(payload: dict[str, Any]) -> tuple[bool, str]:  # noqa: PLR0911
         return False, "private_note"
     if sender_type(payload) != "contact":
         return False, "sender_not_contact"
-    if not str(payload.get("content") or "").strip():
+    if not str(payload.get("content") or "").strip() and not attachments_of(payload):
         return False, "empty_content"
     if conversation_id_of(payload) is None:
         return False, "no_conversation_id"
     return True, "ok"
+
+
+def attachments_of(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """What Chatwoot says is attached: the kind, the address to fetch it and its size."""
+    out = []
+    for item in payload.get("attachments") or []:
+        if isinstance(item, dict) and isinstance(item.get("data_url"), str):
+            out.append(
+                {
+                    "file_type": str(item.get("file_type") or "")[:20],
+                    "data_url": item["data_url"][:1000],
+                    "file_size": _int(item.get("file_size")),
+                }
+            )
+    return out[:5]
+
+
+def content_of(payload: dict[str, Any]) -> str:
+    """The text, or a note for the model when the customer only sent a file."""
+    text = str(payload.get("content") or "").strip()
+    if not text and attachments_of(payload):
+        kinds = sorted({a["file_type"] or "file" for a in attachments_of(payload)})
+        text = f"(The customer sent {', '.join(kinds)} without text.)"
+    return text[:4000]
 
 
 def parse(payload: dict[str, Any]) -> Incoming:
@@ -162,7 +186,7 @@ def parse(payload: dict[str, Any]) -> Incoming:
     return Incoming(
         conversation_id=conversation_id_of(payload) or 0,
         message_id=_int(payload.get("id")),
-        content=str(payload.get("content") or "")[:4000],
+        content=content_of(payload),
         contact_id=_int(sender.get("id")),
         contact_name=str(sender.get("name") or "")[:255],
         contact_phone=str(sender.get("phone_number") or "")[:32],
@@ -182,6 +206,7 @@ def keep_message(  # noqa: PLR0917  (a transcript row's fields)
     kind: str,
     private: bool,
     content: str,
+    attachments: list[dict[str, Any]] | None = None,
 ) -> bool:
     """Into the transcript. False when this Chatwoot message was kept already."""
     if (
@@ -199,6 +224,7 @@ def keep_message(  # noqa: PLR0917  (a transcript row's fields)
             sender_type=kind[:12],
             private=private,
             content=content[:4000],
+            attachments=attachments or [],
         )
     )
     db.flush()
@@ -233,7 +259,14 @@ def history(db: Session, conversation_id: int, skip_message: int | None) -> list
             (ChatbotMessage.chatwoot_message_id.is_(None))
             | (ChatbotMessage.chatwoot_message_id != skip_message)
         )
-    rows = list(db.scalars(query.order_by(ChatbotMessage.created_at.desc()).limit(answer.HISTORY)))
+    rows = list(
+        db.scalars(
+            query.order_by(
+                ChatbotMessage.created_at.desc(),
+                ChatbotMessage.chatwoot_message_id.desc().nulls_first(),
+            ).limit(answer.HISTORY)
+        )
+    )
     return [
         {"role": "user" if r.direction == "incoming" else "assistant", "content": r.content}
         for r in reversed(rows)
@@ -282,7 +315,8 @@ def ingest(db: Session, payload: dict[str, Any]) -> tuple[str, int | None]:
             direction(payload),
             kind,
             payload.get("private") is True,
-            str(payload.get("content") or ""),
+            content_of(payload),
+            attachments_of(payload),
         )
         conv = _dict(payload.get("conversation"))
         state = state_of(
@@ -328,12 +362,36 @@ class Where:
     restaurant: str
     branch_id: Any  # uuid.UUID | None
     branch: str
+    transfer: str | None = None  # the account customers pay into, as they'd read it
 
 
-def where(db: Session, branch_id: Any) -> Where:
+def where(db: Session, branch_id: Any, inbox_id: int | None = None) -> Where:
+    """The branch, and the transfer account of the chat's inbox (or, without one, the
+    first of the branch's inboxes that has an account)."""
     found = pos.restaurant_branch(db, branch_id) if branch_id else None
+    links = (
+        list(
+            db.scalars(
+                select(ChatbotInbox)
+                .where(ChatbotInbox.branch_id == branch_id)
+                .order_by(ChatbotInbox.inbox_id)
+            )
+        )
+        if branch_id
+        else []
+    )
+    link = next((x for x in links if x.inbox_id == inbox_id), None) if inbox_id else None
+    link = link or next((x for x in links if x.transfer_account_id), None)
+    account = (
+        finance.transfer_account(db, link.transfer_account_id)
+        if link and link.transfer_account_id
+        else None
+    )
     return Where(
-        finance.organisation_name(db) or "the restaurant", branch_id, found.name if found else ""
+        finance.organisation_name(db) or "the restaurant",
+        branch_id,
+        found.name if found else "",
+        account.label if account else None,
     )
 
 
@@ -368,6 +426,7 @@ def decide(  # noqa: PLR0917
             ctx,
             restaurant=place.restaurant,
             branch=place.branch,
+            transfer=place.transfer,
             purpose=purpose,
         )
     except spend.CapReached:
@@ -435,7 +494,9 @@ def prepare_handoff(  # noqa: PLR0917
                     question,
                     past,
                     profile,
-                    tools.ToolContext(db, ctx.branch_id, ctx.contact_phone, ctx.conversation_id),
+                    tools.ToolContext(
+                        db, ctx.branch_id, ctx.contact_phone, ctx.conversation_id, dry_run=True
+                    ),
                     restaurant=place.restaurant,
                     branch=place.branch,
                 )
@@ -514,8 +575,10 @@ def process(db: Session, payload: dict[str, Any]) -> None:  # noqa: PLR0915
             turn.handoff_reason = "The bot is switched off"
             return
         phone = person.phone if person and person.phone else msg.contact_phone
-        ctx = tools.ToolContext(db, state.branch_id, phone, msg.conversation_id)
-        place = where(db, state.branch_id)
+        ctx = tools.ToolContext(
+            db, state.branch_id, phone, msg.conversation_id, contact_name=msg.contact_name
+        )
+        place = where(db, state.branch_id, state.inbox_id)
         decision, reply = decide(db, msg.content, past, profile, ctx, place, turns=state.bot_turns)
         if reply is not None:
             record(turn, reply)

@@ -43,6 +43,22 @@ RULES = chr(10).join(
         "6. Never take card details, promise refunds or give medical or allergy assurances.",
         "7. Greetings and thanks can be answered without knowledge.",
         "",
+        "ORDERS",
+        "- You can take takeaway and delivery orders for this branch. Check every item "
+        "with menu_lookup, and a delivery address with delivery_check.",
+        "- Ask for what's missing: the items and how many, choices for their options, "
+        "takeaway or delivery (and the full delivery address), how they'll pay, and a "
+        "phone number if the chat has none.",
+        "- Read the order back with each price, any delivery fee and the total from the "
+        "tools, and ask the customer to confirm. Call place_order only after they clearly "
+        "say yes.",
+        "- Payment: pay on collection is for takeaway only. For a bank transfer, give the "
+        "TRANSFER ACCOUNT below and ask the customer to send the transfer receipt (a "
+        "screenshot or PDF) in this chat; place the order only after it arrives.",
+        "- After place_order, give the order number it returns and say the restaurant "
+        "will confirm here. Never invent an order number. If place_order refuses, do what "
+        "its error says.",
+        "",
         "Respond with one JSON object and nothing else:",
         '{"reply": string, "confidence": number from 0 to 1 (how sure you are that every '
         "fact in the reply is supported by KNOWLEDGE or tool results), "
@@ -125,8 +141,13 @@ def parse_json(text: str | None) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def system_prompt(
-    restaurant: str, branch: str, hits: list[knowledge.Hit], profile: dict[str, Any], audience: str
+def system_prompt(  # noqa: PLR0917
+    restaurant: str,
+    branch: str,
+    hits: list[knowledge.Hit],
+    profile: dict[str, Any],
+    audience: str,
+    transfer: str | None = None,
 ) -> str:
     zone = get_settings().timezone
     now: datetime = clock.now().astimezone(ZoneInfo(zone))
@@ -146,6 +167,9 @@ Current local time: {now:%A %d %B %Y, %H:%M} ({zone}).
 
 {RULES}
 
+TRANSFER ACCOUNT
+{transfer or "None: this branch takes pay on collection only, for takeaway."}
+
 KNOWLEDGE
 {sources}
 
@@ -163,6 +187,7 @@ def generate(
     *,
     restaurant: str,
     branch: str,
+    transfer: str | None = None,
     purpose: str = "answer",
     audience: str = "customer",
 ) -> Answer:
@@ -175,7 +200,7 @@ def generate(
         {"role": h["role"], "content": h["content"][:1500]} for h in history[-HISTORY:]
     ]
     messages.append({"role": "user", "content": question[:2000]})
-    system = system_prompt(restaurant, branch, hits, profile, audience)
+    system = system_prompt(restaurant, branch, hits, profile, audience, transfer)
     total, model, data = Decimal(0), "", None
     for round_no in range(MAX_TOOL_ROUNDS + 1):
         allow_tools = round_no < MAX_TOOL_ROUNDS

@@ -12,7 +12,7 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 |---|---|---|
 | 16a | Setup and knowledge | Built |
 | 16b | The bot answers | Built |
-| 16c | Orders in the chat | Planned |
+| 16c | Orders in the chat | Built |
 | 16d | The Chatwoot panel | Planned |
 | 16e | Customer data, analytics and keeping | Planned |
 
@@ -30,6 +30,7 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | `chatbot_turns` | Each decision: the question, the reply or handoff and its reason, the passages and tool calls used, confidence, cost and model. Playground runs are marked as dry runs. |
 | `chatbot_webhook_events` | What arrived from Chatwoot and what became of it (accepted, ignored, duplicate, rejected, error), never the text. |
 | `chatbot_usage` | Every AI call: provider, model, purpose, tokens and cost in US dollars. |
+| `chatbot_notices` | Messages telling a customer their order was accepted or rejected: waiting, sent or failed (after five tries). |
 | `chatbot_contacts` | What the bot remembers about a Chatwoot contact: name, phone (never sent to the AI), language, preferences, notes and the last five chat summaries. |
 
 ## Turning it on (16a)
@@ -141,7 +142,36 @@ providers' published prices on 2026-12-06 (confirm): Claude Opus 5.5 $4 / $20, S
 $2 / $10, Haiku 5.5 $0.10 / $0.50, Fable 5.2 $8 / $40; OpenAI and Gemini as bott priced
 them. An unknown model is priced at $10 / $50, so the cap errs on the safe side.
 
-### Overview and Playground
+## Orders in the chat (16c)
+
+1. **The bot takes the order:** it checks each item with `menu_lookup` (and the address
+   with `delivery_check`), asks for anything missing (quantities, options, takeaway or
+   delivery and the address, how they'll pay, a phone number when the chat has none),
+   then reads the order back with prices, fees and the total.
+2. **Only after the customer says yes** does it call `place_order`, which sends the
+   order to the branch's Incoming queue as the Restaurant bot, with its own id
+   (`chatwoot-{conversation}-{n}`), so a resend can't make a second order.
+3. **The POS's rules still apply:** a closed branch, an unavailable product, a delivery
+   below its zone's minimum, or a delivery paid on collection is refused, and the bot
+   tells the customer why.
+4. **Paying:**
+   - **On collection:** takeaway only. It becomes an open order in the till's Tabs.
+   - **Bank transfer:** the bot gives the inbox's transfer account and asks for the
+     **transfer receipt** (a screenshot or PDF) in the chat. The order is sent only
+     once a receipt has arrived, and the receipt goes with it:
+     - it's fetched from Chatwoot's own address only (PNG, JPEG, WebP or PDF, up to
+       10 MB) and kept through the files service as a *Transfer receipt* on the bot
+       order (kept six years, to confirm);
+     - a receipt that can't be read is set aside, and the bot asks for another;
+     - the cashier sees it in the till's Incoming queue once it's been scanned, checks
+       the amount and account, and enters the reference to accept. The bot doesn't
+       check receipts.
+5. **The customer is told** when a cashier accepts or rejects (with the reason), with
+   the messages from Rules and messages. The message is written with the cashier's
+   decision and a worker sends it within a minute.
+6. **Order status:** the bot reports the orders it took for the chat's phone.
+
+
 
 - **Chat bot → Overview** (`chatbot.report.read`): the switch; today's chats, answered
   and handed off, and spend against the cap; handoffs by reason; unanswered questions;
@@ -150,9 +180,12 @@ them. An unknown model is priced at $10 / $50, so the cap errs on the safe side.
 - **Chat bot → Playground** (`chatbot.playground.use`):
   - **Ask the bot:** a branch, an optional name and phone, and a message. Shows the
     reply, confidence, language and cost, and why (passages and tool calls).
-  - **Simulate handoff:** a short conversation (`Customer:` / `Bot:` lines), with the
-    real rules or always a handoff. Shows what would happen in Chatwoot.
-  - The AI calls are real and count toward the cap. Nothing is sent to Chatwoot.
+  - **Simulate a chat:** a short conversation (`Customer:` / `Bot:` lines), with the
+    real rules or always a handoff, and a tick for "the customer has sent a transfer
+    receipt" (the Playground can't attach files). Shows what would happen: the message
+    to the customer, a handoff in Chatwoot, or the order the bot would send to the till.
+  - The AI calls are real and count toward the cap. Nothing is sent to Chatwoot, and
+    orders are priced and checked by the POS, then undone.
 
 ## Defaults (confirm before go-live)
 

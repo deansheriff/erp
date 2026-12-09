@@ -1,29 +1,41 @@
 """What other modules may use from the point of sale (ADR 0037). The restaurant chat bot
 (ADR 0038) reads restaurant branches, and, as the Restaurant bot service account set up
-in POS Setup (15f), a branch's hours, menu and delivery zones and the orders it sent."""
+in POS Setup (15f), a branch's hours, menu and delivery zones and the orders it sent. It
+sends orders to a branch's Incoming queue with their transfer receipt (16c), and hears
+when a cashier accepts or rejects one."""
 
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.errors import NotFound
+from app.files import service as files
 from app.identity import service as identity
 from app.identity.schemas import Actor
 from app.modules.pos import bot, common, delivery
+from app.modules.pos.files import TRANSFER_RECEIPT
 from app.modules.pos.models import BotOrder, BranchSettings
 from app.org.models import Branch
 
 __all__ = [
+    "BotOrderDecision",
+    "PlacedOrder",
     "RestaurantBranch",
+    "attach_receipt",
     "bot_actor",
     "branch_hours",
     "menu",
+    "on_bot_order_decided",
     "orders_for_phone",
     "phone_digits",
     "restaurant_branch",
     "restaurant_branches",
+    "send_order",
     "zones",
 ]
 
@@ -89,3 +101,113 @@ def orders_for_phone(db: Session, actor: Actor, phone: str, limit: int = 3) -> l
     )
     found = [r for r in rows if delivery.digits(r.phone) == wanted][:limit]
     return [{**bot.describe(db, r), "received": r.received_at.isoformat()} for r in found]
+
+
+# ------------------------------------------------------------------ orders (ADR 0038, 16c)
+
+
+@dataclass(frozen=True, slots=True)
+class PlacedOrder:
+    """An order sent to a branch's Incoming queue (or, for a dry run, priced only)."""
+
+    number: str | None  # None on a dry run
+    client_ref: str
+    order_type: str
+    payment: str
+    lines: list[dict[str, Any]]  # name, options, quantity, unit, amount
+    goods: Decimal
+    service_charge: Decimal
+    consumption_tax: Decimal
+    delivery_fee: Decimal
+    total: Decimal
+    repeated: bool = False
+
+
+def send_order(
+    db: Session, actor: Actor, body: dict[str, Any], *, dry_run: bool = False
+) -> PlacedOrder:
+    """Send an order as the bot (the API's rules: branch open, products available, a
+    delivery over its zone's minimum and paid first). A dry run checks and prices it the
+    same way, then undoes it. Raises ValidationFailed or Conflict with what to fix."""
+    savepoint = db.begin_nested()
+    try:
+        sent = bot.send(db, actor, body)
+        q = sent.quote
+        lines = [
+            {
+                "name": x["name"],
+                "options": x.get("options") or "",
+                "quantity": x["quantity"],
+                "unit": x["unit"],
+                "amount": f"{Decimal(x['unit']) * Decimal(x['quantity']):.2f}",
+            }
+            for x in (q.lines if not sent.repeated else sent.order.lines)
+            if x.get("unit")
+        ]
+        placed = PlacedOrder(
+            None if dry_run else sent.order.number,
+            sent.order.client_ref,
+            sent.order.order_type,
+            sent.order.payment,
+            lines,
+            q.goods,
+            q.charges.service_charge,
+            q.charges.consumption_tax,
+            q.fee.fee,
+            q.total if not sent.repeated else sent.order.total,
+            sent.repeated,
+        )
+    except Exception:
+        savepoint.rollback()
+        raise
+    if dry_run:
+        savepoint.rollback()
+    else:
+        savepoint.commit()
+    return placed
+
+
+def attach_receipt(
+    db: Session, actor: Actor, client_ref: str, *, filename: str, mime: str | None, data: bytes
+) -> uuid.UUID:
+    """Keep the customer's transfer receipt with the bot's order, for the cashier. The
+    files service checks its type and size and scans it."""
+    row = db.scalars(
+        select(BotOrder).where(BotOrder.client_ref == client_ref, BotOrder.sent_by == actor.user_id)
+    ).first()
+    if row is None:
+        raise NotFound()
+    return files.upload(
+        db,
+        actor,
+        purpose_key=TRANSFER_RECEIPT.key,
+        entity_id=str(row.id),
+        filename=filename,
+        declared_mime=mime,
+        data=data,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class BotOrderDecision:
+    client_ref: str
+    number: str
+    status: str  # accepted or rejected
+    reason: str | None
+
+
+def on_bot_order_decided(listener: Callable[[Session, BotOrderDecision], None]) -> None:
+    """Call `listener` in the same transaction when a cashier accepts or rejects a bot
+    order."""
+
+    if listener in _relays:
+        return
+
+    def relay(db: Session, row: BotOrder) -> None:
+        listener(db, BotOrderDecision(row.client_ref, row.number, row.status, row.reject_reason))
+
+    _relays[listener] = relay
+    bot.on_decision(relay)
+
+
+_relays: dict[Callable[[Session, BotOrderDecision], None], bot.DecisionListener] = {}

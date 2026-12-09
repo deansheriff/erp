@@ -27,6 +27,7 @@ PURPOSE_MODULES = (
     "app.modules.chat.files",
     "app.modules.assistant.files",
     "app.modules.announcements.files",
+    "app.modules.pos.files",
 )
 
 KB = 1024

@@ -3310,6 +3310,7 @@ screens:
     template: app/modules/pos/templates/pos/incoming.html
     stitch_screens:
       tablet: 74a15c7d14bf4b74be7ccc1fcc467d01
+      tablet_receipt: bc20be6dcf7d4812b0bdabc63cdfc660  # 16c: the chat bot's transfer receipt
     stitch_pending: true  # export to save
     permission: pos.sale.create (the till's open shift)
     actions:
@@ -3424,12 +3425,13 @@ screens:
   - id: chatbot.playground
     phase: 16
     module: chatbot
-    title: Chat bot Playground (ask the bot; simulate a handoff; real AI calls, nothing sent to Chatwoot)
+    title: Chat bot Playground (ask the bot; simulate a chat, with the order it would send; real AI calls, nothing sent to Chatwoot or the till)
     route: GET /chatbot/playground
     template: app/modules/chatbot/templates/chatbot/playground.html
     stitch_screens:
       desktop_ask: b5b7c369dcb74eda9f058113284aed9f
       desktop_simulate: 1ff9589ca6654d1d912cb8db6a8b0dfe
+      desktop_simulate_order: 987db90358a3458f8311471194cb54b3
     stitch_pending: true  # export to save
     permission: chatbot.playground.use
     actions:

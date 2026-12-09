@@ -128,6 +128,11 @@ class Brain:
 
 
 MODEL = "claude-haiku-5-5"
+# A 1x1 PNG: the customer's "transfer receipt".
+PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+    "1f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082"
+)
 
 
 def said(
@@ -156,6 +161,8 @@ class Chatwoot:
     requests: list[httpx.Request] = field(default_factory=list)
 
     def handle(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/rails/active_storage/"):
+            return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
         self.requests.append(request)
         if request.method == "GET" and request.url.path.endswith("/conversations/7"):
             return httpx.Response(200, json={"status": self.status})

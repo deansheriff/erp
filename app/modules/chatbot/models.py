@@ -164,6 +164,7 @@ class ChatbotConversation(IdMixin, Base):
     last_status: Mapped[str | None] = mapped_column(String(10))
     last_message_at: Mapped[datetime | None]
     summarized_at: Mapped[datetime | None]
+    orders_placed: Mapped[int] = mapped_column(Integer, server_default="0")  # 16c
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -181,6 +182,8 @@ class ChatbotMessage(IdMixin, Base):
     sender_type: Mapped[str] = mapped_column(String(12), server_default="")
     private: Mapped[bool] = mapped_column(Boolean, server_default=false())
     content: Mapped[str] = mapped_column(Text, server_default="")
+    # What Chatwoot said was attached (16c): [{"file_type", "data_url", "file_size"}].
+    attachments: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -255,3 +258,21 @@ class ChatbotContact(IdMixin, Base):
     notes: Mapped[str] = mapped_column(Text, server_default="")
     summaries: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class ChatbotNotice(IdMixin, Base):
+    """A message to send a customer in Chatwoot (16c: their order was accepted or
+    rejected). Written in the cashier's transaction and sent by the worker."""
+
+    __tablename__ = "chatbot_notices"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'sent', 'failed')", name="status"),
+        Index("ix_chatbot_notices_status", "status"),
+    )
+
+    conversation_id: Mapped[int] = mapped_column(Integer)
+    body: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(8), server_default="pending")
+    attempts: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    sent_at: Mapped[datetime | None]

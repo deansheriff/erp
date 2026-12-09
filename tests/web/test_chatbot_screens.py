@@ -193,6 +193,8 @@ def test_the_overview_and_playground_render(admin: TestClient) -> None:  # noqa:
     assert "The bot isn't ready to answer yet." in page
     for url in ("/chatbot/playground", "/chatbot/playground?tab=simulate"):
         assert admin.get(url).status_code == 200, url
+    simulate = html.unescape(admin.get("/chatbot/playground?tab=simulate").text)
+    assert "Simulate a chat" in simulate and "has sent a transfer receipt" in simulate
     r = _post(admin, "/chatbot/playground", {"tab": "ask", "branch_id": "", "message": ""})
     page = html.unescape(r.text)
     assert r.status_code == 422 and "Choose a restaurant branch." in page
