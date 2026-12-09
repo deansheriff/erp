@@ -9,11 +9,20 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from app.authz.declarations import requires, screen
+from app.authz.declarations import requires, requires_login, screen
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.recruitment import careers, common, jobs, pipeline, requisitions, setup
+from app.modules.hr import service as hr_people
+from app.modules.recruitment import (
+    careers,
+    common,
+    interviews,
+    jobs,
+    pipeline,
+    requisitions,
+    setup,
+)
 from app.modules.recruitment.jobs import JobInput, QuestionInput
 from app.modules.recruitment.models import QUESTION_KINDS, WORK_PATTERNS
 from app.modules.recruitment.requisitions import RequisitionInput
@@ -64,7 +73,8 @@ def _tabs(db: Session, actor: Actor, active: str) -> dict[str, Any]:
     shown = []
     if common.can(db, actor, common.JOBS):
         shown.append(("jobs", "Jobs", f"{BASE}/jobs"))
-    shown.append(("requisitions", "Requisitions", f"{BASE}/requisitions"))
+    if common.can(db, actor, common.RAISE):
+        shown.append(("requisitions", "Requisitions", f"{BASE}/requisitions"))
     if common.can(db, actor, common.SETTINGS):
         shown.append(("settings", "Settings", f"{BASE}/settings"))
     return {"subnav": shown, "subnav_active": active}
@@ -784,6 +794,9 @@ def _candidate_context(
         "errors": {},
         "notice": None,
         "editing_email": False,
+        "interviews": interviews.for_application(db, actor, application_id),
+        "can_book": interviews.can_manage(db, actor, c.job) and c.app.status == "active",
+        "mode_labels": interviews.MODE_LABELS,
         "page_title": f"{c.app.first_name} {c.app.last_name}",
         **_pipeline_labels(db),
         **_labels(),
@@ -951,3 +964,219 @@ def save_rejection_template(request: Request, db: Db, actor: CurrentActor, f: Fi
         context = _template_context(db, actor, values=f, errors=_errors(exc))
         return _render(request, "recruitment/rejection_template.html", context, 422)
     return _see_other(f"{BASE}/settings?notice=saved#rejection")
+
+
+# ------------------------------------------------------------------ interviews (17d)
+
+INTERVIEW_NOTICES = {
+    "booked": "Interview booked. The panel and the candidate have been emailed.",
+    "changed": "Interview changed. Everyone has been sent the update.",
+    "cancelled": "Interview cancelled. Everyone has been told.",
+    "scored": "Scorecard saved.",
+}
+
+
+def _interview_input(f: dict[str, str], panel: list[str]) -> interviews.InterviewInput:
+    return interviews.InterviewInput(
+        day=f.get("day", ""),
+        time=f.get("time", ""),
+        minutes=f.get("minutes", ""),
+        mode=f.get("mode", ""),
+        place=f.get("place", ""),
+        video_link=f.get("video_link", ""),
+        panel=panel,
+        message=f.get("message", ""),
+    )
+
+
+def _panel_from(f: dict[str, str]) -> list[str]:
+    """The panel's checkboxes: panel_<employee id> = on."""
+    return [k[6:] for k, v in f.items() if k.startswith("panel_") and v == "on"]
+
+
+def _booking_context(
+    db: Session,
+    actor: Actor,
+    application_id: uuid.UUID,
+    *,
+    interview: Any = None,
+    values: dict[str, Any],
+    **extra: Any,
+) -> dict[str, Any]:
+    c = pipeline.candidate(db, actor, application_id)
+    if not interviews.can_manage(db, actor, c.job):
+        raise PermissionDenied()
+    name = f"{c.app.first_name} {c.app.last_name}"
+    return {
+        "shell": _shell(db, actor, "Jobs", c.job.title, name, "Interview"),
+        "c": c,
+        "a": c.app,
+        "interview": interview,
+        "values": {"minutes": "60", "mode": "video", "panel": [], **values},
+        "errors": {},
+        "people": [(i, n) for i, n, _ in people_choices(db)],
+        "hiring_manager": c.job.hiring_manager_id,
+        "lengths": interviews.LENGTHS,
+        "mode_labels": interviews.MODE_LABELS,
+        "page_title": f"Book an interview with {name}",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+        **extra,
+    }
+
+
+def people_choices(db: Session) -> list[tuple[uuid.UUID, str, str | None]]:
+    return hr_people.assignable_people(db)
+
+
+@router.get(
+    f"{BASE}/applicants/{{application_id:uuid}}/interviews/new", response_class=HTMLResponse
+)
+@requires("recruitment.interview.manage")
+@screen("recruitment.interview_form")
+def new_interview(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID
+) -> HTMLResponse:
+    context = _booking_context(db, actor, application_id, values={})
+    manager = context["hiring_manager"]
+    if manager is not None:
+        context["values"]["panel"] = [str(manager)]
+    return _render(request, "recruitment/interview_form.html", context)
+
+
+@router.post(
+    f"{BASE}/applicants/{{application_id:uuid}}/interviews/new", response_class=HTMLResponse
+)
+@requires("recruitment.interview.manage")
+@screen("recruitment.interview_form")
+def book_interview(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    panel = _panel_from(f)
+    try:
+        with db.begin_nested():
+            interview_id = interviews.book(db, actor, application_id, _interview_input(f, panel))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _booking_context(
+            db, actor, application_id, values={**f, "panel": panel}, errors=_errors(exc)
+        )
+        return _render(request, "recruitment/interview_form.html", context, 422)
+    return _see_other(f"{BASE}/interviews/{interview_id}?notice=booked")
+
+
+@router.get(f"{BASE}/interviews/{{interview_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.interview.manage")
+@screen("recruitment.interview_form")
+def edit_interview(
+    request: Request, db: Db, actor: CurrentActor, interview_id: uuid.UUID
+) -> HTMLResponse:
+    v = interviews.view(db, actor, interview_id)
+    values = interviews.form_values(v.interview, interviews.panel_of(db, interview_id))
+    context = _booking_context(db, actor, v.app.id, interview=v.interview, values=values)
+    return _render(request, "recruitment/interview_form.html", context)
+
+
+@router.post(f"{BASE}/interviews/{{interview_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.interview.manage")
+@screen("recruitment.interview_form")
+def change_interview(
+    request: Request, db: Db, actor: CurrentActor, interview_id: uuid.UUID, f: Fields
+) -> Response:
+    v = interviews.view(db, actor, interview_id)
+    panel = _panel_from(f)
+    try:
+        with db.begin_nested():
+            interviews.reschedule(db, actor, interview_id, _interview_input(f, panel))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _booking_context(
+            db,
+            actor,
+            v.app.id,
+            interview=v.interview,
+            values={**f, "panel": panel},
+            errors=_errors(exc),
+        )
+        return _render(request, "recruitment/interview_form.html", context, 422)
+    return _see_other(f"{BASE}/interviews/{interview_id}?notice=changed")
+
+
+def _interview_context(
+    db: Session, actor: Actor, interview_id: uuid.UUID, **extra: Any
+) -> dict[str, Any]:
+    v = interviews.view(db, actor, interview_id)
+    name = f"{v.app.first_name} {v.app.last_name}"
+    return {
+        "shell": _shell(db, actor, "Jobs", v.job.title, name, "Interview"),
+        "v": v,
+        "a": v.app,
+        "values": {},
+        "errors": {},
+        "notice": None,
+        "mode_labels": interviews.MODE_LABELS,
+        "recommendation_labels": interviews.RECOMMENDATION_LABELS,
+        "recommendation_tones": interviews.RECOMMENDATION_TONES,
+        "page_title": f"Interview: {name}",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/interviews/{{interview_id:uuid}}", response_class=HTMLResponse)
+@requires("recruitment.scorecard.submit")
+@screen("recruitment.interview")
+def interview_page(
+    request: Request, db: Db, actor: CurrentActor, interview_id: uuid.UUID, notice: str = ""
+) -> HTMLResponse:
+    context = _interview_context(db, actor, interview_id, notice=INTERVIEW_NOTICES.get(notice))
+    return _render(request, "recruitment/interview.html", context)
+
+
+@router.post(f"{BASE}/interviews/{{interview_id:uuid}}/cancel", response_class=HTMLResponse)
+@requires("recruitment.interview.manage")
+@screen("recruitment.interview")
+def cancel_interview(
+    request: Request, db: Db, actor: CurrentActor, interview_id: uuid.UUID
+) -> Response:
+    try:
+        with db.begin_nested():
+            interviews.cancel(db, actor, interview_id)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _interview_context(db, actor, interview_id, errors=_errors(exc))
+        return _render(request, "recruitment/interview.html", context, 422)
+    return _see_other(f"{BASE}/interviews/{interview_id}?notice=cancelled")
+
+
+@router.post(f"{BASE}/interviews/{{interview_id:uuid}}/scorecard", response_class=HTMLResponse)
+@requires("recruitment.scorecard.submit")
+@screen("recruitment.interview")
+def submit_scorecard(
+    request: Request, db: Db, actor: CurrentActor, interview_id: uuid.UUID, f: Fields
+) -> Response:
+    v = interviews.view(db, actor, interview_id)
+    data = interviews.ScorecardInput(
+        scores={c: f.get(f"score_{i}", "") for i, c in enumerate(v.criteria)},
+        comments={c: f.get(f"comment_{i}", "") for i, c in enumerate(v.criteria)},
+        recommendation=f.get("recommendation", ""),
+        notes=f.get("notes", ""),
+    )
+    try:
+        with db.begin_nested():
+            interviews.submit(db, actor, interview_id, data)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _interview_context(db, actor, interview_id, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/interview.html", context, 422)
+    return _see_other(f"{BASE}/interviews/{interview_id}?notice=scored")
+
+
+@router.get(f"{BASE}/interviews/mine", response_class=HTMLResponse)
+@requires_login
+@screen("recruitment.my_interviews")
+def my_interviews(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse:
+    """A fragment for the profile page (/me): the interviews this person is on. Empty,
+    never an error, for anyone who can't be on a panel."""
+    allowed = common.can(db, actor, "recruitment.scorecard.submit")
+    context = {"rows": interviews.mine_upcoming(db, actor) if allowed else []}
+    return _render(request, "recruitment/_my_interviews.html", context)

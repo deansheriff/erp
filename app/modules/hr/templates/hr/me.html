@@ -26,6 +26,9 @@
 </section>
 {% else %}
 {% if notice %}<div class="mb-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{# Interviews this person is on the panel for (recruitment, ADR 0040), loaded on its own so
+   HR doesn't depend on recruitment. Empty for most people. #}
+<div hx-get="/hr/recruitment/interviews/mine" hx-trigger="load" hx-swap="outerHTML" class="mb-5 empty:hidden"></div>
 {% if errors.get("form") %}<div class="mb-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 
 <section class="kx-card kx-enter relative overflow-hidden p-5">

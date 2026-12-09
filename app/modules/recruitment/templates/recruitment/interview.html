@@ -1,0 +1,106 @@
+{# HR → Recruitment → an interview (ADR 0040, 17d): the details, the candidate's CV and
+   answers (HR-only ones for HR), the panel member's scorecard, and everyone's scorecards
+   once you've submitted yours (HR and the hiring manager always).
+   Design: design/stitch/exports/recruitment.interview.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set i = v.interview %}
+{% set mine = v.mine %}
+{% set rv = values %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Interview: " ~ a.first_name ~ " " ~ a.last_name ~ " for " ~ v.job.title, v.when ~ " · " ~ mode_labels[i.mode] ~ " · Panel: " ~ (v.panel | map(attribute="name") | join(", ")), "neutral" if i.status == "cancelled" else "success", "Cancelled" if i.status == "cancelled" else "Booked") %}
+  {% if v.can_manage and i.status == "booked" %}
+  <a href="/hr/recruitment/interviews/{{ i.id }}/edit" class="kx-btn-secondary">Reschedule</a>
+  <form method="post" action="/hr/recruitment/interviews/{{ i.id }}/cancel">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Cancel interview</button></form>
+  {% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if i.cant_make_it_at and i.status == "booked" %}<div class="mt-5">{{ ui.alert("warning", a.first_name ~ " can't make it" ~ (": “" ~ i.cant_make_it_note ~ "”" if i.cant_make_it_note else ".") ~ " Reschedule or cancel the interview.") }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+  <div class="space-y-6">
+    <section class="kx-card p-5 md:p-6" aria-labelledby="where-h">
+      <h2 id="where-h" class="font-h3 text-h3">The interview</h2>
+      <dl class="mt-3 grid gap-4 text-body-sm sm:grid-cols-2">
+        <div><dt class="text-xs text-ink-3">When</dt><dd class="mt-0.5">{{ v.when }}</dd></div>
+        <div><dt class="text-xs text-ink-3">How</dt><dd class="mt-0.5">{{ mode_labels[i.mode] }}{% if i.mode == "phone" %} · {{ a.phone }}{% endif %}</dd></div>
+        {% if i.place %}<div class="sm:col-span-2"><dt class="text-xs text-ink-3">Where</dt><dd class="mt-0.5">{{ i.place }}</dd></div>{% endif %}
+        {% if i.video_link %}<div class="sm:col-span-2"><dt class="text-xs text-ink-3">Link</dt><dd class="mt-0.5 break-all"><a href="{{ i.video_link }}" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">{{ i.video_link }}</a></dd></div>{% endif %}
+      </dl>
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="app-h">
+      <h2 id="app-h" class="font-h3 text-h3">{{ a.first_name }}'s application</h2>
+      <ul class="mt-3 space-y-2 text-body-sm">
+        {% for f in v.documents %}
+        <li class="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2"><span class="flex items-center gap-2">{{ ui.icon("file-text", "sm") }} <span class="font-medium">{{ f.name }}</span>{% if f.size %} <span class="text-ink-3">{{ f.size | filesize }}</span>{% endif %}</span><a href="/files/{{ f.file_id }}" target="_blank" rel="noopener" class="kx-btn-ghost">Open</a></li>
+        {% else %}<li class="text-ink-3">No files.</li>{% endfor %}
+      </ul>
+      {% if a.cover_letter %}<p class="mt-4 line-clamp-6 whitespace-pre-line border-t border-line pt-4 text-body-sm">{{ a.cover_letter }}</p>{% endif %}
+      {% if v.answers %}
+      <dl class="mt-4 divide-y divide-line border-t border-line text-body-sm">
+        {% for ans in v.answers %}<div class="flex flex-wrap justify-between gap-2 py-2"><dt class="text-ink-2">{{ ans.question }}</dt><dd class="flex items-center gap-2 font-medium">{{ {"yes": "Yes", "no": "No"}.get(ans.value, ans.value) or "—" }}{% if ans.hr_only %}<span class="kx-badge-neutral">{{ ui.icon("lock", "sm") }} HR only</span>{% endif %}</dd></div>{% endfor %}
+      </dl>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="space-y-4">
+    {% if v.on_panel %}
+    <form method="post" action="/hr/recruitment/interviews/{{ i.id }}/scorecard" class="kx-card space-y-4 p-5" novalidate>
+      {{ ui.csrf_field() }}
+      <div class="flex items-center justify-between gap-2"><h2 class="font-h3 text-h3">Your scorecard</h2>{% if mine %}{{ ui.badge("success", "Submitted") }}{% endif %}</div>
+      {% if not v.can_score %}<p class="text-body-sm text-ink-3">{{ "Locked: the candidate has moved on." if mine else "Scorecards are closed for this interview." }}</p>{% endif %}
+      {% set given = {} %}{% if mine %}{% for r in mine.ratings %}{% set _ = given.update({r.criterion: r}) %}{% endfor %}{% endif %}
+      {% for criterion in v.criteria %}
+      {% set key = "score_" ~ loop.index0 %}
+      {% set current = rv.get(key, (given[criterion].score | string) if criterion in given else "") %}
+      <fieldset class="border-t border-line pt-3" {% if not v.can_score %}disabled{% endif %}>
+        <legend class="text-body-sm font-semibold">{{ criterion }}</legend>
+        <div class="kx-segment mt-2">{% for n in range(1, 6) %}<label><input type="radio" name="{{ key }}" value="{{ n }}" {% if current == n|string %}checked{% endif %}>{{ n }}</label>{% endfor %}</div>
+        {{ ui.field_error(errors, key) }}
+        <label class="sr-only" for="comment_{{ loop.index0 }}">Comment on {{ criterion }}</label>
+        <input id="comment_{{ loop.index0 }}" name="comment_{{ loop.index0 }}" maxlength="500" class="kx-input mt-2 h-9 text-body-sm" placeholder="A short comment" value="{{ rv.get('comment_' ~ loop.index0, given[criterion].comment if criterion in given else '') }}">
+      </fieldset>
+      {% endfor %}
+      <fieldset class="border-t border-line pt-3" {% if not v.can_score %}disabled{% endif %}>
+        <legend class="text-body-sm font-semibold">Recommendation</legend>
+        {% set rec = rv.get("recommendation", mine.recommendation if mine else "") %}
+        <div class="kx-segment mt-2 flex-wrap">{% for key, label in recommendation_labels.items() %}<label><input type="radio" name="recommendation" value="{{ key }}" {% if rec == key %}checked{% endif %}>{{ label }}</label>{% endfor %}</div>
+        {{ ui.field_error(errors, "recommendation") }}
+      </fieldset>
+      <div><label class="kx-label" for="notes">Notes</label><textarea id="notes" name="notes" rows="4" maxlength="2000" class="kx-input" {% if not v.can_score %}disabled{% endif %}>{{ rv.get("notes", mine.notes if mine else "") }}</textarea></div>
+      {% if v.can_score %}<button type="submit" class="kx-btn-primary w-full">{{ "Save changes" if mine else "Submit scorecard" }}</button>{% endif %}
+    </form>
+    {% endif %}
+
+    <section class="kx-card p-5 text-body-sm" aria-labelledby="panel-h">
+      <h2 id="panel-h" class="font-h3 text-h3">Panel scorecards</h2>
+      <ul class="mt-3 space-y-1">
+        {% for seat in v.panel %}<li class="flex items-center justify-between gap-2"><span>{{ seat.name }}</span><span class="text-xs {{ 'text-success-text' if seat.submitted else 'text-ink-3' }}">{{ "Submitted" if seat.submitted else "Not yet" }}</span></li>{% endfor %}
+      </ul>
+      {% if v.sees_all %}
+      {% if v.averages %}
+      <div class="mt-4 border-t border-line pt-3">
+        <p class="text-xs font-semibold uppercase text-ink-3">Averages</p>
+        <dl class="mt-2 space-y-1">{% for criterion, avg in v.averages %}<div class="flex justify-between"><dt>{{ criterion }}</dt><dd class="tnum font-medium">{{ avg }}</dd></div>{% endfor %}</dl>
+        <p class="mt-2 flex flex-wrap gap-1">{% for key, n in v.tally.items() %}{% if n %}{{ ui.badge(recommendation_tones[key], recommendation_labels[key] ~ " · " ~ n) }}{% endif %}{% endfor %}</p>
+      </div>
+      {% endif %}
+      {% for cv in v.cards %}
+      <details class="mt-3 rounded-lg border border-line p-3">
+        <summary class="flex cursor-pointer items-center justify-between gap-2"><span class="font-medium">{{ cv.name }}</span>{{ ui.badge(recommendation_tones[cv.card.recommendation], recommendation_labels[cv.card.recommendation]) }}</summary>
+        <dl class="mt-2 space-y-1">{% for r in cv.card.ratings %}<div><div class="flex justify-between"><dt>{{ r.criterion }}</dt><dd class="tnum font-medium">{{ r.score }}</dd></div>{% if r.comment %}<p class="text-xs text-ink-3">{{ r.comment }}</p>{% endif %}</div>{% endfor %}</dl>
+        {% if cv.card.notes %}<p class="mt-2 whitespace-pre-line border-t border-line pt-2">{{ cv.card.notes }}</p>{% endif %}
+      </details>
+      {% endfor %}
+      {% else %}
+      <p class="mt-3 flex items-center gap-2 text-ink-3">{{ ui.icon("lock", "sm") }} You'll see the others' scores once you've submitted yours.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

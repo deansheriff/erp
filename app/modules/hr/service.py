@@ -208,6 +208,18 @@ def names(db: Session, employee_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     }
 
 
+def work_emails(db: Session, employee_ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Work email addresses (directory class), for emails such as interview invitations
+    (ADR 0040)."""
+    if not employee_ids:
+        return {}
+    return {
+        e.id: e.work_email
+        for e in db.scalars(select(Employee).where(Employee.id.in_(employee_ids)))
+        if e.work_email
+    }
+
+
 def assignable_people(db: Session) -> list[tuple[uuid.UUID, str, str | None]]:
     """People who can be put in a position (not terminated)."""
     return [

@@ -6,11 +6,13 @@ application. The careers page attaches them as its service account (which holds 
 import uuid
 from datetime import timedelta
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.authz.engine import Resource
 from app.files.purposes import MB, FilePurpose
-from app.modules.recruitment.models import Application, Job
+from app.modules.hr import service as people
+from app.modules.recruitment.models import Application, Interview, InterviewPanelist, Job
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 DOC = "application/msword"
@@ -50,4 +52,51 @@ def _purpose(key: str, label: str) -> FilePurpose:
 RECRUITMENT_CV = _purpose("recruitment_cv", "CV")
 RECRUITMENT_COVER = _purpose("recruitment_cover", "Cover letter")
 
-PURPOSES = (RECRUITMENT_CV, RECRUITMENT_COVER)
+
+def _interview(db: Session, entity_id: str) -> Resource | None:
+    try:
+        key = uuid.UUID(entity_id)
+    except ValueError:
+        return None
+    interview = db.get(Interview, key)
+    row = db.get(Application, interview.application_id) if interview else None
+    job = db.get(Job, row.job_id) if row else None
+    return Resource(owner_employee_id=job.hiring_manager_id) if job else None
+
+
+def _on_panel(db: Session, user_id: uuid.UUID, entity_id: str) -> bool:
+    """Only the interview's panel opens documents through the interview."""
+    try:
+        key = uuid.UUID(entity_id)
+    except ValueError:
+        return False
+    me = people.employee_of_user(db, user_id)
+    return (
+        me is not None
+        and db.scalar(
+            select(InterviewPanelist.id).where(
+                InterviewPanelist.interview_id == key, InterviewPanelist.employee_id == me
+            )
+        )
+        is not None
+    )
+
+
+# The CV and cover letter linked to an interview (17d), so its panel can open them.
+# Linking needs the interview permission; opening needs a seat on the panel.
+RECRUITMENT_INTERVIEW_DOC = FilePurpose(
+    key="recruitment_interview_doc",
+    label="Interview document",
+    entity_type="interview",
+    allowed_types=DOCUMENTS,
+    max_bytes=MAX_BYTES,
+    attach_permission="recruitment.interview.manage",
+    view_permission=None,
+    retention=timedelta(days=30),
+    inline=False,
+    classification="personal",
+    resolve=_interview,
+    allow=_on_panel,
+)
+
+PURPOSES = (RECRUITMENT_CV, RECRUITMENT_COVER, RECRUITMENT_INTERVIEW_DOC)

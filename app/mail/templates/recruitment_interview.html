@@ -1,0 +1,20 @@
+{% extends "_layout.html" %}
+{% block body %}
+<p style="margin:0 0 16px;">Hello {{ name }},</p>
+{% if kind == "cancelled" %}
+<p style="margin:0 0 16px;">The interview for <strong>{{ job }}</strong> at {{ organisation }} on {{ when }} is cancelled.</p>
+{% else %}
+<p style="margin:0 0 16px;">{% if kind == "reminder" %}A reminder: {% if for_candidate %}your interview{% else %}you're on the panel for an interview{% endif %} for <strong>{{ job }}</strong> is tomorrow.{% elif kind == "updated" %}The interview for <strong>{{ job }}</strong> at {{ organisation }} has changed.{% elif for_candidate %}We'd like to interview you for <strong>{{ job }}</strong> at {{ organisation }}.{% else %}You're on the panel for an interview for <strong>{{ job }}</strong>.{% endif %}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:15px;line-height:24px;">
+<tr><td style="padding:2px 16px 2px 0;color:#626280;">When</td><td>{{ when }}</td></tr>
+<tr><td style="padding:2px 16px 2px 0;color:#626280;">How</td><td>{{ mode }}</td></tr>
+{% if place %}<tr><td style="padding:2px 16px 2px 0;color:#626280;">Where</td><td>{{ place }}</td></tr>{% endif %}
+{% if video_link %}<tr><td style="padding:2px 16px 2px 0;color:#626280;">Link</td><td><a href="{{ video_link }}" style="color:#16162A;">{{ video_link }}</a></td></tr>{% endif %}
+<tr><td style="padding:2px 16px 2px 0;color:#626280;">Panel</td><td>{{ panel }}</td></tr>
+</table>
+{% if message and for_candidate %}<p style="margin:0 0 16px;white-space:pre-line;">{{ message }}</p>{% endif %}
+<p style="margin:0 0 16px;color:#4B4B66;">The calendar file is attached.</p>
+{% endif %}
+{% if for_candidate %}{% if kind != "cancelled" %}<p style="margin:24px 0;"><a href="{{ link }}" style="display:inline-block;background:#16162A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">See the details</a></p><p style="margin:0;color:#4B4B66;">You can tell us there if you can't make it.</p>{% endif %}
+{% else %}<p style="margin:24px 0;"><a href="{{ link }}" style="display:inline-block;background:#16162A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Open the CV and your scorecard</a></p>{% endif %}
+{% endblock %}

@@ -16,6 +16,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    UniqueConstraint,
     false,
     func,
     true,
@@ -297,3 +298,75 @@ class RejectionEmail(IdMixin, Base):
     status: Mapped[str] = mapped_column(String(10), server_default="waiting")
     edited_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     sent_at: Mapped[datetime | None]
+
+
+INTERVIEW_MODES = ("in_person", "video", "phone")
+INTERVIEW_STATUSES = ("booked", "cancelled")
+RECOMMENDATIONS = ("strong_no", "no", "yes", "strong_yes")
+
+
+class Interview(IdMixin, Base):
+    """An interview booked for an application (17d): when, how, where, and the panel.
+    `sequence` counts updates, for the calendar files. The candidate can say they can't
+    make it through their private link."""
+
+    __tablename__ = "recruitment_interviews"
+    __table_args__ = (
+        CheckConstraint(_in("mode", INTERVIEW_MODES), name="mode"),
+        CheckConstraint(_in("status", INTERVIEW_STATUSES), name="status"),
+        CheckConstraint("minutes BETWEEN 10 AND 480", name="minutes"),
+    )
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), index=True
+    )
+    starts_at: Mapped[datetime] = mapped_column(index=True)
+    minutes: Mapped[int] = mapped_column(SmallInteger)
+    mode: Mapped[str] = mapped_column(String(10))
+    place: Mapped[str] = mapped_column(String(200), server_default="")
+    video_link: Mapped[str] = mapped_column(String(500), server_default="")
+    message: Mapped[str] = mapped_column(Text, server_default="")
+    status: Mapped[str] = mapped_column(String(10), server_default="booked")
+    sequence: Mapped[int] = mapped_column(Integer, server_default="0")
+    booked_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    cancelled_at: Mapped[datetime | None]
+    cant_make_it_at: Mapped[datetime | None]
+    cant_make_it_note: Mapped[str | None] = mapped_column(Text)
+    reminded_at: Mapped[datetime | None]
+
+
+class InterviewPanelist(IdMixin, Base):
+    """An employee on an interview's panel."""
+
+    __tablename__ = "recruitment_interview_panel"
+    __table_args__ = (UniqueConstraint("interview_id", "employee_id"),)
+
+    interview_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_interviews.id", ondelete="CASCADE"), index=True
+    )
+    employee_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("employees.id"), index=True)
+
+
+class Scorecard(IdMixin, Base):
+    """A panel member's scorecard: each criterion rated 1 to 5 with a comment, a
+    recommendation and notes. Changeable while the candidate is at the Interview stage."""
+
+    __tablename__ = "recruitment_scorecards"
+    __table_args__ = (
+        UniqueConstraint("interview_id", "employee_id"),
+        CheckConstraint(_in("recommendation", RECOMMENDATIONS), name="recommendation"),
+    )
+
+    interview_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_interviews.id", ondelete="CASCADE"), index=True
+    )
+    employee_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("employees.id"))
+    # [{"criterion": "Skills", "score": 4, "comment": "…"}]
+    ratings: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
+    recommendation: Mapped[str] = mapped_column(String(10))
+    notes: Mapped[str] = mapped_column(Text, server_default="")
+    # The application's stage when it was first submitted: it locks once that changes.
+    stage: Mapped[str] = mapped_column(String(40))
+    submitted_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now())

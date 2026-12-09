@@ -31,6 +31,7 @@ SUBJECTS = {
     "pos_receipt": "Your receipt {number} from {organisation}",
     # Recruitment (17c): HR writes the subject in the settings, so it passes through.
     "recruitment_rejection": "{email_subject}",
+    "recruitment_interview": "{email_subject}",
 }
 
 

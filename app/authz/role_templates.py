@@ -123,6 +123,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "assistant.policy.ask": SELF,
             "recruitment.applicant.read": SELF,  # the jobs they're hiring manager for
             "recruitment.applicant.move": SELF,
+            "recruitment.interview.manage": SELF,  # their jobs as hiring manager
+            "recruitment.scorecard.submit": SELF,  # interviews they're on the panel for
         },
     ),
     RoleTemplate(
@@ -183,6 +185,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.read": ORG,
             "recruitment.applicant.move": ORG,
             "recruitment.applicant.salary": ORG,
+            "recruitment.interview.manage": ORG,
+            "recruitment.scorecard.submit": ORG,
         },
     ),
     RoleTemplate(
@@ -204,6 +208,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.read": ORG,
             "recruitment.applicant.move": ORG,
             "recruitment.applicant.salary": ORG,
+            "recruitment.interview.manage": ORG,
+            "recruitment.scorecard.submit": ORG,
         },
     ),
     RoleTemplate(

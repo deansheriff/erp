@@ -5,6 +5,24 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17d: Interviews and scorecards
+- **Booking interviews** from the candidate's page: date and time, length, in person,
+  video or phone, a panel of employees and a message. HR or the job's hiring manager
+  books.
+- **Emails with a calendar file** to the candidate and the panel; changes send updates
+  (taken-off panel members get a cancellation) and cancelling sends a cancelled event.
+  A reminder goes the day before at 08:00 (to confirm).
+- **The candidate's private link** shows the interview, offers the calendar file, and
+  lets them say they can't make it; HR and the hiring manager are told.
+- **The panel** sees only their interviews, with the CV and cover letter and the
+  non-HR-only answers, on the interview page and a "Your interviews" card on their
+  profile. Each fills in a scorecard (1 to 5 per criterion, a recommendation, notes).
+  The others' scores, averages and recommendations show once they've submitted. A
+  scorecard can be changed until the candidate moves on.
+- A file can be linked to a second record (the CV to the interview, which only its
+  panel opens). HR gives other modules people's work emails.
+- Migration 0041, tests and docs.
+
 ### Added — Phase 17c: The hiring pipeline
 - **A job's applicants** as a list (stage tabs, search, talent-pool filter, bulk moves,
   "new" until first opened) or a board by stage.

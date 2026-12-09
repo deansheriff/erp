@@ -5,7 +5,7 @@ notice."""
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy.orm import Session
 
 from app.authz.declarations import public, screen
@@ -13,7 +13,7 @@ from app.core.db import get_db
 from app.core.errors import Conflict, ValidationFailed
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_files
-from app.modules.recruitment import careers, common, pipeline
+from app.modules.recruitment import careers, common, interviews, pipeline
 from app.modules.recruitment.careers import ApplyInput, Upload
 from app.modules.recruitment.files import MAX_BYTES
 from app.web.access import client_ip
@@ -102,6 +102,41 @@ def withdraw(request: Request, db: Db, token: str, f: Fields) -> HTMLResponse:
         w = pipeline.withdraw_by_candidate(db, token, f.get("note", ""))
     context = _base(db, w=w, token=token, done=True, page_title="Application withdrawn")
     return _render(request, "careers/withdraw.html", context)
+
+
+@router.get("/careers/interview/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.interview")
+def interview_page(request: Request, db: Db, token: str) -> HTMLResponse:
+    view = interviews.for_candidate(db, token)
+    context = _base(db, iv=view, token=token, mode_labels=interviews.MODE_LABELS)
+    return _render(request, "careers/interview.html", {**context, "page_title": "Your interview"})
+
+
+@router.get("/careers/interview/{token}/calendar.ics")
+@public
+def interview_calendar(db: Db, token: str) -> Response:
+    view = interviews.for_candidate(db, token)
+    data = interviews.calendar_file(
+        view.interview,
+        title=f"Interview for {view.job_title}",
+        organisation=careers.page_context(db)["org_name"],  # type: ignore[arg-type]
+    )
+    return Response(
+        data,
+        media_type="text/calendar",
+        headers={"Content-Disposition": 'attachment; filename="interview.ics"'},
+    )
+
+
+@router.post("/careers/interview/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.interview")
+def cant_make_it(request: Request, db: Db, token: str, f: Fields) -> HTMLResponse:
+    with db.begin_nested():
+        view = interviews.cant_make_it(db, token, f.get("note", ""))
+    context = _base(db, iv=view, token=token, told=True, mode_labels=interviews.MODE_LABELS)
+    return _render(request, "careers/interview.html", {**context, "page_title": "Your interview"})
 
 
 @router.get("/careers/{slug}", response_class=HTMLResponse)

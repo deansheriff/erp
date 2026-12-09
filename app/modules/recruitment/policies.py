@@ -64,6 +64,21 @@ APPLICANT_SALARY = Permission(
     scopes=ORG_ONLY,
 )
 
+INTERVIEW_MANAGE = Permission(
+    "recruitment.interview.manage",
+    "Book interviews",
+    "Book, change and cancel interviews, choosing the panel. Self scope: the jobs you're "
+    "the hiring manager for; Organisation scope: every job.",
+    scopes=(Scope.SELF, Scope.ORGANIZATION),
+)
+SCORECARD_SUBMIT = Permission(
+    "recruitment.scorecard.submit",
+    "Fill in interview scorecards",
+    "See the interviews you're on the panel for, the candidate's CV and answers, and fill "
+    "in your scorecard. Only panel members can.",
+    scopes=(Scope.SELF, Scope.ORGANIZATION),
+)
+
 PERMISSIONS = (
     REQUISITION_RAISE,
     REQUISITION_APPROVE,
@@ -73,5 +88,7 @@ PERMISSIONS = (
     APPLICANT_READ,
     APPLICANT_MOVE,
     APPLICANT_SALARY,
+    INTERVIEW_MANAGE,
+    SCORECARD_SUBMIT,
 )
 SOD_RULES = ()

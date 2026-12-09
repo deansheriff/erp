@@ -40,6 +40,7 @@ from app.modules.recruitment.models import (
     ApplicationAnswer,
     CandidateNote,
     Job,
+    JobQuestion,
     RejectionEmail,
     StageChange,
 )
@@ -250,13 +251,7 @@ def candidate(db: Session, actor: Actor, application_id: uuid.UUID) -> Candidate
         row.viewed_at = clock.now()
         db.flush()
     sees_pay = bool(engine.check(db, actor.user_id, SALARY))
-    all_answers = list(
-        db.scalars(
-            select(ApplicationAnswer)
-            .where(ApplicationAnswer.application_id == row.id)
-            .order_by(ApplicationAnswer.id)
-        )
-    )
+    all_answers = answers_of(db, row.id)
     answers = [a for a in all_answers if sees_pay or not a.hr_only]
     notes = list(
         db.scalars(
@@ -314,6 +309,19 @@ def candidate(db: Session, actor: Actor, application_id: uuid.UUID) -> Candidate
     )
 
 
+def answers_of(db: Session, application_id: uuid.UUID) -> list[ApplicationAnswer]:
+    """An application's answers in the order the questions were asked (questions since
+    removed come last)."""
+    return list(
+        db.scalars(
+            select(ApplicationAnswer)
+            .outerjoin(JobQuestion, JobQuestion.id == ApplicationAnswer.question_id)
+            .where(ApplicationAnswer.application_id == application_id)
+            .order_by(JobQuestion.position.nulls_last(), ApplicationAnswer.question)
+        )
+    )
+
+
 # ------------------------------------------------------------------ moving
 
 
@@ -357,14 +365,14 @@ def _render(template: str, row: Application, job: Job, organisation: str) -> str
     return out
 
 
-def _organisation(db: Session) -> str:
+def organisation_name(db: Session) -> str:
     view = org.get_organization(db)
     return view.display_name if view else "us"
 
 
 def _queue_rejection(db: Session, row: Application, job: Job) -> None:
     s = common.settings(db)
-    organisation = _organisation(db)
+    organisation = organisation_name(db)
     existing = db.scalars(
         select(RejectionEmail).where(RejectionEmail.application_id == row.id)
     ).first()
@@ -526,7 +534,7 @@ def send_due(db: Session) -> int:
             context={
                 "email_subject": email.subject,
                 "body": email.body,
-                "organisation": _organisation(db),
+                "organisation": organisation_name(db),
             },
         )
         email.status, email.sent_at = "sent", clock.now()

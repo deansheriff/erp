@@ -5,9 +5,9 @@ Phase 17 (ADR 0040). Built so far:
 - **17b:** the public careers page and applying.
 - **17c:** the pipeline: applicants, the candidate page, stages, notes, rejection emails
   and withdrawing.
+- **17d:** interviews, panels, calendar emails, reminders and scorecards.
 
-Still to come: interviews (17d), offers and hiring (17e), and employees applying and
-keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
+Still to come: offers and hiring (17e), and employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
 
 ## Tables
 
@@ -22,6 +22,9 @@ keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
 | `recruitment_stage_changes` | Every move of an application: the stage and status before and after, the reason, who (none for the careers page or the candidate) and when. |
 | `recruitment_notes` | Notes on an application, by HR and the hiring manager. |
 | `recruitment_rejection_emails` | The rejection email for an application: when it goes, its subject and text, and waiting, held, sent or cancelled. |
+| `recruitment_interviews` | Interviews: the application, when, how long, in person, video or phone, the place or link, a message, booked or cancelled, the update count for calendar files, the candidate's "can't make it" and when the reminder went. |
+| `recruitment_interview_panel` | Who's on each interview's panel. |
+| `recruitment_scorecards` | A panel member's scorecard: each criterion's score (1 to 5) and comment, the recommendation, notes, and the stage it was first submitted at. |
 | `recruitment_attempts` | One row per post of the careers form: a salted hash of the visitor's address and the time, for the hourly limit. Deleted after a day. |
 
 ## Who does what
@@ -173,6 +176,45 @@ can leave a reason. It can't be undone, and it cancels a waiting rejection email
 - the stage history;
 - their other applications, by the same email, on jobs you can see.
 
+## Interviews (17d)
+
+**Booking:**
+- **Who:** HR, or the job's hiring manager (`recruitment.interview.manage`, Self scope
+  through the Employee role), books from the candidate's page.
+- **What:** the date, start time (Lagos time), length (30, 45, 60 or 90 minutes), in
+  person (the place), video (an https link) or phone, a panel of 1 to 8 employees, and
+  an optional message for the candidate.
+- **The emails:** the candidate and each panel member get an email with a calendar file
+  (`interview.ics`). The file is PUBLISH, so calendars add it without asking for a
+  reply.
+  - Changing an interview sends everyone an update, with the same UID and a higher
+    SEQUENCE.
+  - Anyone taken off the panel gets a cancellation.
+  - Cancelling sends the event with STATUS:CANCELLED.
+- **Inbox:** panel members get an inbox note.
+
+**The candidate:**
+- **Their link:** the email has a private link (`/careers/interview/{token}`) with the
+  details, the video link and "Add to calendar".
+- **Can't make it:** they can say so there, with a reason. HR (whoever booked it) and
+  the hiring manager are told, to rebook.
+
+**Reminders:** the panel and the candidate get one the day before, at 08:00 Lagos time
+(to confirm; task `recruitment.interview_reminders`).
+
+**The panel:**
+- **What they see:** only the interviews they're on. That means the interview, the CV
+  and cover letter (linked to the interview when it's booked), and the answers that
+  aren't HR-only. They don't see the candidate's page, notes or other candidates.
+- **Where:** a "Your interviews" card on their profile page (`/me`), and the email's
+  link.
+- **Scorecards:** each panel member rates every criterion from 1 to 5, with an optional
+  comment, gives a recommendation (strong no, no, yes, strong yes) and can add notes.
+  - They see the others' scorecards, the averages and the tally of recommendations
+    once they've submitted their own. HR and the hiring manager see them all.
+  - A scorecard can be changed until the candidate moves to another stage.
+- **On the candidate's page:** its interviews, and how many scorecards are in.
+
 ## Settings
 
 Every figure is a default **to confirm** before go-live:
@@ -190,6 +232,7 @@ Every figure is a default **to confirm** before go-live:
 | Employment types | Full-time, Part-time, Contract, Internship |
 | Privacy notice | A short notice (version 1) |
 | Rejection email | "Your application for {job}" and a short, kind message |
+| Interview reminders | The day before, at 08:00 Lagos time |
 
 - A renamed stage keeps its key, so applications in it stay put.
 - Changing the privacy notice starts a new version. Applicants consent to the version

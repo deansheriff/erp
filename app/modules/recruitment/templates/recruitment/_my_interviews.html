@@ -1,0 +1,16 @@
+{# The "Your interviews" card on the profile page (/me), loaded on its own (ADR 0040, 17d).
+   Empty when the person isn't on any panel. #}
+{% import "components/ui.html" as ui with context %}
+{% if rows %}
+<section class="kx-card p-5" aria-labelledby="my-interviews-h">
+  <h2 id="my-interviews-h" class="font-h3 text-h3">{{ ui.icon("users", "sm") }} Your interviews</h2>
+  <ul class="mt-3 divide-y divide-line text-body-sm">
+    {% for r in rows %}
+    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+      <span><span class="font-medium">{{ r.candidate }}</span> <span class="text-ink-3">· {{ r.job_title }}</span><span class="block text-xs text-ink-3">{{ r.when }}</span></span>
+      <a href="/hr/recruitment/interviews/{{ r.interview.id }}" class="kx-btn-secondary">CV and scorecard</a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

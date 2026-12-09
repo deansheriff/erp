@@ -1,0 +1,16 @@
+Hello {{ name }},
+
+{% if kind == "cancelled" %}The interview{% if not for_candidate %} with your panel{% endif %} for {{ job }} at {{ organisation }} on {{ when }} is cancelled.{% elif kind == "reminder" %}A reminder: {% if for_candidate %}your interview{% else %}you're on the panel for an interview{% endif %} for {{ job }} is tomorrow.{% elif kind == "updated" %}The interview for {{ job }} at {{ organisation }} has changed.{% else %}{% if for_candidate %}We'd like to interview you for {{ job }} at {{ organisation }}.{% else %}You're on the panel for an interview for {{ job }}.{% endif %}{% endif %}
+{% if kind != "cancelled" %}
+
+When: {{ when }}
+How: {{ mode }}{% if place %}
+Where: {{ place }}{% endif %}{% if video_link %}
+Link: {{ video_link }}{% endif %}
+Panel: {{ panel }}{% if message and for_candidate %}
+
+{{ message }}{% endif %}
+
+The calendar file is attached.{% endif %}
+
+{% if for_candidate %}{% if kind != "cancelled" %}See the details, or tell us if you can't make it: {{ link }}{% endif %}{% else %}The candidate's CV and your scorecard: {{ link }}{% endif %}

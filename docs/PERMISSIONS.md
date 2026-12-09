@@ -271,9 +271,11 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `recruitment.applicant.read` | See applicants | Self, Organisation |  | See a job's applicants, their CVs, answers and notes, and add notes. Self scope: the jobs you're the hiring manager for; Organisation scope: every job. |
 | `recruitment.applicant.salary` | See applicants' pay answers | Organisation | yes | See HR-only answers such as expected salary, and hold or edit rejection emails. |
 | `recruitment.application.submit` | Send applications | Organisation |  | Attach an applicant's CV and cover letter to their application. Held only by the Careers page service account, which can't sign in. |
+| `recruitment.interview.manage` | Book interviews | Self, Organisation |  | Book, change and cancel interviews, choosing the panel. Self scope: the jobs you're the hiring manager for; Organisation scope: every job. |
 | `recruitment.job.manage` | Manage jobs | Organisation | yes | See every requisition with its budget; write, publish and close jobs, with their screening questions and salary ranges. |
 | `recruitment.requisition.approve` | Approve job requisitions | Organisation | yes | Approve or reject requisitions, except ones you raised. Approving a requisition for a new position creates the position, vacant. See the budget. |
 | `recruitment.requisition.raise` | Raise job requisitions | Team, Organisation |  | Ask to hire: for a vacant or new position (in your team, at Team scope), or a standalone requisition (Organisation scope). See the requisitions you raised. |
+| `recruitment.scorecard.submit` | Fill in interview scorecards | Self, Organisation |  | See the interviews you're on the panel for, the candidate's CV and answers, and fill in your scorecard. Only panel members can. |
 | `recruitment.settings.manage` | Manage recruitment settings | Organisation |  | Change the hiring stages, rejection reasons and emails, scorecard criteria, employment types, offer expiry, how long applications are kept, and the careers page. |
 
 ### support
@@ -467,9 +469,11 @@ Everything, including technical settings. Can't be edited or removed.
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
 | `recruitment.application.submit` | O |
+| `recruitment.interview.manage` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |
+| `recruitment.scorecard.submit` | O |
 | `recruitment.settings.manage` | O |
 | `support.report.read` | O |
 | `support.settings.manage` | O |
@@ -649,9 +653,11 @@ Everything except technical settings such as mail, branding and security.
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
 | `recruitment.application.submit` | O |
+| `recruitment.interview.manage` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |
+| `recruitment.scorecard.submit` | O |
 | `recruitment.settings.manage` | O |
 | `support.report.read` | O |
 | `support.settings.manage` | O |
@@ -746,6 +752,8 @@ Self-service: their own profile, requests and payslips.
 | `projects.time.log` | S |
 | `recruitment.applicant.move` | S |
 | `recruitment.applicant.read` | S |
+| `recruitment.interview.manage` | S |
+| `recruitment.scorecard.submit` | S |
 | `support.ticket.create` | S |
 | `support.ticket.read` | S |
 
@@ -806,8 +814,10 @@ Day-to-day HR records and requests.
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
+| `recruitment.interview.manage` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.raise` | O |
+| `recruitment.scorecard.submit` | O |
 
 ### HR Manager
 
@@ -855,9 +865,11 @@ All HR records, including sensitive ones.
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
+| `recruitment.interview.manage` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |
+| `recruitment.scorecard.submit` | O |
 | `recruitment.settings.manage` | O |
 
 ### IT Support

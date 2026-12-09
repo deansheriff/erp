@@ -3736,3 +3736,56 @@ screens:
       withdraw: public (the signed link)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.interview_form
+    phase: 17
+    module: recruitment
+    title: Book or change an interview (when, length, how, where or the link, the panel, a message)
+    route: GET /hr/recruitment/applicants/{id}/interviews/new
+    template: app/modules/recruitment/templates/recruitment/interview_form.html
+    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    permission: recruitment.interview.manage (Self scope for the job's hiring manager)
+    actions:
+      book: recruitment.interview.manage (emails the panel and the candidate with a calendar file)
+      change: recruitment.interview.manage (sends an update)
+    field_classes: [directory, personal]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.interview
+    phase: 17
+    module: recruitment
+    title: An interview (details, the candidate's CV and answers, your scorecard, the panel's scorecards)
+    route: GET /hr/recruitment/interviews/{id}
+    template: app/modules/recruitment/templates/recruitment/interview.html
+    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    permission: recruitment.scorecard.submit (a seat on the panel) or recruitment.applicant.read for the job
+    actions:
+      submit_scorecard: recruitment.scorecard.submit (panel members; changeable until the candidate moves on)
+      cancel: recruitment.interview.manage
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.my_interviews
+    phase: 17
+    module: recruitment
+    title: Your interviews (a card on the profile page, loaded on its own)
+    route: GET /hr/recruitment/interviews/mine
+    template: app/modules/recruitment/templates/recruitment/_my_interviews.html
+    stitch_pending: true  # a card in the design system's style; no screen of its own requested
+    permission: signed in (empty without recruitment.scorecard.submit)
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: careers.interview
+    phase: 17
+    module: recruitment
+    title: The candidate's interview through their private link, with the calendar file and "I can't make it" (public)
+    route: GET /careers/interview/{token}
+    template: app/modules/recruitment/templates/careers/interview.html
+    stitch_pending: true  # requested 2026-12-10 (mobile); ids and export to add
+    permission: public (a signed link)
+    actions:
+      cant_make_it: public (the signed link; tells HR and the hiring manager)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-10)

@@ -223,6 +223,53 @@ def upload(
     return row.id
 
 
+def link_existing(
+    db: Session, actor: Actor, *, file_id: uuid.UUID, purpose_key: str, entity_id: str
+) -> None:
+    """Also attach a file someone can already see to another entity, under another
+    purpose (ADR 0040: an applicant's CV to their interview, so the panel can open it).
+    The actor needs the new purpose's attach permission and must see the file now."""
+    purpose = _purpose(purpose_key)
+    resource = purpose.resolve(db, entity_id)
+    if resource is None:
+        raise NotFound()
+    # Only the permission: the purpose's `allow` limits who opens it (e.g. the panel),
+    # not who links it.
+    if not engine.check(db, actor.user_id, purpose.attach_permission, resource):
+        raise PermissionDenied()
+    row = db.get(StoredFile, file_id)
+    if row is None or row.status in {"deleted", "quarantined", "infected"}:
+        raise NotFound()
+    links = list(db.scalars(select(FileLink).where(FileLink.file_id == row.id)))
+    seen = any(
+        (p := get_purpose(link.purpose)) is not None
+        and _authorise(db, actor, p.view_permission, p, link.entity_id)
+        for link in links
+    )
+    if not seen:
+        raise NotFound()
+    if any(link.purpose == purpose.key and link.entity_id == entity_id for link in links):
+        return
+    db.add(
+        FileLink(
+            file_id=row.id,
+            entity_type=purpose.entity_type,
+            entity_id=entity_id,
+            purpose=purpose.key,
+            linked_by=actor.user_id,
+        )
+    )
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "files.file.link",
+        entity_type="file",
+        entity_id=str(row.id),
+        changes={"purpose": {"from": None, "to": purpose.key}},
+    )
+
+
 def request_scan() -> None:
     """Ask a worker to scan soon. Best effort: the beat schedule sweeps pending files
     anyway, so a missing broker only delays scanning."""

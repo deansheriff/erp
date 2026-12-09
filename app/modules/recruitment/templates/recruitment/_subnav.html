@@ -1,6 +1,8 @@
 {# Recruitment's sub-navigation: Jobs, Requisitions and Settings, as the viewer may use them. #}
+{% if subnav | length > 1 %}
 <nav aria-label="Recruitment" class="mb-6 flex gap-6 overflow-x-auto border-b border-line">
   {% for key, label, href in subnav %}
   <a href="{{ href }}" class="whitespace-nowrap border-b-2 pb-3 text-body-sm font-medium transition-colors {{ 'border-ink text-ink' if key == subnav_active else 'border-transparent text-ink-3 hover:text-ink' }}" {% if key == subnav_active %}aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
+{% endif %}

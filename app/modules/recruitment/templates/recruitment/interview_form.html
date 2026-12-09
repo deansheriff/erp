@@ -1,0 +1,58 @@
+{# HR → Recruitment → book or change an interview (ADR 0040, 17d): when, how long, how, where
+   or the link, the panel and a message for the candidate. The parts for each way show
+   with CSS :has(). Design: design/stitch/exports/recruitment.interview_form.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = values %}
+{% set name = a.first_name ~ " " ~ a.last_name %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header(("Change the interview with " if interview else "Book an interview with ") ~ name, c.job.title ~ " · " ~ stage_labels.get(a.stage, a.stage)) %}
+  <a href="{{ ('/hr/recruitment/interviews/' ~ interview.id) if interview else ('/hr/recruitment/applicants/' ~ a.id) }}" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} Back</a>
+{% endcall %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+  <form method="post" action="{{ ('/hr/recruitment/interviews/' ~ interview.id ~ '/edit') if interview else ('/hr/recruitment/applicants/' ~ a.id ~ '/interviews/new') }}" class="kx-card group space-y-5 p-5 md:p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="kx-label" for="day">Date</label><input id="day" name="day" type="date" class="kx-input" value="{{ v.get('day', '') }}">{{ ui.field_error(errors, "day") }}</div>
+      <div><label class="kx-label" for="time">Start time</label><input id="time" name="time" type="time" class="kx-input" value="{{ v.get('time', '') }}"><span class="kx-hint">Lagos time.</span></div>
+    </div>
+    <fieldset><legend class="kx-label">Length</legend>
+      <div class="kx-segment mt-1">{% for m in lengths %}<label><input type="radio" name="minutes" value="{{ m }}" {% if v.get("minutes") == m|string %}checked{% endif %}>{{ "1 hour" if m == 60 else ("1½ hours" if m == 90 else m ~ " min") }}</label>{% endfor %}</div>
+      {{ ui.field_error(errors, "minutes") }}</fieldset>
+    <fieldset><legend class="kx-label">How</legend>
+      <div class="kx-segment mt-1">{% for key, label in mode_labels.items() %}<label><input type="radio" id="mode-{{ key }}" name="mode" value="{{ key }}" {% if v.get("mode") == key %}checked{% endif %}>{{ label }}</label>{% endfor %}</div>
+      {{ ui.field_error(errors, "mode") }}</fieldset>
+    <div class="hidden group-has-[#mode-in_person:checked]:block"><label class="kx-label" for="place">Place</label><input id="place" name="place" maxlength="200" class="kx-input" placeholder="Lekki branch, 2nd floor meeting room" value="{{ v.get('place', '') }}">{{ ui.field_error(errors, "place") }}</div>
+    <div class="hidden group-has-[#mode-video:checked]:block"><label class="kx-label" for="video_link">Video link</label><input id="video_link" name="video_link" type="url" maxlength="500" class="kx-input" placeholder="https://meet.google.com/…" value="{{ v.get('video_link', '') }}">{{ ui.field_error(errors, "video_link") }}</div>
+    <p class="hidden text-body-sm text-ink-3 group-has-[#mode-phone:checked]:block">The panel calls {{ a.first_name }} on {{ a.phone }}.</p>
+    <fieldset>
+      <legend class="kx-label">Panel</legend>
+      <div class="mt-1 max-h-60 space-y-1 overflow-y-auto rounded-xl border border-line p-2">
+        {% for id, pname in people %}
+        <label class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-body-sm hover:bg-surface-sunken"><input type="checkbox" name="panel_{{ id }}" class="kx-check" {% if id|string in v.get("panel", []) %}checked{% endif %}> {{ pname }}{% if id == hiring_manager %} <span class="text-ink-3">(hiring manager)</span>{% endif %}</label>
+        {% endfor %}
+      </div>
+      {{ ui.field_error(errors, "panel") }}
+    </fieldset>
+    <div><label class="kx-label" for="message">Message to {{ a.first_name }} <span class="font-normal text-ink-3">(optional)</span></label><textarea id="message" name="message" rows="3" maxlength="2000" class="kx-input" placeholder="Please bring a copy of your CV and a valid ID.">{{ v.get("message", "") }}</textarea>{{ ui.field_error(errors, "message") }}</div>
+    <div class="flex flex-wrap justify-end gap-2 border-t border-line pt-5">
+      <a href="{{ ('/hr/recruitment/interviews/' ~ interview.id) if interview else ('/hr/recruitment/applicants/' ~ a.id) }}" class="kx-btn-ghost">Cancel</a>
+      <button type="submit" class="kx-btn-primary">{{ "Save and send the update" if interview else "Book and send invitations" }}</button>
+    </div>
+  </form>
+
+  <aside class="kx-card h-fit p-5 text-body-sm">
+    <h2 class="font-h3 text-h3">What happens</h2>
+    <ul class="mt-3 space-y-2 text-ink-2">
+      <li class="flex gap-2">{{ ui.icon("mail", "sm") }} The panel and {{ a.first_name }} get an email with a calendar file.</li>
+      <li class="flex gap-2">{{ ui.icon("calendar-x", "sm") }} {{ a.first_name }} can tell you if they can't make it.</li>
+      <li class="flex gap-2">{{ ui.icon("bell", "sm") }} Everyone gets a reminder the day before.</li>
+      <li class="flex gap-2">{{ ui.icon("clipboard-check", "sm") }} Panel members fill in a scorecard.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}
