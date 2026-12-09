@@ -1,0 +1,694 @@
+"""Recruitment web routes (ADR 0040), stage 17a: requisitions (raise, approve or reject),
+jobs with their screening questions (write, publish, close) and the settings. Routes
+translate forms and render; the services do the work."""
+
+import uuid
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy.orm import Session
+
+from app.authz.declarations import requires, screen
+from app.core.db import get_db
+from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.identity.schemas import Actor
+from app.modules.recruitment import common, jobs, requisitions, setup
+from app.modules.recruitment.jobs import JobInput, QuestionInput
+from app.modules.recruitment.models import QUESTION_KINDS, WORK_PATTERNS
+from app.modules.recruitment.requisitions import RequisitionInput
+from app.web.access import require_actor
+from app.web.forms import all_fields, parse_day
+from app.web.shell import build_shell
+from app.web.templating import templates
+
+router = APIRouter(include_in_schema=False)
+
+Db = Annotated[Session, Depends(get_db)]
+CurrentActor = Annotated[Actor, Depends(require_actor)]
+Fields = Annotated[dict[str, str], Depends(all_fields)]
+DomainProblem = ValidationFailed | Conflict | PermissionDenied
+BASE = "/hr/recruitment"
+NOTICES = {
+    "draft": "Draft saved. Send it for approval when it's ready.",
+    "sent": "Sent for approval. An HR Manager will decide it in their inbox.",
+    "approved": "Approved. HR can now write the job.",
+    "rejected": "Rejected. Whoever raised it has been told why.",
+    "cancelled": "Requisition cancelled.",
+    "job": "Job saved.",
+    "published": "Published. Public jobs appear on the careers page.",
+    "closed": "Job closed. Its applicants are kept.",
+    "question": "Question saved.",
+    "removed": "Question removed.",
+    "saved": "Settings saved.",
+}
+SETTINGS_LISTS = ("rejection_reasons", "scorecard_criteria", "employment_types")
+
+
+def _render(
+    request: Request, template: str, context: dict[str, Any], status: int = 200
+) -> HTMLResponse:
+    return templates.TemplateResponse(request, template, context, status_code=status)
+
+
+def _errors(exc: DomainProblem) -> dict[str, str]:
+    return getattr(exc, "field_errors", None) or {"form": exc.message}
+
+
+def _see_other(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=303)
+
+
+def _tabs(db: Session, actor: Actor, active: str) -> dict[str, Any]:
+    """The sub-navigation: Jobs, Requisitions and Settings, as this person may use them."""
+    shown = []
+    if common.can(db, actor, common.JOBS):
+        shown.append(("jobs", "Jobs", f"{BASE}/jobs"))
+    shown.append(("requisitions", "Requisitions", f"{BASE}/requisitions"))
+    if common.can(db, actor, common.SETTINGS):
+        shown.append(("settings", "Settings", f"{BASE}/settings"))
+    return {"subnav": shown, "subnav_active": active}
+
+
+def _shell(db: Session, actor: Actor, *crumbs: str) -> Any:
+    return build_shell(
+        db,
+        actor,
+        active_module="hr",
+        active_section="Recruitment",
+        crumbs=["HR", "Recruitment", *crumbs],
+    )
+
+
+def _labels() -> dict[str, Any]:
+    return {
+        "kind_labels": common.KIND_LABELS,
+        "req_labels": common.REQUISITION_LABELS,
+        "req_tones": common.REQUISITION_TONES,
+        "job_labels": common.JOB_LABELS,
+        "job_tones": common.JOB_TONES,
+        "pattern_labels": common.PATTERN_LABELS,
+        "question_labels": common.QUESTION_LABELS,
+    }
+
+
+@router.get(BASE, response_class=RedirectResponse)
+@requires("recruitment.requisition.raise")
+def recruitment_home(db: Db, actor: CurrentActor) -> Response:
+    target = "jobs" if common.can(db, actor, common.JOBS) else "requisitions"
+    return _see_other(f"{BASE}/{target}")
+
+
+# ------------------------------------------------------------------ requisitions
+
+
+@router.get(f"{BASE}/requisitions", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisitions")
+def requisitions_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    tab: str = "waiting",
+    department: str = "",
+    branch: str = "",
+    raised_by: str = "",
+    notice: str = "",
+) -> HTMLResponse:
+    tab = tab if tab in requisitions.TABS else "waiting"
+    rows = requisitions.list_requisitions(
+        db,
+        actor,
+        tab=tab,
+        department_id=common.uuid_or_none(department),
+        branch_id=common.uuid_or_none(branch),
+        raised_by=common.uuid_or_none(raised_by),
+    )
+    choices = requisitions.choices(db, actor)
+    everyone = requisitions.list_requisitions(db, actor, tab="all")
+    raisers = sorted({(r.req.raised_by, r.raised_by) for r in everyone}, key=lambda p: p[1])
+    waiting_count = sum(1 for r in everyone if r.req.status == "submitted")
+    context = {
+        "shell": _shell(db, actor, "Requisitions"),
+        "rows": rows,
+        "tiles": requisitions.summary(db, actor),
+        "drafts": requisitions.drafts(db, actor),
+        "tab": tab,
+        "waiting_count": waiting_count,
+        "filters": {"department": department, "branch": branch, "raised_by": raised_by},
+        "departments": choices.departments,
+        "branches": choices.branches,
+        "raisers": raisers,
+        "notice": NOTICES.get(notice),
+        "page_title": "Job requisitions",
+        **_tabs(db, actor, "requisitions"),
+        **_labels(),
+    }
+    return _render(request, "recruitment/requisitions.html", context)
+
+
+def _requisition_input(f: dict[str, str]) -> RequisitionInput:
+    return RequisitionInput(
+        kind=f.get("kind", ""),
+        position_id=f.get("position_id", ""),
+        new_title=f.get("new_title", ""),
+        department_id=f.get("department_id", ""),
+        grade_id=f.get("grade_id", ""),
+        branch_id=f.get("branch_id", ""),
+        parent_id=f.get("parent_id", ""),
+        title=f.get("title", ""),
+        openings=f.get("openings", "1"),
+        hiring_manager_id=f.get("hiring_manager_id", ""),
+        reason=f.get("reason", ""),
+        target_start=parse_day(f.get("target_start")),
+        budget_min=f.get("budget_min", ""),
+        budget_max=f.get("budget_max", ""),
+    )
+
+
+def _form_context(
+    db: Session, actor: Actor, *, requisition: Any = None, values: dict[str, Any], **extra: Any
+) -> dict[str, Any]:
+    me = common.me(db, actor)
+    return {
+        "shell": _shell(db, actor, "Requisitions", requisition.number if requisition else "New"),
+        "choices": requisitions.choices(db, actor),
+        "requisition": requisition,
+        "values": {
+            "kind": "existing",
+            "openings": "1",
+            "hiring_manager_id": str(me or ""),
+            **values,
+        },
+        "errors": {},
+        "page_title": "Raise a requisition",
+        **_tabs(db, actor, "requisitions"),
+        **_labels(),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/requisitions/new", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition_form")
+def new_requisition(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse:
+    return _render(
+        request, "recruitment/requisition_form.html", _form_context(db, actor, values={})
+    )
+
+
+@router.post(f"{BASE}/requisitions/new", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition_form")
+def create_requisition(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    send = f.get("then") == "send"
+    try:
+        with db.begin_nested():
+            rid = requisitions.save(db, actor, None, _requisition_input(f), submit=send)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _form_context(db, actor, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/requisition_form.html", context, 422)
+    return _see_other(f"{BASE}/requisitions/{rid}?notice={'sent' if send else 'draft'}")
+
+
+def _requisition_values(r: Any) -> dict[str, Any]:
+    return {
+        "kind": r.kind,
+        "position_id": str(r.position_id or ""),
+        "new_title": r.new_title or "",
+        "department_id": str(r.department_id or ""),
+        "grade_id": str(r.new_grade_id or ""),
+        "branch_id": str(r.new_branch_id or ""),
+        "parent_id": str(r.new_parent_id or ""),
+        "title": r.title if r.kind == "standalone" else "",
+        "openings": str(r.openings),
+        "hiring_manager_id": str(r.hiring_manager_id or ""),
+        "reason": r.reason,
+        "target_start": r.target_start.isoformat() if r.target_start else "",
+        "budget_min": f"{r.budget_min:f}" if r.budget_min is not None else "",
+        "budget_max": f"{r.budget_max:f}" if r.budget_max is not None else "",
+    }
+
+
+@router.get(f"{BASE}/requisitions/{{requisition_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition_form")
+def edit_requisition(
+    request: Request, db: Db, actor: CurrentActor, requisition_id: uuid.UUID
+) -> HTMLResponse:
+    view = requisitions.get(db, actor, requisition_id)
+    if not view.can_edit:
+        raise NotFound()
+    context = _form_context(db, actor, requisition=view.req, values=_requisition_values(view.req))
+    return _render(request, "recruitment/requisition_form.html", context)
+
+
+@router.post(f"{BASE}/requisitions/{{requisition_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition_form")
+def update_requisition(
+    request: Request, db: Db, actor: CurrentActor, requisition_id: uuid.UUID, f: Fields
+) -> Response:
+    view = requisitions.get(db, actor, requisition_id)
+    send = f.get("then") == "send"
+    try:
+        with db.begin_nested():
+            requisitions.save(db, actor, requisition_id, _requisition_input(f), submit=send)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _form_context(db, actor, requisition=view.req, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/requisition_form.html", context, 422)
+    return _see_other(f"{BASE}/requisitions/{requisition_id}?notice={'sent' if send else 'draft'}")
+
+
+def _requisition_context(
+    db: Session, actor: Actor, requisition_id: uuid.UUID, **extra: Any
+) -> dict[str, Any]:
+    view = requisitions.get(db, actor, requisition_id)
+    return {
+        "shell": _shell(db, actor, "Requisitions", view.req.number),
+        "v": view,
+        "r": view.req,
+        "values": {},
+        "errors": {},
+        "notice": None,
+        "page_title": f"{view.req.number} · {view.req.title}",
+        **_tabs(db, actor, "requisitions"),
+        **_labels(),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/requisitions/{{requisition_id:uuid}}", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition")
+def requisition_page(
+    request: Request, db: Db, actor: CurrentActor, requisition_id: uuid.UUID, notice: str = ""
+) -> HTMLResponse:
+    context = _requisition_context(db, actor, requisition_id, notice=NOTICES.get(notice))
+    return _render(request, "recruitment/requisition.html", context)
+
+
+@router.post(f"{BASE}/requisitions/{{requisition_id:uuid}}/decide", response_class=HTMLResponse)
+@requires("recruitment.requisition.approve")
+@screen("recruitment.requisition")
+def decide_requisition(
+    request: Request, db: Db, actor: CurrentActor, requisition_id: uuid.UUID, f: Fields
+) -> Response:
+    approve = f.get("decision") == "approve"
+    try:
+        with db.begin_nested():
+            requisitions.decide(db, actor, requisition_id, approve=approve, note=f.get("note", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _requisition_context(
+            db, actor, requisition_id, values=f, errors=_errors(exc), rejecting=not approve
+        )
+        return _render(request, "recruitment/requisition.html", context, 422)
+    notice = "approved" if approve else "rejected"
+    return _see_other(f"{BASE}/requisitions/{requisition_id}?notice={notice}")
+
+
+@router.post(f"{BASE}/requisitions/{{requisition_id:uuid}}/cancel", response_class=HTMLResponse)
+@requires("recruitment.requisition.raise")
+@screen("recruitment.requisition")
+def cancel_requisition(
+    request: Request, db: Db, actor: CurrentActor, requisition_id: uuid.UUID
+) -> Response:
+    try:
+        with db.begin_nested():
+            requisitions.cancel(db, actor, requisition_id)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _requisition_context(db, actor, requisition_id, errors=_errors(exc))
+        return _render(request, "recruitment/requisition.html", context, 422)
+    return _see_other(f"{BASE}/requisitions/{requisition_id}?notice=cancelled")
+
+
+# ------------------------------------------------------------------ jobs
+
+
+@router.get(f"{BASE}/jobs", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.jobs")
+def jobs_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    tab: str = "published",
+    q: str = "",
+    department: str = "",
+    location: str = "",
+    type: str = "",
+) -> HTMLResponse:
+    tab = tab if tab in jobs.TABS else "published"
+    context = {
+        "shell": _shell(db, actor, "Jobs"),
+        "rows": jobs.list_jobs(
+            db,
+            actor,
+            tab=tab,
+            search=q,
+            department_id=common.uuid_or_none(department),
+            location=location,
+            employment_type=type,
+        ),
+        "counts": jobs.tab_counts(db, actor),
+        "tab": tab,
+        "filters": {"q": q, "department": department, "location": location, "type": type},
+        "waiting_jobs": requisitions.approved_without_job(db),
+        **jobs.job_choices(db),
+        "page_title": "Jobs",
+        **_tabs(db, actor, "jobs"),
+        **_labels(),
+    }
+    return _render(request, "recruitment/jobs.html", context)
+
+
+def _job_input(f: dict[str, str]) -> JobInput:
+    return JobInput(
+        title=f.get("title", ""),
+        department_id=f.get("department_id", ""),
+        location=f.get("location", ""),
+        employment_type=f.get("employment_type", ""),
+        work_pattern=f.get("work_pattern", ""),
+        openings=f.get("openings", "1"),
+        closing_date=parse_day(f.get("closing_date")),
+        description=f.get("description", ""),
+        salary_min=f.get("salary_min", ""),
+        salary_max=f.get("salary_max", ""),
+        show_salary=f.get("show_salary") == "on",
+        internal_only=f.get("internal_only") == "on",
+        criteria=f.get("criteria", ""),
+    )
+
+
+def _job_context(
+    db: Session,
+    actor: Actor,
+    *,
+    view: jobs.View | None,
+    values: dict[str, Any],
+    requisition_id: uuid.UUID | None = None,
+    **extra: Any,
+) -> dict[str, Any]:
+    job = view.job if view else None
+    can_draft = common.can(db, actor, "assistant.hiring.draft")
+    return {
+        "shell": _shell(db, actor, "Jobs", job.title if job else "New job"),
+        "view": view,
+        "job": job,
+        "requisition_id": requisition_id,
+        "values": values,
+        "errors": {},
+        "q_values": {},
+        "q_errors": {},
+        "editing": None,
+        "notice": None,
+        "assistant_link": (
+            f"/assistant/hiring?position_id={job.position_id}"
+            if job and job.position_id and can_draft
+            else None
+        ),
+        "kinds": QUESTION_KINDS,
+        "patterns": WORK_PATTERNS,
+        **jobs.job_choices(db),
+        "page_title": job.title if job else "New job",
+        **_tabs(db, actor, "jobs"),
+        **_labels(),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/jobs/new", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def new_job(request: Request, db: Db, actor: CurrentActor, requisition: str = "") -> HTMLResponse:
+    rid = common.uuid_or_none(requisition)
+    values = jobs.defaults(db, actor, rid)
+    context = _job_context(db, actor, view=None, values=values, requisition_id=rid)
+    return _render(request, "recruitment/job_form.html", context)
+
+
+@router.post(f"{BASE}/jobs/new", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def create_job(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    rid = common.uuid_or_none(f.get("requisition_id"))
+    try:
+        with db.begin_nested():
+            job_id = jobs.save(db, actor, None, _job_input(f), requisition_id=rid)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _job_context(
+            db, actor, view=None, values=f, requisition_id=rid, errors=_errors(exc)
+        )
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}?notice=job")
+
+
+@router.get(f"{BASE}/jobs/{{job_id:uuid}}", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def job_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    job_id: uuid.UUID,
+    notice: str = "",
+    question: str = "",
+) -> HTMLResponse:
+    view = jobs.get(db, actor, job_id)
+    editing = next((q for q in view.questions if str(q.id) == question), None)
+    context = _job_context(
+        db,
+        actor,
+        view=view,
+        values=jobs.form_values(view.job),
+        notice=NOTICES.get(notice),
+        editing=editing,
+        q_values=_question_values(editing) if editing else {},
+    )
+    return _render(request, "recruitment/job_form.html", context)
+
+
+@router.post(f"{BASE}/jobs/{{job_id:uuid}}", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def save_job(
+    request: Request, db: Db, actor: CurrentActor, job_id: uuid.UUID, f: Fields
+) -> Response:
+    then = f.get("then", "")
+    try:
+        with db.begin_nested():
+            jobs.save(db, actor, job_id, _job_input(f))
+            if then == "publish":
+                jobs.publish(db, actor, job_id)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        view = jobs.get(db, actor, job_id)
+        context = _job_context(db, actor, view=view, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}?notice={'published' if then == 'publish' else 'job'}")
+
+
+@router.post(f"{BASE}/jobs/{{job_id:uuid}}/close", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def close_job(request: Request, db: Db, actor: CurrentActor, job_id: uuid.UUID) -> Response:
+    try:
+        with db.begin_nested():
+            jobs.close(db, actor, job_id)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        view = jobs.get(db, actor, job_id)
+        context = _job_context(
+            db, actor, view=view, values=jobs.form_values(view.job), errors=_errors(exc)
+        )
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}?notice=closed")
+
+
+def _question_input(f: dict[str, str]) -> QuestionInput:
+    return QuestionInput(
+        text=f.get("q_text", ""),
+        kind=f.get("q_kind", ""),
+        choices=f.get("q_choices", ""),
+        required=f.get("q_required") == "on",
+        hr_only=f.get("q_hr_only") == "on",
+        knockout_answer=f.get("q_knockout_answer", ""),
+        knockout_choices=f.get("q_knockout_choices", ""),
+        knockout_below=f.get("q_knockout_below", ""),
+    )
+
+
+def _question_values(q: Any) -> dict[str, Any]:
+    knockout = q.knockout or {}
+    return {
+        "q_text": q.text,
+        "q_kind": q.kind,
+        "q_choices": "\n".join(q.choices),
+        "q_required": q.required,
+        "q_hr_only": q.hr_only,
+        "q_knockout_answer": knockout.get("answer", ""),
+        "q_knockout_choices": "\n".join(knockout.get("answers", [])),
+        "q_knockout_below": knockout.get("below", ""),
+    }
+
+
+@router.post(f"{BASE}/jobs/{{job_id:uuid}}/questions", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def save_question(
+    request: Request, db: Db, actor: CurrentActor, job_id: uuid.UUID, f: Fields
+) -> Response:
+    question_id = common.uuid_or_none(f.get("question_id"))
+    try:
+        with db.begin_nested():
+            jobs.save_question(db, actor, job_id, question_id, _question_input(f))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        view = jobs.get(db, actor, job_id)
+        editing = next((q for q in view.questions if q.id == question_id), None)
+        context = _job_context(
+            db,
+            actor,
+            view=view,
+            values=jobs.form_values(view.job),
+            q_values={
+                **f,
+                "q_required": f.get("q_required") == "on",
+                "q_hr_only": f.get("q_hr_only") == "on",
+            },
+            q_errors=_errors(exc),
+            editing=editing,
+        )
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}?notice=question#questions")
+
+
+@router.post(
+    f"{BASE}/jobs/{{job_id:uuid}}/questions/{{question_id:uuid}}/delete",
+    response_class=HTMLResponse,
+)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def delete_question(
+    request: Request, db: Db, actor: CurrentActor, job_id: uuid.UUID, question_id: uuid.UUID
+) -> Response:
+    try:
+        with db.begin_nested():
+            jobs.delete_question(db, actor, job_id, question_id)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        view = jobs.get(db, actor, job_id)
+        context = _job_context(
+            db, actor, view=view, values=jobs.form_values(view.job), q_errors=_errors(exc)
+        )
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}?notice=removed#questions")
+
+
+@router.post(
+    f"{BASE}/jobs/{{job_id:uuid}}/questions/{{question_id:uuid}}/move",
+    response_class=HTMLResponse,
+)
+@requires("recruitment.job.manage")
+@screen("recruitment.job_form")
+def move_question(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    job_id: uuid.UUID,
+    question_id: uuid.UUID,
+    f: Fields,
+) -> Response:
+    try:
+        with db.begin_nested():
+            jobs.move_question(db, actor, job_id, question_id, up=f.get("direction") == "up")
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        view = jobs.get(db, actor, job_id)
+        context = _job_context(
+            db, actor, view=view, values=jobs.form_values(view.job), q_errors=_errors(exc)
+        )
+        return _render(request, "recruitment/job_form.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}#questions")
+
+
+# ------------------------------------------------------------------ settings
+
+
+def _settings_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
+    row = setup.get(db, actor)
+    return {
+        "shell": _shell(db, actor, "Settings"),
+        "s": row,
+        "values": {},
+        "errors": {},
+        "section": None,
+        "notice": None,
+        "fixed_before": common.FIXED_BEFORE,
+        "fixed_after": common.FIXED_AFTER,
+        "fixed_closed": common.FIXED_CLOSED,
+        "page_title": "Recruitment settings",
+        **_tabs(db, actor, "settings"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/settings", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.settings")
+def settings_page(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> HTMLResponse:
+    context = _settings_context(db, actor, notice=NOTICES.get(notice))
+    return _render(request, "recruitment/settings.html", context)
+
+
+def _rows(f: dict[str, str]) -> list[tuple[str, str]]:
+    """A list setting's rows from the form: (key, text) in order, applying a remove or a
+    move button and appending the new row."""
+    count = int(f.get("count", "0") or 0) if (f.get("count", "0") or "0").isdigit() else 0
+    rows = [(f.get(f"key_{i}", ""), f.get(f"item_{i}", "")) for i in range(min(count, 50))]
+    remove = f.get("remove", "")
+    if remove.isdigit() and int(remove) < len(rows):
+        rows.pop(int(remove))
+    move = f.get("move", "")
+    if ":" in move:
+        index_text, direction = move.split(":", 1)
+        if index_text.isdigit():
+            i = int(index_text)
+            j = i - 1 if direction == "up" else i + 1
+            if 0 <= i < len(rows) and 0 <= j < len(rows):
+                rows[i], rows[j] = rows[j], rows[i]
+    if f.get("item_new", "").strip():
+        rows.append(("", f["item_new"]))
+    return rows
+
+
+@router.post(f"{BASE}/settings/{{section}}", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.settings")
+def save_settings(
+    request: Request, db: Db, actor: CurrentActor, section: str, f: Fields
+) -> Response:
+    try:
+        with db.begin_nested():
+            if section == "stages":
+                setup.save_stages(db, actor, _rows(f))
+            elif section in SETTINGS_LISTS:
+                setup.save_list(db, actor, section, [text for _, text in _rows(f)])
+            elif section == "rejection":
+                setup.save_rejection_delay(db, actor, f.get("rejection_delay_days", ""))
+            elif section == "offers":
+                setup.save_offer_expiry(db, actor, f.get("offer_expiry_days", ""))
+            elif section == "keeping":
+                setup.save_keeping(
+                    db, actor, f.get("keep_months", ""), f.get("keep_pool_months", "")
+                )
+            elif section == "careers":
+                setup.save_careers(
+                    db,
+                    actor,
+                    intro=f.get("careers_intro", ""),
+                    privacy_notice=f.get("privacy_notice", ""),
+                    rate_limit=f.get("rate_limit_per_hour", ""),
+                    cv_max_mb=f.get("cv_max_mb", ""),
+                )
+            else:
+                raise NotFound()
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _settings_context(db, actor, values=f, errors=_errors(exc), section=section)
+        return _render(request, "recruitment/settings.html", context, 422)
+    return _see_other(f"{BASE}/settings?notice=saved#{section}")

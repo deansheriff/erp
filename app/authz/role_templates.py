@@ -142,6 +142,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "procurement.requisition.approve": Scope.TEAM,
             "projects.time.approve": ORG,  # their reports' time on projects they manage
             "assistant.evidence.summarise": Scope.TEAM,
+            "recruitment.requisition.raise": Scope.TEAM,
         },
     ),
     RoleTemplate(
@@ -175,6 +176,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "assistant.policy.manage": ORG,
             "assistant.hiring.draft": ORG,
             "announcements.announcement.post": ORG,
+            "recruitment.requisition.raise": ORG,
+            "recruitment.job.manage": ORG,
         },
     ),
     RoleTemplate(
@@ -189,6 +192,10 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "assistant.hiring.draft": ORG,
             "assistant.evidence.summarise": ORG,
             "announcements.announcement.post": ORG,
+            "recruitment.requisition.raise": ORG,
+            "recruitment.requisition.approve": ORG,
+            "recruitment.job.manage": ORG,
+            "recruitment.settings.manage": ORG,
         },
     ),
     RoleTemplate(

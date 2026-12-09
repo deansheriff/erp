@@ -19,18 +19,20 @@ from app.modules.attendance import service as attendance
 from app.modules.expenses import service as expenses
 from app.modules.leave import service as leave
 from app.modules.projects import service as projects
+from app.modules.recruitment import service as recruitment
 
 KIND_LABELS = {
     "leave": "Leave",
     "expense": "Expenses",
     "timesheet": "Timesheets",
     "correction": "Attendance",
+    "requisition": "Hiring",
 }
 
 
 @dataclass(frozen=True, slots=True)
 class Waiting:
-    kind: str  # leave, expense, timesheet, correction
+    kind: str  # leave, expense, timesheet, correction, requisition
     id: uuid.UUID
     person: str
     summary: str
@@ -82,6 +84,17 @@ def waiting_for(db: Session, actor: Actor) -> list[Waiting]:
                 f"Correction · {c.work_date.strftime('%a')} {_day(c.work_date)}",
                 "/attendance/team",
                 c.created_at,
+            )
+        )
+    for q in recruitment.requisitions_waiting(db, actor):
+        items.append(
+            Waiting(
+                "requisition",
+                q.id,
+                recruitment.raised_by_name(db, q),
+                f"{q.number} · {q.title} · {q.openings} opening{'s' if q.openings != 1 else ''}",
+                f"/hr/recruitment/requisitions/{q.id}",
+                q.submitted_at,
             )
         )
     return items
@@ -242,11 +255,48 @@ def _correction(db: Session, actor: Actor, item_id: uuid.UUID) -> Detail:
     )
 
 
+def _requisition(db: Session, actor: Actor, item_id: uuid.UUID) -> Detail:
+    v = recruitment.get_requisition(db, actor, item_id)
+    r = v.req
+    facts = [
+        ("Number", r.number),
+        ("For", recruitment.KIND_LABELS[r.kind]),
+        ("Openings", str(r.openings)),
+    ]
+    facts += [
+        (label, value)
+        for label, value in (
+            ("Department", v.department),
+            ("Branch", v.branch),
+            ("Grade", v.grade),
+            ("Reports to", v.parent),
+            ("Hiring manager", v.hiring_manager),
+        )
+        if value
+    ]
+    if r.target_start:
+        facts.append(("Target start", format_date(r.target_start)))
+    if v.budget and (r.budget_min is not None or r.budget_max is not None):
+        low = format_money(r.budget_min) if r.budget_min is not None else "—"
+        high = format_money(r.budget_max) if r.budget_max is not None else "—"
+        facts.append(("Budget (HR only)", f"{low} – {high} a month"))  # noqa: RUF001
+    return Detail(
+        "requisition",
+        r.id,
+        v.raised_by,
+        r.title,
+        facts,
+        r.reason or None,
+        can_decide=v.can_decide,
+    )
+
+
 _DETAILS = {
     "leave": _leave,
     "expense": _expense,
     "timesheet": _timesheet,
     "correction": _correction,
+    "requisition": _requisition,
 }
 
 
@@ -270,5 +320,7 @@ def decide(
         expenses.decide(db, actor, item_id, decision=decision, note=note)
     elif kind == "timesheet":
         projects.decide_timesheet(db, actor, item_id, approve=approve, note=note)
+    elif kind == "requisition":
+        recruitment.decide_requisition(db, actor, item_id, approve=approve, note=note)
     else:
         attendance.decide_correction(db, actor, item_id, approve=approve, note=note)

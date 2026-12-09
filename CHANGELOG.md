@@ -5,6 +5,27 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17a: Recruitment setup, requisitions and jobs
+- ADR 0040: recruitment and the careers page, with the rules settled on 2026-12-09 and a
+  six-stage plan (17a–17f).
+- **Requisitions:** a line manager raises one for a vacant or new position in their
+  team; HR for any position or a standalone talent pool. An HR Manager approves or
+  rejects it, in the inbox or on its page, never one they raised. Approving a new
+  position creates it in the org chart, vacant. The budget is HR only.
+- **Jobs:** written from an approved requisition or standalone, with location, type,
+  work pattern, openings, closing date, a Markdown description ("Draft with the
+  assistant" opens the job description for the position), an optional salary range,
+  internal only, and scorecard criteria. Published, closed by hand or the night after
+  the closing date.
+- **Screening questions** (yes/no, choice, number, short text) with knock-out answers;
+  HR-only questions such as expected salary.
+- **Settings** (defaults to confirm): stages between Applied and Offer, rejection
+  reasons and email delay, scorecard criteria, employment types, offer expiry, how long
+  applications are kept, and the careers page with a versioned privacy notice.
+- Permissions `recruitment.*` for HR Managers, HR Officers and line managers (Team
+  scope); requisitions in the inbox's approvals and the app's approvals list ("Hiring").
+- Migration 0038, tests and `docs/RECRUITMENT.md`.
+
 ### Added — Phase 15g: POS reports
 - **Today:** the day's net sales against the same day last week, sales and average,
   refunds, discounts and cash difference; sales by hour; branches; top products;

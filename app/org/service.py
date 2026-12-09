@@ -547,6 +547,100 @@ def save_position(
     branch_id: uuid.UUID | None,
 ) -> uuid.UUID:
     authz.require(db, actor, "org.structure.manage")
+    return _save_position(
+        db,
+        actor,
+        position_id,
+        title=title,
+        department_id=department_id,
+        parent_id=parent_id,
+        grade_id=grade_id,
+        branch_id=branch_id,
+    )
+
+
+def create_position_for_hire(
+    db: Session,
+    actor: Actor,
+    *,
+    title: str,
+    department_id: uuid.UUID | None,
+    parent_id: uuid.UUID | None,
+    grade_id: uuid.UUID | None,
+    branch_id: uuid.UUID | None,
+) -> uuid.UUID:
+    """A new, vacant position created when an HR Manager approves a requisition for it
+    (ADR 0040). Recruitment checks the approval permission; the same validation and audit
+    as the org chart apply."""
+    return _save_position(
+        db,
+        actor,
+        None,
+        title=title,
+        department_id=department_id,
+        parent_id=parent_id,
+        grade_id=grade_id,
+        branch_id=branch_id,
+    )
+
+
+def check_position_fields(
+    db: Session,
+    *,
+    title: str,
+    department_id: uuid.UUID | None,
+    parent_id: uuid.UUID | None,
+    grade_id: uuid.UUID | None,
+    branch_id: uuid.UUID | None,
+) -> None:
+    """Validate a position's details without saving them (a requisition for a new one)."""
+    _clean_name(title, "title")
+    department = db.get(Department, department_id) if department_id else None
+    if department is None or not department.is_active:
+        raise ValidationFailed(field_errors={"department_id": "Choose an active department."})
+    if parent_id is not None:
+        parent = db.get(Position, parent_id)
+        if parent is None or not parent.is_active:
+            raise ValidationFailed(field_errors={"parent_id": "Choose an active position."})
+    choices: tuple[tuple[str, ReferenceModel, uuid.UUID | None], ...] = (
+        ("grade_id", Grade, grade_id),
+        ("branch_id", Branch, branch_id),
+    )
+    for field, model, value in choices:
+        if value is not None:
+            found = db.get(model, value)
+            if found is None or not found.is_active:
+                raise ValidationFailed(field_errors={field: "Choose an active option."})
+
+
+def team_positions(db: Session, employee_id: uuid.UUID) -> set[uuid.UUID]:
+    """The positions an employee holds today and every position below them."""
+    snap = resolver.snapshot(db)
+    found: set[uuid.UUID] = set()
+    for held in resolver.held_positions(snap, employee_id):
+        found.add(held)
+        found.update(resolver.descendants(snap, held))
+    return found
+
+
+def vacant_positions(db: Session) -> set[uuid.UUID]:
+    """Active positions with no holder today."""
+    snap = resolver.snapshot(db)
+    active = set(db.scalars(select(Position.id).where(Position.is_active)))
+    return {p for p in active if p not in snap.holder}
+
+
+def _save_position(
+    db: Session,
+    actor: Actor,
+    position_id: uuid.UUID | None,
+    *,
+    title: str,
+    department_id: uuid.UUID | None,
+    parent_id: uuid.UUID | None,
+    grade_id: uuid.UUID | None,
+    branch_id: uuid.UUID | None,
+) -> uuid.UUID:
     title = _clean_name(title, "title")
     department = db.get(Department, department_id) if department_id else None
     if department is None or not department.is_active:

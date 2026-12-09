@@ -263,6 +263,15 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `projects.time.approve_any` | Step in on project time | Organisation |  | Decide any timesheet when neither the project manager nor a line manager can. |
 | `projects.time.log` | Log project time | Self, Team, Department, Organisation |  | Record hours on projects you're a member of and submit them weekly. |
 
+### recruitment
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `recruitment.job.manage` | Manage jobs | Organisation | yes | See every requisition with its budget; write, publish and close jobs, with their screening questions and salary ranges. |
+| `recruitment.requisition.approve` | Approve job requisitions | Organisation | yes | Approve or reject requisitions, except ones you raised. Approving a requisition for a new position creates the position, vacant. See the budget. |
+| `recruitment.requisition.raise` | Raise job requisitions | Team, Organisation |  | Ask to hire: for a vacant or new position (in your team, at Team scope), or a standalone requisition (Organisation scope). See the requisitions you raised. |
+| `recruitment.settings.manage` | Manage recruitment settings | Organisation |  | Change the hiring stages, rejection reasons and emails, scorecard criteria, employment types, offer expiry, how long applications are kept, and the careers page. |
+
 ### support
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -450,6 +459,10 @@ Everything, including technical settings. Can't be edited or removed.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.job.manage` | O |
+| `recruitment.requisition.approve` | O |
+| `recruitment.requisition.raise` | O |
+| `recruitment.settings.manage` | O |
 | `support.report.read` | O |
 | `support.settings.manage` | O |
 | `support.ticket.create` | O |
@@ -624,6 +637,10 @@ Everything except technical settings such as mail, branding and security.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.job.manage` | O |
+| `recruitment.requisition.approve` | O |
+| `recruitment.requisition.raise` | O |
+| `recruitment.settings.manage` | O |
 | `support.report.read` | O |
 | `support.settings.manage` | O |
 | `support.ticket.create` | O |
@@ -737,6 +754,7 @@ Approves their team's requests and sees their team.
 | `procurement.requisition.approve` | T |
 | `procurement.requisition.read` | T |
 | `projects.time.approve` | O |
+| `recruitment.requisition.raise` | T |
 
 ### HR Officer
 
@@ -770,6 +788,8 @@ Day-to-day HR records and requests.
 | `leave.request.read` | O |
 | `org.structure.read` | O |
 | `payroll.relief.verify` | O |
+| `recruitment.job.manage` | O |
+| `recruitment.requisition.raise` | O |
 
 ### HR Manager
 
@@ -814,6 +834,10 @@ All HR records, including sensitive ones.
 | `leave.request.read` | O |
 | `leave.settings.manage` | O |
 | `org.structure.read` | O |
+| `recruitment.job.manage` | O |
+| `recruitment.requisition.approve` | O |
+| `recruitment.requisition.raise` | O |
+| `recruitment.settings.manage` | O |
 
 ### IT Support
 

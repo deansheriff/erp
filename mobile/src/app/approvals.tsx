@@ -18,6 +18,7 @@ const KIND: Record<string, { icon: IconName; tone: Tone; label: string }> = {
   expense: { icon: 'receipt-long', tone: 'warning', label: 'Expenses' },
   timesheet: { icon: 'timer', tone: 'iris', label: 'Timesheets' },
   correction: { icon: 'edit-calendar', tone: 'success', label: 'Attendance' },
+  requisition: { icon: 'work-outline', tone: 'neutral', label: 'Hiring' },
 };
 
 export default function Approvals() {

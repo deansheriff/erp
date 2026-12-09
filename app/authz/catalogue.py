@@ -33,6 +33,7 @@ POLICY_MODULES = (
     "app.modules.announcements.policies",
     "app.modules.pos.policies",
     "app.modules.chatbot.policies",
+    "app.modules.recruitment.policies",
 )
 
 

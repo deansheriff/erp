@@ -296,3 +296,14 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Chat bot customers (what the bot remembers; search by name or phone)** (`chatbot.customers`) | `GET /chatbot/customers` | chatbot.customer.manage | sensitive | Dean Sheriff (2026-12-09) |
 | **A chat bot customer (memory, orders through the bot, chats, delete memory or everything)** (`chatbot.customer`) | `GET /chatbot/customers/{row_id}` | chatbot.customer.manage | sensitive | Dean Sheriff (2026-12-09) |
 | **Chat bot analytics (chats, handoffs by reason, unanswered questions, orders, AI spend by day, branches; CSV)** (`chatbot.analytics`) | `GET /chatbot/analytics` | chatbot.report.read | sensitive | Dean Sheriff (2026-12-09) |
+
+## Phase 17
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Job requisitions (summary, drafts, tabs by status, filters by department, branch and raiser)** (`recruitment.requisitions`) | `GET /hr/recruitment/requisitions` | recruitment.requisition.raise (HR sees every requisition; others the ones they raised or are hiring for) | directory | Dean Sheriff (2026-12-09) |
+| **Raise or edit a requisition (an existing vacant position, a new position, or standalone)** (`recruitment.requisition_form`) | `GET /hr/recruitment/requisitions/new` | recruitment.requisition.raise (Team scope for a line manager's team; Organisation scope for any position or standalone) | directory, compensation | Dean Sheriff (2026-12-09) |
+| **A requisition (the request, the position, the HR-only budget, the decision, the timeline)** (`recruitment.requisition`) | `GET /hr/recruitment/requisitions/{id}` | recruitment.requisition.raise | directory, compensation | Dean Sheriff (2026-12-09) |
+| **Jobs (published, drafts and closed; filters; approved requisitions without a job)** (`recruitment.jobs`) | `GET /hr/recruitment/jobs` | recruitment.job.manage | directory | Dean Sheriff (2026-12-09) |
+| **A job (the listing, description, screening questions with knock-outs, who sees it, scorecard criteria)** (`recruitment.job_form`) | `GET /hr/recruitment/jobs/{id}` | recruitment.job.manage | directory, compensation | Dean Sheriff (2026-12-09) |
+| **Recruitment settings (stages, rejection emails and reasons, scorecard criteria, employment types, offers, keeping, careers page)** (`recruitment.settings`) | `GET /hr/recruitment/settings` | recruitment.settings.manage | — | Dean Sheriff (2026-12-09) |

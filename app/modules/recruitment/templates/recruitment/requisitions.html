@@ -1,0 +1,71 @@
+{# HR → Recruitment → Requisitions (ADR 0040): requests to hire, with their status. HR sees
+   every one; a line manager sees the ones they raised or are hiring for.
+   Design: design/stitch/exports/recruitment.requisitions.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Job requisitions", "Requests to hire. A manager raises one, an HR Manager approves it, then HR writes the job.") %}
+  <a href="/hr/recruitment/requisitions/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Raise a requisition</a>
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<section class="mt-6 grid gap-3 sm:grid-cols-3" aria-label="Requisitions in numbers">
+  {% for t in tiles %}
+  {{ ui.kpi_tile(t.label, (t.value if t.value is not none else "—"), compact=t.get("kind") == "text") }}
+  {% endfor %}
+</section>
+
+{% if drafts %}
+<section class="kx-card mt-6 p-5" aria-labelledby="drafts-h">
+  <h2 id="drafts-h" class="font-h3 text-h3">Your drafts</h2>
+  <ul class="mt-3 divide-y divide-line text-body-sm">
+    {% for d in drafts %}
+    <li class="flex items-center justify-between gap-3 py-2"><a href="/hr/recruitment/requisitions/{{ d.id }}" class="font-medium text-iris">{{ d.number }} · {{ d.title or "Untitled" }}</a><a href="/hr/recruitment/requisitions/{{ d.id }}/edit" class="kx-btn-ghost">Continue</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="kx-card mt-6 overflow-hidden" aria-label="Requisitions">
+  <div class="flex items-center gap-6 overflow-x-auto border-b border-line px-5 pt-4" role="tablist">
+    {% for key, label in [("waiting", "Waiting for approval (" ~ waiting_count ~ ")"), ("approved", "Approved"), ("rejected", "Rejected"), ("all", "All")] %}
+    <a href="?tab={{ key }}" role="tab" aria-selected="{{ 'true' if tab == key else 'false' }}" class="whitespace-nowrap border-b-2 pb-3 text-body-sm font-medium {{ 'border-ink text-ink' if tab == key else 'border-transparent text-ink-3 hover:text-ink' }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-4">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="sr-only" for="department">Department</label>
+    <select id="department" name="department" class="kx-input h-9 w-auto"><option value="">Department: All</option>{% for id, name in departments %}<option value="{{ id }}" {% if filters.department == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="branch">Branch</label>
+    <select id="branch" name="branch" class="kx-input h-9 w-auto"><option value="">Branch: All</option>{% for id, name in branches %}<option value="{{ id }}" {% if filters.branch == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="raised_by">Raised by</label>
+    <select id="raised_by" name="raised_by" class="kx-input h-9 w-auto"><option value="">Raised by: Anyone</option>{% for id, name in raisers %}<option value="{{ id }}" {% if filters.raised_by == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <button type="submit" class="kx-btn-secondary">Filter</button>
+  </form>
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[960px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-5 py-3 text-left font-semibold">Requisition</th><th class="px-3 py-3 text-left font-semibold">Position</th><th class="px-3 py-3 text-left font-semibold">Department</th><th class="px-3 py-3 text-right font-semibold">Openings</th><th class="px-3 py-3 text-left font-semibold">Hiring manager</th><th class="px-3 py-3 text-left font-semibold">Raised by</th><th class="px-5 py-3 text-left font-semibold">Status</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for row in rows %}
+        {% set r = row.req %}
+        <tr class="align-top">
+          <td class="px-5 py-3"><a href="/hr/recruitment/requisitions/{{ r.id }}" class="font-mono font-semibold text-iris">{{ r.number }}</a></td>
+          <td class="px-3 py-3"><span class="font-medium">{{ r.title or "Untitled" }}{% if row.branch %} — {{ row.branch }}{% endif %}</span><span class="mt-1 block">{{ ui.badge("new" if r.kind == "new" else "neutral", kind_labels[r.kind]) }}</span></td>
+          <td class="px-3 py-3 text-ink-2">{{ row.department or "—" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.openings }}</td>
+          <td class="px-3 py-3">{{ row.hiring_manager or "—" }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ row.raised_by }} · {{ (r.submitted_at or r.created_at) | date }}{% if row.own and r.status == "submitted" %}<span class="mt-0.5 block max-w-[220px] text-xs text-ink-3">You raised this, so another HR Manager must approve it.</span>{% endif %}</td>
+          <td class="px-5 py-3">{% if row.job_status in ("published", "closed") %}{{ ui.badge("info", "Job published") }}{% else %}{{ ui.badge(req_tones[r.status], req_labels[r.status]) }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {% call ui.empty_state("briefcase", "No requisitions here", "Requisitions appear here once they're raised.") %}{% endcall %}
+  {% endif %}
+</section>
+{% endblock %}

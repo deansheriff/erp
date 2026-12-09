@@ -152,8 +152,12 @@ def _hiring_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
 @router.get("/assistant/hiring", response_class=HTMLResponse)
 @requires("assistant.hiring.draft")
 @screen("assistant.hiring")
-def hiring_page(request: Request, db: Db, actor: CurrentActor, r: str = "") -> HTMLResponse:
-    context = _hiring_context(db, actor, result=_result(db, actor, r, "hiring"))
+def hiring_page(
+    request: Request, db: Db, actor: CurrentActor, r: str = "", position_id: str = ""
+) -> HTMLResponse:
+    # A job's "Draft with the assistant" (recruitment) opens with its position chosen.
+    extra = {"values": {"position_id": position_id}} if position_id else {}
+    context = _hiring_context(db, actor, result=_result(db, actor, r, "hiring"), **extra)
     return _render(request, "assistant/hiring.html", context)
 
 

@@ -3523,3 +3523,99 @@ screens:
       export_csv: chatbot.report.read (formula injection neutralised)
     field_classes: [sensitive]
     approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.requisitions
+    phase: 17
+    module: recruitment
+    title: Job requisitions (summary, drafts, tabs by status, filters by department, branch and raiser)
+    route: GET /hr/recruitment/requisitions
+    template: app/modules/recruitment/templates/recruitment/requisitions.html
+    stitch_screens:
+      desktop: e3433996ff064c7abe04e7f7edf75946
+    stitch_pending: true  # export to save
+    permission: recruitment.requisition.raise (HR sees every requisition; others the ones they raised or are hiring for)
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.requisition_form
+    phase: 17
+    module: recruitment
+    title: Raise or edit a requisition (an existing vacant position, a new position, or standalone)
+    route: GET /hr/recruitment/requisitions/new
+    template: app/modules/recruitment/templates/recruitment/requisition_form.html
+    stitch_screens:
+      desktop: 8a7220a0a9bb4ab4abbf5221bed6ff8f
+    stitch_pending: true  # export to save
+    permission: recruitment.requisition.raise (Team scope for a line manager's team; Organisation scope for any position or standalone)
+    actions:
+      save_draft: recruitment.requisition.raise
+      send_for_approval: recruitment.requisition.raise
+      budget: recruitment.requisition.approve or recruitment.job.manage (HR only)
+    field_classes: [directory, compensation]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.requisition
+    phase: 17
+    module: recruitment
+    title: A requisition (the request, the position, the HR-only budget, the decision, the timeline)
+    route: GET /hr/recruitment/requisitions/{id}
+    template: app/modules/recruitment/templates/recruitment/requisition.html
+    stitch_screens:
+      desktop: 29039696ab2a44a99c58ce375aa69582
+    stitch_pending: true  # export to save; the sidebar's active item is shown violet in Stitch, built black
+    permission: recruitment.requisition.raise
+    actions:
+      approve: recruitment.requisition.approve (never one you raised; creates a new position, vacant)
+      reject: recruitment.requisition.approve (needs a note)
+      cancel: whoever raised it, while a draft or waiting
+    field_classes: [directory, compensation]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.jobs
+    phase: 17
+    module: recruitment
+    title: Jobs (published, drafts and closed; filters; approved requisitions without a job)
+    route: GET /hr/recruitment/jobs
+    template: app/modules/recruitment/templates/recruitment/jobs.html
+    stitch_screens:
+      desktop: 618584e905194afcbae13cd0c54eb4fb
+    stitch_pending: true  # export to save
+    permission: recruitment.job.manage
+    actions: {}
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.job_form
+    phase: 17
+    module: recruitment
+    title: A job (the listing, description, screening questions with knock-outs, who sees it, scorecard criteria)
+    route: GET /hr/recruitment/jobs/{id}
+    template: app/modules/recruitment/templates/recruitment/job_form.html
+    stitch_screens:
+      desktop: 2c52e4fdf6eb4492afc5a8e3ad72b280
+    stitch_pending: true  # export to save; the sidebar's active item is shown violet in Stitch, built black
+    permission: recruitment.job.manage
+    actions:
+      save: recruitment.job.manage
+      publish: recruitment.job.manage
+      close: recruitment.job.manage
+      questions: recruitment.job.manage (add, edit, reorder, remove)
+      draft_with_assistant: assistant.hiring.draft (opens the job-description draft for the position)
+    field_classes: [directory, compensation]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: recruitment.settings
+    phase: 17
+    module: recruitment
+    title: Recruitment settings (stages, rejection emails and reasons, scorecard criteria, employment types, offers, keeping, careers page)
+    route: GET /hr/recruitment/settings
+    template: app/modules/recruitment/templates/recruitment/settings.html
+    stitch_screens:
+      desktop: c91dac8223394589b3d0b1b206c15833
+    stitch_pending: true  # export to save; the sidebar's active item is shown violet in Stitch, built black
+    permission: recruitment.settings.manage
+    actions:
+      save: recruitment.settings.manage (each card on its own; a changed privacy notice starts a new version)
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-09)

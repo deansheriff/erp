@@ -48,6 +48,11 @@ MODULES: tuple[NavModule, ...] = (
                 "/hr/checklists",
                 permission=("hr.checklist.manage", "hr.checklist.it"),
             ),
+            NavSection(
+                "Recruitment",
+                "/hr/recruitment",
+                permission=("recruitment.job.manage", "recruitment.requisition.raise"),
+            ),
             NavSection("Departments", "/hr/departments", permission="org.structure.read"),
             NavSection("Structure setup", "/hr/structure", permission="org.structure.read"),
             NavSection("HR settings", "/hr/settings", permission="hr.settings.manage"),

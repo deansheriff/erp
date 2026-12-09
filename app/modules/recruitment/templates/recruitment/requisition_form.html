@@ -1,0 +1,91 @@
+{# HR → Recruitment → Raise a requisition (ADR 0040): for an existing vacant position, a new
+   position (created when an HR Manager approves) or standalone (HR only). The parts for
+   each choice show with CSS :has(), so the form needs no script.
+   Design: design/stitch/exports/recruitment.requisition_form.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = values %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header(("Edit " ~ requisition.number) if requisition else "Raise a requisition") %}{% endcall %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+  <form method="post" action="{{ ('/hr/recruitment/requisitions/' ~ requisition.id ~ '/edit') if requisition else '/hr/recruitment/requisitions/new' }}" class="kx-card group space-y-6 p-5 md:p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <fieldset>
+      <legend class="kx-label">What is this for?</legend>
+      <div class="mt-1 grid gap-1 rounded-xl border border-line bg-surface-sunken p-1 sm:grid-cols-3">
+        {% for key, label in [("existing", "An existing vacant position"), ("new", "A new position"), ("standalone", "Standalone (talent pool or general applications)")] %}
+        {% if key != "standalone" or choices.standalone %}
+        <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-center text-body-sm font-medium text-ink-2 has-[:checked]:bg-ink has-[:checked]:text-canvas has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink/40">
+          <input type="radio" id="kind-{{ key }}" name="kind" value="{{ key }}" class="sr-only" {% if v.get("kind") == key %}checked{% endif %}>{{ label }}
+        </label>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {{ ui.field_error(errors, "kind") }}
+    </fieldset>
+
+    {# An existing vacant position #}
+    <div class="hidden space-y-2 group-has-[#kind-existing:checked]:block">
+      <label class="kx-label" for="position_id">Position</label>
+      <select id="position_id" name="position_id" class="kx-input">
+        <option value="">Choose a vacant position</option>
+        {% for id, label, line in choices.vacant %}<option value="{{ id }}" {% if v.get("position_id") == id|string %}selected{% endif %}>{{ label }}{% if line %} · {{ line }}{% endif %}</option>{% endfor %}
+      </select>
+      {% if not choices.vacant %}<p class="kx-hint">{{ "No vacant positions in your team." if not choices.standalone else "No vacant positions. Choose A new position instead." }}</p>{% endif %}
+      {{ ui.field_error(errors, "position_id") }}
+    </div>
+
+    {# A new position #}
+    <div class="hidden space-y-4 rounded-xl border border-line bg-surface-sunken p-4 group-has-[#kind-new:checked]:block">
+      <div><label class="kx-label" for="new_title">Title</label><input id="new_title" name="new_title" class="kx-input" maxlength="120" value="{{ v.get('new_title', '') }}">{{ ui.field_error(errors, "new_title") }}</div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label class="kx-label" for="department_id">Department</label><select id="department_id" name="department_id" class="kx-input"><option value="">Choose</option>{% for id, name in choices.departments %}<option value="{{ id }}" {% if v.get("department_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{{ ui.field_error(errors, "department_id") }}</div>
+        <div><label class="kx-label" for="grade_id">Grade</label><select id="grade_id" name="grade_id" class="kx-input"><option value="">None</option>{% for id, name in choices.grades %}<option value="{{ id }}" {% if v.get("grade_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{{ ui.field_error(errors, "grade_id") }}</div>
+        <div><label class="kx-label" for="branch_id">Branch</label><select id="branch_id" name="branch_id" class="kx-input"><option value="">None</option>{% for id, name in choices.branches %}<option value="{{ id }}" {% if v.get("branch_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{{ ui.field_error(errors, "branch_id") }}</div>
+        <div><label class="kx-label" for="parent_id">Reports to</label><select id="parent_id" name="parent_id" class="kx-input"><option value="">{{ "Nobody (top of the chart)" if choices.standalone else "Choose" }}</option>{% for id, label in choices.parents %}<option value="{{ id }}" {% if v.get("parent_id") == id|string %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{{ ui.field_error(errors, "parent_id") }}</div>
+      </div>
+      <p class="kx-hint">{{ ui.icon("info", "sm") }} The position is created, vacant, when an HR Manager approves.</p>
+    </div>
+
+    {# Standalone #}
+    {% if choices.standalone %}
+    <div class="hidden space-y-4 group-has-[#kind-standalone:checked]:block">
+      <div><label class="kx-label" for="title">Name</label><input id="title" name="title" class="kx-input" maxlength="120" placeholder="General applications — Finance" value="{{ v.get('title', '') }}"><span class="kx-hint">HR sets the department and location on the job.</span>{{ ui.field_error(errors, "title") }}</div>
+    </div>
+    {% endif %}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="kx-label" for="openings">Number of openings</label><input id="openings" name="openings" type="number" min="1" max="100" class="kx-input w-32" value="{{ v.get('openings', '1') }}">{{ ui.field_error(errors, "openings") }}</div>
+      <div><label class="kx-label" for="hiring_manager_id">Hiring manager</label><select id="hiring_manager_id" name="hiring_manager_id" class="kx-input">{% for id, name in choices.people %}<option value="{{ id }}" {% if v.get("hiring_manager_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select><span class="kx-hint">Sees and moves this job's applicants.</span>{{ ui.field_error(errors, "hiring_manager_id") }}</div>
+    </div>
+    <div><label class="kx-label" for="reason">Why is this needed?</label><textarea id="reason" name="reason" rows="3" class="kx-input" placeholder="Replacement for Bola, who leaves on 31 January.">{{ v.get("reason", "") }}</textarea>{{ ui.field_error(errors, "reason") }}</div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="kx-label" for="target_start">Target start date</label><input id="target_start" name="target_start" type="date" class="kx-input" value="{{ v.get('target_start', '') }}">{{ ui.field_error(errors, "target_start") }}</div>
+      {% if choices.budget %}
+      <fieldset>
+        <legend class="kx-label">{{ ui.icon("lock", "sm") }} Budgeted salary range (optional, a month)</legend>
+        <div class="mt-1 grid grid-cols-2 gap-2">
+          <div><label class="sr-only" for="budget_min">Lowest (₦)</label><input id="budget_min" name="budget_min" inputmode="decimal" class="kx-input" placeholder="₦ Min" value="{{ v.get('budget_min', '') }}">{{ ui.field_error(errors, "budget_min") }}</div>
+          <div><label class="sr-only" for="budget_max">Highest (₦)</label><input id="budget_max" name="budget_max" inputmode="decimal" class="kx-input" placeholder="₦ Max" value="{{ v.get('budget_max', '') }}">{{ ui.field_error(errors, "budget_max") }}</div>
+        </div>
+        <span class="kx-hint">Only HR sees this.</span>
+      </fieldset>
+      {% endif %}
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
+      <a href="/hr/recruitment/requisitions" class="kx-btn-ghost">Cancel</a>
+      <button type="submit" name="then" value="draft" class="kx-btn-secondary">Save draft</button>
+      <button type="submit" name="then" value="send" class="kx-btn-primary">Send for approval</button>
+    </div>
+  </form>
+
+  <aside class="kx-card h-fit p-5 text-body-sm">
+    <h2 class="font-h3 text-h3">{{ ui.icon("route", "sm") }} What happens next</h2>
+    <p class="mt-2 text-ink-2">An HR Manager approves it in their inbox. HR then writes the job listing and publishes it on the careers page.</p>
+  </aside>
+</div>
+{% endblock %}

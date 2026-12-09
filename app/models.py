@@ -341,6 +341,12 @@ from app.modules.projects.models import (
     TimeEntry,
     Timesheet,
 )
+from app.modules.recruitment.models import (
+    Job,
+    JobQuestion,
+    JobRequisition,
+    RecruitmentSettings,
+)
 from app.modules.support.models import (
     SlaTarget,
     SupportSettings,
@@ -463,6 +469,9 @@ __all__ = [
     "Item",
     "ItemCategory",
     "ItemValue",
+    "Job",
+    "JobQuestion",
+    "JobRequisition",
     "Journal",
     "JournalLine",
     "KnowledgeFile",
@@ -549,6 +558,7 @@ __all__ = [
     "Quote",
     "QuoteLine",
     "Receipt",
+    "RecruitmentSettings",
     "RecurringJournal",
     "RecurringLine",
     "RentDeclaration",

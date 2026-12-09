@@ -1,0 +1,103 @@
+{# HR → Recruitment → a requisition (ADR 0040): the request, the position, the budget (HR
+   only), the decision for an HR Manager, and where it has got to.
+   Design: design/stitch/exports/recruitment.requisition.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% include "recruitment/_subnav.html" %}
+{% set subtitle = [kind_labels[r.kind], v.department, (v.branch ~ " branch") if v.branch else None, v.grade] | select | join(" · ") %}
+{% call ui.page_header(r.number ~ " · " ~ (r.title or "Untitled"), subtitle, req_tones[r.status], req_labels[r.status]) %}
+  {% if v.can_edit %}<a href="/hr/recruitment/requisitions/{{ r.id }}/edit" class="kx-btn-secondary">{{ ui.icon("pencil", "sm") }} Edit</a>{% endif %}
+  {% if v.can_write_job %}<a href="/hr/recruitment/jobs/new?requisition={{ r.id }}" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} Write the job</a>{% endif %}
+  {% if v.job_id %}<a href="/hr/recruitment/jobs/{{ v.job_id }}" class="kx-btn-secondary">Open the job</a>{% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+  <div class="space-y-6">
+    <article class="kx-card p-5 md:p-6" aria-labelledby="request-h">
+      <h2 id="request-h" class="font-h3 text-h3">The request</h2>
+      <dl class="mt-4 grid gap-4 text-body-sm sm:grid-cols-2">
+        <div><dt class="text-xs text-ink-3">Openings</dt><dd class="mt-0.5 tnum">{{ r.openings }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Hiring manager</dt><dd class="mt-0.5">{{ v.hiring_manager or "—" }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Raised by</dt><dd class="mt-0.5">{{ v.raised_by }} on {{ (r.submitted_at or r.created_at) | date }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Target start</dt><dd class="mt-0.5">{{ r.target_start | date if r.target_start else "—" }}</dd></div>
+      </dl>
+      <div class="mt-4 border-t border-line pt-4">
+        <p class="text-xs text-ink-3">Why it's needed</p>
+        <p class="mt-1 whitespace-pre-line text-body">{{ r.reason or "—" }}</p>
+      </div>
+      {% if r.decision_note %}
+      <div class="mt-4 border-t border-line pt-4">
+        <p class="text-xs text-ink-3">{{ "Approved" if r.status == "approved" else "Rejected" }} by {{ v.decided_by or "someone" }}</p>
+        <p class="mt-1 whitespace-pre-line text-body-sm">{{ r.decision_note }}</p>
+      </div>
+      {% endif %}
+    </article>
+
+    {% if r.kind != "standalone" %}
+    <article class="kx-card p-5 md:p-6" aria-labelledby="position-h">
+      <h2 id="position-h" class="font-h3 text-h3">{{ "The new position" if r.kind == "new" else "The position" }}</h2>
+      <dl class="mt-4 grid gap-4 text-body-sm sm:grid-cols-2">
+        <div><dt class="text-xs text-ink-3">Title</dt><dd class="mt-0.5">{{ r.title }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Department</dt><dd class="mt-0.5">{{ v.department or "—" }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Grade</dt><dd class="mt-0.5">{{ v.grade or "—" }}</dd></div>
+        <div><dt class="text-xs text-ink-3">Branch</dt><dd class="mt-0.5">{{ v.branch or "—" }}</dd></div>
+        <div class="sm:col-span-2"><dt class="text-xs text-ink-3">Reports to</dt><dd class="mt-0.5">{{ v.parent or "—" }}</dd></div>
+      </dl>
+      {% if r.kind == "new" %}
+      <p class="mt-4 border-t border-line pt-4 text-body-sm text-ink-3">{{ ui.icon("info", "sm") }} {{ "Created, vacant, on approval." if r.position_id else "Created vacant when approved." }}</p>
+      {% endif %}
+    </article>
+    {% endif %}
+
+    {% if v.budget %}
+    <article class="kx-card p-5 md:p-6" aria-labelledby="budget-h">
+      <div class="flex items-center justify-between gap-3"><h2 id="budget-h" class="font-h3 text-h3">{{ ui.icon("lock", "sm") }} Budget</h2>{{ ui.badge("neutral", "HR only") }}</div>
+      {% if r.budget_min is not none or r.budget_max is not none %}
+      <p class="mt-3 font-h2 text-h2 tnum">{{ r.budget_min | money if r.budget_min is not none else "—" }} – {{ r.budget_max | money if r.budget_max is not none else "—" }} <span class="text-body-sm font-normal text-ink-3">a month</span></p>
+      {% else %}
+      <p class="mt-2 text-body-sm text-ink-3">No budget given.</p>
+      {% endif %}
+    </article>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-4">
+    {% if v.can_decide %}
+    <form method="post" action="/hr/recruitment/requisitions/{{ r.id }}/decide" class="kx-card space-y-3 p-5" novalidate>
+      {{ ui.csrf_field() }}
+      <h2 class="font-h3 text-h3">Decision</h2>
+      <div><label class="kx-label" for="note">Note {{ "(required to reject)" }}</label><textarea id="note" name="note" rows="3" class="kx-input" placeholder="Why it's rejected, or anything HR should know">{{ values.get("note", "") }}</textarea>{{ ui.field_error(errors, "note") }}</div>
+      <button type="submit" name="decision" value="approve" class="kx-btn-primary w-full">{{ ui.icon("check", "sm") }} Approve</button>
+      <button type="submit" name="decision" value="reject" class="kx-btn-secondary w-full">{{ ui.icon("x", "sm") }} Reject</button>
+      {% if r.kind == "new" %}<p class="text-xs text-ink-3">Approving creates the position in the org chart, vacant.</p>{% endif %}
+    </form>
+    {% elif v.own_waiting %}
+    <section class="kx-card p-5 text-body-sm"><h2 class="font-h3 text-h3">Decision</h2><p class="mt-2 text-ink-3">You raised this requisition, so another HR Manager must approve it.</p></section>
+    {% endif %}
+
+    <section class="kx-card p-5" aria-labelledby="timeline-h">
+      <h2 id="timeline-h" class="font-h3 text-h3">Timeline</h2>
+      <ol class="mt-4 space-y-4">
+        {% for s in v.steps %}
+        <li class="flex gap-3">
+          <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full {{ 'bg-ink text-canvas' if s.state == 'done' else ('bg-lime ring-2 ring-lime/40' if s.state == 'current' else 'border-2 border-line-strong') }}" aria-hidden="true">{% if s.state == "done" %}{{ ui.icon("check", "sm") }}{% endif %}</span>
+          <span><span class="block text-body-sm font-medium">{{ s.label }}</span><span class="block text-xs text-ink-3">{{ s.note }}</span></span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    {% if v.can_cancel %}
+    <form method="post" action="/hr/recruitment/requisitions/{{ r.id }}/cancel" class="kx-card p-5 text-body-sm">
+      {{ ui.csrf_field() }}
+      <p class="text-ink-3">Not needed any more?</p>
+      <button type="submit" class="kx-btn-ghost mt-2">Cancel this requisition</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

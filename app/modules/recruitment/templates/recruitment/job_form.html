@@ -1,0 +1,151 @@
+{# HR → Recruitment → a job (ADR 0040): the listing, its description ("Draft with the
+   assistant" opens the job-description draft for the position), screening questions with
+   knock-out answers, who sees it, the scorecard criteria and the careers page link.
+   Design: design/stitch/exports/recruitment.job_form.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = values %}
+{% set closed = job and job.status == "closed" %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header(job.title if job else "New job", ((("From " ~ view.requisition.number) if view and view.requisition else "Standalone") ~ ((" · Hiring manager " ~ view.hiring_manager) if view and view.hiring_manager else "")) if job else "Write the listing, then add screening questions and publish it.", job_tones[job.status] if job else None, job_labels[job.status] if job else None) %}
+  {% if job and job.status == "published" %}
+  <form method="post" action="/hr/recruitment/jobs/{{ job.id }}/close">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Close the job</button></form>
+  {% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<form id="job" method="post" action="{{ ('/hr/recruitment/jobs/' ~ job.id) if job else '/hr/recruitment/jobs/new' }}" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]" novalidate>
+  {{ ui.csrf_field() }}
+  {% if requisition_id %}<input type="hidden" name="requisition_id" value="{{ requisition_id }}">{% endif %}
+  <div class="space-y-6">
+    <section class="kx-card space-y-4 p-5 md:p-6" aria-labelledby="listing-h">
+      <h2 id="listing-h" class="font-h3 text-h3">The listing</h2>
+      <div><label class="kx-label" for="title">Title</label><input id="title" name="title" class="kx-input" maxlength="120" value="{{ v.get('title', '') }}" {% if closed %}disabled{% endif %}>{{ ui.field_error(errors, "title") }}</div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label class="kx-label" for="department_id">Department</label><select id="department_id" name="department_id" class="kx-input"><option value="">None</option>{% for id, name in departments %}<option value="{{ id }}" {% if v.get("department_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{{ ui.field_error(errors, "department_id") }}</div>
+        <div><label class="kx-label" for="location">Location</label><select id="location" name="location" class="kx-input"><option value="">Choose</option>{% for id, name in branches %}<option value="{{ id }}" {% if v.get("location") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}<option value="remote" {% if v.get("location") == "remote" %}selected{% endif %}>Remote</option></select>{{ ui.field_error(errors, "location") }}</div>
+        <div><label class="kx-label" for="employment_type">Employment type</label><select id="employment_type" name="employment_type" class="kx-input">{% set types_shown = types if v.get("employment_type") in types or not v.get("employment_type") else types + [v.get("employment_type")] %}{% for t in types_shown %}<option value="{{ t }}" {% if v.get("employment_type") == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>{{ ui.field_error(errors, "employment_type") }}</div>
+        <fieldset><legend class="kx-label">Work pattern</legend>
+          <div class="kx-segment mt-1">{% for p in patterns %}<label><input type="radio" name="work_pattern" value="{{ p }}" {% if v.get("work_pattern") == p %}checked{% endif %}>{{ pattern_labels[p] }}</label>{% endfor %}</div>
+          {{ ui.field_error(errors, "work_pattern") }}</fieldset>
+        <div><label class="kx-label" for="openings">Openings</label><input id="openings" name="openings" type="number" min="1" max="100" class="kx-input" value="{{ v.get('openings', '1') }}">{{ ui.field_error(errors, "openings") }}</div>
+        <div><label class="kx-label" for="closing_date">Closing date (optional)</label><input id="closing_date" name="closing_date" type="date" class="kx-input" value="{{ v.get('closing_date', '') }}"><span class="kx-hint">The job closes by itself after this day.</span>{{ ui.field_error(errors, "closing_date") }}</div>
+      </div>
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="description-h">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="description-h" class="font-h3 text-h3">Description</h2>
+        {% if assistant_link %}<a href="{{ assistant_link }}" class="kx-btn-secondary" target="_blank" rel="noopener">{{ ui.icon("sparkles", "sm") }} Draft with the assistant</a>{% endif %}
+      </div>
+      {% if assistant_link %}<p class="mt-1 text-body-sm text-ink-3">Opens a draft from the position's details. Nothing is sent until you choose to.</p>{% endif %}
+      <label class="sr-only" for="description">Description</label>
+      <textarea id="description" name="description" rows="14" class="kx-input mt-3 font-mono text-body-sm" placeholder="## About the role&#10;&#10;## What you'll do&#10;&#10;## What you'll bring">{{ v.get("description", "") }}</textarea>
+      <span class="kx-hint">Plain Markdown: ## for headings, - for lists, **bold**.</span>
+      {{ ui.field_error(errors, "description") }}
+    </section>
+  </div>
+
+  <aside class="space-y-4">
+    <section class="kx-card space-y-4 p-5" aria-labelledby="who-h">
+      <h2 id="who-h" class="font-h3 text-h3">Who sees it</h2>
+      <label class="flex items-center justify-between gap-3 text-body-sm"><span>Internal only (not on the careers page)</span><input type="checkbox" name="internal_only" class="kx-switch" {% if v.get("internal_only") in (true, "on") %}checked{% endif %}></label>
+      <div class="border-t border-line pt-4">
+        <label class="flex items-center justify-between gap-3 text-body-sm"><span>Show salary range on the listing</span><input type="checkbox" name="show_salary" class="kx-switch" {% if v.get("show_salary") in (true, "on") %}checked{% endif %}></label>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <div><label class="kx-label" for="salary_min">From (₦ a month)</label><input id="salary_min" name="salary_min" inputmode="decimal" class="kx-input" value="{{ v.get('salary_min', '') }}">{{ ui.field_error(errors, "salary_min") }}</div>
+          <div><label class="kx-label" for="salary_max">To (₦ a month)</label><input id="salary_max" name="salary_max" inputmode="decimal" class="kx-input" value="{{ v.get('salary_max', '') }}">{{ ui.field_error(errors, "salary_max") }}</div>
+        </div>
+      </div>
+    </section>
+    <section class="kx-card p-5" aria-labelledby="criteria-h">
+      <h2 id="criteria-h" class="font-h3 text-h3">Scorecard criteria</h2>
+      <label class="sr-only" for="criteria">Criteria, one per line</label>
+      <textarea id="criteria" name="criteria" rows="5" class="kx-input mt-3">{{ v.get("criteria", "") }}</textarea>
+      <span class="kx-hint">One per line. Interviewers rate each from 1 to 5.</span>
+      {{ ui.field_error(errors, "criteria") }}
+    </section>
+    {% if job %}
+    <section class="kx-card p-5" aria-labelledby="link-h">
+      <h2 id="link-h" class="font-h3 text-h3">Careers page link</h2>
+      <p class="mt-2 break-all rounded-lg bg-surface-sunken px-3 py-2 font-mono text-xs">/careers/{{ job.slug }}</p>
+      <p class="mt-1 text-xs text-ink-3">{{ "Internal only: employees see it in their jobs list." if job.internal_only else ("Live while the job is published." if job.status == "published" else "Goes live when you publish.") }}</p>
+    </section>
+    {% endif %}
+    {% if not closed %}
+    <div class="flex flex-wrap justify-end gap-2">
+      <button type="submit" class="kx-btn-secondary">{{ "Save" if job else "Save draft" }}</button>
+      {% if job and job.status != "published" %}<button type="submit" name="then" value="publish" class="kx-btn-primary">Publish</button>{% endif %}
+    </div>
+    {% endif %}
+  </aside>
+</form>
+
+{% if job %}
+<section id="questions" class="kx-card mt-6 p-5 md:p-6 lg:mr-[344px]" aria-labelledby="questions-h">
+  <h2 id="questions-h" class="font-h3 text-h3">Screening questions</h2>
+  <p class="mt-1 text-body-sm text-ink-3">Applicants answer these on the careers page. A knock-out answer rejects the application with the reason “Screening answer”.</p>
+  {% if q_errors.get("form") %}<div class="mt-4">{{ ui.alert("danger", q_errors["form"]) }}</div>{% endif %}
+  {% if view.questions %}
+  <ol class="mt-4 divide-y divide-line rounded-xl border border-line">
+    {% for q in view.questions %}
+    <li class="flex flex-wrap items-center gap-3 px-4 py-3 text-body-sm">
+      <span class="text-ink-3 tnum">{{ loop.index }}.</span>
+      <span class="min-w-[200px] flex-1 font-medium">{{ q.text }}{% if not q.required %} <span class="font-normal text-ink-3">(optional)</span>{% endif %}</span>
+      {{ ui.badge("neutral", question_labels[q.kind]) }}
+      {% if q.knockout %}
+        {% if q.kind == "yes_no" %}{{ ui.badge("danger", "“" ~ q.knockout.answer | capitalize ~ "” rejects") }}
+        {% elif q.kind == "number" %}{{ ui.badge("danger", "Below " ~ q.knockout.below ~ " rejects") }}
+        {% else %}{{ ui.badge("danger", (q.knockout.answers | length) ~ " answer" ~ ("s" if q.knockout.answers | length != 1) ~ " reject") }}{% endif %}
+      {% endif %}
+      {% if q.hr_only %}<span class="kx-badge-neutral">{{ ui.icon("lock", "sm") }} HR only</span>{% endif %}
+      {% if not closed %}
+      <span class="flex items-center gap-1">
+        {% set moves = ([("up", "arrow-up", "Move up")] if not loop.first else []) + ([("down", "arrow-down", "Move down")] if not loop.last else []) %}
+        {% for direction, icon_name, label in moves %}
+        <form method="post" action="/hr/recruitment/jobs/{{ job.id }}/questions/{{ q.id }}/move">{{ ui.csrf_field() }}<input type="hidden" name="direction" value="{{ direction }}"><button type="submit" class="kx-btn-icon" aria-label="{{ label }}: {{ q.text }}">{{ ui.icon(icon_name, "sm") }}</button></form>
+        {% endfor %}
+        <a href="/hr/recruitment/jobs/{{ job.id }}?question={{ q.id }}#question-form" class="kx-btn-icon" aria-label="Edit: {{ q.text }}">{{ ui.icon("pencil", "sm") }}</a>
+        <form method="post" action="/hr/recruitment/jobs/{{ job.id }}/questions/{{ q.id }}/delete">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-icon" aria-label="Remove: {{ q.text }}">{{ ui.icon("trash-2", "sm") }}</button></form>
+      </span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="mt-4 text-body-sm text-ink-3">No questions yet.</p>
+  {% endif %}
+
+  {% if not closed %}
+  {% set qv = q_values %}
+  <form id="question-form" method="post" action="/hr/recruitment/jobs/{{ job.id }}/questions" class="group mt-6 space-y-4 border-t border-line pt-5" novalidate>
+    {{ ui.csrf_field() }}
+    {% if editing %}<input type="hidden" name="question_id" value="{{ editing.id }}">{% endif %}
+    <h3 class="font-h3 text-h3">{{ "Edit the question" if editing else "Add a question" }}</h3>
+    <div><label class="kx-label" for="q_text">Question</label><input id="q_text" name="q_text" maxlength="300" class="kx-input" value="{{ qv.get('q_text', '') }}" placeholder="How many years of sales experience do you have?">{{ ui.field_error(q_errors, "q_text") }}</div>
+    <fieldset><legend class="kx-label">Kind of answer</legend>
+      <div class="kx-segment mt-1">{% for k in kinds %}<label><input type="radio" id="q-kind-{{ k }}" name="q_kind" value="{{ k }}" {% if qv.get("q_kind", "yes_no") == k %}checked{% endif %}>{{ question_labels[k] }}</label>{% endfor %}</div>
+      {{ ui.field_error(q_errors, "q_kind") }}</fieldset>
+    <div class="hidden group-has-[#q-kind-choice:checked]:block"><label class="kx-label" for="q_choices">Choices, one per line</label><textarea id="q_choices" name="q_choices" rows="4" class="kx-input">{{ qv.get("q_choices", "") }}</textarea>{{ ui.field_error(q_errors, "q_choices") }}</div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="hidden group-has-[#q-kind-yes_no:checked]:block"><label class="kx-label" for="q_knockout_answer">Knock-out answer</label><select id="q_knockout_answer" name="q_knockout_answer" class="kx-input"><option value="">None</option><option value="yes" {% if qv.get("q_knockout_answer") == "yes" %}selected{% endif %}>“Yes” rejects</option><option value="no" {% if qv.get("q_knockout_answer") == "no" %}selected{% endif %}>“No” rejects</option></select></div>
+      <div class="hidden group-has-[#q-kind-choice:checked]:block"><label class="kx-label" for="q_knockout_choices">Choices that reject, one per line</label><textarea id="q_knockout_choices" name="q_knockout_choices" rows="2" class="kx-input">{{ qv.get("q_knockout_choices", "") }}</textarea>{{ ui.field_error(q_errors, "q_knockout_choices") }}</div>
+      <div class="hidden group-has-[#q-kind-number:checked]:block"><label class="kx-label" for="q_knockout_below">Reject answers below</label><input id="q_knockout_below" name="q_knockout_below" inputmode="decimal" class="kx-input" value="{{ qv.get('q_knockout_below', '') }}" placeholder="e.g. 2">{{ ui.field_error(q_errors, "q_knockout_below") }}</div>
+    </div>
+    <div class="flex flex-wrap gap-6 text-body-sm">
+      <label class="flex items-center gap-2"><input type="checkbox" name="q_required" class="kx-check" {% if qv.get("q_required", true) %}checked{% endif %}> Required</label>
+      <label class="flex items-center gap-2"><input type="checkbox" name="q_hr_only" class="kx-check" {% if qv.get("q_hr_only") %}checked{% endif %}> {{ ui.icon("lock", "sm") }} HR only (e.g. expected salary)</label>
+    </div>
+    {{ ui.field_error(q_errors, "q_hr_only") }}
+    <div class="flex flex-wrap justify-end gap-2">
+      {% if editing %}<a href="/hr/recruitment/jobs/{{ job.id }}#questions" class="kx-btn-ghost">Cancel</a>{% endif %}
+      <button type="submit" class="kx-btn-secondary">{{ ui.icon("plus", "sm") if not editing }} {{ "Save the question" if editing else "Add a question" }}</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

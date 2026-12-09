@@ -1,0 +1,66 @@
+{# HR → Recruitment → Jobs (ADR 0040): what's on the careers page and what's being drafted.
+   Applicant counts arrive with applications (17b–17c).
+   Design: design/stitch/exports/recruitment.jobs.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Jobs", "What's on the careers page, and what's being drafted.") %}
+  <a href="/hr/recruitment/jobs/new" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New job</a>
+{% endcall %}
+
+{% if waiting_jobs %}
+<div class="kx-card mt-6 flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-body-sm">
+  <span class="flex items-center gap-2">{{ ui.icon("info", "sm") }} {{ waiting_jobs | length }} approved requisition{{ "s" if waiting_jobs | length != 1 }} {{ "have" if waiting_jobs | length != 1 else "has" }} no job yet</span>
+  <span class="flex flex-wrap gap-3">{% for r in waiting_jobs[:3] %}<a href="/hr/recruitment/jobs/new?requisition={{ r.id }}" class="font-medium text-iris underline underline-offset-4">Write {{ r.number }}</a>{% endfor %}</span>
+</div>
+{% endif %}
+
+<section class="kx-card mt-6 overflow-hidden" aria-label="Jobs">
+  <div class="flex items-center gap-6 overflow-x-auto border-b border-line px-5 pt-4" role="tablist">
+    {% for key, label in [("published", "Published"), ("draft", "Drafts"), ("closed", "Closed"), ("all", "All")] %}
+    <a href="?tab={{ key }}" role="tab" aria-selected="{{ 'true' if tab == key else 'false' }}" class="whitespace-nowrap border-b-2 pb-3 text-body-sm font-medium {{ 'border-ink text-ink' if tab == key else 'border-transparent text-ink-3 hover:text-ink' }}">{{ label }}{% if key in ("published", "draft") %} ({{ counts[key] }}){% endif %}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="flex flex-wrap items-center gap-2 border-b border-line px-5 py-4">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label class="sr-only" for="q">Search jobs</label>
+    <input id="q" name="q" type="search" class="kx-input h-9 w-full sm:w-64" placeholder="Search jobs…" value="{{ filters.q }}">
+    <label class="sr-only" for="department">Department</label>
+    <select id="department" name="department" class="kx-input h-9 w-auto"><option value="">All departments</option>{% for id, name in departments %}<option value="{{ id }}" {% if filters.department == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="location">Location</label>
+    <select id="location" name="location" class="kx-input h-9 w-auto"><option value="">All locations</option>{% for id, name in branches %}<option value="{{ id }}" {% if filters.location == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}<option value="remote" {% if filters.location == "remote" %}selected{% endif %}>Remote</option></select>
+    <label class="sr-only" for="type">Type</label>
+    <select id="type" name="type" class="kx-input h-9 w-auto"><option value="">All types</option>{% for t in types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    <button type="submit" class="kx-btn-secondary">Filter</button>
+  </form>
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[900px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-5 py-3 text-left font-semibold">Job title</th><th class="px-3 py-3 text-left font-semibold">Department</th><th class="px-3 py-3 text-left font-semibold">Type</th><th class="px-3 py-3 text-left font-semibold">Openings</th><th class="px-3 py-3 text-left font-semibold">Applicants</th><th class="px-3 py-3 text-left font-semibold">Closing date</th><th class="px-5 py-3 text-left font-semibold">Status</th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for row in rows %}
+        {% set j = row.job %}
+        <tr class="align-top">
+          <td class="px-5 py-3">
+            <a href="/hr/recruitment/jobs/{{ j.id }}" class="font-semibold text-ink hover:underline">{{ j.title }}</a>
+            {% if j.internal_only or j.talent_pool %}<span class="mt-1 flex flex-wrap gap-1">{% if j.internal_only %}{{ ui.badge("info", "Internal only") }}{% endif %}{% if j.talent_pool %}{{ ui.badge("neutral", "Talent pool") }}{% endif %}</span>{% endif %}
+            <span class="mt-0.5 block text-xs text-ink-3">{{ row.location }}</span>
+          </td>
+          <td class="px-3 py-3 text-ink-2">{{ row.department or "—" }}</td>
+          <td class="px-3 py-3">{{ j.employment_type }}</td>
+          <td class="px-3 py-3 tnum">{% if j.talent_pool %}—{% else %}{{ row.filled }} of {{ j.openings }}{% endif %}</td>
+          <td class="px-3 py-3 tnum">{{ row.applicants }}{% if row.new_applicants %} <span class="kx-badge-new">+{{ row.new_applicants }} new</span>{% endif %}</td>
+          <td class="px-3 py-3 text-ink-2">{{ ("Closes " ~ (j.closing_date | date)) if j.closing_date else "No closing date" }}</td>
+          <td class="px-5 py-3">{{ ui.badge(job_tones[j.status], job_labels[j.status]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {% call ui.empty_state("briefcase", "No jobs here", "Write a job from an approved requisition, or start a standalone one for a talent pool.") %}{% endcall %}
+  {% endif %}
+</section>
+{% endblock %}
