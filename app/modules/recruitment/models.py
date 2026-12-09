@@ -174,3 +174,68 @@ class JobQuestion(IdMixin, Base):
     hr_only: Mapped[bool] = mapped_column(Boolean, server_default=false())
     # yes_no: {"answer": "no"}; choice: {"answers": [...]}; number: {"below": "2"}.
     knockout: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+
+APPLICATION_STATUSES = ("active", "rejected", "withdrawn", "hired")
+SOURCES = ("careers", "internal")
+
+
+class Application(IdMixin, Base):
+    """Someone applying for a job (17b): from the careers page, or an employee (17f). The
+    stage is a key from the settings (`applied` first); the status says whether it's
+    still in the running."""
+
+    __tablename__ = "recruitment_applications"
+    __table_args__ = (
+        CheckConstraint(_in("status", APPLICATION_STATUSES), name="status"),
+        CheckConstraint(_in("source", SOURCES), name="source"),
+    )
+
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("recruitment_jobs.id"), index=True)
+    first_name: Mapped[str] = mapped_column(String(80))
+    last_name: Mapped[str] = mapped_column(String(80))
+    email: Mapped[str] = mapped_column(String(254), index=True)  # lower case
+    phone: Mapped[str] = mapped_column(String(30))
+    location: Mapped[str] = mapped_column(String(120), server_default="")
+    cover_letter: Mapped[str | None] = mapped_column(Text)
+    cv_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("files.id"))
+    cover_file_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("files.id"))
+    stage: Mapped[str] = mapped_column(String(40), server_default="applied")
+    status: Mapped[str] = mapped_column(String(10), server_default="active", index=True)
+    rejection_reason: Mapped[str | None] = mapped_column(String(60))
+    rejected_at: Mapped[datetime | None]
+    source: Mapped[str] = mapped_column(String(8), server_default="careers")
+    employee_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("employees.id"))
+    # Consent to the privacy notice: the version they saw, and when.
+    consent_version: Mapped[int] = mapped_column(Integer)
+    consent_at: Mapped[datetime]
+    talent_pool: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ApplicationAnswer(IdMixin, Base):
+    """An answer to a screening question, with the question's text as it was asked."""
+
+    __tablename__ = "recruitment_answers"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), index=True
+    )
+    question_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("recruitment_job_questions.id", ondelete="SET NULL")
+    )
+    question: Mapped[str] = mapped_column(String(300))
+    hr_only: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    value: Mapped[str] = mapped_column(Text, server_default="")
+
+
+class ApplicationAttempt(IdMixin, Base):
+    """One post of the careers form from an address (a salted hash of it), for the hourly
+    limit. Pruned after a day."""
+
+    __tablename__ = "recruitment_attempts"
+
+    address_hash: Mapped[str] = mapped_column(String(64), index=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)

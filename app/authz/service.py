@@ -977,11 +977,12 @@ def delegators(db: Session, to_user_id: uuid.UUID, permission: str) -> set[uuid.
 
 
 def grant_service_role(
-    db: Session, actor: Actor, *, user_id: uuid.UUID, template_key: str, reason: str
+    db: Session, actor: Actor | None, *, user_id: uuid.UUID, template_key: str, reason: str
 ) -> None:
     """Give a service account (ADR 0037: the restaurant bot) its role template, once.
     Only service accounts, and only roles that grant no more than the API they serve;
-    callers check who may (a POS Manager sets up the bot)."""
+    callers check who may (a POS Manager sets up the bot). `actor` is None when the
+    system sets one up (ADR 0040: the careers page)."""
     from app.identity.service import is_service_account  # noqa: PLC0415  (avoids a cycle)
 
     user = _user(db, user_id)
@@ -1007,7 +1008,7 @@ def grant_service_role(
             role_id=role.id,
             valid_from=clock.now() - timedelta(seconds=1),
             reason=_reason(reason),
-            assigned_by=actor.user_id,
+            assigned_by=actor.user_id if actor else None,
         )
     )
     db.flush()

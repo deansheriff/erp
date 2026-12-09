@@ -1098,15 +1098,20 @@ def is_service_account(user: User) -> bool:
     return user.email.endswith("@" + SERVICE_DOMAIN) and user.password_hash is None
 
 
-def create_service_account(db: Session, actor: Actor, *, name: str, handle: str) -> uuid.UUID:
-    """Make (or find) a service account. Callers check who may."""
+def create_service_account(
+    db: Session, actor: Actor | None, *, name: str, handle: str
+) -> uuid.UUID:
+    """Make (or find) a service account. Callers check who may; `actor` is None when the
+    system makes one (ADR 0040: the careers page)."""
     email = f"{handle}@{SERVICE_DOMAIN}"
     existing = db.scalars(select(User).where(User.email == email)).one_or_none()
     if existing is not None:
         if existing.status != "active":
             existing.status = "active"
         return existing.id
-    user = User(email=email, full_name=name, status="active", invited_by=actor.user_id)
+    user = User(
+        email=email, full_name=name, status="active", invited_by=actor.user_id if actor else None
+    )
     db.add(user)
     db.flush()
     _audit(
@@ -1117,6 +1122,15 @@ def create_service_account(db: Session, actor: Actor, *, name: str, handle: str)
         entity_id=str(user.id),
     )
     return user.id
+
+
+def service_actor(db: Session, user_id: uuid.UUID) -> Actor | None:
+    """The actor a service account works as inside the server (ADR 0040: the careers page
+    attaching an applicant's CV). Only for active service accounts."""
+    user = db.get(User, user_id)
+    if user is None or user.status != "active" or not is_service_account(user):
+        return None
+    return _actor_for(db, user, via="api_key")
 
 
 def _service_account(db: Session, user_id: uuid.UUID) -> User:

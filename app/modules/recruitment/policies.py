@@ -34,5 +34,19 @@ SETTINGS_MANAGE = Permission(
     scopes=ORG_ONLY,
 )
 
-PERMISSIONS = (REQUISITION_RAISE, REQUISITION_APPROVE, JOB_MANAGE, SETTINGS_MANAGE)
+APPLICATION_SUBMIT = Permission(
+    "recruitment.application.submit",
+    "Send applications",
+    "Attach an applicant's CV and cover letter to their application. Held only by the "
+    "Careers page service account, which can't sign in.",
+    scopes=ORG_ONLY,
+)
+
+PERMISSIONS = (
+    REQUISITION_RAISE,
+    REQUISITION_APPROVE,
+    JOB_MANAGE,
+    SETTINGS_MANAGE,
+    APPLICATION_SUBMIT,
+)
 SOD_RULES = ()

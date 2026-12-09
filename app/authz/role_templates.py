@@ -466,6 +466,12 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
         grants={"pos.api.read": ORG, "pos.api.order": ORG},
     ),
     RoleTemplate(
+        "careers_page",
+        "Careers Page",
+        "The careers page's service account: attaches applicants' CVs and cover letters.",
+        grants={"recruitment.application.submit": ORG},
+    ),
+    RoleTemplate(
         "kitchen_staff",
         "Kitchen Staff",
         "Works the kitchen screen.",

@@ -1,0 +1,100 @@
+{# Careers → a job (ADR 0040, 17b): the job and its application form. Public. The form is
+   boosted so a signed-in visitor's request carries its CSRF header; the hidden field
+   catches bots. On a phone the send button stays at the bottom of the screen.
+   Design: design/stitch/exports/careers.job.html (pending) #}
+{% extends "careers/_layout.html" %}
+
+{% block main_width %}max-w-6xl{% endblock %}
+{% block header_link %}<a href="/careers" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} All jobs</a>{% endblock %}
+
+{% macro req() -%}<span class="text-danger-text" aria-hidden="true">*</span>{%- endmacro %}
+
+{% block content %}
+{% set v = values %}
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
+  <article class="kx-card self-start p-5 md:p-8">
+    <h1 class="font-display text-display">{{ job.title }}</h1>
+    <p class="mt-2 text-body text-ink-2">{{ [p.department, p.location, job.employment_type] | select | join(" · ") }}</p>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+      {% if job.show_salary and job.salary_min is not none and job.salary_max is not none %}<span class="font-h3 text-h3 tnum">{{ job.salary_min | money }} – {{ job.salary_max | money }} a month</span>{% else %}<span></span>{% endif %}
+      <span class="rounded-full {{ 'bg-warning-bg text-warning-text' if job.closing_date else 'bg-surface-sunken text-ink-2' }} px-3 py-1 text-body-sm font-medium">{{ ("Closes " ~ (job.closing_date | date)) if job.closing_date else "Open until filled" }}</span>
+    </div>
+    <div class="kx-prose mt-6 max-w-none">{{ p.description_html | safe }}</div>
+  </article>
+
+  <aside class="lg:sticky lg:top-6 lg:self-start">
+    {% if not p.open %}
+    <section class="kx-card p-6 text-body-sm">
+      <h2 class="font-h2 text-h2">This job has closed</h2>
+      <p class="mt-2 text-ink-3">It isn't taking applications any more.</p>
+      <a href="/careers" class="kx-btn-secondary mt-4">See other jobs</a>
+    </section>
+    {% else %}
+    <form method="post" action="/careers/{{ job.slug }}" enctype="multipart/form-data" hx-boost="true" hx-push-url="false" class="kx-card relative space-y-4 p-5 md:p-6" novalidate>
+      <h2 class="font-h1 text-h1">Apply for this job</h2>
+      {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% elif errors %}{{ ui.alert("danger", "Check the highlighted answers.") }}{% endif %}
+      {# Hidden from people; bots that fill it in are quietly ignored. #}
+      <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true"><label for="{{ trap }}">Leave this empty</label><input id="{{ trap }}" name="{{ trap }}" tabindex="-1" autocomplete="off"></div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div><label class="kx-label" for="first_name">First name {{ req() }}</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="80" class="kx-input" value="{{ v.get('first_name', '') }}">{{ ui.field_error(errors, "first_name") }}</div>
+        <div><label class="kx-label" for="last_name">Last name {{ req() }}</label><input id="last_name" name="last_name" autocomplete="family-name" maxlength="80" class="kx-input" value="{{ v.get('last_name', '') }}">{{ ui.field_error(errors, "last_name") }}</div>
+      </div>
+      <div><label class="kx-label" for="email">Email {{ req() }}</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" class="kx-input" placeholder="you@example.com" value="{{ v.get('email', '') }}">{{ ui.field_error(errors, "email") }}</div>
+      <div><label class="kx-label" for="phone">Phone {{ req() }}</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" class="kx-input" placeholder="0803 123 4567" value="{{ v.get('phone', '') }}">{{ ui.field_error(errors, "phone") }}</div>
+      <div><label class="kx-label" for="location">Where you live (city/state)</label><input id="location" name="location" autocomplete="address-level2" maxlength="120" class="kx-input" placeholder="e.g. Lekki, Lagos" value="{{ v.get('location', '') }}"></div>
+      <div>
+        <label class="kx-label" for="cv">CV {{ req() }}</label>
+        <div class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface px-4 py-5 text-center">
+          <span class="text-ink-3">{{ ui.icon("file-up") }}</span>
+          <span class="text-body-sm text-ink-3">PDF or Word, up to {{ cv_limit }}</span>
+          <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf" class="w-full max-w-[260px] text-body-sm file:mr-3 file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-body-sm file:font-medium file:text-ink">
+        </div>
+        {{ ui.field_error(errors, "cv") }}
+      </div>
+      <div>
+        <label class="kx-label" for="cover_letter">Cover letter (optional)</label>
+        <textarea id="cover_letter" name="cover_letter" rows="4" maxlength="5000" class="kx-input" placeholder="Tell us briefly why you're a great fit for this role…">{{ v.get("cover_letter", "") }}</textarea>{{ ui.field_error(errors, "cover_letter") }}
+        <details class="mt-2 text-body-sm" {% if errors.get("cover_file") %}open{% endif %}>
+          <summary class="cursor-pointer text-ink underline underline-offset-4">or upload a file</summary>
+          <label class="sr-only" for="cover_file">Cover letter file</label>
+          <input id="cover_file" name="cover_file" type="file" accept=".pdf,.doc,.docx,application/pdf" class="mt-2 w-full text-body-sm file:mr-3 file:rounded-lg file:border file:border-line file:bg-surface file:px-3 file:py-1.5 file:text-body-sm file:font-medium file:text-ink">
+          {{ ui.field_error(errors, "cover_file") }}
+        </details>
+      </div>
+
+      {% if p.questions %}
+      <fieldset class="space-y-4 border-t border-line pt-5">
+        <legend class="font-h3 text-h3">A few questions</legend>
+        {% for q in p.questions %}
+        {% set key = "q_" ~ q.id %}
+        <div>
+          {% if q.kind == "yes_no" %}
+          <p class="kx-label" id="{{ key }}-label">{{ q.text }} {% if q.required %}{{ req() }}{% endif %}</p>
+          <div class="flex gap-6" role="radiogroup" aria-labelledby="{{ key }}-label">{% for val, label in [("yes", "Yes"), ("no", "No")] %}<label class="flex min-h-[44px] items-center gap-2 text-body-sm"><input type="radio" name="{{ key }}" value="{{ val }}" class="h-5 w-5 border-line-strong text-ink focus:ring-ink/30" {% if v.get(key) == val %}checked{% endif %}>{{ label }}</label>{% endfor %}</div>
+          {% elif q.kind == "choice" %}
+          <label class="kx-label" for="{{ key }}">{{ q.text }} {% if q.required %}{{ req() }}{% endif %}</label>
+          <select id="{{ key }}" name="{{ key }}" class="kx-input"><option value="">Select an option</option>{% for c in q.choices %}<option value="{{ c }}" {% if v.get(key) == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+          {% else %}
+          <label class="kx-label" for="{{ key }}">{{ q.text }} {% if q.required %}{{ req() }}{% endif %}</label>
+          <input id="{{ key }}" name="{{ key }}" class="kx-input" maxlength="500" {% if q.kind == "number" %}inputmode="decimal" placeholder="e.g. 3"{% endif %} value="{{ v.get(key, '') }}">
+          {% endif %}
+          {{ ui.field_error(errors, key) }}
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endif %}
+
+      <div class="space-y-3 border-t border-line pt-5 text-body-sm">
+        <label class="flex items-start gap-3"><input type="checkbox" name="consent" class="kx-check mt-0.5" {% if v.get("consent") == "on" %}checked{% endif %}><span>I agree to the privacy notice {{ req() }} <a href="/careers/privacy" target="_blank" rel="noopener" class="underline underline-offset-4">Read it</a></span></label>
+        {{ ui.field_error(errors, "consent") }}
+        <label class="flex items-start gap-3"><input type="checkbox" name="talent_pool" class="kx-check mt-0.5" {% if v.get("talent_pool") == "on" %}checked{% endif %}><span>Keep my details for {{ keep_pool_months }} months for other jobs (talent pool)</span></label>
+      </div>
+      <div class="sticky bottom-0 -mx-5 border-t border-line bg-surface px-5 pb-4 pt-3 md:static md:mx-0 md:border-0 md:p-0">
+        <button type="submit" class="kx-btn-primary w-full">Send application</button>
+      </div>
+      <p class="text-center text-xs text-ink-3">We'll only use your details to consider you for jobs with us.</p>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -71,7 +71,11 @@
     {% if job %}
     <section class="kx-card p-5" aria-labelledby="link-h">
       <h2 id="link-h" class="font-h3 text-h3">Careers page link</h2>
+      {% if job.status == "published" and not job.internal_only %}
+      <a href="/careers/{{ job.slug }}" target="_blank" rel="noopener" class="mt-2 block break-all rounded-lg bg-surface-sunken px-3 py-2 font-mono text-xs underline-offset-4 hover:underline">/careers/{{ job.slug }}</a>
+      {% else %}
       <p class="mt-2 break-all rounded-lg bg-surface-sunken px-3 py-2 font-mono text-xs">/careers/{{ job.slug }}</p>
+      {% endif %}
       <p class="mt-1 text-xs text-ink-3">{{ "Internal only: employees see it in their jobs list." if job.internal_only else ("Live while the job is published." if job.status == "published" else "Goes live when you publish.") }}</p>
     </section>
     {% endif %}

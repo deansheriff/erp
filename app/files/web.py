@@ -29,6 +29,8 @@ class ReceivedUpload:
     content_type: str | None = None
     data: bytes = b""
     fields: dict[str, str] = field(default_factory=dict)
+    # Forms with several file inputs (upload_files): {field name: (filename, type, data)}.
+    files: dict[str, tuple[str | None, str | None, bytes]] = field(default_factory=dict)
     # Set instead of raising, so the route can show the problem on its own page.
     errors: dict[str, str] = field(default_factory=dict)
 
@@ -40,10 +42,12 @@ def _too_large(limit: int) -> UploadTooLarge:
 
 
 class _Collector:
-    """Callbacks for python-multipart: gathers one file part and small text fields."""
+    """Callbacks for python-multipart: gathers one file part (or up to `max_files`, each
+    within `limit`) and small text fields."""
 
-    def __init__(self, limit: int) -> None:
+    def __init__(self, limit: int, max_files: int = 1) -> None:
         self.limit = limit
+        self.max_files = max_files
         self.result = ReceivedUpload()
         self.seen_file = False
         self.headers: dict[bytes, bytes] = {}
@@ -80,12 +84,22 @@ class _Collector:
     def on_part_end(self) -> None:
         disposition = self._disposition()
         if b"filename" in disposition:
+            filename = disposition[b"filename"].decode("utf-8", "replace")
+            content_type = self.headers.get(b"content-type", b"").decode("latin-1") or None
+            if self.max_files > 1:
+                # A form with several file inputs: keep each by its field name. An empty
+                # input (no file chosen) arrives with an empty name and no data.
+                name = disposition.get(b"name", b"").decode("utf-8", "replace")
+                if self.body or filename:
+                    if len(self.result.files) >= self.max_files:
+                        raise ValidationFailed(field_errors={"file": "Too many files."})
+                    self.result.files[name] = (filename, content_type, bytes(self.body))
+                return
             if self.seen_file:
                 raise ValidationFailed(field_errors={"file": "Upload one file at a time."})
             self.seen_file = True
-            self.result.filename = disposition[b"filename"].decode("utf-8", "replace")
-            content_type = self.headers.get(b"content-type", b"").decode("latin-1")
-            self.result.content_type = content_type or None
+            self.result.filename = filename
+            self.result.content_type = content_type
             self.result.data = bytes(self.body)
         elif name := disposition.get(b"name", b"").decode("utf-8", "replace"):
             self.result.fields[name] = bytes(self.body).decode("utf-8", "replace")
@@ -113,20 +127,34 @@ def upload_body(limit: int) -> Callable[[Request], Awaitable[ReceivedUpload]]:
     return read
 
 
-async def _read(request: Request, limit: int) -> ReceivedUpload:
+def upload_files(limit: int, max_files: int) -> Callable[[Request], Awaitable[ReceivedUpload]]:
+    """A dependency for a form with several file inputs (ADR 0040: a CV and a cover
+    letter): each file at most `limit` bytes, kept by field name in `files`."""
+
+    async def read(request: Request) -> ReceivedUpload:
+        try:
+            return await _read(request, limit, max_files)
+        except ValidationFailed as exc:
+            return ReceivedUpload(errors=exc.field_errors or {"file": exc.message})
+
+    return read
+
+
+async def _read(request: Request, limit: int, max_files: int = 1) -> ReceivedUpload:
     content_type, params = parse_options_header(request.headers.get("content-type", ""))
     boundary = params.get(b"boundary")
     if content_type != b"multipart/form-data" or not boundary:
         raise ValidationFailed(field_errors={"file": "Choose a file to upload."})
     declared = request.headers.get("content-length")
-    if declared and declared.isdigit() and int(declared) > limit + OVERHEAD:
+    ceiling = limit * max_files + OVERHEAD
+    if declared and declared.isdigit() and int(declared) > ceiling:
         raise _too_large(limit)
-    collector = _Collector(limit)
+    collector = _Collector(limit, max_files)
     parser = MultipartParser(boundary, collector.callbacks())  # type: ignore[arg-type]
     received = 0
     async for chunk in request.stream():
         received += len(chunk)
-        if received > limit + OVERHEAD:
+        if received > ceiling:
             raise _too_large(limit)
         parser.write(chunk)
     parser.finalize()

@@ -59,6 +59,7 @@ from app.modules.pos import routes_till as pos_till
 from app.modules.pos import routes_web as pos_web
 from app.modules.procurement import routes_web as procurement_web
 from app.modules.projects import routes_web as projects_web
+from app.modules.recruitment import routes_public as careers_public
 from app.modules.recruitment import routes_web as recruitment_web
 from app.modules.support import routes_web as support_web
 from app.org import routes_web as org_web
@@ -174,6 +175,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         pos_reports.router,
         chatbot_web.router,
         recruitment_web.router,
+        careers_public.router,
         chatbot_webhook.router,
         chatbot_panel.router,
         chat_web.router,

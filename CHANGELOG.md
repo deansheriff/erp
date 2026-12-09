@@ -5,6 +5,24 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17b: The careers page
+- **`/careers`:** the organisation's open public jobs with filters, and "New" on jobs
+  from the last week. Each job's page has its description (Markdown, made safe), the
+  salary if shown, and the application form. `/careers/privacy` shows the privacy
+  notice.
+- **Applying without signing in:** name, email, phone, where they live, a CV (PDF or
+  Word), a cover letter (typed or uploaded), the screening questions, consent to the
+  privacy notice (its version recorded) and an optional talent-pool tick. The
+  confirmation shows on the page with an `APP-` reference; no email is sent.
+- **Knock-out answers** save the application as Rejected with the reason "Screening
+  answer". The same email applying again replaces the first while it's in Applied.
+- **Spam protection:** an hourly limit per address (kept as a salted hash for a day), a
+  hidden trap field, and the Origin check.
+- A Careers Page service account (made on first use; it can't sign in) attaches CVs. The
+  upload reader takes forms with more than one file.
+- "View careers page" on the jobs list; a published job's careers link opens it.
+- Migration 0039, tests and docs.
+
 ### Added — Phase 17a: Recruitment setup, requisitions and jobs
 - ADR 0040: recruitment and the careers page, with the rules settled on 2026-12-09 and a
   six-stage plan (17a–17f).

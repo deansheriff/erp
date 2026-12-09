@@ -1,0 +1,54 @@
+{# Careers (ADR 0040, 17b): the organisation's published public jobs, with filters. Public.
+   Design: design/stitch/exports/careers.list.html (pending) #}
+{% extends "careers/_layout.html" %}
+
+{% block content %}
+<section class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+  <div class="max-w-2xl">
+    <h1 class="font-display text-display">Work with us</h1>
+    {% if intro %}<p class="mt-3 whitespace-pre-line text-body text-ink-2">{{ intro }}</p>{% endif %}
+  </div>
+  <span class="inline-flex shrink-0 self-start rounded-full border border-line bg-surface px-3 py-1 text-body-sm font-medium">{{ options.count }} open job{{ "s" if options.count != 1 }}</span>
+</section>
+
+{% if options.count %}
+<form method="get" class="mt-8 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]" role="search">
+  <label class="sr-only" for="q">Search jobs</label>
+  <span class="relative block">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">{{ ui.icon("search", "sm") }}</span>
+    <input id="q" name="q" type="search" class="kx-input h-11 pl-9" placeholder="Search jobs" value="{{ filters.q }}">
+  </span>
+  {% if options.departments %}<label class="sr-only" for="department">Department</label>
+  <select id="department" name="department" class="kx-input h-11"><option value="">All departments</option>{% for id, name in options.departments %}<option value="{{ id }}" {% if filters.department == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+  {% if options.branches or options.remote %}<label class="sr-only" for="location">Location</label>
+  <select id="location" name="location" class="kx-input h-11"><option value="">All locations</option>{% for id, name in options.branches %}<option value="{{ id }}" {% if filters.location == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}{% if options.remote %}<option value="remote" {% if filters.location == "remote" %}selected{% endif %}>Remote</option>{% endif %}</select>{% endif %}
+  {% if options.types | length > 1 %}<label class="sr-only" for="type">Type</label>
+  <select id="type" name="type" class="kx-input h-11"><option value="">All types</option>{% for t in options.types %}<option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>{% endif %}
+  <button type="submit" class="kx-btn-secondary h-11">Filter</button>
+</form>
+{% endif %}
+
+<section class="mt-6 space-y-3" aria-label="Open jobs">
+  {% for item in jobs %}
+  {% set j = item.job %}
+  <a href="/careers/{{ j.slug }}" class="kx-card flex items-center gap-4 p-5 transition-colors hover:border-line-strong md:px-6">
+    <span class="min-w-0 flex-1">
+      <span class="flex flex-wrap items-center gap-2">
+        <span class="font-h3 text-h3">{{ j.title }}</span>
+        {% if item.is_new %}<span class="kx-badge-new">New</span>{% endif %}
+      </span>
+      {% if j.talent_pool %}<span class="mt-1 block text-body-sm text-ink-2">Not hiring for a specific role? Join our talent pool.</span>{% endif %}
+      <span class="mt-1 block text-body-sm text-ink-3">{{ [item.department, item.location] | select | join(" · ") }}</span>
+      <span class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-body-sm">
+        <span class="rounded-md bg-surface-sunken px-2 py-0.5 font-medium">{{ j.employment_type }}</span>
+        {% if j.show_salary and j.salary_min is not none and j.salary_max is not none %}<span class="font-medium text-ink">{{ j.salary_min | money }} – {{ j.salary_max | money }} a month</span>{% endif %}
+        <span class="text-ink-3">{{ ("Closes " ~ (j.closing_date | date)) if j.closing_date else "Open until filled" }}</span>
+      </span>
+    </span>
+    <span class="text-ink-3">{{ ui.icon("chevron-right") }}</span>
+  </a>
+  {% else %}
+  <div class="kx-card">{% call ui.empty_state("briefcase", "No open jobs right now", "Check back soon.") %}{% endcall %}</div>
+  {% endfor %}
+</section>
+{% endblock %}

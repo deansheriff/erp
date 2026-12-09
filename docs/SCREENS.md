@@ -307,3 +307,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Jobs (published, drafts and closed; filters; approved requisitions without a job)** (`recruitment.jobs`) | `GET /hr/recruitment/jobs` | recruitment.job.manage | directory | Dean Sheriff (2026-12-09) |
 | **A job (the listing, description, screening questions with knock-outs, who sees it, scorecard criteria)** (`recruitment.job_form`) | `GET /hr/recruitment/jobs/{id}` | recruitment.job.manage | directory, compensation | Dean Sheriff (2026-12-09) |
 | **Recruitment settings (stages, rejection emails and reasons, scorecard criteria, employment types, offers, keeping, careers page)** (`recruitment.settings`) | `GET /hr/recruitment/settings` | recruitment.settings.manage | — | Dean Sheriff (2026-12-09) |
+| **Careers page (public; the organisation's open jobs with filters)** (`careers.list`) | `GET /careers` | public | — | Dean Sheriff (2026-12-09) |
+| **A job on the careers page and its application form (public)** (`careers.job`) | `GET /careers/{slug}` | public | personal | Dean Sheriff (2026-12-09) |
+| **Application sent (public confirmation; no email is sent)** (`careers.applied`) | `POST /careers/{slug}` | public | — | Dean Sheriff (2026-12-09) |
+| **The careers privacy notice with its version (public)** (`careers.privacy`) | `GET /careers/privacy` | public | — | Dean Sheriff (2026-12-09) |

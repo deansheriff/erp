@@ -1,0 +1,16 @@
+{# Careers → application sent (ADR 0040, 17b): the confirmation on screen, as no email is
+   sent. Public. Design: design/stitch/exports/careers.applied.html (pending) #}
+{% extends "careers/_layout.html" %}
+
+{% block header_link %}{% endblock %}
+
+{% block content %}
+<section class="kx-card mx-auto mt-6 max-w-md p-6 text-center md:mt-16 md:p-8" aria-live="polite">
+  <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink text-canvas">{{ ui.icon("check", "lg") }}</span>
+  <h1 class="mt-5 font-h1 text-h1">Application sent</h1>
+  <p class="mt-3 text-body text-ink-2">Thanks, {{ first_name }}. We've received your application{% if received %} for <span class="text-ink">{{ received.job_title }}</span>{% endif %} at {{ org_name }}. If you're shortlisted, we'll contact you{% if received %} at <span class="text-ink">{{ received.email }}</span>{% endif %}.</p>
+  <p class="mt-4 text-body-sm text-ink-3">We don't send a confirmation email. Keep this page if you need a record.</p>
+  {% if received %}<p class="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface-sunken px-4 py-1.5 text-body-sm text-ink-3">Reference <span class="font-mono text-ink">{{ received.number }}</span></p>{% endif %}
+  <a href="/careers" class="kx-btn-secondary mt-6 w-full">See other jobs</a>
+</section>
+{% endblock %}

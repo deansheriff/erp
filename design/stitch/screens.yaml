@@ -3619,3 +3619,60 @@ screens:
       save: recruitment.settings.manage (each card on its own; a changed privacy notice starts a new version)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-09)
+
+  - id: careers.list
+    phase: 17
+    module: recruitment
+    title: Careers page (public; the organisation's open jobs with filters)
+    route: GET /careers
+    template: app/modules/recruitment/templates/careers/list.html
+    stitch_screens:
+      desktop: 88c6208fb6884767b831c8e0ce1fb99d
+      mobile: 017bfd4326fc4c769eb5b8d48652d037
+    stitch_pending: true  # export to save
+    permission: public
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: careers.job
+    phase: 17
+    module: recruitment
+    title: A job on the careers page and its application form (public)
+    route: GET /careers/{slug}
+    template: app/modules/recruitment/templates/careers/job.html
+    stitch_screens:
+      desktop: 39e60dfb6ea54aeeb8e3efaf5731510b
+      mobile: 962e8cbc584e45afbdabdc6c0a2052fe
+    stitch_pending: true  # export to save
+    permission: public
+    actions:
+      apply: public (the Careers page service account attaches the CV; rate-limited, trap field)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: careers.applied
+    phase: 17
+    module: recruitment
+    title: Application sent (public confirmation; no email is sent)
+    route: POST /careers/{slug}
+    template: app/modules/recruitment/templates/careers/applied.html
+    stitch_screens:
+      mobile: 281ff45527014918bcc7940c576e6a82
+    stitch_pending: true  # export to save
+    permission: public
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: careers.privacy
+    phase: 17
+    module: recruitment
+    title: The careers privacy notice with its version (public)
+    route: GET /careers/privacy
+    template: app/modules/recruitment/templates/careers/privacy.html
+    stitch_pending: true  # built from the design system; no screen of its own requested
+    permission: public
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-09)

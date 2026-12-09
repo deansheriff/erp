@@ -1,16 +1,19 @@
-"""Recruitment background tasks (ADR 0040): closing jobs after their closing date."""
+"""Recruitment background tasks (ADR 0040): closing jobs after their closing date, and
+dropping the careers page's rate-limit records after a day."""
 
 from celery.schedules import crontab
 
 from app.core.db import session_scope
 from app.core.worker import celery_app
-from app.modules.recruitment import jobs
+from app.modules.recruitment import careers, jobs
 
 
 @celery_app.task(name="recruitment.close_expired_jobs")  # type: ignore[untyped-decorator]
 def close_expired_jobs() -> int:
     with session_scope() as db:
-        return jobs.close_expired(db)
+        closed = jobs.close_expired(db)
+        careers.prune_attempts(db)
+        return closed
 
 
 celery_app.conf.beat_schedule = {

@@ -342,6 +342,9 @@ from app.modules.projects.models import (
     Timesheet,
 )
 from app.modules.recruitment.models import (
+    Application,
+    ApplicationAnswer,
+    ApplicationAttempt,
     Job,
     JobQuestion,
     JobRequisition,
@@ -378,6 +381,9 @@ __all__ = [
     "AnnouncementAttachment",
     "AnnouncementRecipient",
     "ApiKey",
+    "Application",
+    "ApplicationAnswer",
+    "ApplicationAttempt",
     "ApprovalTier",
     "AssetCategory",
     "AssetChange",

@@ -267,6 +267,7 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
+| `recruitment.application.submit` | Send applications | Organisation |  | Attach an applicant's CV and cover letter to their application. Held only by the Careers page service account, which can't sign in. |
 | `recruitment.job.manage` | Manage jobs | Organisation | yes | See every requisition with its budget; write, publish and close jobs, with their screening questions and salary ranges. |
 | `recruitment.requisition.approve` | Approve job requisitions | Organisation | yes | Approve or reject requisitions, except ones you raised. Approving a requisition for a new position creates the position, vacant. See the budget. |
 | `recruitment.requisition.raise` | Raise job requisitions | Team, Organisation |  | Ask to hire: for a vacant or new position (in your team, at Team scope), or a standalone requisition (Organisation scope). See the requisitions you raised. |
@@ -459,6 +460,7 @@ Everything, including technical settings. Can't be edited or removed.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.application.submit` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |
@@ -637,6 +639,7 @@ Everything except technical settings such as mail, branding and security.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.application.submit` | O |
 | `recruitment.job.manage` | O |
 | `recruitment.requisition.approve` | O |
 | `recruitment.requisition.raise` | O |
@@ -1119,6 +1122,14 @@ The restaurant chat bot's service account: reads menus and sends orders.
 |---|---|
 | `pos.api.order` | O |
 | `pos.api.read` | O |
+
+### Careers Page
+
+The careers page's service account: attaches applicants' CVs and cover letters.
+
+| Permission | Scope |
+|---|---|
+| `recruitment.application.submit` | O |
 
 ### Kitchen Staff
 

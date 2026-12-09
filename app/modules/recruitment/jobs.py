@@ -55,10 +55,17 @@ def _row(db: Session, job_id: uuid.UUID, *, lock: bool = False) -> Job:
     return row
 
 
+RESERVED_SLUGS = {"privacy"}  # /careers/privacy is the privacy notice
+
+
 def _unique_slug(db: Session, text: str, own: uuid.UUID | None) -> str:
     base = common.slugify(text)
     slug, n = base, 1
     while True:
+        if slug in RESERVED_SLUGS:
+            n += 1
+            slug = f"{base}-{n}"
+            continue
         query = select(Job.id).where(Job.slug == slug)
         if own is not None:
             query = query.where(Job.id != own)

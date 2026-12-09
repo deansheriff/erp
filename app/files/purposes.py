@@ -28,6 +28,7 @@ PURPOSE_MODULES = (
     "app.modules.assistant.files",
     "app.modules.announcements.files",
     "app.modules.pos.files",
+    "app.modules.recruitment.files",
 )
 
 KB = 1024

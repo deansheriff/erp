@@ -1,0 +1,13 @@
+{# Careers → privacy notice (ADR 0040, 17b): the notice applicants agree to, with its
+   version. Public. Built from the design system (no separate Stitch screen). #}
+{% extends "careers/_layout.html" %}
+
+{% block header_link %}<a href="/careers" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} All jobs</a>{% endblock %}
+
+{% block content %}
+<article class="kx-card mx-auto max-w-2xl p-6 md:p-8">
+  <h1 class="font-h1 text-h1">Privacy notice</h1>
+  <p class="mt-1 text-body-sm text-ink-3">For people applying for jobs with {{ org_name }} · version {{ privacy_version }}</p>
+  <p class="mt-5 whitespace-pre-line text-body">{{ privacy_notice }}</p>
+</article>
+{% endblock %}
