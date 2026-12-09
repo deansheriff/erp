@@ -1,0 +1,55 @@
+{# Chat bot → Customers (ADR 0038, 16e): what the bot remembers about people who chat
+   with it, searchable by name or phone. Design: Stitch screen
+   69759bb4258f45d99711cce43e87baec (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Customers", "What the bot remembers about people who chat with it. Transcripts are kept " ~ keep_days ~ " days; memory until you delete it.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<form method="get" action="/chatbot/customers" class="kx-card mt-6 flex gap-3 p-4" role="search">
+  <label for="f-q" class="sr-only">Search by name or phone</label>
+  <input id="f-q" name="q" type="search" value="{{ q }}" class="kx-input flex-1" placeholder="Search by name or phone">
+  <button type="submit" class="kx-btn-primary">Search</button>
+</form>
+
+<section class="kx-card mt-6 overflow-hidden" aria-label="Customers">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[760px] text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr>
+        <th class="px-6 py-3 text-left font-semibold">Customer</th>
+        <th class="px-3 py-3 text-left font-semibold">Phone</th>
+        <th class="px-3 py-3 text-left font-semibold">Language</th>
+        <th class="px-3 py-3 text-right font-semibold">Chats</th>
+        <th class="px-3 py-3 text-left font-semibold">Last chat</th>
+        <th class="px-3 py-3 text-right font-semibold">Orders through the bot</th>
+        <th class="px-6 py-3"><span class="sr-only">Open</span></th></tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        <tr>
+          <td class="px-6 py-3"><a href="/chatbot/customers/{{ r.id }}" class="font-medium underline-offset-2 hover:underline">{{ r.name or "No name" }}</a><span class="block text-xs text-ink-3">Contact #{{ r.contact_id }}</span></td>
+          <td class="px-3 py-3 tnum">{{ r.phone }}</td>
+          <td class="px-3 py-3">{{ ui.badge("neutral", {"": "Auto", "en": "English", "pcm": "Pidgin", "yo": "Yoruba"}.get(r.language, r.language)) }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.chats }}</td>
+          <td class="px-3 py-3 text-ink-2">{{ r.last_chat | datetime if r.last_chat else "—" }}</td>
+          <td class="px-3 py-3 text-right tnum">{{ r.orders }}</td>
+          <td class="px-6 py-2 text-right"><a href="/chatbot/customers/{{ r.id }}" class="kx-btn-ghost">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex items-center justify-between border-t border-line px-6 py-3 text-body-sm">
+    <span class="text-ink-3 tnum">{{ (page - 1) * per_page + 1 }}–{{ (page - 1) * per_page + rows|length }} of {{ total }}</span>
+    <span class="flex gap-2">
+      {% if page > 1 %}<a href="/chatbot/customers?q={{ q|urlencode }}&page={{ page - 1 }}" class="kx-btn-secondary">Previous</a>{% endif %}
+      {% if page * per_page < total %}<a href="/chatbot/customers?q={{ q|urlencode }}&page={{ page + 1 }}" class="kx-btn-secondary">Next</a>{% endif %}
+    </span>
+  </div>
+  {% else %}
+  {{ ui.empty_state("users", "No customers" ~ (" match" if q else " yet"), "The bot remembers people once they chat with it." if not q else "Try another name or phone number.") }}
+  {% endif %}
+</section>
+{% endblock %}

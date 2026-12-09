@@ -16,7 +16,9 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
 from app.modules.chatbot import (
+    analytics,
     common,
+    customers,
     importer,
     knowledge,
     overview,
@@ -671,3 +673,123 @@ def panel_link_action(
         context = _panel_link_context(db, actor, f.get("code", ""), errors=_errors(exc))
         return _render(request, "chatbot/panel_link.html", context, 422)
     return _see_other(f"/chatbot/panel-link?notice={notice}")
+
+
+# ------------------------------------------------------------------ customers (16e)
+
+
+@router.get("/chatbot/customers", response_class=HTMLResponse)
+@requires("chatbot.customer.manage")
+@screen("chatbot.customers")
+def customers_page(
+    request: Request, db: Db, actor: CurrentActor, q: str = "", page: int = 1, notice: str = ""
+) -> HTMLResponse:
+    rows, total = customers.search(db, actor, q, page)
+    context = {
+        "shell": _shell(db, actor, "Customers"),
+        "page_title": "Customers",
+        "rows": rows,
+        "total": total,
+        "q": q.strip()[:100],
+        "page": max(page, 1),
+        "per_page": customers.PAGE,
+        "keep_days": common.settings(db).keep_days,
+        "notice": CUSTOMER_NOTICES.get(notice),
+    }
+    return _render(request, "chatbot/customers.html", context)
+
+
+CUSTOMER_NOTICES = {
+    "memory": (
+        "The customer's memory is deleted. Their chats stay until they're past the keeping period."
+    ),
+    "all": (
+        "Everything the bot kept about this customer is deleted. Delete it in Chatwoot too "
+        "for an erasure request."
+    ),
+}
+LANGUAGE_LABELS = {"": "Auto", "en": "English", "pcm": "Pidgin", "yo": "Yoruba"}
+
+
+@router.get("/chatbot/customers/{row_id}", response_class=HTMLResponse)
+@requires("chatbot.customer.manage")
+@screen("chatbot.customer")
+def customer_page(request: Request, db: Db, actor: CurrentActor, row_id: str) -> HTMLResponse:
+    found = customers.detail(db, actor, _uuid(row_id))
+    context = {
+        "shell": _shell(db, actor, "Customers", found.contact.name or "A customer"),
+        "page_title": found.contact.name or "A customer",
+        "d": found,
+        "keep_days": common.settings(db).keep_days,
+        "languages": LANGUAGE_LABELS,
+    }
+    return _render(request, "chatbot/customer.html", context)
+
+
+@router.post("/chatbot/customers/{row_id}/{action}", response_class=HTMLResponse)
+@requires("chatbot.customer.manage")
+@screen("chatbot.customer")
+def customer_delete(
+    request: Request, db: Db, actor: CurrentActor, row_id: str, action: str
+) -> Response:
+    """delete-memory or delete-all."""
+    run = {
+        "delete-memory": (customers.delete_memory, "memory"),
+        "delete-all": (customers.delete_all, "all"),
+    }
+    if action not in run:
+        raise NotFound()
+    fn, notice = run[action]
+    with db.begin_nested():
+        fn(db, actor, _uuid(row_id))
+    return _see_other(f"/chatbot/customers?notice={notice}")
+
+
+# ------------------------------------------------------------------ analytics (16e)
+
+
+@router.get("/chatbot/analytics", response_class=HTMLResponse)
+@requires("chatbot.report.read")
+@screen("chatbot.analytics")
+def analytics_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    period: str = "month",
+    start: str = "",
+    end: str = "",
+    branch: str = "",
+) -> HTMLResponse:
+    f = analytics.filters(period, start, end, branch)
+    context = {
+        "shell": _shell(db, actor, "Analytics"),
+        "page_title": "Analytics",
+        "r": analytics.report(db, actor, f),
+        "periods": analytics.PERIODS,
+        "branches": pos.restaurant_branches(db),
+        "query": f"period={f.period}&start={f.start}&end={f.end}&branch={f.branch_id or ''}",
+    }
+    return _render(request, "chatbot/analytics.html", context)
+
+
+@router.get("/chatbot/analytics.csv")
+@requires("chatbot.report.read")
+def analytics_csv(
+    db: Db,
+    actor: CurrentActor,
+    table: str = "reasons",
+    period: str = "month",
+    start: str = "",
+    end: str = "",
+    branch: str = "",
+) -> Response:
+    if table not in analytics.TABLES:
+        raise NotFound()
+    f = analytics.filters(period, start, end, branch)
+    body = analytics.as_csv(analytics.report(db, actor, f), table)
+    name = f"chatbot-{table}-{f.start:%Y%m%d}-{f.end:%Y%m%d}.csv"
+    return Response(
+        body,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )

@@ -126,7 +126,7 @@
           <td class="px-3 py-3">{{ ui.badge("success", "Linked") }}</td>
           <td class="px-6 py-2 text-right">
             <a href="/chatbot/settings?tab=inboxes&edit={{ i.id }}" class="kx-btn-ghost" aria-label="Edit inbox {{ i.inbox_id }}">Edit</a>
-            <form method="post" action="/chatbot/settings/inboxes/{{ i.id }}/remove" class="inline" onsubmit="return confirm('Remove this inbox? Its messages will go to people.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost" aria-label="Remove inbox {{ i.inbox_id }}">Remove</button></form>
+            <form method="post" action="/chatbot/settings/inboxes/{{ i.id }}/remove" class="inline" hx-confirm="Remove this inbox? Its messages will go to people.">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost" aria-label="Remove inbox {{ i.inbox_id }}">Remove</button></form>
           </td>
         </tr>
         {% endfor %}

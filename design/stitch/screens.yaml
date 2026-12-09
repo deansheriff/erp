@@ -3477,3 +3477,49 @@ screens:
       memory: chatbot.panel.use
     field_classes: [sensitive]
     approved_by: Dean Sheriff (2026-12-09)
+
+  # ---------------------------------------------------------------- 16e customers and analytics
+  - id: chatbot.customers
+    phase: 16
+    module: chatbot
+    title: Chat bot customers (what the bot remembers; search by name or phone)
+    route: GET /chatbot/customers
+    template: app/modules/chatbot/templates/chatbot/customers.html
+    stitch_screens:
+      desktop: 69759bb4258f45d99711cce43e87baec
+    stitch_pending: true  # export to save
+    permission: chatbot.customer.manage
+    actions: {}
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: chatbot.customer
+    phase: 16
+    module: chatbot
+    title: A chat bot customer (memory, orders through the bot, chats, delete memory or everything)
+    route: GET /chatbot/customers/{row_id}
+    template: app/modules/chatbot/templates/chatbot/customer.html
+    stitch_screens:
+      desktop: 47561d5c8c17484da9a06b2c8e32f739
+    stitch_pending: true  # export to save
+    permission: chatbot.customer.manage
+    actions:
+      delete_memory: chatbot.customer.manage (audited as counts only)
+      delete_all: chatbot.customer.manage (audited as counts only)
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-09)
+
+  - id: chatbot.analytics
+    phase: 16
+    module: chatbot
+    title: Chat bot analytics (chats, handoffs by reason, unanswered questions, orders, AI spend by day, branches; CSV)
+    route: GET /chatbot/analytics
+    template: app/modules/chatbot/templates/chatbot/analytics.html
+    stitch_screens:
+      desktop: a4cd6b79978649caaae4a2ee2a6a9862
+    stitch_pending: true  # export to save
+    permission: chatbot.report.read
+    actions:
+      export_csv: chatbot.report.read (formula injection neutralised)
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-09)

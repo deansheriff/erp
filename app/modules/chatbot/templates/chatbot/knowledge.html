@@ -56,7 +56,7 @@
           <td class="px-6 py-2 text-right whitespace-nowrap">
             <a href="/chatbot/knowledge/{{ f.id }}" class="kx-btn-ghost">Edit</a>
             <a href="/chatbot/knowledge/{{ f.id }}#versions" class="kx-btn-ghost">History</a>
-            <form method="post" action="/chatbot/knowledge/{{ f.id }}/delete" class="inline" onsubmit="return confirm('Delete {{ f.filename }}? The bot stops using it now. You can restore it.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Delete</button></form>
+            <form method="post" action="/chatbot/knowledge/{{ f.id }}/delete" class="inline" hx-confirm="Delete {{ f.filename }}? The bot stops using it now. You can restore it.">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Delete</button></form>
           </td>
         </tr>
         {% endfor %}
@@ -104,7 +104,7 @@
       <span>{{ f.filename }} · v{{ f.version }} · deleted {{ f.deleted_at | datetime }}{% if f.deleted_by %} by {{ f.deleted_by }}{% endif %}</span>
       <span class="flex gap-2">
         <form method="post" action="/chatbot/knowledge/{{ f.id }}/restore">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">Restore</button></form>
-        <form method="post" action="/chatbot/knowledge/{{ f.id }}/purge" onsubmit="return confirm('Delete {{ f.filename }} forever, with all its versions? This can\'t be undone.')">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-danger">Delete forever</button></form>
+        <form method="post" action="/chatbot/knowledge/{{ f.id }}/purge" hx-confirm="Delete {{ f.filename }} forever, with all its versions? This can't be undone.">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-danger">Delete forever</button></form>
       </span>
     </li>
     {% endfor %}

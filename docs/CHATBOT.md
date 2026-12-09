@@ -14,7 +14,7 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | 16b | The bot answers | Built |
 | 16c | Orders in the chat | Built |
 | 16d | The Chatwoot panel | Built |
-| 16e | Customer data, analytics and keeping | Planned |
+| 16e | Customer data, analytics and keeping | Built |
 
 ## Tables
 
@@ -189,6 +189,34 @@ them. An unknown model is priced at $10 / $50, so the cap errs on the safe side.
     to the customer, a handoff in Chatwoot, or the order the bot would send to the till.
   - The AI calls are real and count toward the cap. Nothing is sent to Chatwoot, and
     orders are priced and checked by the POS, then undone.
+
+## Customer data, analytics and keeping (16e)
+
+**Chat bot → Customers** (`chatbot.customer.manage`, Bot Managers):
+- search by name or phone; phones are shown masked (0803 *** 4412);
+- a customer's page: what the bot remembers, their orders through the bot, and their
+  chats with the transcripts kept;
+- **Delete memory only:** name, phone, language, preferences, notes and summaries. Their
+  chats stay until they're past the keeping period.
+- **Delete all stored data:** the memory and every conversation the bot kept for them
+  (messages, the bot's turns, conversation records, webhook events and waiting notices).
+- The audit log records counts only, never what was erased. Chatwoot keeps its own copy:
+  delete it there too for an erasure request.
+
+**Chat bot → Analytics** (`chatbot.report.read`): a period (today, this week, this month,
+last month, or dates) and a branch:
+- chats, answered by the bot, handed to people, orders taken (accepted, rejected,
+  waiting) and AI spend;
+- handoffs by reason (red-flagged), unanswered questions, AI spend by day against the
+  cap, and each branch;
+- each table as CSV. A value that a spreadsheet would read as a formula (starting `=`,
+  `+`, `-` or `@`) is written with a leading `'`, since questions come from customers.
+- Playground runs aren't counted, and only what's still kept is.
+
+**Keeping** (a nightly task at 02:10): transcripts, the bot's turns (with their passages
+and tool calls), webhook events and sent or failed notices older than the keeping period
+(90 days, to confirm) are deleted, with the counts audited. Customer memory stays until
+deleted; AI usage stays for the spend history; expired panel codes go after a day.
 
 ## Defaults (confirm before go-live)
 

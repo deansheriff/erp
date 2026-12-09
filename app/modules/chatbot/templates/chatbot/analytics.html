@@ -1,0 +1,95 @@
+{# Chat bot → Analytics (ADR 0038, 16e): a period and branch; chats, answered, handed off,
+   orders and AI spend; handoffs by reason, unanswered questions, spend by day against the
+   cap, and each branch; each table as CSV.
+   Design: Stitch screen a4cd6b79978649caaae4a2ee2a6a9862 (export to save) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro csv(table) -%}
+<a href="/chatbot/analytics.csv?table={{ table }}&{{ query }}" class="text-body-sm font-medium text-iris underline underline-offset-2">Download CSV</a>
+{%- endmacro %}
+
+{% macro usd(x) -%}
+{% if 0 < x < 0.005 %}under $0.01{% else %}${{ "%.2f"|format(x) }}{% endif %}
+{%- endmacro %}
+
+{% block content %}
+{% set f = r.filters %}
+{% call ui.page_header("Analytics", "From " ~ f.start.strftime("%d %b %Y") ~ " to " ~ f.end.strftime("%d %b %Y") ~ ", Lagos time. Playground runs aren't counted.") %}{% endcall %}
+<form method="get" action="/chatbot/analytics" class="mt-4 flex flex-wrap items-end gap-3">
+  <div class="inline-flex rounded-lg border border-line bg-surface p-1" role="group" aria-label="Period">
+    {% for key, label in periods.items() %}
+    <button type="submit" name="period" value="{{ key }}" class="min-h-[36px] rounded-md px-3 text-label {{ 'bg-iris text-on-iris font-semibold' if f.period == key else 'text-ink-2 hover:text-ink' }}" aria-pressed="{{ 'true' if f.period == key else 'false' }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+  <div><label class="kx-label" for="f-start">From</label><input id="f-start" name="start" type="date" value="{{ f.start }}" class="kx-input"></div>
+  <div><label class="kx-label" for="f-end">To</label><input id="f-end" name="end" type="date" value="{{ f.end }}" class="kx-input"></div>
+  <div>
+    <label class="kx-label" for="f-branch">Branch</label>
+    <select id="f-branch" name="branch" class="kx-input"><option value="">All branches</option>{% for b in branches %}<option value="{{ b.id }}" {% if f.branch_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+  </div>
+  <button type="submit" name="period" value="custom" class="kx-btn-primary">Apply</button>
+</form>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Chats</p><p class="mt-2 font-h1 text-stat tnum">{{ r.chats }}</p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Answered by the bot</p><p class="mt-2 font-h1 text-stat tnum">{{ r.answered }} <span class="text-body-sm font-normal text-ink-3">({{ r.answered_share }}%)</span></p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Handed to people</p><p class="mt-2 font-h1 text-stat tnum">{{ r.handed_off }}</p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">Orders taken</p><p class="mt-2 font-h1 text-stat tnum">{{ r.orders }}</p><p class="text-body-sm text-ink-3">{{ r.accepted }} accepted, {{ r.rejected }} rejected, {{ r.waiting }} waiting</p></div>
+  <div class="kx-card p-5"><p class="text-body-sm text-ink-2">AI spend</p><p class="mt-2 font-h1 text-stat tnum">{{ usd(r.spend) }}</p></div>
+</div>
+
+<div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
+  <div class="space-y-6">
+    <section class="kx-card overflow-hidden" aria-labelledby="reasons-h">
+      <div class="flex items-center justify-between px-6 py-4"><h2 id="reasons-h" class="font-h2 text-h2">Handed to people, by reason</h2>{{ csv("reasons") }}</div>
+      {% if r.reasons %}
+      <table class="w-full text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Reason</th><th class="px-6 py-3 text-right font-semibold">Count</th></tr></thead>
+        <tbody class="divide-y divide-line">{% for c, label, flag, n in r.reasons %}<tr><td class="px-6 py-3">{{ label }} {% if flag %}{{ ui.badge("danger", "Red flag") }}{% endif %}</td><td class="px-6 py-3 text-right tnum">{{ n }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">No handoffs in this period.</p>{% endif %}
+    </section>
+    <section class="kx-card overflow-hidden" aria-labelledby="unanswered-h">
+      <div class="flex items-center justify-between px-6 py-4"><h2 id="unanswered-h" class="font-h2 text-h2">Unanswered questions</h2>{{ csv("unanswered") }}</div>
+      {% if r.unanswered %}
+      <table class="w-full text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Question</th><th class="px-3 py-3 text-left font-semibold">Branch</th><th class="px-6 py-3 text-right font-semibold">When</th></tr></thead>
+        <tbody class="divide-y divide-line">{% for q, b, w in r.unanswered %}<tr><td class="px-6 py-3">{{ q }}</td><td class="px-3 py-3 text-ink-2">{{ b }}</td><td class="px-6 py-3 text-right text-ink-2">{{ w | datetime }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">None in this period.</p>{% endif %}
+    </section>
+  </div>
+  <div class="space-y-6">
+    <section class="kx-card overflow-hidden" aria-labelledby="spend-h">
+      <div class="flex items-center justify-between px-6 py-4"><h2 id="spend-h" class="font-h2 text-h2">AI spend by day</h2>{{ csv("spend") }}</div>
+      {% if r.by_day %}
+      <figure class="px-6 pb-4" aria-label="AI spend by day against the daily cap">
+        <div class="relative flex h-40 items-end gap-1 border-b border-line">
+          <div class="absolute inset-x-0 border-t border-dashed border-line-strong" style="bottom: {{ (100 * r.cap / r.peak)|round(1) }}%"><span class="absolute -top-5 right-0 text-xs text-ink-3">Cap ${{ "%.2f"|format(r.cap) }}</span></div>
+          {% for d, n, s in r.by_day %}<div class="flex-1 rounded-t bg-iris" style="height: {{ (100 * s / r.peak)|round(1) }}%" title="{{ d }}: ${{ '%.2f'|format(s) }}"></div>{% endfor %}
+        </div>
+        <figcaption class="mt-1 flex justify-between text-xs text-ink-3"><span>{{ r.by_day[0][0].strftime("%d %b") }}</span><span>{{ r.by_day[-1][0].strftime("%d %b") }}</span></figcaption>
+      </figure>
+      <div class="max-h-72 overflow-y-auto">
+        <table class="w-full text-body-sm">
+          <thead class="sticky top-0 border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Day</th><th class="px-3 py-3 text-right font-semibold">Calls</th><th class="px-6 py-3 text-right font-semibold">Spend</th></tr></thead>
+          <tbody class="divide-y divide-line">{% for d, n, s in r.by_day|reverse %}<tr><td class="px-6 py-2">{{ d.strftime("%d %b") }}</td><td class="px-3 py-2 text-right tnum">{{ n }}</td><td class="px-6 py-2 text-right tnum">{{ usd(s) }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+    <section class="kx-card overflow-hidden" aria-labelledby="branches-h">
+      <div class="flex items-center justify-between px-6 py-4"><h2 id="branches-h" class="font-h2 text-h2">By branch</h2>{{ csv("branches") }}</div>
+      {% if r.branches %}
+      <div class="kx-scroll-x">
+        <table class="w-full text-body-sm">
+          <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr><th class="px-6 py-3 text-left font-semibold">Branch</th><th class="px-3 py-3 text-right font-semibold">Chats</th><th class="px-3 py-3 text-right font-semibold">Answered</th><th class="px-3 py-3 text-right font-semibold">Orders</th><th class="px-6 py-3 text-right font-semibold">Accepted</th></tr></thead>
+          <tbody class="divide-y divide-line">{% for name, chats, answered, orders, accepted in r.branches %}<tr><td class="px-6 py-3">{{ name }}</td><td class="px-3 py-3 text-right tnum">{{ chats }}</td><td class="px-3 py-3 text-right tnum">{{ answered }}</td><td class="px-3 py-3 text-right tnum">{{ orders }}</td><td class="px-6 py-3 text-right tnum">{{ accepted }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      {% else %}<p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">Nothing in this period.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

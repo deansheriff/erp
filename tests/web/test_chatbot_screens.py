@@ -307,3 +307,39 @@ def test_linking_a_panel_through_the_erp(admin: TestClient) -> None:  # noqa: F8
     assert "1 active" in admin.get("/chatbot/panel-link").text
     r = _post(admin, "/chatbot/panel-link/sign-out", {})
     assert "Signed out." in r.text and "No panels linked." in r.text
+
+
+# ------------------------------------------------------------------ 16e
+
+
+def test_customers_and_analytics_pages(admin: TestClient) -> None:  # noqa: F811
+    from app.modules.chatbot.models import ChatbotContact
+
+    for url in (
+        "/chatbot/customers",
+        "/chatbot/customers?q=ada",
+        "/chatbot/analytics",
+        "/chatbot/analytics?period=week",
+        "/chatbot/analytics?period=custom&start=2026-12-01&end=2026-12-09",
+    ):
+        assert admin.get(url).status_code == 200, url
+    page = html.unescape(admin.get("/chatbot/analytics").text)
+    assert "Handed to people, by reason" in page and "Download CSV" in page
+    r = admin.get("/chatbot/analytics.csv?table=unanswered&period=month")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    assert 'filename="chatbot-unanswered-' in r.headers["content-disposition"]
+    assert admin.get("/chatbot/analytics.csv?table=secrets").status_code == 404
+    with session_scope() as db:
+        row = ChatbotContact(
+            contact_id=901, name="Fatima Bello", phone="+2348120000034", summaries=[]
+        )
+        db.add(row)
+        db.flush()
+        row_id = row.id
+    page = html.unescape(admin.get("/chatbot/customers?q=fatima").text)
+    assert "Fatima Bello" in page and "0812 *** 0034" in page
+    page = html.unescape(admin.get(f"/chatbot/customers/{row_id}").text)
+    assert "Delete all stored data" in page and 'hx-confirm="Delete everything' in page
+    r = _post(admin, f"/chatbot/customers/{row_id}/delete-all", {})
+    assert "Everything the bot kept about this customer is deleted." in html.unescape(r.text)
+    assert "No customers yet" in html.unescape(admin.get("/chatbot/customers").text)

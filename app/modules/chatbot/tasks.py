@@ -1,13 +1,16 @@
 """Chat bot background tasks (ADR 0038): answering a customer's message and summarising a
 resolved chat, queued by the webhook so Chatwoot gets its 200 at once; and, every minute,
-sending the messages that tell customers their order was accepted or rejected (16c)."""
+sending the messages that tell customers their order was accepted or rejected (16c); and,
+nightly, deleting chats past the keeping period (16e)."""
 
 import logging
 from typing import Any
 
+from celery.schedules import crontab
+
 from app.core.db import session_scope
 from app.core.worker import celery_app
-from app.modules.chatbot import memory, notices, pipeline
+from app.modules.chatbot import keeping, memory, notices, pipeline
 
 log = logging.getLogger(__name__)
 
@@ -42,4 +45,16 @@ def send_notices() -> int:
 celery_app.conf.beat_schedule = {
     **(celery_app.conf.beat_schedule or {}),
     "chatbot-send-notices": {"task": "chatbot.send_notices", "schedule": 60.0},
+}
+
+
+@celery_app.task(name="chatbot.purge")  # type: ignore[untyped-decorator]
+def purge() -> dict[str, int]:
+    with session_scope() as db:
+        return keeping.purge(db)
+
+
+celery_app.conf.beat_schedule = {
+    **(celery_app.conf.beat_schedule or {}),
+    "chatbot-purge": {"task": "chatbot.purge", "schedule": crontab(hour=2, minute=10)},
 }

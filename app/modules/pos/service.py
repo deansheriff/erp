@@ -28,6 +28,7 @@ __all__ = [
     "RestaurantBranch",
     "attach_receipt",
     "bot_actor",
+    "bot_orders_between",
     "branch_hours",
     "menu",
     "on_bot_order_decided",
@@ -211,3 +212,19 @@ def on_bot_order_decided(listener: Callable[[Session, BotOrderDecision], None]) 
 
 
 _relays: dict[Callable[[Session, BotOrderDecision], None], bot.DecisionListener] = {}
+
+
+def bot_orders_between(
+    db: Session, actor: Actor, start: Any, end: Any
+) -> list[tuple[uuid.UUID, str]]:
+    """(branch, incoming / accepted / rejected) for each order this bot sent in a period."""
+    return [
+        (branch_id, status)
+        for branch_id, status in db.execute(
+            select(BotOrder.branch_id, BotOrder.status).where(
+                BotOrder.sent_by == actor.user_id,
+                BotOrder.received_at >= start,
+                BotOrder.received_at < end,
+            )
+        ).all()
+    ]
