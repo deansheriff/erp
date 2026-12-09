@@ -57,9 +57,12 @@ def test_lists_and_numbers(rec: Rec) -> None:
     with pytest.raises(ValidationFailed):
         setup.save_list(rec.db, c, "rejection_reasons", ["", "  "])
     setup.save_rejection_delay(rec.db, c, "3")
-    setup.save_offer_expiry(rec.db, c, "14")
+    setup.save_offers(rec.db, c, "14", "3")
     with pytest.raises(ValidationFailed):
-        setup.save_offer_expiry(rec.db, c, "0")
+        setup.save_offers(rec.db, c, "0", "3")
+    with pytest.raises(ValidationFailed):
+        setup.save_offers(rec.db, c, "14", "25")
+    assert common.settings(rec.db).probation_months == 3
     with pytest.raises(ValidationFailed):  # the talent pool keeps them at least as long
         setup.save_keeping(rec.db, c, "12", "6")
     setup.save_keeping(rec.db, c, "3", "24")

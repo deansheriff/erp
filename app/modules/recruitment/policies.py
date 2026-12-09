@@ -79,6 +79,23 @@ SCORECARD_SUBMIT = Permission(
     scopes=(Scope.SELF, Scope.ORGANIZATION),
 )
 
+OFFER_DRAFT = Permission(
+    "recruitment.offer.draft",
+    "Draft job offers",
+    "Draft offers (salary, start date, probation, work email, terms), send them for "
+    "approval, and extend a sent or expired one.",
+    sensitive=True,
+    scopes=ORG_ONLY,
+)
+OFFER_APPROVE = Permission(
+    "recruitment.offer.approve",
+    "Approve job offers",
+    "Approve an offer, which sends it to the candidate, or send it back; never one you "
+    "drafted. When the candidate accepts, they become an employee.",
+    sensitive=True,
+    scopes=ORG_ONLY,
+)
+
 PERMISSIONS = (
     REQUISITION_RAISE,
     REQUISITION_APPROVE,
@@ -90,5 +107,7 @@ PERMISSIONS = (
     APPLICANT_SALARY,
     INTERVIEW_MANAGE,
     SCORECARD_SUBMIT,
+    OFFER_DRAFT,
+    OFFER_APPROVE,
 )
 SOD_RULES = ()

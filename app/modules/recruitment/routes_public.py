@@ -1,6 +1,6 @@
-"""The public careers page (ADR 0040, 17b): no sign-in. The jobs, one job with its form,
-applying (the confirmation shows on the page, as no email is sent), and the privacy
-notice."""
+"""The public careers page (ADR 0040): no sign-in. The jobs, one job with its form,
+applying (the confirmation shows on the page, as no email is sent), the privacy notice,
+and the candidate's private links: withdrawing, their interview, and their offer."""
 
 from typing import Annotated, Any
 
@@ -13,7 +13,7 @@ from app.core.db import get_db
 from app.core.errors import Conflict, ValidationFailed
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_files
-from app.modules.recruitment import careers, common, interviews, pipeline
+from app.modules.recruitment import careers, common, interviews, offers, pipeline
 from app.modules.recruitment.careers import ApplyInput, Upload
 from app.modules.recruitment.files import MAX_BYTES
 from app.web.access import client_ip
@@ -137,6 +137,42 @@ def cant_make_it(request: Request, db: Db, token: str, f: Fields) -> HTMLRespons
         view = interviews.cant_make_it(db, token, f.get("note", ""))
     context = _base(db, iv=view, token=token, told=True, mode_labels=interviews.MODE_LABELS)
     return _render(request, "careers/interview.html", {**context, "page_title": "Your interview"})
+
+
+@router.get("/careers/offer/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.offer")
+def offer_page(request: Request, db: Db, token: str) -> HTMLResponse:
+    view = offers.for_candidate(db, token)
+    context = _base(db, of=view, token=token, errors={})
+    return _render(request, "careers/offer.html", {**context, "page_title": "Your offer"})
+
+
+@router.get("/careers/offer/{token}/letter.pdf")
+@public
+def offer_letter(db: Db, token: str) -> Response:
+    view = offers.for_candidate(db, token)
+    return Response(
+        offers.pdf_bytes(db, view.offer),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="offer-{view.offer.number}.pdf"'},
+    )
+
+
+@router.post("/careers/offer/{token}", response_class=HTMLResponse)
+@public
+@screen("careers.offer")
+def answer_offer(request: Request, db: Db, token: str, f: Fields) -> HTMLResponse:
+    accept = f.get("answer") == "accept"
+    if accept and f.get("agree") != "on":
+        view = offers.for_candidate(db, token)
+        errors = {"agree": "Tick the box to confirm you accept."}
+        context = _base(db, of=view, token=token, errors=errors)
+        return _render(request, "careers/offer.html", {**context, "page_title": "Your offer"}, 422)
+    with db.begin_nested():
+        view = offers.answer(db, token, accept=accept, note=f.get("note", ""))
+    context = _base(db, of=view, token=token, errors={}, answered=True)
+    return _render(request, "careers/offer.html", {**context, "page_title": "Your offer"})
 
 
 @router.get("/careers/{slug}", response_class=HTMLResponse)

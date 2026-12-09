@@ -270,6 +270,44 @@ def link_existing(
     )
 
 
+def link_by_system(db: Session, *, file_id: uuid.UUID, purpose_key: str, entity_id: str) -> None:
+    """Attach an existing file to another entity without a person (ADR 0040: a new hire's
+    CV filed on their HR record when they accept). Callers check that the step was
+    authorised."""
+    purpose = _purpose(purpose_key)
+    if purpose.resolve(db, entity_id) is None:
+        raise NotFound()
+    row = db.get(StoredFile, file_id)
+    if row is None or row.status in {"deleted", "quarantined", "infected"}:
+        raise NotFound()
+    exists = db.scalar(
+        select(FileLink.id).where(
+            FileLink.file_id == row.id,
+            FileLink.purpose == purpose.key,
+            FileLink.entity_id == entity_id,
+        )
+    )
+    if exists is None:
+        db.add(
+            FileLink(
+                file_id=row.id,
+                entity_type=purpose.entity_type,
+                entity_id=entity_id,
+                purpose=purpose.key,
+                linked_by=None,
+            )
+        )
+        db.flush()
+        record_by(
+            db,
+            None,
+            "files.file.link",
+            entity_type="file",
+            entity_id=str(row.id),
+            changes={"purpose": {"from": None, "to": purpose.key}},
+        )
+
+
 def request_scan() -> None:
     """Ask a worker to scan soon. Best effort: the beat schedule sweeps pending files
     anyway, so a missing broker only delays scanning."""

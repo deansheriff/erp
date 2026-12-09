@@ -6,8 +6,9 @@ Phase 17 (ADR 0040). Built so far:
 - **17c:** the pipeline: applicants, the candidate page, stages, notes, rejection emails
   and withdrawing.
 - **17d:** interviews, panels, calendar emails, reminders and scorecards.
+- **17e:** offers, their approval, the letter, the candidate's answer and the hire.
 
-Still to come: offers and hiring (17e), and employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
+Still to come: employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
 
 ## Tables
 
@@ -25,6 +26,7 @@ Still to come: offers and hiring (17e), and employees applying and keeping data 
 | `recruitment_interviews` | Interviews: the application, when, how long, in person, video or phone, the place or link, a message, booked or cancelled, the update count for calendar files, the candidate's "can't make it" and when the reminder went. |
 | `recruitment_interview_panel` | Who's on each interview's panel. |
 | `recruitment_scorecards` | A panel member's scorecard: each criterion's score (1 to 5) and comment, the recommendation, notes, and the stage it was first submitted at. |
+| `recruitment_offers` | Offers (`OFF-`): the application, position, start date, monthly gross salary, probation months, the work email for their account, how many days it's open, extra terms, the letter (fixed on approval), the status (draft, waiting, returned, sent, accepted, declined, expired), who drafted and decided it with the note, when it was sent, expires and was answered with the candidate's note, the employee it made, problems from the hire, and when the invite went. |
 | `recruitment_attempts` | One row per post of the careers form: a salted hash of the visitor's address and the time, for the hourly limit. Deleted after a day. |
 
 ## Who does what
@@ -33,7 +35,8 @@ Still to come: offers and hiring (17e), and employees applying and keeping data 
 |---|---|
 | Line Manager | Raises requisitions for vacant or new positions in their team (Team scope). Sees the requisitions they raised or are hiring for. |
 | HR Officer | Raises requisitions for any position, and standalone ones. Writes, publishes and closes jobs. Sees every requisition with its budget. |
-| HR Manager | Everything an HR Officer does, plus approving requisitions (never one they raised) and the settings. |
+| HR Officer (offers) | Drafts offers, sends them for approval, and extends sent or expired ones. |
+| HR Manager | Everything an HR Officer does, plus approving requisitions (never one they raised), approving offers (never one they drafted) and the settings. |
 
 ## Requisitions
 
@@ -150,7 +153,8 @@ Public pages; nobody signs in.
 
 **Stages:**
 - **Where people can move an application:** Applied and the organisation's own stages.
-  Offer and Hired come through offers (17e).
+  Offer and Hired come through offers (17e): approving an offer moves the candidate to
+  Offer, and accepting it to Hired.
 - **Rejected and Withdrawn are statuses:** the application keeps the stage it reached,
   and moving it back to a stage makes it active again.
 - **History:** every move is kept in the stage history.
@@ -215,6 +219,53 @@ can leave a reason. It can't be undone, and it cancels a waiting rejection email
   - A scorecard can be changed until the candidate moves to another stage.
 - **On the candidate's page:** its interviews, and how many scorecards are in.
 
+## Offers and hiring (17e)
+
+**Drafting** (`recruitment.offer.draft`, HR Officers and Managers), from an active
+candidate's page:
+- **Position:** the job's own, or for a job without one, any vacant position.
+- **Start date** (today or later), **monthly gross salary**, **probation** (0 to 24
+  months, default from the settings), **how many days it's open** once sent (1 to 90),
+  and optional **extra terms** for the letter.
+- **Work email:** where their sign-in invite goes. It mustn't belong to anyone already.
+- One offer at a time for a candidate. It's saved as a draft or sent for approval; HR
+  Managers who could approve it get an inbox item.
+
+**Approving** (`recruitment.offer.approve`, HR Managers), on the offer's page or in the
+inbox (web and app), never by whoever drafted it:
+- **Approve:** the letter is filled in from the settings' template and fixed, the
+  candidate moves to Offer, and they're emailed the letter as a PDF with a private link
+  (`/careers/offer/{token}`).
+- **Send back:** with a note; the drafter is told and can change it and send it again.
+
+**The candidate's link:** the start date, salary, probation, the answer-by date and the
+letter (PDF). They accept (ticking that they've read it) or decline, with an optional
+reason. Once it expires the link says so.
+
+**Accepting** makes the hire. No person acts; the approved offer authorises it:
+- The application moves to **Hired**.
+- HR makes the **employee**: name, work and personal email, phone, hire date and the
+  probation end.
+- They're **assigned the position** from the start date, **onboarding** starts from the
+  best template, and their **CV** is filed on their record under the HR document category
+  "CV".
+- If the position is taken by then, there's no onboarding template, or the work email
+  has been taken meanwhile, the hire is still made and the offer shows what needs
+  attention.
+- The drafter and the hiring manager are told. When every opening is filled, the drafter
+  is asked to close the job.
+- **The sign-in invite** goes to the work email on the start date at 07:00 Lagos time (to
+  confirm; task `recruitment.invite_hires`), with the Employee role. If it can't go (mail
+  isn't set up, say), the offer shows why and it's tried again the next day.
+
+**Declining** marks the candidate Withdrawn with the reason "Declined the offer" and
+their note; the drafter and hiring manager are told.
+
+**Expiry:** an unanswered offer expires at the end of its days (task
+`recruitment.expire_offers`, every 15 minutes) and the drafter is told. HR can extend a
+sent or expired offer by 1 to 90 days without another approval, as nothing else
+changes; the candidate is emailed the new date.
+
 ## Settings
 
 Every figure is a default **to confirm** before go-live:
@@ -224,6 +275,9 @@ Every figure is a default **to confirm** before go-live:
 | Stages | Applied, then Screening and Interview (editable), then Offer and Hired; Rejected and Withdrawn |
 | Rejection email delay | 2 days |
 | Offer expiry | 7 days |
+| Probation | 6 months |
+| Offer letter | A short letter with the role, start date, salary, probation, terms and the answer-by date |
+| New hires' invite | On the start date, at 07:00 Lagos time |
 | Keeping applications | 6 months after the job closes; 12 for talent-pool opt-ins |
 | Rate limit | 5 applications an hour per address |
 | CV size | 10 MB, PDF or Word |
@@ -240,5 +294,6 @@ Every figure is a default **to confirm** before go-live:
 
 ## Screens
 
-Requisitions, Raise a requisition, a requisition, Jobs, a job, and Recruitment settings,
-under HR → Recruitment. See `docs/SCREENS.md`.
+Requisitions, Raise a requisition, a requisition, Jobs, a job, the applicants, a
+candidate, interviews, offers, Recruitment settings and the email and letter templates,
+under HR → Recruitment; and the careers page with the candidate's private links. See `docs/SCREENS.md`.

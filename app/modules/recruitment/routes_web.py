@@ -1,5 +1,6 @@
-"""Recruitment web routes (ADR 0040), stage 17a: requisitions (raise, approve or reject),
-jobs with their screening questions (write, publish, close) and the settings. Routes
+"""Recruitment web routes (ADR 0040): requisitions (raise, approve or reject), jobs with
+their screening questions (write, publish, close), the settings, the applicants and the
+board, interviews and scorecards, and offers (draft, approve or send back, extend). Routes
 translate forms and render; the services do the work."""
 
 import uuid
@@ -19,6 +20,7 @@ from app.modules.recruitment import (
     common,
     interviews,
     jobs,
+    offers,
     pipeline,
     requisitions,
     setup,
@@ -682,7 +684,9 @@ def save_settings(
             elif section == "rejection":
                 setup.save_rejection_delay(db, actor, f.get("rejection_delay_days", ""))
             elif section == "offers":
-                setup.save_offer_expiry(db, actor, f.get("offer_expiry_days", ""))
+                setup.save_offers(
+                    db, actor, f.get("offer_expiry_days", ""), f.get("probation_months", "")
+                )
             elif section == "keeping":
                 setup.save_keeping(
                     db, actor, f.get("keep_months", ""), f.get("keep_pool_months", "")
@@ -782,6 +786,10 @@ def move_applicants(
     return _see_other(f"{BASE}/jobs/{job_id}/applicants?view={f.get('view', 'list')}&notice=bulk")
 
 
+def _sees_offers(db: Session, actor: Actor) -> bool:
+    return common.can(db, actor, offers.DRAFT) or common.can(db, actor, offers.APPROVE)
+
+
 def _candidate_context(
     db: Session, actor: Actor, application_id: uuid.UUID, **extra: Any
 ) -> dict[str, Any]:
@@ -796,6 +804,12 @@ def _candidate_context(
         "editing_email": False,
         "interviews": interviews.for_application(db, actor, application_id),
         "can_book": interviews.can_manage(db, actor, c.job) and c.app.status == "active",
+        "offers": offers.for_application(db, application_id) if _sees_offers(db, actor) else [],
+        "can_offer": common.can(db, actor, offers.DRAFT)
+        and c.app.status == "active"
+        and not any(o.status in offers.OPEN for o in offers.for_application(db, application_id)),
+        "offer_labels": offers.STATUS_LABELS,
+        "offer_tones": offers.STATUS_TONES,
         "mode_labels": interviews.MODE_LABELS,
         "page_title": f"{c.app.first_name} {c.app.last_name}",
         **_pipeline_labels(db),
@@ -1180,3 +1194,236 @@ def my_interviews(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse
     allowed = common.can(db, actor, "recruitment.scorecard.submit")
     context = {"rows": interviews.mine_upcoming(db, actor) if allowed else []}
     return _render(request, "recruitment/_my_interviews.html", context)
+
+
+# ------------------------------------------------------------------ offers (17e)
+
+OFFER_NOTICES = {
+    "saved": "Draft saved. Send it for approval when it's ready.",
+    "sent": "Sent for approval. An HR Manager will decide it in their inbox.",
+    "approved": "Approved and sent. The candidate has the letter and a private link.",
+    "returned": "Sent back. Whoever drafted it has been told what to change.",
+    "extended": "Extended. The candidate has been emailed the new date.",
+}
+
+
+def _offer_input(f: dict[str, str]) -> offers.OfferInput:
+    return offers.OfferInput(
+        position_id=f.get("position_id", ""),
+        start_date=parse_day(f.get("start_date", "")),
+        salary=f.get("salary", ""),
+        probation_months=f.get("probation_months", ""),
+        work_email=f.get("work_email", ""),
+        expiry_days=f.get("expiry_days", ""),
+        terms=f.get("terms", ""),
+    )
+
+
+def _offer_form_context(
+    db: Session,
+    actor: Actor,
+    application_id: uuid.UUID,
+    *,
+    offer: Any = None,
+    values: dict[str, Any],
+    **extra: Any,
+) -> dict[str, Any]:
+    c = pipeline.candidate(db, actor, application_id)
+    name = f"{c.app.first_name} {c.app.last_name}"
+    return {
+        "shell": _shell(db, actor, "Jobs", c.job.title, name, "Offer"),
+        "c": c,
+        "a": c.app,
+        "offer": offer,
+        "values": values,
+        "errors": {},
+        "positions": offers.position_choices(db, c.job),
+        "page_title": f"Offer for {name}",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/applicants/{{application_id:uuid}}/offers/new", response_class=HTMLResponse)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer_form")
+def new_offer(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID
+) -> HTMLResponse:
+    values = offers.defaults(db, actor, application_id)
+    context = _offer_form_context(db, actor, application_id, values=values)
+    return _render(request, "recruitment/offer_form.html", context)
+
+
+@router.post(f"{BASE}/applicants/{{application_id:uuid}}/offers/new", response_class=HTMLResponse)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer_form")
+def create_offer(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    submit = f.get("action") == "submit"
+    try:
+        with db.begin_nested():
+            offer_id = offers.save(db, actor, application_id, None, _offer_input(f), submit=submit)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _offer_form_context(db, actor, application_id, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/offer_form.html", context, 422)
+    return _see_other(f"{BASE}/offers/{offer_id}?notice={'sent' if submit else 'saved'}")
+
+
+@router.get(f"{BASE}/offers/{{offer_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer_form")
+def edit_offer(request: Request, db: Db, actor: CurrentActor, offer_id: uuid.UUID) -> Response:
+    v = offers.get(db, actor, offer_id)
+    if not v.can_edit:
+        return _see_other(f"{BASE}/offers/{offer_id}")
+    context = _offer_form_context(
+        db, actor, v.app.id, offer=v.offer, values=offers.form_values(v.offer)
+    )
+    return _render(request, "recruitment/offer_form.html", context)
+
+
+@router.post(f"{BASE}/offers/{{offer_id:uuid}}/edit", response_class=HTMLResponse)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer_form")
+def change_offer(
+    request: Request, db: Db, actor: CurrentActor, offer_id: uuid.UUID, f: Fields
+) -> Response:
+    v = offers.get(db, actor, offer_id)
+    submit = f.get("action") == "submit"
+    try:
+        with db.begin_nested():
+            offers.save(db, actor, v.app.id, offer_id, _offer_input(f), submit=submit)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _offer_form_context(
+            db, actor, v.app.id, offer=v.offer, values=f, errors=_errors(exc)
+        )
+        return _render(request, "recruitment/offer_form.html", context, 422)
+    return _see_other(f"{BASE}/offers/{offer_id}?notice={'sent' if submit else 'saved'}")
+
+
+def _offer_context(db: Session, actor: Actor, offer_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
+    v = offers.get(db, actor, offer_id)
+    name = f"{v.app.first_name} {v.app.last_name}"
+    return {
+        "shell": _shell(db, actor, "Jobs", v.job.title, name, "Offer"),
+        "v": v,
+        "o": v.offer,
+        "a": v.app,
+        "values": {},
+        "errors": {},
+        "notice": None,
+        "offer_labels": offers.STATUS_LABELS,
+        "offer_tones": offers.STATUS_TONES,
+        "page_title": f"Offer {v.offer.number}",
+        **_pipeline_labels(db),
+        **_labels(),
+        **_tabs(db, actor, "jobs"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/offers/{{offer_id:uuid}}", response_class=HTMLResponse)
+@requires_login
+@screen("recruitment.offer")
+def offer_page(
+    request: Request, db: Db, actor: CurrentActor, offer_id: uuid.UUID, notice: str = ""
+) -> HTMLResponse:
+    """Drafters and approvers (the service checks either permission)."""
+    context = _offer_context(db, actor, offer_id, notice=OFFER_NOTICES.get(notice))
+    return _render(request, "recruitment/offer.html", context)
+
+
+@router.post(f"{BASE}/offers/{{offer_id:uuid}}/decide", response_class=HTMLResponse)
+@requires("recruitment.offer.approve")
+@screen("recruitment.offer")
+def decide_offer(
+    request: Request, db: Db, actor: CurrentActor, offer_id: uuid.UUID, f: Fields
+) -> Response:
+    approve = f.get("decision") == "approve"
+    try:
+        with db.begin_nested():
+            offers.decide(db, actor, offer_id, approve=approve, note=f.get("note", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _offer_context(db, actor, offer_id, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/offer.html", context, 422)
+    return _see_other(f"{BASE}/offers/{offer_id}?notice={'approved' if approve else 'returned'}")
+
+
+@router.post(f"{BASE}/offers/{{offer_id:uuid}}/extend", response_class=HTMLResponse)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer")
+def extend_offer(
+    request: Request, db: Db, actor: CurrentActor, offer_id: uuid.UUID, f: Fields
+) -> Response:
+    try:
+        with db.begin_nested():
+            offers.extend(db, actor, offer_id, f.get("days", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _offer_context(db, actor, offer_id, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/offer.html", context, 422)
+    return _see_other(f"{BASE}/offers/{offer_id}?notice=extended")
+
+
+@router.get(f"{BASE}/offers/{{offer_id:uuid}}/letter.pdf")
+@requires_login
+def offer_letter_pdf(db: Db, actor: CurrentActor, offer_id: uuid.UUID) -> Response:
+    """The letter as sent, or a preview of it before approval."""
+    v = offers.get(db, actor, offer_id)
+    data = offers.pdf_bytes(db, v.offer, letter=v.letter)
+    return Response(
+        data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="offer-{v.offer.number}.pdf"'},
+    )
+
+
+def _letter_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
+    row = setup.get(db, actor)
+    organisation = careers.page_context(db)["org_name"]
+    return {
+        "shell": _shell(db, actor, "Settings", "Offer letter"),
+        "s": row,
+        "values": {"offer_letter": row.offer_letter},
+        "errors": {},
+        "merge_fields": setup.OFFER_FIELDS,
+        "example": {
+            "first_name": "Ngozi",
+            "last_name": "Okafor",
+            "job": "Sales Executive",
+            "position": "Sales Executive — Sales — Lekki",
+            "organisation": organisation,
+            "start_date": "Mon 4 Jan 2027",
+            "salary": "₦450,000.00",
+            "probation": "6 months",
+            "expiry_date": "Fri 18 Dec 2026",
+            "terms": "",
+            "today": "Fri 11 Dec 2026",
+        },
+        "page_title": "Offer letter",
+        **_tabs(db, actor, "settings"),
+        **extra,
+    }
+
+
+@router.get(f"{BASE}/settings/letters/offer", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.offer_template")
+def offer_template(request: Request, db: Db, actor: CurrentActor) -> HTMLResponse:
+    return _render(request, "recruitment/offer_template.html", _letter_context(db, actor))
+
+
+@router.post(f"{BASE}/settings/letters/offer", response_class=HTMLResponse)
+@requires("recruitment.settings.manage")
+@screen("recruitment.offer_template")
+def save_offer_template(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    try:
+        with db.begin_nested():
+            setup.save_offer_letter(db, actor, f.get("offer_letter", ""))
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _letter_context(db, actor, values=f, errors=_errors(exc))
+        return _render(request, "recruitment/offer_template.html", context, 422)
+    return _see_other(f"{BASE}/settings?notice=saved#offers")

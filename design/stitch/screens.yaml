@@ -3789,3 +3789,59 @@ screens:
       cant_make_it: public (the signed link; tells HR and the hiring manager)
     field_classes: []
     approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.offer_form
+    phase: 17
+    module: recruitment
+    title: Draft or change an offer (position, start date, monthly gross salary, probation, work email, how long it's open, extra terms)
+    route: GET /hr/recruitment/applicants/{id}/offers/new
+    template: app/modules/recruitment/templates/recruitment/offer_form.html
+    stitch_pending: true  # requested 2026-12-11; generation timed out, ids and export to add
+    permission: recruitment.offer.draft
+    actions:
+      save: recruitment.offer.draft (a draft)
+      submit: recruitment.offer.draft (sends it for approval; tells HR Managers)
+    field_classes: [personal, compensation]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.offer
+    phase: 17
+    module: recruitment
+    title: An offer, its letter (with the PDF), approving or sending it back, extending it, and the candidate's answer
+    route: GET /hr/recruitment/offers/{id}
+    template: app/modules/recruitment/templates/recruitment/offer.html
+    stitch_pending: true  # requested 2026-12-11; generation timed out, ids and export to add
+    permission: recruitment.offer.draft or recruitment.offer.approve
+    actions:
+      approve: recruitment.offer.approve (never the drafter; fixes the letter, emails the candidate the PDF and a private link)
+      return: recruitment.offer.approve (with a note to the drafter)
+      extend: recruitment.offer.draft (a sent or expired offer; emails the candidate)
+    field_classes: [personal, compensation]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.offer_template
+    phase: 17
+    module: recruitment
+    title: The offer letter's wording, with merge fields and a preview
+    route: GET /hr/recruitment/settings/letters/offer
+    template: app/modules/recruitment/templates/recruitment/offer_template.html
+    stitch_pending: true  # to request; follows recruitment.rejection_template
+    permission: recruitment.settings.manage
+    actions:
+      save: recruitment.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: careers.offer
+    phase: 17
+    module: recruitment
+    title: The candidate's offer through their private link, with the letter, accepting or declining (public)
+    route: GET /careers/offer/{token}
+    template: app/modules/recruitment/templates/careers/offer.html
+    stitch_pending: true  # requested 2026-12-11 (mobile); generation timed out, ids and export to add
+    permission: public (a signed link)
+    actions:
+      accept: public (the signed link; makes the hire, tells HR and the hiring manager)
+      decline: public (the signed link; the candidate is marked Withdrawn)
+    field_classes: [compensation]
+    approved_by: Dean Sheriff (2026-12-10)

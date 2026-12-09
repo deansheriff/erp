@@ -817,6 +817,46 @@ def assign(
     """Put an employee in a position. Callers go through the HR service, which checks
     the employee first."""
     authz.require(db, actor, "org.assignment.manage")
+    return _assign(
+        db,
+        actor,
+        position_id=position_id,
+        employee_id=employee_id,
+        kind=kind,
+        start_date=start_date,
+        end_date=end_date,
+        reason=reason,
+    )
+
+
+def assign_for_hire(
+    db: Session, *, position_id: uuid.UUID, employee_id: uuid.UUID, start_date: date, reason: str
+) -> uuid.UUID:
+    """A new hire's primary position from their start date (ADR 0040), when they accept
+    an offer an HR Manager approved. The same checks as `assign`; no person acts."""
+    return _assign(
+        db,
+        None,
+        position_id=position_id,
+        employee_id=employee_id,
+        kind="primary",
+        start_date=start_date,
+        end_date=None,
+        reason=reason,
+    )
+
+
+def _assign(
+    db: Session,
+    actor: Actor | None,
+    *,
+    position_id: uuid.UUID,
+    employee_id: uuid.UUID,
+    kind: str,
+    start_date: date,
+    end_date: date | None,
+    reason: str,
+) -> uuid.UUID:
     errors: dict[str, str] = {}
     if kind not in ASSIGNMENT_KINDS:
         errors["kind"] = "Choose primary, acting or interim."
@@ -870,7 +910,7 @@ def assign(
         start_date=start_date,
         end_date=end_date,
         reason=reason,
-        created_by=actor.user_id,
+        created_by=actor.user_id if actor else None,
     )
     db.add(row)
     _changed(db)

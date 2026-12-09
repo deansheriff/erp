@@ -73,6 +73,9 @@ class RecruitmentSettings(Base):
     # The rejection email (17c): {first_name}, {job} and {organisation} are filled in.
     rejection_subject: Mapped[str] = mapped_column(String(200), server_default="")
     rejection_body: Mapped[str] = mapped_column(Text, server_default="")
+    # The offer letter (17e), with merge fields, and the default probation (to confirm).
+    offer_letter: Mapped[str] = mapped_column(Text, server_default="")
+    probation_months: Mapped[int] = mapped_column(SmallInteger, server_default="6")
 
 
 class JobRequisition(IdMixin, Base):
@@ -370,3 +373,47 @@ class Scorecard(IdMixin, Base):
     stage: Mapped[str] = mapped_column(String(40))
     submitted_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+OFFER_STATUSES = ("draft", "waiting", "returned", "sent", "accepted", "declined", "expired")
+
+
+class Offer(IdMixin, Base):
+    """A job offer (17e): drafted by HR, approved by an HR Manager (never the drafter),
+    then sent with a private link the candidate answers before it expires. The letter is
+    fixed when it's approved. Accepting makes the hire."""
+
+    __tablename__ = "recruitment_offers"
+    __table_args__ = (
+        CheckConstraint(_in("status", OFFER_STATUSES), name="status"),
+        CheckConstraint("salary >= 0", name="salary"),
+        CheckConstraint("probation_months BETWEEN 0 AND 24", name="probation"),
+        CheckConstraint("expiry_days BETWEEN 1 AND 90", name="expiry"),
+    )
+
+    number: Mapped[str] = mapped_column(String(20), unique=True)
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_applications.id", ondelete="CASCADE"), index=True
+    )
+    position_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("positions.id"))
+    start_date: Mapped[date]
+    salary: Mapped[Decimal] = mapped_column(Money)  # gross, a month
+    probation_months: Mapped[int] = mapped_column(SmallInteger)
+    work_email: Mapped[str] = mapped_column(String(254))
+    expiry_days: Mapped[int] = mapped_column(SmallInteger)
+    terms: Mapped[str] = mapped_column(Text, server_default="")
+    letter: Mapped[str] = mapped_column(Text, server_default="")  # fixed on approval
+    status: Mapped[str] = mapped_column(String(10), server_default="draft", index=True)
+    drafted_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    submitted_at: Mapped[datetime | None]
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime | None]
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    sent_at: Mapped[datetime | None]
+    expires_at: Mapped[datetime | None]
+    answered_at: Mapped[datetime | None]
+    answer_note: Mapped[str | None] = mapped_column(Text)
+    employee_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("employees.id"))
+    hire_problems: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
+    invited_at: Mapped[datetime | None]

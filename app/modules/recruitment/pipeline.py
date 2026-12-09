@@ -365,6 +365,21 @@ def _render(template: str, row: Application, job: Job, organisation: str) -> str
     return out
 
 
+def record_move(
+    db: Session,
+    row: Application,
+    stage: str,
+    status: str,
+    *,
+    reason: str | None,
+    by: uuid.UUID | None,
+) -> None:
+    """A move made by offers (17e): to Offer, Hired, or Withdrawn when they decline. Any
+    waiting rejection email is cancelled."""
+    _record(db, row, stage, status, reason=reason, by=by)
+    _cancel_rejection(db, row)
+
+
 def organisation_name(db: Session) -> str:
     view = org.get_organization(db)
     return view.display_name if view else "us"

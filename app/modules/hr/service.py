@@ -1,7 +1,9 @@
 """HR: people and their directory fields (ADR 0015, ADR 0017). The classed fields are in
 records.py."""
 
+import calendar
 import uuid
+from dataclasses import dataclass, field
 from datetime import date
 
 from sqlalchemy import func, or_, select
@@ -424,3 +426,157 @@ def remittance_details(
         )
         for e in db.scalars(select(Employee).where(Employee.id.in_(employee_ids)))
     }
+
+
+# ------------------------------------------------------------------ hiring (ADR 0040)
+
+
+@dataclass(frozen=True, slots=True)
+class HireInput:
+    """A candidate who accepted an offer an HR Manager approved."""
+
+    first_name: str
+    last_name: str
+    work_email: str
+    personal_email: str
+    phone: str
+    position_id: uuid.UUID | None
+    start_date: date
+    probation_months: int
+    cv_file_id: uuid.UUID | None
+    reference: str  # the offer's number, for the audit trail
+
+
+@dataclass(frozen=True, slots=True)
+class HireResult:
+    employee_id: uuid.UUID
+    position_assigned: bool
+    onboarding_started: bool
+    problems: list[str] = field(default_factory=list)
+
+
+def hire_from_recruitment(db: Session, data: HireInput) -> HireResult:
+    """Make the new employee (recruitment calls this when the candidate accepts; no person
+    acts, the approved offer authorises it). Their position from the start date and
+    onboarding are best efforts: if the position has a holder by then, or there's no
+    onboarding template, the hire is still made and the problems are returned for HR."""
+    from app.files import service as files  # noqa: PLC0415  (only hiring needs it)
+    from app.modules.hr import checklists  # noqa: PLC0415  (checklists import this module)
+    from app.modules.hr.files import DOCUMENT_PURPOSES  # noqa: PLC0415
+    from app.modules.hr.models import DocumentCategory, EmployeeDocument  # noqa: PLC0415
+
+    problems: list[str] = []
+    email: str | None = (data.work_email or "").strip().lower() or None
+    if email is not None and work_email_in_use(db, email):
+        problems.append(f"Work email not set: {email} already belongs to someone.")
+        email = None
+    probation_end = None
+    if data.probation_months:
+        index = data.start_date.month - 1 + data.probation_months
+        year, month = data.start_date.year + index // 12, index % 12 + 1
+        last_day = calendar.monthrange(year, month)[1]
+        probation_end = date(year, month, min(data.start_date.day, last_day))
+    row = Employee(
+        employee_number=numbering.next_number(db, EMPLOYEE_SEQUENCE),
+        first_name=data.first_name.strip()[:80],
+        last_name=data.last_name.strip()[:80],
+        work_email=email,
+        personal_email=data.personal_email or None,
+        phone=data.phone or None,
+        hire_date=data.start_date,
+        probation_end=probation_end,
+        status="active",
+    )
+    db.add(row)
+    db.flush()
+    record_by(
+        db,
+        None,
+        "hr.employee.create",
+        entity_type="employee",
+        entity_id=str(row.id),
+        reason=f"Hired through recruitment ({data.reference})",
+        changes=diff_changes({}, {"employee_number": row.employee_number, **_directory(row)}),
+    )
+    assigned = False
+    if data.position_id is not None:
+        try:
+            with db.begin_nested():
+                org.assign_for_hire(
+                    db,
+                    position_id=data.position_id,
+                    employee_id=row.id,
+                    start_date=data.start_date,
+                    reason=f"Hired ({data.reference})",
+                )
+            assigned = True
+        except (Conflict, NotFound, ValidationFailed) as exc:
+            problems.append(f"Position not assigned: {exc.message}")
+    started = False
+    try:
+        with db.begin_nested():
+            checklists.start(db, None, row.id, kind="onboarding", anchor_date=data.start_date)
+        started = True
+    except Conflict as exc:
+        problems.append(f"Onboarding not started: {exc.message}")
+    if data.cv_file_id is not None:
+        category = db.scalars(
+            select(DocumentCategory).where(
+                DocumentCategory.name == "CV", DocumentCategory.is_active
+            )
+        ).first()
+        if category is not None:
+            purpose = DOCUMENT_PURPOSES[category.field_class]
+            files.link_by_system(
+                db, file_id=data.cv_file_id, purpose_key=purpose.key, entity_id=str(row.id)
+            )
+            group_id = files.group_of(db, data.cv_file_id)
+            if group_id is not None:
+                db.add(
+                    EmployeeDocument(
+                        employee_id=row.id,
+                        category_id=category.id,
+                        title="CV (from their application)",
+                        field_class=category.field_class,
+                        version_group_id=group_id,
+                        added_by=None,
+                    )
+                )
+                db.flush()
+    return HireResult(row.id, assigned, started, problems)
+
+
+def invite_hire(db: Session, employee_id: uuid.UUID) -> uuid.UUID | None:
+    """Send a new hire's sign-in invite on their start date (no person acts) and give the
+    account the Employee role. None when there's nothing to do (already invited, left,
+    or no work email)."""
+    from app.identity import service as identity  # noqa: PLC0415  (only hiring needs it)
+    from app.identity.schemas import InviteInput  # noqa: PLC0415
+
+    row = db.get(Employee, employee_id)
+    if row is None or row.status == "terminated" or row.user_id or not row.work_email:
+        return None
+    user_id = identity.invite_user(
+        db, None, InviteInput(full_name=row.full_name, email=row.work_email)
+    )
+    row.user_id = user_id
+    authz.give_employee_role(db, None, user_id)
+    record_by(
+        db,
+        None,
+        "hr.employee.invite",
+        entity_type="employee",
+        entity_id=str(row.id),
+        changes={"user_id": {"from": None, "to": str(user_id)}},
+    )
+    return user_id
+
+
+def work_email_in_use(db: Session, email: str) -> bool:
+    """Whether a work email already belongs to someone (ADR 0040: checked when an offer is
+    drafted, so the hire can't fail on it later)."""
+    wanted = email.strip().lower()
+    return (
+        db.scalar(select(Employee.id).where(func.lower(Employee.work_email) == wanted)) is not None
+        or db.scalar(select(User.id).where(func.lower(User.email) == wanted)) is not None
+    )

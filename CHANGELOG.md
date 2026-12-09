@@ -5,6 +5,25 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17e: Offers and hiring
+- **Offers** drafted from the candidate's page: the position (the job's, or a vacant
+  one), start date, monthly gross salary, probation, the work email for their account,
+  how long it's open, and extra terms. One at a time per candidate.
+- **Approval** by an HR Manager who didn't draft it, on the offer's page or in the
+  inbox (web and app), or sent back with a note.
+- **The offer letter** from an editable template (to confirm), fixed when approved and
+  emailed as a PDF with a private link. HR can preview it as a PDF before approval.
+- **The candidate's link:** they read the letter and accept or decline. Declining marks
+  them Withdrawn. Unanswered offers expire; HR can extend them.
+- **Accepting makes the hire:** the employee, their position from the start date,
+  onboarding, and their CV filed on their record. Problems (a taken position, no
+  onboarding template) are shown on the offer, not blocking. The sign-in invite goes
+  to the work email on the start date, retried daily if mail isn't set up. HR is asked
+  to close the job when every opening is filled.
+- Probation and the letter in Recruitment settings. Hiring, invites, position
+  assignment and filing a file work as system actions when no person acts.
+- Migration 0042 (with the "CV" HR document category), tests and docs.
+
 ### Added — Phase 17d: Interviews and scorecards
 - **Booking interviews** from the candidate's page: date and time, length, in person,
   video or phone, a panel of employees and a message. HR or the job's hiring manager

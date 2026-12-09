@@ -27,12 +27,13 @@ KIND_LABELS = {
     "timesheet": "Timesheets",
     "correction": "Attendance",
     "requisition": "Hiring",
+    "offer": "Offers",
 }
 
 
 @dataclass(frozen=True, slots=True)
 class Waiting:
-    kind: str  # leave, expense, timesheet, correction, requisition
+    kind: str  # leave, expense, timesheet, correction, requisition, offer
     id: uuid.UUID
     person: str
     summary: str
@@ -95,6 +96,18 @@ def waiting_for(db: Session, actor: Actor) -> list[Waiting]:
                 f"{q.number} · {q.title} · {q.openings} opening{'s' if q.openings != 1 else ''}",
                 f"/hr/recruitment/requisitions/{q.id}",
                 q.submitted_at,
+            )
+        )
+    for o in recruitment.offers_waiting(db, actor):
+        name, job = recruitment.offer_candidate(db, o)
+        items.append(
+            Waiting(
+                "offer",
+                o.id,
+                name,
+                f"{o.number} · {job} · {format_money(o.salary)} a month",
+                f"/hr/recruitment/offers/{o.id}",
+                o.submitted_at,
             )
         )
     return items
@@ -291,12 +304,39 @@ def _requisition(db: Session, actor: Actor, item_id: uuid.UUID) -> Detail:
     )
 
 
+def _offer(db: Session, actor: Actor, item_id: uuid.UUID) -> Detail:
+    v = recruitment.get_offer(db, actor, item_id)
+    o = v.offer
+    facts = [
+        ("Number", o.number),
+        ("Job", v.job.title),
+        ("Position", v.position),
+        ("Start date", format_date(o.start_date)),
+        ("Monthly gross salary", format_money(o.salary)),
+        ("Probation", f"{o.probation_months} month{'s' if o.probation_months != 1 else ''}"),
+        ("Work email", o.work_email),
+        ("Open for", f"{o.expiry_days} day{'s' if o.expiry_days != 1 else ''} once sent"),
+        ("Drafted by", v.drafted_by),
+    ]
+    return Detail(
+        "offer",
+        o.id,
+        f"{v.app.first_name} {v.app.last_name}",
+        f"Offer for {v.job.title}",
+        facts,
+        o.terms or None,
+        decisions=("approve", "return"),
+        can_decide=v.can_decide,
+    )
+
+
 _DETAILS = {
     "leave": _leave,
     "expense": _expense,
     "timesheet": _timesheet,
     "correction": _correction,
     "requisition": _requisition,
+    "offer": _offer,
 }
 
 
@@ -322,5 +362,7 @@ def decide(
         projects.decide_timesheet(db, actor, item_id, approve=approve, note=note)
     elif kind == "requisition":
         recruitment.decide_requisition(db, actor, item_id, approve=approve, note=note)
+    elif kind == "offer":
+        recruitment.decide_offer(db, actor, item_id, approve=approve, note=note)
     else:
         attendance.decide_correction(db, actor, item_id, approve=approve, note=note)

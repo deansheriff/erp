@@ -1,0 +1,53 @@
+{# Careers → your offer (ADR 0040, 17e): the candidate's view through their private link,
+   with the letter (PDF), accepting (with a tick to confirm) or declining with a reason.
+   Public. Design: design/stitch/exports/careers.offer.html (pending) #}
+{% extends "careers/_layout.html" %}
+
+{% block header_link %}{% endblock %}
+
+{% block content %}
+{% set o = of.offer %}
+<div class="mx-auto max-w-md space-y-4 md:mt-10">
+  <section class="kx-card p-6">
+    <p class="text-body-sm text-ink-3">Your offer for</p>
+    <h1 class="font-h1 text-h1">{{ of.job_title }}</h1>
+    {% if o.status == "accepted" %}
+    <div class="mt-4">{{ ui.alert("success", "You've accepted. Welcome aboard! We'll be in touch before " ~ (o.start_date | date) ~ ", and your sign-in details arrive at " ~ o.work_email ~ " on your first day.") }}</div>
+    {% elif o.status == "declined" %}
+    <div class="mt-4">{{ ui.alert("info", "You've declined this offer. Thank you for letting us know, and we wish you well.") }}</div>
+    {% elif o.status == "expired" %}
+    <div class="mt-4">{{ ui.alert("warning", "This offer has expired. Please contact us if you'd still like to talk.") }}</div>
+    {% elif not of.open %}
+    <div class="mt-4">{{ ui.alert("warning", "This offer is no longer open. Please contact us if you have questions.") }}</div>
+    {% endif %}
+    <ul class="mt-5 space-y-3 text-body">
+      <li class="flex gap-3">{{ ui.icon("calendar") }} <span>Starting {{ o.start_date | date }}</span></li>
+      <li class="flex gap-3">{{ ui.icon("wallet") }} <span>{{ o.salary | money }} a month, gross</span></li>
+      {% if o.probation_months %}<li class="flex gap-3">{{ ui.icon("clock") }} <span>{{ o.probation_months }} month{{ "s" if o.probation_months != 1 }} probation</span></li>{% endif %}
+      {% if of.open %}<li class="flex gap-3">{{ ui.icon("hourglass") }} <span>Please answer by {{ of.expires }}</span></li>{% endif %}
+    </ul>
+    <a href="/careers/offer/{{ token }}/letter.pdf" target="_blank" class="kx-btn-secondary mt-5 w-full">{{ ui.icon("file-text", "sm") }} Read the offer letter</a>
+  </section>
+
+  {% if of.open %}
+  <section class="kx-card p-6">
+    <h2 class="font-h3 text-h3">Accept</h2>
+    <form method="post" action="/careers/offer/{{ token }}" class="mt-3 space-y-3" hx-boost="true" hx-push-url="false">
+      <input type="hidden" name="answer" value="accept">
+      <label class="flex items-start gap-3 text-body-sm"><input type="checkbox" name="agree" class="kx-check mt-0.5"> <span>I've read the letter and accept this offer.</span></label>
+      {{ ui.field_error(errors, "agree") }}
+      <button type="submit" class="kx-btn-primary w-full">{{ ui.icon("check", "sm") }} Accept the offer</button>
+    </form>
+  </section>
+  <section class="kx-card p-6">
+    <h2 class="font-h3 text-h3">Decline</h2>
+    <form method="post" action="/careers/offer/{{ token }}" class="mt-3 space-y-3" hx-boost="true" hx-push-url="false">
+      <input type="hidden" name="answer" value="decline">
+      <label class="sr-only" for="note">Tell us why</label>
+      <textarea id="note" name="note" rows="3" maxlength="1000" class="kx-input" placeholder="Tell us why (optional)"></textarea>
+      <button type="submit" class="kx-btn-secondary w-full">Decline the offer</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

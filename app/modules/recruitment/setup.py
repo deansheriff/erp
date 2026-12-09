@@ -129,8 +129,48 @@ def save_rejection_delay(db: Session, actor: Actor, days: str) -> None:
     _numbers(db, actor, {"rejection_delay_days": (days, 0, 30)})
 
 
-def save_offer_expiry(db: Session, actor: Actor, days: str) -> None:
-    _numbers(db, actor, {"offer_expiry_days": (days, 1, 90)})
+def save_offers(db: Session, actor: Actor, days: str, probation: str) -> None:
+    """The defaults a new offer starts from (17e); each offer can change them."""
+    _numbers(
+        db, actor, {"offer_expiry_days": (days, 1, 90), "probation_months": (probation, 0, 24)}
+    )
+
+
+OFFER_FIELDS = (
+    "{first_name}",
+    "{last_name}",
+    "{job}",
+    "{position}",
+    "{organisation}",
+    "{start_date}",
+    "{salary}",
+    "{probation}",
+    "{expiry_date}",
+    "{terms}",
+    "{today}",
+)
+
+
+def save_offer_letter(db: Session, actor: Actor, letter: str) -> None:
+    """The offer letter's wording (17e). It's filled in and fixed when an offer is
+    approved, so a change here never alters a letter already sent."""
+    common.require(db, actor, common.SETTINGS)
+    letter = letter.replace("\r\n", "\n").strip()
+    if not letter:
+        raise ValidationFailed(field_errors={"offer_letter": "Write the letter."})
+    if len(letter) > 10000:
+        raise ValidationFailed(field_errors={"offer_letter": "Keep it under 10,000 characters."})
+    row = common.settings(db, lock=True)
+    row.offer_letter = letter
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "recruitment.settings.update",
+        entity_type="recruitment_settings",
+        entity_id="1",
+        changes={"offer_letter": "changed"},
+    )
 
 
 def save_keeping(db: Session, actor: Actor, months: str, pool_months: str) -> None:

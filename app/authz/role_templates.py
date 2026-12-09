@@ -187,6 +187,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.salary": ORG,
             "recruitment.interview.manage": ORG,
             "recruitment.scorecard.submit": ORG,
+            "recruitment.offer.draft": ORG,
         },
     ),
     RoleTemplate(
@@ -210,6 +211,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.salary": ORG,
             "recruitment.interview.manage": ORG,
             "recruitment.scorecard.submit": ORG,
+            "recruitment.offer.draft": ORG,
+            "recruitment.offer.approve": ORG,
         },
     ),
     RoleTemplate(

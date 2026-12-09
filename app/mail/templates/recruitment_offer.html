@@ -1,0 +1,12 @@
+{% extends "_layout.html" %}
+{% block body %}
+<p style="margin:0 0 16px;">Hello {{ name }},</p>
+{% if kind == "extended" %}
+<p style="margin:0 0 16px;">We've given you more time to answer our offer for <strong>{{ job }}</strong> at {{ organisation }}. It's now open until {{ expires }}.</p>
+{% else %}
+<p style="margin:0 0 16px;">We're delighted to offer you the role of <strong>{{ job }}</strong> at {{ organisation }}. Your offer letter is attached.</p>
+<p style="margin:0 0 16px;">Please read it and accept or decline by {{ expires }}.</p>
+{% endif %}
+<p style="margin:24px 0;"><a href="{{ link }}" style="display:inline-block;background:#16162A;color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">See your offer</a></p>
+<p style="margin:0;color:#4B4B66;">This link is just for you, so please don't share it.</p>
+{% endblock %}

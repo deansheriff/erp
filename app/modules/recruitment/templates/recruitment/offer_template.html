@@ -1,0 +1,37 @@
+{# HR → Recruitment → Settings → Offer letter (ADR 0040, 17e): the wording, with merge
+   fields and a preview. Each offer's letter is filled in and fixed when it's approved.
+   Design: design/stitch/exports/recruitment.offer_template.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set v = values %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Offer letter", "Filled in for each offer and fixed when an HR Manager approves it.") %}
+  <a href="/hr/recruitment/settings" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} Settings</a>
+{% endcall %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <form method="post" action="/hr/recruitment/settings/letters/offer" class="kx-card space-y-4 p-5 md:p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <div><label class="kx-label" for="offer_letter">Letter</label><textarea id="offer_letter" name="offer_letter" rows="22" maxlength="10000" class="kx-input">{{ v.get("offer_letter", "") }}</textarea>{{ ui.field_error(errors, "offer_letter") }}</div>
+    <div>
+      <p class="text-xs text-ink-3">Filled in for each offer:</p>
+      <p class="mt-1 flex flex-wrap gap-2">{% for m in merge_fields %}<code class="rounded-md bg-surface-sunken px-2 py-0.5 text-xs">{{ m }}</code>{% endfor %}</p>
+      <p class="mt-2 text-xs text-ink-3">{{ ui.badge("warning", "to confirm") }} The wording is a default. Have it checked against your contracts of employment.</p>
+    </div>
+    <div class="flex justify-end gap-2 border-t border-line pt-4"><a href="/hr/recruitment/settings" class="kx-btn-ghost">Cancel</a><button type="submit" class="kx-btn-primary">Save</button></div>
+  </form>
+
+  <section class="kx-card p-5 md:p-6" aria-labelledby="preview-h">
+    <h2 id="preview-h" class="font-h3 text-h3">Preview</h2>
+    {% set fill = namespace(body=v.get("offer_letter", "")) %}
+    {% for key, value in example.items() %}{% set fill.body = fill.body | replace("{" ~ key ~ "}", value) %}{% endfor %}
+    <div class="mt-3 rounded-xl border border-line bg-canvas p-5">
+      <p class="mb-4 flex items-center justify-between gap-2 border-b border-line pb-3 text-body-sm"><span class="font-semibold">{{ example.organisation }}</span><span class="text-xs text-ink-3">OFF-00001 · {{ example.today }}</span></p>
+      <p class="whitespace-pre-line text-body-sm">{{ fill.body }}</p>
+    </div>
+    <p class="mt-2 text-xs text-ink-3">The preview shows the saved wording with example details. Save to update it.</p>
+  </section>
+</div>
+{% endblock %}

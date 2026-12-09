@@ -586,7 +586,7 @@ EMPLOYEE_ROLE_CHANGED = (
 )
 
 
-def give_employee_role(db: Session, actor: Actor, user_id: uuid.UUID) -> bool:
+def give_employee_role(db: Session, actor: Actor | None, user_id: uuid.UUID) -> bool:
     """Give a newly invited employee the role copied from the Employee template (ADR 0017).
     HR can't hold every self-scoped permission, so this skips "can't grant what you don't
     hold", but only while that role grants nothing wider than self apart from the
@@ -617,7 +617,7 @@ def give_employee_role(db: Session, actor: Actor, user_id: uuid.UUID) -> bool:
             role_id=role.id,
             valid_from=now,
             reason=reason,
-            assigned_by=actor.user_id,
+            assigned_by=actor.user_id if actor else None,  # None: a hire's start date
         )
     )
     db.flush()

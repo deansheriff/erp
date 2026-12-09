@@ -1,0 +1,98 @@
+{# HR → Recruitment → an offer (ADR 0040, 17e): its terms and the letter, approving or
+   sending it back (HR Managers, never the drafter), extending a sent or expired offer,
+   and what happened when the candidate answered.
+   Design: design/stitch/exports/recruitment.offer.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set name = a.first_name ~ " " ~ a.last_name %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Offer for " ~ name, o.number ~ " · " ~ v.job.title, offer_tones[o.status], offer_labels[o.status]) %}
+  <a href="/hr/recruitment/applicants/{{ a.id }}" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} Candidate</a>
+  {% if v.can_edit %}<a href="/hr/recruitment/offers/{{ o.id }}/edit" class="kx-btn-secondary">Edit</a>{% endif %}
+{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if o.status == "returned" and o.decision_note %}<div class="mt-5">{{ ui.alert("warning", "Sent back by " ~ (v.decided_by or "an approver") ~ ": " ~ o.decision_note) }}</div>{% endif %}
+{% if v.own_waiting %}<div class="mt-5">{{ ui.alert("info", "Waiting for another HR Manager. You can't approve an offer you drafted.") }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+  <div class="space-y-6">
+    <section class="kx-card p-5 md:p-6" aria-labelledby="terms-h">
+      <h2 id="terms-h" class="font-h3 text-h3">Terms</h2>
+      <dl class="mt-4 grid gap-x-6 gap-y-3 text-body-sm sm:grid-cols-2">
+        <div><dt class="text-ink-3">Position</dt><dd class="font-medium">{{ v.position }}</dd></div>
+        <div><dt class="text-ink-3">Start date</dt><dd class="font-medium">{{ o.start_date | date }}</dd></div>
+        <div><dt class="text-ink-3">Monthly gross salary</dt><dd class="font-medium tnum">{{ o.salary | money }}</dd></div>
+        <div><dt class="text-ink-3">Probation</dt><dd class="font-medium">{{ o.probation_months }} month{{ "s" if o.probation_months != 1 }}</dd></div>
+        <div><dt class="text-ink-3">Work email</dt><dd class="font-medium break-all">{{ o.work_email }}</dd></div>
+        <div><dt class="text-ink-3">{{ "Open until" if o.expires_at else "Open for" }}</dt><dd class="font-medium">{% if o.expires_at %}{{ o.expires_at | datetime }}{% else %}{{ o.expiry_days }} day{{ "s" if o.expiry_days != 1 }} once sent{% endif %}</dd></div>
+      </dl>
+      {% if o.terms %}<p class="mt-4 whitespace-pre-line rounded-lg bg-surface-sunken p-3 text-body-sm">{{ o.terms }}</p>{% endif %}
+    </section>
+
+    <section class="kx-card p-5 md:p-6" aria-labelledby="letter-h">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="letter-h" class="font-h3 text-h3">{{ "The letter" if o.letter else "Letter preview" }}</h2>
+        <a href="/hr/recruitment/offers/{{ o.id }}/letter.pdf" target="_blank" class="kx-btn-secondary">{{ ui.icon("file-text", "sm") }} PDF</a>
+      </div>
+      {% if not o.letter %}<p class="mt-1 text-xs text-ink-3">Filled in from the template now. It's fixed when the offer is approved.</p>{% endif %}
+      <div class="mt-4 whitespace-pre-line rounded-xl border border-line bg-canvas p-5 text-body-sm">{{ v.letter }}</div>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    {% if v.can_decide %}
+    <form method="post" action="/hr/recruitment/offers/{{ o.id }}/decide" class="kx-card space-y-3 p-5 text-body-sm" novalidate>
+      {{ ui.csrf_field() }}
+      <h2 class="font-h3 text-h3">Your decision</h2>
+      <p class="text-ink-2">Approving sends {{ a.first_name }} the letter and a private link straight away.</p>
+      <div><label class="kx-label" for="note">Note <span class="font-normal text-ink-3">(needed to send it back)</span></label><textarea id="note" name="note" rows="3" maxlength="2000" class="kx-input">{{ values.get("note", "") }}</textarea>{{ ui.field_error(errors, "note") }}</div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="submit" name="decision" value="return" class="kx-btn-secondary">{{ ui.icon("undo-2", "sm") }} Send back</button>
+        <button type="submit" name="decision" value="approve" class="kx-btn-primary">{{ ui.icon("send", "sm") }} Approve and send</button>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if o.status == "accepted" %}
+    <section class="kx-card p-5 text-body-sm">
+      <h2 class="font-h3 text-h3">Accepted</h2>
+      <p class="mt-2 text-ink-2">{{ a.first_name }} accepted on {{ o.answered_at | datetime }}.{% if o.employee_id %} They're now an employee.{% endif %}</p>
+      {% if o.answer_note %}<p class="mt-2 whitespace-pre-line rounded-lg bg-surface-sunken p-3">{{ o.answer_note }}</p>{% endif %}
+      {% if o.hire_problems %}<div class="mt-3">{{ ui.alert("warning", "Needs attention: " ~ (o.hire_problems | join("; "))) }}</div>{% endif %}
+      <p class="mt-3 text-ink-2">{% if o.invited_at %}Sign-in invite sent {{ o.invited_at | datetime }}.{% else %}Their sign-in invite goes on {{ o.start_date | date }}.{% endif %}</p>
+      {% if o.employee_id %}<a href="/hr/people/{{ o.employee_id }}" class="mt-3 inline-block font-medium underline underline-offset-4">Open their record</a>{% endif %}
+    </section>
+    {% elif o.status == "declined" %}
+    <section class="kx-card p-5 text-body-sm">
+      <h2 class="font-h3 text-h3">Declined</h2>
+      <p class="mt-2 text-ink-2">{{ a.first_name }} declined on {{ o.answered_at | datetime }} and is now marked Withdrawn.</p>
+      <p class="mt-2 whitespace-pre-line rounded-lg bg-surface-sunken p-3">{{ o.answer_note or "No reason given." }}</p>
+    </section>
+    {% endif %}
+
+    {% if v.can_extend %}
+    <form method="post" action="/hr/recruitment/offers/{{ o.id }}/extend" class="kx-card space-y-3 p-5 text-body-sm" novalidate>
+      {{ ui.csrf_field() }}
+      <h2 class="font-h3 text-h3">{{ "Expired" if o.status == "expired" else "Give more time" }}</h2>
+      <p class="text-ink-2">{% if o.status == "expired" %}{{ a.first_name }} didn't answer in time. {% endif %}Keep it open for more days; {{ a.first_name }} is emailed the new date.</p>
+      <div class="flex items-center gap-2"><label class="sr-only" for="days">Days</label><input id="days" name="days" type="number" min="1" max="90" class="kx-input w-24" value="{{ values.get('days', 7) }}"><span class="text-ink-3">more days</span></div>
+      {{ ui.field_error(errors, "days") }}
+      <div class="flex justify-end"><button type="submit" class="kx-btn-secondary">{{ ui.icon("hourglass", "sm") }} Extend</button></div>
+    </form>
+    {% endif %}
+
+    <section class="kx-card p-5 text-body-sm">
+      <h2 class="font-h3 text-h3">History</h2>
+      <ul class="mt-3 space-y-2 text-ink-2">
+        <li>Drafted by {{ v.drafted_by }} · {{ o.created_at | datetime }}</li>
+        {% if o.submitted_at %}<li>Sent for approval · {{ o.submitted_at | datetime }}</li>{% endif %}
+        {% if o.decided_at %}<li>{{ "Approved" if o.sent_at else "Sent back" }} by {{ v.decided_by }} · {{ o.decided_at | datetime }}</li>{% endif %}
+        {% if o.answered_at %}<li>{{ "Accepted" if o.status == "accepted" else "Declined" }} · {{ o.answered_at | datetime }}</li>{% endif %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

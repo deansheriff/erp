@@ -1,10 +1,14 @@
-"""What other modules may use from recruitment (ADR 0040): requisitions waiting for this
-person's decision, one requisition, and deciding it, for the inbox's approvals."""
+"""What other modules may use from recruitment (ADR 0040): requisitions and offers waiting
+for this person's decision, one of them, and deciding it, for the inbox's approvals."""
 
 from sqlalchemy.orm import Session
 
 from app.modules.recruitment.common import KIND_LABELS, user_names
-from app.modules.recruitment.models import JobRequisition
+from app.modules.recruitment.models import JobRequisition, Offer
+from app.modules.recruitment.offers import View as OfferView
+from app.modules.recruitment.offers import decide as decide_offer
+from app.modules.recruitment.offers import get as get_offer
+from app.modules.recruitment.offers import waiting as offers_waiting
 from app.modules.recruitment.requisitions import View as RequisitionView
 from app.modules.recruitment.requisitions import decide as decide_requisition
 from app.modules.recruitment.requisitions import get as get_requisition
@@ -15,11 +19,26 @@ def raised_by_name(db: Session, requisition: JobRequisition) -> str:
     return user_names(db, {requisition.raised_by}).get(requisition.raised_by, "Someone")
 
 
+def offer_candidate(db: Session, offer: Offer) -> tuple[str, str]:
+    """The candidate's name and the job title, for an offer's inbox line."""
+    from app.modules.recruitment.models import Application, Job  # noqa: PLC0415
+
+    row = db.get(Application, offer.application_id)
+    job = db.get(Job, row.job_id) if row else None
+    name = f"{row.first_name} {row.last_name}" if row else "A candidate"
+    return name, job.title if job else ""
+
+
 __all__ = [
     "KIND_LABELS",
+    "OfferView",
     "RequisitionView",
+    "decide_offer",
     "decide_requisition",
+    "get_offer",
     "get_requisition",
+    "offer_candidate",
+    "offers_waiting",
     "raised_by_name",
     "requisitions_waiting",
 ]

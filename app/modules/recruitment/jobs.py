@@ -56,7 +56,12 @@ def _row(db: Session, job_id: uuid.UUID, *, lock: bool = False) -> Job:
     return row
 
 
-RESERVED_SLUGS = {"privacy", "withdraw", "interview"}  # /careers/privacy, withdraw/…, interview/…
+RESERVED_SLUGS = {
+    "privacy",
+    "withdraw",
+    "interview",
+    "offer",
+}  # /careers/privacy, withdraw/…, interview/…
 
 
 def _unique_slug(db: Session, text: str, own: uuid.UUID | None) -> str:

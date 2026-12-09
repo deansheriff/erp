@@ -69,7 +69,11 @@
       <div class="mt-4">{{ card_errors("offers") }}</div>
       <label class="kx-label" for="offer_expiry_days">Offer expiry</label>
       <div class="flex items-center gap-2"><input id="offer_expiry_days" name="offer_expiry_days" type="number" min="1" max="90" class="kx-input w-24" value="{{ values.get('offer_expiry_days', s.offer_expiry_days) if section == 'offers' else s.offer_expiry_days }}"><span class="text-body-sm text-ink-3">days</span>{{ confirm() }}</div>
-      <p class="kx-hint">The offer letter template arrives with offers (17e).</p>
+      <p class="kx-hint">How long a candidate has to answer.</p>
+      <label class="kx-label mt-3" for="probation_months">Probation</label>
+      <div class="flex items-center gap-2"><input id="probation_months" name="probation_months" type="number" min="0" max="24" class="kx-input w-24" value="{{ values.get('probation_months', s.probation_months) if section == 'offers' else s.probation_months }}"><span class="text-body-sm text-ink-3">months</span>{{ confirm() }}</div>
+      <p class="kx-hint">Each offer starts with these and can change them.</p>
+      <a href="/hr/recruitment/settings/letters/offer" class="mt-2 inline-block text-body-sm font-medium underline underline-offset-4">Edit the offer letter</a>
       <div class="mt-4 flex justify-end border-t border-line pt-4"><button type="submit" class="kx-btn-primary">Save</button></div>
     </form>
   </div>

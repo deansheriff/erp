@@ -119,6 +119,21 @@
     </section>
     {% endif %}
 
+    {% if offers or can_offer %}
+    <section class="kx-card p-5 text-body-sm" aria-labelledby="offers-h">
+      <div class="flex items-center justify-between gap-2"><h2 id="offers-h" class="font-h3 text-h3">Offer</h2>{% if can_offer %}<a href="/hr/recruitment/applicants/{{ a.id }}/offers/new" class="kx-btn-secondary">{{ ui.icon("plus", "sm") }} Draft an offer</a>{% endif %}</div>
+      <ul class="mt-3 space-y-3">
+        {% for o in offers %}
+        <li class="rounded-lg border border-line p-3">
+          <a href="/hr/recruitment/offers/{{ o.id }}" class="font-medium underline-offset-4 hover:underline">{{ o.number }} · {{ o.salary | money }} a month</a>
+          <span class="mt-0.5 block text-xs text-ink-3">Starts {{ o.start_date | date }}</span>
+          <span class="mt-1 flex flex-wrap gap-1">{{ ui.badge(offer_tones[o.status], offer_labels[o.status]) }}{% if o.hire_problems %}{{ ui.badge("warning", "Needs attention") }}{% endif %}</span>
+        </li>
+        {% else %}<li class="text-ink-3">No offer yet.</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     {% if c.can_move and a.status == "active" %}
     <form method="post" action="/hr/recruitment/applicants/{{ a.id }}/move" class="kx-card space-y-3 p-5 text-body-sm" novalidate>
       {{ ui.csrf_field() }}

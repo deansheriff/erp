@@ -844,7 +844,9 @@ def _require_mail(db: Session) -> None:
         raise Conflict(MAIL_NOT_READY)
 
 
-def invite_user(db: Session, actor: Actor, data: InviteInput) -> uuid.UUID:
+def invite_user(db: Session, actor: Actor | None, data: InviteInput) -> uuid.UUID:
+    """Invite someone to make their account. `actor` is None when the system sends it
+    (ADR 0040: a new hire's invite on their start date)."""
     _require_mail(db)
     email = _normalise_email(str(data.email))
     if db.scalars(select(User).where(User.email == email)).one_or_none():
@@ -852,7 +854,10 @@ def invite_user(db: Session, actor: Actor, data: InviteInput) -> uuid.UUID:
             field_errors={"email": "Someone with this email already has an account."}
         )
     user = User(
-        email=email, full_name=data.full_name.strip(), status="invited", invited_by=actor.user_id
+        email=email,
+        full_name=data.full_name.strip(),
+        status="invited",
+        invited_by=actor.user_id if actor else None,
     )
     db.add(user)
     db.flush()
@@ -861,7 +866,7 @@ def invite_user(db: Session, actor: Actor, data: InviteInput) -> uuid.UUID:
     return user.id
 
 
-def _send_invite(db: Session, actor: Actor, user: User) -> None:
+def _send_invite(db: Session, actor: Actor | None, user: User) -> None:
     hours = _settings(db).invite_ttl_hours
     expires = clock.now() + timedelta(hours=hours)
     raw = _new_user_token(db, user, "invite", timedelta(hours=hours))
@@ -872,7 +877,7 @@ def _send_invite(db: Session, actor: Actor, user: User) -> None:
         template="invite",
         context={
             "name": user.full_name.split()[0],
-            "inviter": actor.full_name,
+            "inviter": actor.full_name if actor else "HR",
             "organisation": _org_name(db),
             "link": _link(f"/invite/{raw}"),
             "expires": format_datetime(
