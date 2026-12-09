@@ -163,10 +163,10 @@ def test_tenders_and_discount_presets(shop: Shop) -> None:
     setup.save_discount(
         shop.db, chi, None, DiscountInput("₦500 off", "amount", "500", "line", True)
     )
-    assert [(d.name, d.value) for d in setup.discounts(shop.db)] == [
-        ("Staff 10%", D("10.00")),
-        ("₦500 off", D("500.00")),
-    ]
+    # Sorted by name, but where "₦" falls depends on the database's collation.
+    assert sorted((d.name, d.value) for d in setup.discounts(shop.db)) == sorted(
+        [("Staff 10%", D("10.00")), ("₦500 off", D("500.00"))]
+    )
     with pytest.raises(PermissionDenied):  # discounts are the catalogue's
         setup.save_discount(
             shop.db, shop.actor("Dayo"), None, DiscountInput("X", "percent", "5", "sale", True)

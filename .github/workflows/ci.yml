@@ -78,4 +78,11 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -d postgres -v app_password=ci-app -v migrator_password=ci-migrator -f docker/postgres/roles.sql
           psql -v ON_ERROR_STOP=1 -d postgres -v dbname=kxerp_test -f docker/postgres/database.sql
+      # Production mode fingerprints the built CSS and scripts, so the tests need them built.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
       - run: uv run pytest

@@ -193,7 +193,8 @@ def test_a_vehicle_from_register_to_incident(admin: TestClient) -> None:  # noqa
         "/fleet/incidents/new",
         {
             "incident_vehicle_id": vehicle,
-            "occurred_at": f"{today.isoformat()}T07:30",
+            # Yesterday: an incident can't be in the future, and 07:30 today is before 07:30.
+            "occurred_at": f"{(today - timedelta(days=1)).isoformat()}T07:30",
             "place": "Ikorodu Road",
             "description": "A bus scraped the rear door.",
         },
