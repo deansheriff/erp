@@ -31,7 +31,7 @@
           <input type="radio" name="agent_id" value="{{ c.agent.id }}" class="sr-only" {% if chosen %}checked{% endif %}>
           {{ avatar(c.agent.name, chosen) }}
           <span class="min-w-0"><span class="block font-semibold">{{ c.agent.name }} — {{ c.agent.job }}</span>
-            <span class="mt-0.5 block text-body-sm text-ink-3">{{ ("Can look up: " ~ (c.areas | join(", "))) if c.areas else "Nothing it can look up for you yet" }}</span></span>
+            <span class="mt-0.5 block text-body-sm text-ink-3">{{ ("Can work on: " ~ (c.areas | join(", "))) if c.areas else "Nothing it can do for you yet" }}</span></span>
         </label>
         {% endfor %}
       </div>
@@ -67,7 +67,7 @@
         <span class="block text-body-sm"><span class="font-semibold">{{ r.agent }}</span> <span class="text-ink-3">{{ t.number }}</span></span>
         <span class="block truncate">{{ t.request }}</span>
       </span>
-      {% if t.status == "waiting" %}{{ ui.badge("warning", "A question" if t.waiting_for == "question" else "Needs a go-ahead") }}{% else %}{{ ui.badge(status_tones[t.status], status_labels[t.status], pulse=t.status == "working") }}{% endif %}
+      {% if t.status == "waiting" %}{{ ui.badge("warning", {"question": "A question", "drafts": "Drafts to confirm"}.get(t.waiting_for, "Needs a go-ahead")) }}{% else %}{{ ui.badge(status_tones[t.status], status_labels[t.status], pulse=t.status == "working") }}{% endif %}
       <span class="hidden w-28 text-right text-body-sm text-ink-3 sm:block">{{ t.updated_at | datetime }}</span>
     </a>
   </li>

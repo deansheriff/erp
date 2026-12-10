@@ -3942,7 +3942,7 @@ screens:
   - id: agents.task
     phase: 18
     module: agents
-    title: A task (its timeline, answering a question, carrying on, adding more, cancelling, what the agent can do)
+    title: A task (its timeline, answering a question, carrying on, adding more, cancelling, drafts to confirm or discard, what the agent can do)
     route: GET /agents/tasks/{id}
     template: app/modules/agents/templates/agents/task.html
     stitch_screens:
@@ -3953,6 +3953,9 @@ screens:
       reply: agents.task.give
       carry_on: agents.task.give
       cancel: agents.task.give
+      confirm_draft: agents.task.give, plus the permission the draft's change needs (it runs as the person)
+      discard_draft: agents.task.give
+      confirm_all: agents.task.give (in order; stops at the first problem)
     field_classes: [directory, personal]
     approved_by: Dean Sheriff (2026-12-10)
 

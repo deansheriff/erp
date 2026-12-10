@@ -18,6 +18,7 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.identity.schemas import Actor
 from app.modules.agents import common, setup, work
 from app.modules.agents.setup import AgentInput
+from app.modules.agents.tools import drafting
 from app.web.access import require_actor
 from app.web.forms import all_fields
 from app.web.shell import build_shell
@@ -31,6 +32,9 @@ Fields = Annotated[dict[str, str], Depends(all_fields)]
 Problem = ValidationFailed | Conflict | PermissionDenied
 TAB_LABELS = {"waiting": "Waiting for you", "working": "Working", "done": "Done", "all": "All"}
 NOTICES = {
+    "confirmed": "Confirmed.",
+    "discarded": "Draft discarded.",
+    "all": "Every draft is confirmed.",
     "saved": "Agent saved.",
     "limits": "Limits saved.",
     "cancelled": "Task cancelled.",
@@ -142,9 +146,34 @@ def give_task(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Respo
     return _see_other(f"/agents/tasks/{task_id}")
 
 
+def _draft_forms(db: Session, v: work.View) -> list[dict[str, Any]]:
+    """Each draft with its kind's fields and their choices, for the cards."""
+    out = []
+    for d in v.drafts:
+        kind = drafting.KINDS.get(d.kind)
+        fields = []
+        for f in kind.fields if kind else ():
+            options = f.choices(db) if f.choices else []
+            value = str(d.values.get(f.name, "") or "")
+            fields.append(
+                {
+                    "f": f,
+                    "options": options,
+                    "value": value,
+                    "shown": drafting.describe(value, options) if value else "",
+                }
+            )
+        out.append({"d": d, "kind": kind, "fields": fields})
+    return out
+
+
 def _task_context(db: Session, actor: Actor, task_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
     v = work.get(db, actor, task_id)
     return {
+        "drafts": _draft_forms(db, v),
+        "pending": sum(1 for d in v.drafts if d.status == "pending"),
+        "draft_errors": {},
+        "open_draft": None,
         "shell": _shell(db, actor, "Tasks", "Tasks", v.task.number),
         "v": v,
         "t": v.task,
@@ -224,6 +253,67 @@ def cancel_task(
     return _task_action(request, db, actor, task_id, f, lambda: work.cancel(db, actor, task_id))
 
 
+# ------------------------------------------------------------------ drafts (18b)
+
+
+@router.post("/agents/drafts/{draft_id:uuid}/confirm", response_class=HTMLResponse)
+@requires(common.GIVE)
+@screen("agents.task")
+def confirm_draft(
+    request: Request, db: Db, actor: CurrentActor, draft_id: uuid.UUID, f: Fields
+) -> Response:
+    task_id = work.draft_task_id(db, actor, draft_id)
+    submitted = {k[2:]: v for k, v in f.items() if k.startswith("f_")}
+    try:
+        with db.begin_nested():
+            work.confirm(db, actor, draft_id, submitted)
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        with db.begin_nested():
+            work.remember_problem(db, draft_id, submitted, exc)
+        context = _task_context(
+            db,
+            actor,
+            task_id,
+            draft_errors={draft_id: _errors(exc)},
+            open_draft=draft_id,
+        )
+        return _render(request, "agents/task.html", context, 422)
+    return _see_other(f"/agents/tasks/{task_id}?notice=confirmed")
+
+
+@router.post("/agents/drafts/{draft_id:uuid}/discard", response_class=HTMLResponse)
+@requires(common.GIVE)
+@screen("agents.task")
+def discard_draft(request: Request, db: Db, actor: CurrentActor, draft_id: uuid.UUID) -> Response:
+    task_id = work.draft_task_id(db, actor, draft_id)
+    try:
+        with db.begin_nested():
+            work.discard(db, actor, draft_id)
+    except (Conflict, PermissionDenied) as exc:
+        context = _task_context(db, actor, task_id, errors=_errors(exc))
+        return _render(request, "agents/task.html", context, 422)
+    return _see_other(f"/agents/tasks/{task_id}?notice=discarded")
+
+
+@router.post("/agents/tasks/{task_id:uuid}/confirm-all", response_class=HTMLResponse)
+@requires(common.GIVE)
+@screen("agents.task")
+def confirm_all(request: Request, db: Db, actor: CurrentActor, task_id: uuid.UUID) -> Response:
+    with db.begin_nested():
+        result = work.confirm_all(db, actor, task_id)
+    if result.stopped_at is not None:
+        context = _task_context(
+            db,
+            actor,
+            task_id,
+            notice=(f"Confirmed {result.confirmed}. " if result.confirmed else None),
+            draft_errors={result.stopped_at.id: {"form": result.problem or ""}},
+            open_draft=result.stopped_at.id,
+        )
+        return _render(request, "agents/task.html", context, 422)
+    return _see_other(f"/agents/tasks/{task_id}?notice=all")
+
+
 # ------------------------------------------------------------------ settings
 
 
@@ -255,7 +345,11 @@ def _settings_context(
         "new": new or not agents,
         "roles": setup.role_choices(db),
         "values": values,
-        "limits": {"task_cap": limits.task_cap, "step_cap": limits.step_cap},
+        "limits": {
+            "task_cap": limits.task_cap,
+            "step_cap": limits.step_cap,
+            "draft_days": limits.draft_days,
+        },
         "usage": setup.usage(db, actor),
         "errors": {},
         "section": "",
@@ -331,9 +425,15 @@ def update_agent(
 def save_limits(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
     try:
         with db.begin_nested():
-            setup.save_limits(db, actor, f.get("task_cap", ""), f.get("step_cap", ""))
+            setup.save_limits(
+                db, actor, f.get("task_cap", ""), f.get("step_cap", ""), f.get("draft_days", "")
+            )
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         context = _settings_context(db, actor, None, section="limits", errors=_errors(exc))
-        context["limits"] = {"task_cap": f.get("task_cap", ""), "step_cap": f.get("step_cap", "")}
+        context["limits"] = {
+            "task_cap": f.get("task_cap", ""),
+            "step_cap": f.get("step_cap", ""),
+            "draft_days": f.get("draft_days", ""),
+        }
         return _render(request, "agents/settings.html", context, 422)
     return _see_other("/agents/settings?notice=limits#limits")

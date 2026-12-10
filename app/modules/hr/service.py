@@ -3,6 +3,7 @@ records.py."""
 
 import calendar
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -660,3 +661,94 @@ def directory_search(db: Session, actor: Actor, q: str) -> list[Any]:
     from app.modules.hr import directory  # noqa: PLC0415  (directory imports this module)
 
     return list(directory.search(db, actor, q=q).entries)
+
+
+# ------------------------------------------------------------------ agents' drafts (ADR 0041)
+
+
+def _person_input(values: Mapping[str, Any]) -> PersonInput:
+    from pydantic import ValidationError  # noqa: PLC0415
+
+    try:
+        return PersonInput(
+            first_name=str(values.get("first_name") or ""),
+            last_name=str(values.get("last_name") or ""),
+            other_names=values.get("other_names") or None,
+            work_email=values.get("work_email") or None,
+            branch_id=values.get("branch_id") or None,
+            status=values.get("status") or None,
+        )
+    except ValidationError as exc:
+        errors = {}
+        for problem in exc.errors():
+            field = str(problem["loc"][0]) if problem["loc"] else "form"
+            errors[field] = (
+                "Enter a valid email address." if field == "work_email" else "This is required."
+            )
+        raise ValidationFailed(field_errors=errors) from None
+
+
+DIRECTORY_FIELDS = ("first_name", "last_name", "other_names", "work_email", "branch_id", "status")
+
+
+def create_from_draft(db: Session, actor: Actor, values: Mapping[str, Any]) -> uuid.UUID:
+    """A new employee an agent drafted and the person confirmed (ADR 0041): the person
+    form's fields, then the classed fields filled in (personal, and any statutory or bank
+    fields the person typed). Runs as the person, with their permissions."""
+    from app.modules.hr import records  # noqa: PLC0415  (records imports this module)
+
+    employee_id = add_person(db, actor, _person_input(values))
+    classed = {
+        k: str(v) for k, v in values.items() if k not in DIRECTORY_FIELDS and v not in (None, "")
+    }
+    if classed:
+        records.update_fields(db, actor, employee_id, classed)
+    return employee_id
+
+
+def update_from_draft(
+    db: Session, actor: Actor, employee_id: uuid.UUID, values: Mapping[str, Any]
+) -> None:
+    """Changes an agent drafted to someone's record and the person confirmed."""
+    from app.modules.hr import records  # noqa: PLC0415
+
+    row = get_person(db, actor, employee_id)
+    directory = {k: v for k, v in values.items() if k in DIRECTORY_FIELDS}
+    if directory:
+        current = {
+            "first_name": row.first_name,
+            "last_name": row.last_name,
+            "other_names": row.other_names,
+            "work_email": row.work_email,
+            "branch_id": str(row.branch_id) if row.branch_id else None,
+        }
+        update_person(db, actor, employee_id, _person_input({**current, **directory}))
+    classed = {k: str(v) for k, v in values.items() if k not in DIRECTORY_FIELDS}
+    if classed:
+        records.update_fields(db, actor, employee_id, classed)
+
+
+def start_onboarding_for(db: Session, actor: Actor, employee_id: uuid.UUID) -> uuid.UUID:
+    """Start someone's onboarding checklist, as HR would from their record."""
+    from app.modules.hr import checklists  # noqa: PLC0415
+
+    return checklists.start_onboarding(db, actor, employee_id)
+
+
+@dataclass(frozen=True, slots=True)
+class ClassedField:
+    name: str
+    label: str
+    field_class: str  # personal, statutory, banking
+    kind: str  # text, textarea, date, select, email, phone
+    choices: tuple[tuple[str, str], ...]
+
+
+def classed_fields() -> list[ClassedField]:
+    """The record's classed fields, for forms built elsewhere (ADR 0041: agents' drafts)."""
+    from app.modules.hr import fields  # noqa: PLC0415
+
+    return [
+        ClassedField(f.name, f.label, f.field_class.value, f.kind, tuple(f.choices))
+        for f in fields.FIELDS
+    ]

@@ -154,11 +154,16 @@ def save(db: Session, actor: Actor, agent_id: uuid.UUID | None, data: AgentInput
     return row.id
 
 
-def save_limits(db: Session, actor: Actor, task_cap: str, step_cap: str) -> None:
+def save_limits(
+    db: Session, actor: Actor, task_cap: str, step_cap: str, draft_days: str = ""
+) -> None:
     common.require(db, actor, common.MANAGE)
     errors: dict[str, str] = {}
     values = {}
-    for key, text, low, high in (("task_cap", task_cap, 1, 10000), ("step_cap", step_cap, 5, 200)):
+    checks = [("task_cap", task_cap, 1, 10000), ("step_cap", step_cap, 5, 200)]
+    if draft_days:
+        checks.append(("draft_days", draft_days, 1, 90))
+    for key, text, low, high in checks:
         try:
             value = int(text.strip())
         except ValueError:
@@ -169,8 +174,9 @@ def save_limits(db: Session, actor: Actor, task_cap: str, step_cap: str) -> None
     if errors:
         raise ValidationFailed(field_errors=errors)
     row = common.settings(db, lock=True)
-    before = {"task_cap": row.task_cap, "step_cap": row.step_cap}
-    row.task_cap, row.step_cap = values["task_cap"], values["step_cap"]
+    before = {key: getattr(row, key) for key in values}
+    for key, value in values.items():
+        setattr(row, key, value)
     db.flush()
     record_by(
         db,

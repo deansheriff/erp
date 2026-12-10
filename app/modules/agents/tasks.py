@@ -54,3 +54,17 @@ celery_app.conf.beat_schedule = {
     **(celery_app.conf.beat_schedule or {}),
     "agents-sweep": {"task": "agents.sweep", "schedule": crontab(minute="*")},
 }
+
+
+@celery_app.task(name="agents.expire_drafts")  # type: ignore[untyped-decorator]
+def expire_drafts() -> int:
+    from app.modules.agents import work  # noqa: PLC0415
+
+    with session_scope() as db:
+        return work.expire_due(db)
+
+
+celery_app.conf.beat_schedule = {
+    **(celery_app.conf.beat_schedule or {}),
+    "agents-expire-drafts": {"task": "agents.expire_drafts", "schedule": crontab(minute=15)},
+}

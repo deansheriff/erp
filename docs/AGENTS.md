@@ -3,12 +3,15 @@
 Phase 18 (ADR 0041). Built so far:
 - **18a:** agents, the Tasks page, a task's timeline with questions and answers, the
   background run with its limits, and lookups for answering questions.
+- **18b:** drafts to confirm, and the HR drafts (new employees, record changes, positions,
+  onboarding, requisitions, job posts).
 
-Still to come: drafts to confirm with HR records (18b), documents (18c), finance drafts
-(18d), writing replies (18e), and agents in Chat and the app (18f). Permissions are in
+Still to come: documents (18c), finance drafts (18d), writing replies (18e), and agents
+in Chat and the app (18f). Permissions are in
 `docs/PERMISSIONS.md`.
 
-Agents only look things up for now. They change nothing.
+Agents look things up and draft changes. Nothing changes until the person who gave the
+task confirms a draft.
 
 ## Setting up
 
@@ -59,8 +62,40 @@ In **Agents → Tasks**:
   leave, your claims) only need both to hold it.
 - **It runs as you**, so every module's own rules apply. Each lookup is in the audit log
   as yours, with the agent's task.
-- **Lookups so far:** people; your leave; your expense claims; customers and suppliers
-  with what they owe or are owed; stock levels; open jobs with their applicants.
+- **Lookups so far:** people; positions; your leave; your expense claims; customers and
+  suppliers with what they owe or are owed; stock levels; open jobs with their
+  applicants.
+
+## Drafts
+
+When you ask for a change, the agent drafts it. Drafts show on the task, under the
+timeline:
+
+- **Each draft opens as a form** with what the agent filled in. Correct anything, then
+  **Confirm**. It runs as you, with your permissions and every module's own rules; a
+  problem keeps the draft waiting with the reason.
+- **Left for you to fill:** bank and statutory fields (NIN, TIN, pension, NHF, bank, BVN)
+  are never offered to the agent. Fill what you have before confirming. What you type
+  there goes to the record only; it isn't kept on the draft.
+- **Confirm all** confirms the waiting drafts in order and stops at the first problem.
+- **Discard** a draft you don't want. Cancelling the task discards its drafts.
+- **Expiry:** drafts left unconfirmed for 14 days expire (to confirm; Agents → Agents).
+- **One draft can use another:** a draft to give a new employee a position, or start
+  their onboarding, names the new-employee draft. Confirm that one first.
+- **The audit log** records each confirmation as yours, with the agent's task, which
+  fields you changed and which blanks you filled (never their values).
+- **While drafts wait** you can still add to the task; the drafts stay.
+
+| Draft | What confirming does | Needs |
+|---|---|---|
+| New employee | Adds the person with their directory and personal details, and any bank or statutory details you filled in | `hr.employee.create` |
+| Record changes | Changes directory and personal fields on someone's record | `hr.employee.update` |
+| Position | Gives someone their primary position from a date | `org.assignment.manage` |
+| Onboarding | Starts their onboarding checklist from their hire date | `hr.checklist.manage` |
+| Requisition | Raises it as you and sends it for an HR Manager's approval | `recruitment.requisition.raise` |
+| Job post | Saves a draft job for HR to finish and publish | `recruitment.job.manage` |
+
+The sign-in invite for a new employee stays a step HR takes on their record.
 
 ## Limits
 
@@ -74,4 +109,5 @@ In **Agents → Tasks**:
 
 - 100 tasks per person a month.
 - 25 steps per task before it asks.
+- Drafts expire after 14 days.
 - No role may give tasks except the administrators.

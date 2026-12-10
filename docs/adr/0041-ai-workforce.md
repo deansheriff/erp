@@ -1,6 +1,6 @@
 # 0041: The AI workforce
 
-Status: accepted (Phase 18), decisions confirmed 2026-12-10; 18a built
+Status: accepted (Phase 18), decisions confirmed 2026-12-10 and 2026-12-11; 18a and 18b built
 
 ## Context
 
@@ -94,7 +94,12 @@ The product owner settled the rest on 2026-12-10:
   asker's and records the agent and the task. A change that needs approval (a
   requisition, an expense claim) goes for approval as usual.
 - **Fields left out:** a draft that needs a sensitive field (a bank account, a NIN) shows
-  it as a blank for the asker to fill in before confirming.
+  it as a blank for the asker to fill in before confirming. What they type there is used
+  to confirm and never stored on the draft.
+- **Drafts (decided 2026-12-11):** the person can correct any value before confirming;
+  Confirm all goes in order and stops at the first problem; a confirmed requisition is
+  sent for approval; unconfirmed drafts expire after 14 days (to confirm); a new
+  employee's position and onboarding are separate drafts, and the invite stays manual.
 
 ### What agents can do first
 

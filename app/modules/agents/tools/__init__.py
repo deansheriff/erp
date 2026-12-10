@@ -29,6 +29,7 @@ class Context:
     asker: Actor
     today: date
     kinds: frozenset[str]  # data kinds accepted to leave
+    task_id: Any = None  # the task drafts go on (18b)
 
     def allows(self, kind: str) -> bool:
         return kind in self.kinds
@@ -95,4 +96,4 @@ def output_text(data: dict[str, Any]) -> str:
 
 def load() -> None:
     """Import every tool module so they register."""
-    from app.modules.agents.tools import lookups  # noqa: F401, PLC0415
+    from app.modules.agents.tools import hr_drafts, lookups  # noqa: F401, PLC0415

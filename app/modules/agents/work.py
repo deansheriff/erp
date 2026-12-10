@@ -4,6 +4,7 @@ list and the timeline. Each person sees only their own tasks."""
 
 import uuid
 from dataclasses import dataclass
+from datetime import timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -13,7 +14,8 @@ from app.core import clock, numbering
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.agents import common, run, tools
-from app.modules.agents.models import Agent, AgentTask, TaskEvent
+from app.modules.agents.models import Agent, AgentDraft, AgentTask, TaskEvent
+from app.modules.agents.tools import drafting
 from app.modules.assistant import service as assistant
 
 REQUEST_LIMIT = 4000
@@ -120,6 +122,8 @@ def reply(db: Session, actor: Actor, task_id: uuid.UUID, text: str) -> None:
         )
     if task.status in ("queued", "working"):
         raise Conflict("The agent is still working. Wait for it to finish or ask.")
+    if task.waiting_for == "drafts":  # more to do while drafts wait: they stay
+        task.step_budget = task.steps + common.settings(db).step_cap
     if task.status in ("failed", "cancelled"):
         raise Conflict("This task has ended. Give a new task instead.")
     if task.waiting_for == "steps":
@@ -154,6 +158,10 @@ def carry_on(db: Session, actor: Actor, task_id: uuid.UUID, *, go_on: bool) -> N
 def _end(db: Session, task: AgentTask, note: str) -> None:
     task.status, task.waiting_for = "cancelled", None
     task.finished_at = task.updated_at = clock.now()
+    for draft in db.scalars(
+        select(AgentDraft).where(AgentDraft.task_id == task.id, AgentDraft.status == "pending")
+    ):
+        draft.status, draft.decided_at = "discarded", clock.now()
     db.add(TaskEvent(task_id=task.id, kind="note", text=note))
 
 
@@ -205,6 +213,7 @@ class View:
     events: list[TaskEvent]
     areas: list[str]
     tasks_left: int
+    drafts: list[AgentDraft]
 
 
 def get(db: Session, actor: Actor, task_id: uuid.UUID) -> View:
@@ -216,8 +225,206 @@ def get(db: Session, actor: Actor, task_id: uuid.UUID) -> View:
     )
     choice = next((c for c in choices(db, actor) if c.agent.id == agent.id), None)
     left = max(0, common.settings(db).task_cap - common.tasks_this_month(db, actor.user_id))
-    return View(task, agent, events, choice.areas if choice else [], left)
+    return View(task, agent, events, choice.areas if choice else [], left, drafts_of(db, task.id))
 
 
 def tasks_left(db: Session, actor: Actor) -> int:
     return max(0, common.settings(db).task_cap - common.tasks_this_month(db, actor.user_id))
+
+
+# ------------------------------------------------------------------ drafts (18b)
+
+
+def drafts_of(db: Session, task_id: uuid.UUID) -> list[AgentDraft]:
+    return list(
+        db.scalars(
+            select(AgentDraft).where(AgentDraft.task_id == task_id).order_by(AgentDraft.position)
+        )
+    )
+
+
+def _draft(db: Session, actor: Actor, draft_id: uuid.UUID) -> tuple[AgentDraft, AgentTask]:
+    common.require(db, actor, common.GIVE)
+    draft = db.scalars(
+        select(AgentDraft).where(AgentDraft.id == draft_id).with_for_update()
+    ).first()
+    if draft is None:
+        raise NotFound()
+    task = _mine(db, actor, draft.task_id, lock=True)
+    return draft, task
+
+
+def _settle(db: Session, task: AgentTask) -> None:
+    """Once nothing's left to confirm, a task waiting on drafts is done."""
+    if (
+        task.status == "waiting"
+        and task.waiting_for == "drafts"
+        and not run.pending_drafts(db, task.id)
+    ):
+        task.status, task.waiting_for = "done", None
+        task.finished_at = task.updated_at = clock.now()
+
+
+def draft_task_id(db: Session, actor: Actor, draft_id: uuid.UUID) -> uuid.UUID:
+    """The task a draft belongs to, if it's this person's."""
+    draft = db.get(AgentDraft, draft_id)
+    if draft is None:
+        raise NotFound()
+    return _mine(db, actor, draft.task_id).id
+
+
+def remember_problem(
+    db: Session, draft_id: uuid.UUID, submitted: dict[str, str], exc: Exception
+) -> None:
+    """Keep the person's corrections (never the blanks) and why it failed, after the
+    attempt was rolled back."""
+    draft = db.get(AgentDraft, draft_id)
+    kind = drafting.KINDS.get(draft.kind) if draft else None
+    if draft is None or kind is None or draft.status != "pending":
+        return
+    blanks = {f.name for f in kind.fields if f.blank}
+    draft.values = {
+        **draft.values,
+        **{k: v.strip() for k, v in submitted.items() if k in draft.values and k not in blanks},
+    }
+    if isinstance(exc, ValidationFailed) and exc.field_errors:
+        draft.error = "; ".join(exc.field_errors.values())[:300]
+    else:
+        draft.error = (getattr(exc, "message", "") or "It couldn't be confirmed.")[:300]
+    db.flush()
+
+
+def confirm(
+    db: Session, actor: Actor, draft_id: uuid.UUID, submitted: dict[str, str] | None = None
+) -> AgentDraft:
+    """Confirm a draft as it stands, or with the person's corrections and the blanks they
+    filled. It runs as them; a problem leaves it pending with the reason. Values typed
+    into blanks are used, never stored on the draft."""
+    draft, task = _draft(db, actor, draft_id)
+    if draft.status != "pending":
+        raise Conflict("This draft has already been decided.")
+    kind = drafting.KINDS.get(draft.kind)
+    if kind is None:
+        raise Conflict("Drafts of this kind can't be confirmed any more.")
+    blanks = {f.name for f in kind.fields if f.blank}
+    values = dict(draft.values)
+    secret: dict[str, str] = {}
+    for f in kind.fields:
+        if submitted is None or f.name not in submitted:
+            continue
+        text = str(submitted[f.name]).strip()
+        if f.name in blanks:
+            secret[f.name] = text
+        else:
+            values[f.name] = text
+    missing = {
+        f.name: "This is required." for f in kind.fields if f.required and not values.get(f.name)
+    }
+    if missing:
+        draft.values = values
+        raise ValidationFailed(field_errors=missing)
+    try:
+        with db.begin_nested():
+            made, link = kind.apply(
+                db, actor, {**values, **secret}, drafting.make_resolver(db, task.id)
+            )
+    except (ValidationFailed, Conflict, PermissionDenied, NotFound) as exc:
+        draft.values = values
+        draft.error = (getattr(exc, "message", "") or "This couldn't be confirmed.")[:300]
+        raise
+    edited = sorted(k for k in values if values.get(k) != draft.proposed.get(k))
+    draft.values = values
+    draft.status, draft.decided_at, draft.error = "confirmed", clock.now(), None
+    draft.result_id, draft.link = made, link
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "agents.draft.confirm",
+        entity_type="agent_task",
+        entity_id=str(task.id),
+        changes={
+            "draft": draft.position,
+            "kind": draft.kind,
+            "edited": edited,
+            "filled": sorted(k for k, v in secret.items() if v),
+        },
+    )
+    _settle(db, task)
+    return draft
+
+
+def discard(db: Session, actor: Actor, draft_id: uuid.UUID) -> None:
+    draft, task = _draft(db, actor, draft_id)
+    if draft.status != "pending":
+        raise Conflict("This draft has already been decided.")
+    draft.status, draft.decided_at = "discarded", clock.now()
+    db.flush()
+    record_by(
+        db,
+        actor,
+        "agents.draft.discard",
+        entity_type="agent_task",
+        entity_id=str(task.id),
+        changes={"draft": draft.position, "kind": draft.kind},
+    )
+    _settle(db, task)
+
+
+@dataclass(frozen=True, slots=True)
+class ConfirmAll:
+    confirmed: int
+    stopped_at: AgentDraft | None  # the draft that couldn't be confirmed
+    problem: str | None
+
+
+def confirm_all(db: Session, actor: Actor, task_id: uuid.UUID) -> ConfirmAll:
+    """Confirm the task's pending drafts in order as they stand; stop at the first one
+    that can't be (it keeps its reason)."""
+    _mine(db, actor, task_id)
+    done = 0
+    for draft in drafts_of(db, task_id):
+        if draft.status != "pending":
+            continue
+        try:
+            with db.begin_nested():
+                confirm(db, actor, draft.id)
+        except (ValidationFailed, Conflict, PermissionDenied, NotFound) as exc:
+            if isinstance(exc, ValidationFailed) and exc.field_errors:
+                problem = "; ".join(exc.field_errors.values())
+            else:
+                problem = getattr(exc, "message", "") or "It couldn't be confirmed."
+            draft.error = problem[:300]
+            return ConfirmAll(done, draft, problem)
+        done += 1
+    return ConfirmAll(done, None, None)
+
+
+def expire_due(db: Session) -> int:
+    """Drafts left unconfirmed past the draft lifetime (the hourly task)."""
+    days = common.settings(db).draft_days
+    cutoff = clock.now() - timedelta(days=days)
+    rows = list(
+        db.scalars(
+            select(AgentDraft)
+            .where(AgentDraft.status == "pending", AgentDraft.created_at < cutoff)
+            .with_for_update(skip_locked=True)
+        )
+    )
+    tasks: dict[uuid.UUID, AgentTask] = {}
+    for draft in rows:
+        draft.status, draft.decided_at = "expired", clock.now()
+        task = tasks.get(draft.task_id) or db.get(AgentTask, draft.task_id)
+        if task is not None:
+            tasks[task.id] = task
+    for task in tasks.values():
+        db.add(
+            TaskEvent(
+                task_id=task.id,
+                kind="note",
+                text=f"Drafts left unconfirmed for {days} days expired.",
+            )
+        )
+        _settle(db, task)
+    db.flush()
+    return len(rows)

@@ -333,5 +333,5 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | Screen | Route | Permission | Field classes | Approved by |
 |---|---|---|---|---|
 | **Tasks (give an agent a task; your tasks by status)** (`agents.tasks`) | `GET /agents/tasks` | agents.task.give | directory | Dean Sheriff (2026-12-10) |
-| **A task (its timeline, answering a question, carrying on, adding more, cancelling, what the agent can do)** (`agents.task`) | `GET /agents/tasks/{id}` | agents.task.give (their own tasks only) | directory, personal | Dean Sheriff (2026-12-10) |
+| **A task (its timeline, answering a question, carrying on, adding more, cancelling, drafts to confirm or discard, what the agent can do)** (`agents.task`) | `GET /agents/tasks/{id}` | agents.task.give (their own tasks only) | directory, personal | Dean Sheriff (2026-12-10) |
 | **Agents (each agent's role, job, instructions and on/off; limits; the data note; usage this month)** (`agents.settings`) | `GET /agents/settings` | agents.agent.manage | — | Dean Sheriff (2026-12-10) |

@@ -1,0 +1,102 @@
+{# A task's drafts (ADR 0041, 18b): each change the agent drafted, as a card. A pending
+   one opens as a form with the agent's values, which the person can correct, and the
+   blanks the agent never sees (bank and statutory fields); Confirm runs it as them.
+   Confirm all goes in order and stops at the first problem. #}
+{% import "components/ui.html" as ui with context %}
+{% if drafts %}
+<section class="space-y-3" aria-labelledby="drafts-h">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="drafts-h" class="font-h3 text-h3">Drafts</h2>
+    {% if pending > 1 %}
+    <form method="post" action="/agents/tasks/{{ t.id }}/confirm-all" class="flex items-center gap-3">
+      {{ ui.csrf_field() }}
+      <span class="text-body-sm text-ink-3">Confirms in order; stops at the first problem.</span>
+      <button type="submit" class="kx-btn-secondary">Confirm all ({{ pending }})</button>
+    </form>
+    {% endif %}
+  </div>
+  {% set first_open = namespace(done=false) %}
+  {% for item in drafts %}
+  {% set d = item.d %}
+  {% set errs = draft_errors.get(d.id, {}) %}
+  {% set is_open = d.status == "pending" and ((open_draft == d.id) or (open_draft is none and not first_open.done)) %}
+  {% if d.status == "pending" and open_draft is none %}{% set first_open.done = true %}{% endif %}
+  <article class="kx-card overflow-hidden {{ 'border-2 border-ink' if is_open else '' }}">
+    <details {% if is_open %}open{% endif %}>
+      <summary class="flex cursor-pointer list-none items-start gap-3 p-4">
+        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken">{{ ui.icon(item.kind.icon if item.kind else "file-text", "sm") }}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block font-semibold">{{ d.title }}</span>
+          <span class="mt-0.5 block truncate text-body-sm text-ink-3">{{ item.fields | selectattr("shown") | rejectattr("f.blank") | map(attribute="shown") | list | join(" · ") }}</span>
+        </span>
+        {% if d.status == "pending" %}{{ ui.badge("warning", "To confirm") }}{% elif d.status == "confirmed" %}{{ ui.badge("success", "Confirmed") }}{% elif d.status == "expired" %}{{ ui.badge("neutral", "Expired") }}{% else %}{{ ui.badge("neutral", "Discarded") }}{% endif %}
+      </summary>
+      <div class="border-t border-line p-4 md:p-5">
+        {% if d.status == "confirmed" %}
+        <p class="flex items-center gap-2 text-body-sm">{{ ui.icon("circle-check", "sm") }} Confirmed {{ d.decided_at | datetime }}.{% if d.link %} <a href="{{ d.link }}" class="font-medium underline underline-offset-4">Open it</a>{% endif %}</p>
+        {% elif d.status != "pending" %}
+        <p class="text-body-sm text-ink-3">{{ "Expired unconfirmed" if d.status == "expired" else "Discarded" }} {{ d.decided_at | datetime }}.</p>
+        {% else %}
+        {% if d.note %}<div class="mb-4">{{ ui.alert("warning", d.note) }}</div>{% endif %}
+        {% if errs.get("form") %}<div class="mb-4">{{ ui.alert("danger", errs["form"]) }}</div>{% elif d.error %}<div class="mb-4">{{ ui.alert("danger", d.error) }}</div>{% endif %}
+        <form id="confirm-{{ d.id }}" method="post" action="/agents/drafts/{{ d.id }}/confirm" novalidate>
+          {{ ui.csrf_field() }}
+          {% macro field(x) %}
+            {% set f = x.f %}
+            {% set key = "f_" ~ f.name ~ "_" ~ d.position %}
+            <div class="{{ 'sm:col-span-2' if f.kind == 'textarea' else '' }}">
+              <label class="kx-label" for="{{ key }}">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</label>
+              {% if f.kind == "select" %}
+              <select id="{{ key }}" name="f_{{ f.name }}" class="kx-input">
+                <option value="">—</option>
+                {% if x.value.startswith("draft:") %}<option value="{{ x.value }}" selected>{{ x.shown }}</option>{% endif %}
+                {% for value, label in x.options %}<option value="{{ value }}" {% if value == x.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              {% elif f.kind == "textarea" %}
+              <textarea id="{{ key }}" name="f_{{ f.name }}" rows="{{ 8 if f.name == 'description' else 3 }}" class="kx-input">{{ x.value }}</textarea>
+              {% else %}
+              <input id="{{ key }}" name="f_{{ f.name }}" type="{{ f.kind if f.kind in ('email', 'date', 'number') else 'text' }}" class="kx-input" value="{{ x.value }}">
+              {% endif %}
+              {% if x.value.startswith("draft:") and f.kind != "select" %}<span class="kx-hint">{{ x.shown }}</span>{% endif %}
+              {{ ui.field_error(errs, f.name) }}
+            </div>
+          {% endmacro %}
+          {% set main = item.fields | rejectattr("f.blank") | list %}
+          {% set extra = namespace(n=0) %}
+          {% for x in main if not (x.value or x.f.required or errs.get(x.f.name)) %}{% set extra.n = extra.n + 1 %}{% endfor %}
+          <div class="grid gap-4 sm:grid-cols-2">
+            {% for x in main if x.value or x.f.required or errs.get(x.f.name) %}{{ field(x) }}{% endfor %}
+          </div>
+          {% if extra.n %}
+          <details class="mt-4">
+            <summary class="cursor-pointer text-body-sm font-medium text-ink-2">More fields ({{ extra.n }})</summary>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              {% for x in main if not (x.value or x.f.required or errs.get(x.f.name)) %}{{ field(x) }}{% endfor %}
+            </div>
+          </details>
+          {% endif %}
+          {% set blanks = item.fields | selectattr("f.blank") | list %}
+          {% if blanks %}
+          <fieldset class="mt-5 rounded-xl border border-dashed border-line-strong p-4">
+            <legend class="flex items-center gap-2 px-1 text-body-sm font-semibold">{{ ui.icon("lock", "sm") }} Left for you to fill</legend>
+            <p class="text-body-sm text-ink-3">The agent never sees these. Fill what you have; the rest can be added on the record later.</p>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+              {% for x in blanks %}
+              {% set key = "f_" ~ x.f.name ~ "_" ~ d.position %}
+              <div><label class="kx-label" for="{{ key }}">{{ x.f.label }}</label><input id="{{ key }}" name="f_{{ x.f.name }}" class="kx-input" autocomplete="off">{{ ui.field_error(errs, x.f.name) }}</div>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endif %}
+        </form>
+        <div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+          <form method="post" action="/agents/drafts/{{ d.id }}/discard">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost">Discard</button></form>
+          <button type="submit" form="confirm-{{ d.id }}" class="kx-btn-primary">{{ ui.icon("check", "sm") }} Confirm</button>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}

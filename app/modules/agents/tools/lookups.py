@@ -48,6 +48,7 @@ def _find_people(ctx: Context, args: dict[str, Any]) -> dict[str, Any]:
     rows = []
     for e in found[:30]:
         row = {
+            "id": str(e.id),  # for drafts; never shown to people
             "name": e.full_name,
             "position": e.position,
             "department": e.department,

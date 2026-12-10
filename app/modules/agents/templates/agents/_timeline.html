@@ -11,7 +11,7 @@
     <p class="mt-2 whitespace-pre-line">{{ e.text }}</p>
   </article>
   {% elif e.kind == "lookup" %}
-  <p class="flex items-center gap-2 px-2 text-body-sm text-ink-3">{{ ui.icon("search", "sm") }} {{ e.text }}</p>
+  <p class="flex items-center gap-2 px-2 text-body-sm text-ink-3">{{ ui.icon("pencil" if (e.data or {}).get("drafted") else "search", "sm") }} {{ e.text }}</p>
   {% elif e.kind == "result" or e.kind == "message" %}
   <article class="kx-card p-5">
     <p class="text-body-sm"><span class="font-semibold">{{ v.agent.name }} — {{ v.agent.job }}</span> <span class="text-ink-3">· {{ e.created_at | datetime }}</span></p>

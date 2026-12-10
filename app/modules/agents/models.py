@@ -1,5 +1,6 @@
-"""The AI workforce (ADR 0041), stage 18a: the limits, agents (a service account with a
-role and instructions), tasks given to them, and each task's timeline."""
+"""The AI workforce (ADR 0041): the limits, agents (a service account with a role and
+instructions), tasks given to them, each task's timeline (18a), and the changes an agent
+drafts for the person to confirm (18b)."""
 
 import uuid
 from datetime import datetime
@@ -22,7 +23,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.db import Base, IdMixin
 
 TASK_STATUSES = ("queued", "working", "waiting", "done", "failed", "cancelled")
-WAITING_FOR = ("question", "steps")
+WAITING_FOR = ("question", "steps", "drafts")
+DRAFT_STATUSES = ("pending", "confirmed", "discarded", "expired")
 EVENT_KINDS = ("request", "message", "question", "answer", "lookup", "result", "note", "error")
 
 
@@ -38,11 +40,13 @@ class AgentSettings(Base):
         CheckConstraint("id = 1", name="one_row"),
         CheckConstraint("task_cap BETWEEN 1 AND 10000", name="task_cap"),
         CheckConstraint("step_cap BETWEEN 5 AND 200", name="step_cap"),
+        CheckConstraint("draft_days BETWEEN 1 AND 90", name="draft_days"),
     )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     task_cap: Mapped[int] = mapped_column(Integer, server_default="100")  # per person a month
     step_cap: Mapped[int] = mapped_column(Integer, server_default="25")  # per task, then it asks
+    draft_days: Mapped[int] = mapped_column(Integer, server_default="14")  # then drafts expire
 
 
 class Agent(IdMixin, Base):
@@ -103,3 +107,29 @@ class TaskEvent(IdMixin, Base):
     text: Mapped[str] = mapped_column(Text, server_default="")
     data: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AgentDraft(IdMixin, Base):
+    """A change an agent drafted (18b). Nothing is written until the person who gave the
+    task confirms it, after correcting any value and filling the blanks the agent never
+    sees (bank and statutory fields); it then runs as them. `proposed` keeps what the
+    agent suggested; `values` what will be or was confirmed."""
+
+    __tablename__ = "agent_drafts"
+    __table_args__ = (CheckConstraint(_in("status", DRAFT_STATUSES), name="status"),)
+
+    task_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("agent_tasks.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)  # 1, 2, … within the task ("draft:2")
+    kind: Mapped[str] = mapped_column(String(40))  # the drafting tool
+    title: Mapped[str] = mapped_column(String(200))
+    proposed: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    values: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(Text)  # what the agent couldn't fill, and why
+    status: Mapped[str] = mapped_column(String(10), server_default="pending", index=True)
+    error: Mapped[str | None] = mapped_column(String(300))  # the last confirm that failed
+    result_id: Mapped[str | None] = mapped_column(String(64))  # what confirming made
+    link: Mapped[str | None] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    decided_at: Mapped[datetime | None]

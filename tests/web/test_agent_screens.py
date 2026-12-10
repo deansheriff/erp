@@ -3,6 +3,7 @@ on, makes an agent with a lookup role, gives it a task, and reads the timeline a
 task runs; the settings save limits; other people can't open the pages."""
 
 import html
+import uuid
 from collections.abc import Iterator
 from typing import Any
 
@@ -37,14 +38,17 @@ def _post(client: TestClient, url: str, data: dict[str, Any] | None = None) -> A
     return client.post(url, data={**(data or {}), "csrf_token": csrf_token(client)})
 
 
-def _turn_on(admin: TestClient) -> None:  # noqa: F811
+def _turn_on(
+    admin: TestClient,  # noqa: F811
+    kinds: tuple[str, ...] = ("directory", "personal_details"),
+) -> None:
     admin.post(
         "/assistant/settings/save",
         data={
             "provider": "anthropic",
             "model": "claude-opus-5-5",
             "api_key": KEY,
-            "kind": ["directory", "personal_details"],
+            "kind": list(kinds),
             "monthly_cap": "200",
             "history_days": "90",
             "csrf_token": csrf_token(admin),
@@ -86,7 +90,7 @@ def test_an_agent_answers_a_task(admin: TestClient, brain: Brain) -> None:  # no
         agent_id = str(db.scalars(select(Agent.id)).one())
 
     page = html.unescape(admin.get("/agents/tasks").text)
-    assert "Ada — HR agent" in page and "Can look up: People" in page
+    assert "Ada — HR agent" in page and "Can work on: People" in page
     r = _post(admin, "/agents/tasks", {"agent_id": agent_id, "request": ""})
     assert r.status_code == 422 and "Say what you need." in r.text
     brain.turns = [looks("find_people", query="Amaka"), says("Which Amaka?", kind="question")]
@@ -122,3 +126,73 @@ def test_other_people_cant_open_agents(admin: TestClient) -> None:  # noqa: F811
     assert amaka.get("/agents/tasks").status_code == 403
     assert amaka.get("/agents/settings").status_code == 403
     assert 'href="/agents/tasks"' not in amaka.get("/").text
+
+
+def test_drafts_are_confirmed_on_the_task_page(admin: TestClient, brain: Brain) -> None:  # noqa: F811
+    from app.modules.agents.models import AgentDraft
+    from app.modules.hr.models import Employee
+    from tests.agents.test_drafts import HR_AGENT
+
+    _turn_on(admin, ("directory", "personal_details", "business_records"))
+    with session_scope() as db:
+        role = str(make_role(db, "HR drafts", HR_AGENT).id)
+    _post(
+        admin,
+        "/agents/settings/agents",
+        {"name": "Ada", "job": "HR agent", "role_id": role, "is_active": "on"},
+    )
+    with session_scope() as db:
+        agent_id = str(db.scalars(select(Agent.id)).one())
+    brain.turns = [
+        looks("draft_new_employee", first_name="Ngozi", last_name="Okafor", phone="0803 123 4567"),
+        looks("draft_requisition", reason="Lekki is busy.", title="Sales Executive"),
+        looks("draft_requisition", reason="Spare.", title="Not needed"),
+        says("Three drafts for you."),
+    ]
+    _post(
+        admin,
+        "/agents/tasks",
+        {"agent_id": agent_id, "request": "Add Ngozi and raise two requisitions"},
+    )
+    with session_scope() as db:
+        task_id = db.scalars(select(AgentTask.id)).one()
+        run.settle(db, task_id)
+        drafts = {d.position: str(d.id) for d in db.scalars(select(AgentDraft))}
+
+    resp = admin.get(f"/agents/tasks/{task_id}")
+    page = html.unescape(resp.text)
+    assert "New employee: Ngozi Okafor" in page and "Confirm all (3)" in page
+    assert "Left for you to fill" in page and 'name="f_nin"' in page
+    assert 'value="0803 123 4567"' in page
+
+    r = _post(
+        admin, f"/agents/drafts/{drafts[1]}/confirm", {"f_first_name": "", "f_last_name": "Okafor"}
+    )
+    assert r.status_code == 422 and "This is required." in r.text
+    r = _post(
+        admin,
+        f"/agents/drafts/{drafts[1]}/confirm",
+        {
+            "f_first_name": "Ngozi",
+            "f_last_name": "Okafor",
+            "f_phone": "0803 999 9999",
+            "f_bvn": "22222222222",
+        },
+    )
+    assert r.status_code == 200 and "Confirmed." in r.text
+    with session_scope() as db:
+        employee = db.scalars(select(Employee).where(Employee.first_name == "Ngozi")).one()
+        assert employee.phone == "0803 999 9999" and employee.bvn_encrypted
+        assert "22222222222" not in str(db.get(AgentDraft, uuid.UUID(drafts[1])).values)
+    r = _post(admin, f"/agents/drafts/{drafts[3]}/discard")
+    assert r.status_code == 200 and "Draft discarded." in r.text
+    r = _post(admin, f"/agents/tasks/{task_id}/confirm-all")
+    assert r.status_code == 422 and "Choose the hiring manager." in html.unescape(r.text)
+    r = _post(
+        admin,
+        f"/agents/drafts/{drafts[2]}/confirm",
+        {"f_hiring_manager_id": str(employee.id), "f_reason": "Lekki is busy."},
+    )
+    assert r.status_code == 200 and "Confirmed." in r.text
+    page = html.unescape(admin.get(f"/agents/tasks/{task_id}").text)
+    assert page.count("Confirmed") >= 2 and "Discarded" in page

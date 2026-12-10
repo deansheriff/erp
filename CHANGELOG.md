@@ -5,6 +5,18 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18b: Drafts and HR records
+- **Drafts:** agents draft changes; nothing is written until the person who gave the
+  task confirms. Each draft opens as a form to correct; bank and statutory fields are
+  blanks the agent never sees, used to confirm and never kept on the draft. Confirm,
+  Discard, or Confirm all (in order, stopping at the first problem).
+- **HR drafts:** a new employee, changes to someone's record, a position, onboarding, a
+  requisition (sent for approval when confirmed) and a job post (saved as a draft job).
+  A later draft can name an earlier one's new employee.
+- Drafts expire after 14 days (to confirm, editable). Positions lookup. The timeline
+  shows drafts and anything the agent wasn't allowed to do.
+- Migration 0045, tests and docs.
+
 ### Added — Phase 18a: AI agents and tasks
 - **Agents** (Agents → Agents): each has its own account that can't sign in, a role, a
   one-line job, instructions, and on or off. Roles with approval or administration
