@@ -22,6 +22,9 @@ In **Assistant → Settings** (Super Administrators only):
    | Work records | project hours and task counts, tickets resolved and their ratings, days clocked in and late, leave days (never the leave type) | appraisal evidence |
    | Support tickets | a ticket's subject, description and public replies, and category names | ticket suggestions |
    | Customer chats | what customers write in Chatwoot, what the chat bot remembers about them (never the phone), knowledge passages, and the menu, hours, zones and order results | the restaurant chat bot (ADR 0038, `docs/CHATBOT.md`) |
+   | Personal details | contact details such as work emails, as an agent's task needs them | agents (ADR 0041, `docs/AGENTS.md`) |
+   | HR records | the person's own leave balances and requests, and expense claims | agents |
+   | Business records | customers and suppliers with balances, stock levels, jobs with applicant counts | agents |
 
    Personal, pay, bank, statutory and sensitive fields are never sent.
 4. **Limits:** requests per person each month (200) and days of history kept (90).

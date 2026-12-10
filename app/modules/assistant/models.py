@@ -25,7 +25,17 @@ from app.core.db import Base, IdMixin
 
 PROVIDERS = ("anthropic", "openai", "gemini")
 # What may leave the system, once accepted (ADR 0035).
-KINDS = ("policies", "directory", "work_records", "support_tickets", "customer_chats")
+KINDS = (
+    "policies",
+    "directory",
+    "work_records",
+    "support_tickets",
+    "customer_chats",
+    # For agents (ADR 0041)
+    "personal_details",
+    "hr_records",
+    "business_records",
+)
 FEATURES = ("policy", "hiring", "evidence", "ticket")
 
 

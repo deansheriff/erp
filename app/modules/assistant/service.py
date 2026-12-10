@@ -1,6 +1,7 @@
 """What other modules may use from the AI assistant (ADR 0035). The restaurant chat bot
 (ADR 0038) shares the assistant's provider, model and key, and may only send what's been
-accepted to leave: the *Customer chats* kind."""
+accepted to leave: the *Customer chats* kind. Agents (ADR 0041) share them too, and send
+only the kinds accepted."""
 
 from dataclasses import dataclass
 
@@ -26,8 +27,11 @@ __all__ = [
     "ToolCall",
     "ToolSpec",
     "Turn",
+    "agents_problem",
+    "agents_provider",
     "customer_chats_problem",
     "customer_chats_provider",
+    "kind_labels",
 ]
 
 CUSTOMER_CHATS = "customer_chats"
@@ -58,3 +62,27 @@ def customer_chats_provider(db: Session) -> BotProvider:
         raise Conflict(problem)
     row = common.settings(db)
     return BotProvider(provider_for(db), row.provider, row.model)
+
+
+def agents_problem(db: Session) -> str | None:
+    """None when agents may run; otherwise why not (ADR 0041)."""
+    row = common.settings(db)
+    if not row.enabled:
+        return "The AI assistant is off. A Super Administrator turns it on in Assistant settings."
+    return None
+
+
+def agents_provider(db: Session) -> tuple[BotProvider, frozenset[str]]:
+    """The provider agents use, and the data kinds accepted to leave. Raises Conflict when
+    the assistant is off or the key can't be read."""
+    problem = agents_problem(db)
+    if problem:
+        raise Conflict(problem)
+    row = common.settings(db)
+    return BotProvider(provider_for(db), row.provider, row.model), frozenset(
+        row.accepted_kinds or []
+    )
+
+
+def kind_labels() -> dict[str, str]:
+    return dict(common.KIND_LABELS)

@@ -3,7 +3,10 @@ for this person's decision, one of them, and deciding it, for the inbox's approv
 
 from sqlalchemy.orm import Session
 
+from app.identity.schemas import Actor
 from app.modules.recruitment.common import KIND_LABELS, user_names
+from app.modules.recruitment.jobs import Row as JobRow
+from app.modules.recruitment.jobs import list_jobs
 from app.modules.recruitment.models import JobRequisition, Offer
 from app.modules.recruitment.offers import View as OfferView
 from app.modules.recruitment.offers import decide as decide_offer
@@ -19,6 +22,12 @@ def raised_by_name(db: Session, requisition: JobRequisition) -> str:
     return user_names(db, {requisition.raised_by}).get(requisition.raised_by, "Someone")
 
 
+def job_rows(db: Session, actor: Actor) -> list[JobRow]:
+    """Published jobs with their applicant counts (ADR 0041: an agent's lookup). Checks
+    `recruitment.job.manage`."""
+    return list_jobs(db, actor, tab="published")
+
+
 def offer_candidate(db: Session, offer: Offer) -> tuple[str, str]:
     """The candidate's name and the job title, for an offer's inbox line."""
     from app.modules.recruitment.models import Application, Job  # noqa: PLC0415
@@ -31,12 +40,14 @@ def offer_candidate(db: Session, offer: Offer) -> tuple[str, str]:
 
 __all__ = [
     "KIND_LABELS",
+    "JobRow",
     "OfferView",
     "RequisitionView",
     "decide_offer",
     "decide_requisition",
     "get_offer",
     "get_requisition",
+    "job_rows",
     "offer_candidate",
     "offers_waiting",
     "raised_by_name",

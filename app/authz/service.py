@@ -1022,3 +1022,63 @@ def grant_service_role(
         reason=reason,
         changes={"role": {"from": None, "to": role.name}},
     )
+
+
+# ------------------------------------------------------------------ agents (ADR 0041)
+
+
+def role_grants(db: Session, role_id: uuid.UUID) -> dict[str, Scope]:
+    """What a role grants, by permission (ADR 0041: checking an agent's role)."""
+    role = db.get(Role, role_id)
+    if role is None:
+        raise NotFound()
+    return _role_grants(db, role)
+
+
+def set_agent_role(
+    db: Session, actor: Actor, *, user_id: uuid.UUID, role_id: uuid.UUID | None, reason: str
+) -> None:
+    """Give an agent's service account one role (or none), ending any other. Never a role
+    that grants everything; callers check the rest (ADR 0041: no approval or
+    administration permissions) and who may."""
+    from app.identity.service import is_service_account  # noqa: PLC0415  (avoids a cycle)
+
+    user = _user(db, user_id)
+    if not is_service_account(user):
+        raise PermissionDenied("Only a service account gets a role this way.")
+    role = db.get(Role, role_id) if role_id else None
+    if role_id and (role is None or role.grants_all):
+        raise NotFound()
+    now = clock.now()
+    current = list(
+        db.scalars(
+            select(RoleAssignment).where(
+                RoleAssignment.user_id == user_id, RoleAssignment.ended_at.is_(None)
+            )
+        )
+    )
+    if role is not None and [a.role_id for a in current] == [role.id]:
+        return
+    for a in current:
+        a.ended_at = now
+        _audit(db, actor, "authz.assignment.end", entity_type="user", entity_id=str(user_id))
+    if role is not None:
+        db.add(
+            RoleAssignment(
+                user_id=user_id,
+                role_id=role.id,
+                valid_from=now - timedelta(seconds=1),
+                reason=_reason(reason),
+                assigned_by=actor.user_id,
+            )
+        )
+        _audit(
+            db,
+            actor,
+            "authz.assignment.create",
+            entity_type="user",
+            entity_id=str(user_id),
+            changes={"role": {"from": None, "to": role.name}},
+        )
+    db.flush()
+    _changed(db)

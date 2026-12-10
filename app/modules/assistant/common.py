@@ -33,6 +33,9 @@ KIND_LABELS = {
     "work_records": "Work records",
     "support_tickets": "Support tickets",
     "customer_chats": "Customer chats",
+    "personal_details": "Personal details",
+    "hr_records": "HR records",
+    "business_records": "Business records",
 }
 KIND_HINTS = {
     "policies": "The text of the policy library.",

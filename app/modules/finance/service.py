@@ -6,10 +6,13 @@ history through `procurement_link` (ADR 0030)."""
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.identity.schemas import Actor
 from app.modules.finance import periods
 from app.modules.finance.accounts import all_accounts, postable
 from app.modules.finance.customers import CustomerMatch
@@ -156,3 +159,19 @@ def transfer_accounts(db: Session) -> list[TransferAccount]:
 
 def transfer_account(db: Session, account_id: uuid.UUID) -> TransferAccount | None:
     return next((a for a in transfer_accounts(db) if a.id == account_id), None)
+
+
+def customer_rows(db: Session, actor: Actor, q: str, today: date) -> list[Any]:
+    """Customers with their balance and overdue amount, as the person may see them (ADR
+    0041: an agent's lookup). Checks `finance.customer.read`."""
+    from app.modules.finance import customers  # noqa: PLC0415
+
+    return customers.list_customers(db, actor, q=q, today=today)[:50]
+
+
+def supplier_rows(db: Session, actor: Actor, q: str, today: date) -> list[Any]:
+    """Suppliers with their balance and overdue amount (bank accounts masked). Checks
+    `finance.supplier.read`."""
+    from app.modules.finance import suppliers  # noqa: PLC0415
+
+    return suppliers.list_suppliers(db, actor, q=q, today=today)[:50]

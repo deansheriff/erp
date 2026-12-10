@@ -5,6 +5,7 @@ import uuid
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
@@ -606,3 +607,9 @@ def evidence_facts(
 ) -> list[tuple[str, str]]:
     """Plain facts for the assistant's appraisal evidence (ADR 0035)."""
     return evidence.facts(db, employee_id, start, end)
+
+
+def balances_of(db: Session, employee_id: uuid.UUID, year: int) -> list[Any]:
+    """One person's leave balances for a year, by type (ADR 0041: an agent's lookup).
+    Callers check the person may see them."""
+    return list(balances.balances(db, [employee_id], year)[employee_id])

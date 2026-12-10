@@ -1,0 +1,79 @@
+{# Agents → Tasks (ADR 0041, 18a): give an agent a task, and the list of yours by status.
+   Design: Stitch c6f4ffdfe223451fa02d8584997b2975 (agents.tasks) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro avatar(name, dark=false) -%}
+<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold {{ 'bg-ink text-canvas' if dark else 'bg-surface-sunken text-ink' }}" aria-hidden="true">{{ name[:1] | upper }}</span>
+{%- endmacro %}
+
+{% block content %}
+{% set v = values %}
+{% call ui.page_header("Tasks", "Give work to an agent. Anything it would change waits for you to confirm.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<section id="give" class="kx-card mt-6 p-5 md:p-6" aria-labelledby="give-h">
+  <h2 id="give-h" class="sr-only">Give a task</h2>
+  {% if problem %}
+  {{ ui.alert("warning", problem) }}
+  {% elif not choices %}
+  {{ ui.empty_state("bot", "No agents yet", "An administrator sets up agents in Agents → Agents.") }}
+  {% else %}
+  <form method="post" action="/agents/tasks" class="group space-y-5" novalidate>
+    {{ ui.csrf_field() }}
+    {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+    <fieldset>
+      <legend class="kx-label">Choose an agent</legend>
+      <div class="mt-2 grid gap-3 md:grid-cols-3">
+        {% for c in choices %}
+        {% set chosen = (v.get("agent_id") == c.agent.id|string) or (not v.get("agent_id") and loop.first) %}
+        <label class="flex cursor-pointer gap-3 rounded-xl border border-line p-4 transition-colors hover:border-line-strong has-[:checked]:border-2 has-[:checked]:border-ink">
+          <input type="radio" name="agent_id" value="{{ c.agent.id }}" class="sr-only" {% if chosen %}checked{% endif %}>
+          {{ avatar(c.agent.name, chosen) }}
+          <span class="min-w-0"><span class="block font-semibold">{{ c.agent.name }} — {{ c.agent.job }}</span>
+            <span class="mt-0.5 block text-body-sm text-ink-3">{{ ("Can look up: " ~ (c.areas | join(", "))) if c.areas else "Nothing it can look up for you yet" }}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+      {{ ui.field_error(errors, "agent_id") }}
+    </fieldset>
+    <div>
+      <label class="kx-label" for="request">What do you need?</label>
+      <textarea id="request" name="request" rows="3" maxlength="4000" class="kx-input" placeholder="How much do our customers owe us, and who is most overdue?">{{ v.get("request", "") }}</textarea>
+      {{ ui.field_error(errors, "request") }}
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-4">
+      <span class="text-body-sm text-ink-3">{{ tasks_left }} of your {{ task_cap }} tasks left this month</span>
+      <button type="submit" class="kx-btn-primary">Give task</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+
+<div class="mt-6 kx-segment" role="tablist" aria-label="Tasks by status">
+  {% for key, label in tabs.items() %}
+  <a href="?tab={{ key }}" role="tab" aria-selected="{{ 'true' if tab == key else 'false' }}" class="flex min-h-[32px] items-center rounded-lg px-3 text-xs font-medium {{ 'bg-iris font-semibold text-on-iris shadow-card' if tab == key else 'text-ink-2 hover:text-ink' }}">{{ label }}{% if key == "waiting" and counts.waiting %} ({{ counts.waiting }}){% endif %}</a>
+  {% endfor %}
+</div>
+
+{% if rows %}
+<ul class="kx-card mt-4 divide-y divide-line overflow-hidden">
+  {% for r in rows %}
+  {% set t = r.task %}
+  <li>
+    <a href="/agents/tasks/{{ t.id }}" class="flex items-center gap-4 px-5 py-4 hover:bg-surface-sunken/50">
+      {{ avatar(r.agent, t.status == "waiting") }}
+      <span class="min-w-0 flex-1">
+        <span class="block text-body-sm"><span class="font-semibold">{{ r.agent }}</span> <span class="text-ink-3">{{ t.number }}</span></span>
+        <span class="block truncate">{{ t.request }}</span>
+      </span>
+      {% if t.status == "waiting" %}{{ ui.badge("warning", "A question" if t.waiting_for == "question" else "Needs a go-ahead") }}{% else %}{{ ui.badge(status_tones[t.status], status_labels[t.status], pulse=t.status == "working") }}{% endif %}
+      <span class="hidden w-28 text-right text-body-sm text-ink-3 sm:block">{{ t.updated_at | datetime }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="mt-4">{{ ui.empty_state("inbox", "No tasks here", "Tasks you give an agent show here with their status.") }}</div>
+{% endif %}
+{% endblock %}

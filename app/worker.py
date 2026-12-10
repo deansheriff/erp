@@ -6,6 +6,7 @@ from app.core.worker import celery_app
 # autodiscovery only looks for app.tasks, so each package's tasks are listed here.
 from app.files import tasks as files_tasks  # noqa: F401
 from app.mail import tasks as mail_tasks  # noqa: F401
+from app.modules.agents import tasks as agents_tasks  # noqa: F401
 from app.modules.assistant import tasks as assistant_tasks  # noqa: F401
 from app.modules.attendance import tasks as attendance_tasks  # noqa: F401
 from app.modules.chat import tasks as chat_tasks  # noqa: F401

@@ -3,11 +3,13 @@ stock through. `app/wiring.py` hands `LINK` to finance at start-up."""
 
 import uuid
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ValidationFailed
+from app.identity.schemas import Actor
 from app.modules.finance import service as finance
 from app.modules.inventory import items, stock
 from app.modules.inventory.models import Bin, Item, ItemCategory, StockMove, Unit, Warehouse
@@ -173,3 +175,9 @@ class InventoryLink:
 
 
 LINK = InventoryLink()
+
+
+def stock_rows(db: Session, actor: Actor, q: str, *, low_only: bool = False) -> list[Any]:
+    """Items with their quantity and value on hand (ADR 0041: an agent's lookup). Checks
+    `inventory.item.read`."""
+    return items.item_rows(db, actor, q=q, view="low" if low_only else "all")[:50]

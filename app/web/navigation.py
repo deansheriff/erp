@@ -60,6 +60,16 @@ MODULES: tuple[NavModule, ...] = (
         ),
     ),
     NavModule(
+        "agents",
+        "Agents",
+        "bot",
+        "/agents/tasks",
+        (
+            NavSection("Tasks", "/agents/tasks", permission="agents.task.give"),
+            NavSection("Agents", "/agents/settings", permission="agents.agent.manage"),
+        ),
+    ),
+    NavModule(
         "leave",
         "Leave",
         "calendar-check",

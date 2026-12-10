@@ -6,6 +6,13 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 ## Catalogue
 
+### agents
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `agents.agent.manage` | Manage agents | Organisation | yes | Create agents, set each one's role and instructions, turn them on or off, set the limits, and see usage by person. |
+| `agents.task.give` | Give tasks to agents | Organisation |  | Give work to an AI agent and confirm what it drafts. An agent only does what both its role and you are allowed to do, and nothing changes until you confirm it. |
+
 ### announcements
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -311,6 +318,8 @@ Everything, including technical settings. Can't be edited or removed.
 
 | Permission | Scope |
 |---|---|
+| `agents.agent.manage` | O |
+| `agents.task.give` | O |
 | `announcements.announcement.post` | O |
 | `assistant.evidence.summarise` | O |
 | `assistant.hiring.draft` | O |
@@ -498,6 +507,8 @@ Everything except technical settings such as mail, branding and security.
 
 | Permission | Scope |
 |---|---|
+| `agents.agent.manage` | O |
+| `agents.task.give` | O |
 | `announcements.announcement.post` | O |
 | `assistant.evidence.summarise` | O |
 | `assistant.hiring.draft` | O |

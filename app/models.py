@@ -25,6 +25,7 @@ from app.identity.models import (
     UserToken,
 )
 from app.mail.models import MailOutbox, MailSettings
+from app.modules.agents.models import Agent, AgentSettings, AgentTask, TaskEvent
 from app.modules.announcements.models import (
     Announcement,
     AnnouncementAttachment,
@@ -384,6 +385,9 @@ from app.sms.models import SmsOutbox
 __all__ = [
     "Account",
     "AdvanceRepayment",
+    "Agent",
+    "AgentSettings",
+    "AgentTask",
     "Allocation",
     "Announcement",
     "AnnouncementAttachment",
@@ -623,6 +627,7 @@ __all__ = [
     "SupportSettings",
     "SupportTeam",
     "Task",
+    "TaskEvent",
     "TaxBand",
     "TaxReturn",
     "TeamAgent",

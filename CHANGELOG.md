@@ -5,6 +5,24 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18a: AI agents and tasks
+- **Agents** (Agents → Agents): each has its own account that can't sign in, a role, a
+  one-line job, instructions, and on or off. Roles with approval or administration
+  permissions are refused.
+- **Tasks** (Agents → Tasks): give an agent a task in plain words; it runs in the
+  background and its timeline shows what it looked up (never the data), its questions,
+  your answers and its answer with links. Answer, add more, carry on past the step
+  limit, or cancel.
+- **Only what both may do:** an agent uses a lookup only when its role and the person
+  both hold the permission, and runs as the person. Every lookup is audited.
+- **Lookups:** people, your leave, your expense claims, customers and suppliers with
+  balances, stock levels, open jobs.
+- **Data kinds** "Personal details", "HR records" and "Business records" in Assistant
+  settings; pay, bank and statutory fields are never sent.
+- **Limits:** 100 tasks per person a month and 25 steps per task (to confirm), with
+  usage by person.
+- Migration 0044, tests and docs.
+
 ### Added — Phase 17f: Employees applying, keeping data and the report
 - **Employees apply** under HR → Jobs and in the app (Jobs, under More): every open
   job, internal-only ones included, with their details from their HR record, the

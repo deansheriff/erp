@@ -3899,7 +3899,9 @@ screens:
     title: Recruitment report (applications, hires, time to hire and offers accepted for a period; by job and source; CSV)
     route: GET /hr/recruitment/reports
     template: app/modules/recruitment/templates/recruitment/reports.html
-    stitch_pending: true  # requested 2026-12-10; generation timed out, ids and export to add
+    stitch_screens:
+      desktop: 74813e4d211e48a9a93cec55f2e871d6
+    stitch_pending: true  # export to save
     permission: recruitment.job.manage
     actions:
       csv: recruitment.job.manage
@@ -3912,10 +3914,60 @@ screens:
     title: Jobs in the app (open jobs, my applications with Withdraw, a job and applying)
     route: "app /jobs"
     template: "mobile/src/app/jobs/index.tsx"
-    stitch_pending: true  # requested 2026-12-10 (mobile); generation timed out, ids and export to add
+    stitch_screens:
+      mobile: 2bc7666ac4dd4ca7b304afe0bf1af2fb
+    stitch_pending: true  # export to save
     permission: recruitment.application.submit (Self)
     actions:
       apply: recruitment.application.submit (POST /api/v1/recruitment/jobs/{id}/apply)
       withdraw: recruitment.application.submit
     field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: agents.tasks
+    phase: 18
+    module: agents
+    title: Tasks (give an agent a task; your tasks by status)
+    route: GET /agents/tasks
+    template: app/modules/agents/templates/agents/tasks.html
+    stitch_screens:
+      desktop: c6f4ffdfe223451fa02d8584997b2975
+    stitch_pending: true  # export to save
+    permission: agents.task.give
+    actions:
+      give: agents.task.give (counts against the person's monthly tasks)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: agents.task
+    phase: 18
+    module: agents
+    title: A task (its timeline, answering a question, carrying on, adding more, cancelling, what the agent can do)
+    route: GET /agents/tasks/{id}
+    template: app/modules/agents/templates/agents/task.html
+    stitch_screens:
+      desktop: a95b4061828c4f54a2e8eaa9f0419852
+    stitch_pending: true  # export to save
+    permission: agents.task.give (their own tasks only)
+    actions:
+      reply: agents.task.give
+      carry_on: agents.task.give
+      cancel: agents.task.give
+    field_classes: [directory, personal]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: agents.settings
+    phase: 18
+    module: agents
+    title: Agents (each agent's role, job, instructions and on/off; limits; the data note; usage this month)
+    route: GET /agents/settings
+    template: app/modules/agents/templates/agents/settings.html
+    stitch_screens:
+      desktop: 3b10385e93e745728330d1b7fc2cc144
+    stitch_pending: true  # export to save
+    permission: agents.agent.manage
+    actions:
+      save_agent: agents.agent.manage (makes its service account and sets its role)
+      save_limits: agents.agent.manage
+    field_classes: []
     approved_by: Dean Sheriff (2026-12-10)

@@ -517,7 +517,8 @@ def set_push_token(db: Session, actor: Actor, token: str | None) -> None:
 
 def actor_for_user(db: Session, user_id: uuid.UUID) -> Actor | None:
     """An actor for an active user, for checks made on someone's behalf (such as who may
-    decide a request, to notify them). Never used to act."""
+    decide a request, to notify them). Otherwise used to act only by an agent running a
+    task's lookups as the person who gave it (ADR 0041), which checks they still may."""
     user = db.get(User, user_id)
     if user is None or user.status != "active":
         return None

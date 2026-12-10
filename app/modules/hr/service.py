@@ -5,6 +5,7 @@ import calendar
 import uuid
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Any
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
@@ -651,3 +652,11 @@ def internal_applicant(db: Session, user_id: uuid.UUID) -> InternalApplicant | N
         phone=row.phone or "",
         position=title,
     )
+
+
+def directory_search(db: Session, actor: Actor, q: str) -> list[Any]:
+    """The colleague directory's first page for a search, as the person may see it (ADR
+    0041: an agent's lookup). Entries carry no pay, bank or statutory fields."""
+    from app.modules.hr import directory  # noqa: PLC0415  (directory imports this module)
+
+    return list(directory.search(db, actor, q=q).entries)

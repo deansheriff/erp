@@ -1,0 +1,107 @@
+{# Agents → Agents (ADR 0041, 18a): the agents (each a service account with a role, a
+   job, instructions, on or off), the limits, the data note and this month's usage.
+   Design: Stitch 3b10385e93e745728330d1b7fc2cc144 (agents.settings) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro avatar(name, dark=false) -%}
+<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold {{ 'bg-ink text-canvas' if dark else 'bg-surface-sunken text-ink' }}" aria-hidden="true">{{ name[:1] | upper }}</span>
+{%- endmacro %}
+
+{% block content %}
+{% set v = values %}
+{% call ui.page_header("Agents", "AI agents people give tasks to: their roles, instructions and limits.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+  <section aria-labelledby="list-h">
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="list-h" class="kx-overline">Agents</h2>
+      <a href="/agents/settings?new=1" class="kx-btn-primary">{{ ui.icon("plus", "sm") }} New agent</a>
+    </div>
+    <ul class="mt-3 space-y-3">
+      {% for row in agents %}
+      {% set a = row.agent %}
+      {% set on = current and current.id == a.id and not new %}
+      <li>
+        <a href="/agents/settings?agent={{ a.id }}" class="flex gap-3 rounded-xl border bg-surface p-4 {{ 'border-2 border-ink' if on else 'border-line hover:border-line-strong' }}">
+          {{ avatar(a.name, on) }}
+          <span class="min-w-0 flex-1">
+            <span class="flex flex-wrap items-center gap-2"><span class="font-semibold">{{ a.name }}</span>{% if row.role %}{{ ui.badge("neutral", row.role) }}{% endif %}</span>
+            <span class="block text-body-sm text-ink-3">{{ a.job }}</span>
+            <span class="mt-1 block text-body-sm text-ink-3">{{ row.tasks_this_month }} task{{ "s" if row.tasks_this_month != 1 }} this month</span>
+          </span>
+          <span class="shrink-0 self-start">{{ ui.badge("success" if a.is_active else "neutral", "On" if a.is_active else "Off") }}</span>
+        </a>
+      </li>
+      {% else %}
+      <li>{{ ui.empty_state("bot", "No agents yet", "Make one to let people give it tasks.") }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <form method="post" action="{{ '/agents/settings/agents' if new else '/agents/settings/agents/' ~ current.id }}" class="kx-card h-fit space-y-5 p-5 md:p-6" novalidate>
+    {{ ui.csrf_field() }}
+    <div class="flex items-center gap-3 border-b border-line pb-4">
+      {{ avatar(v.get("name") or "?", true) }}
+      <div><h2 class="font-h3 text-h3">{{ ("Edit " ~ current.name) if not new else "New agent" }}</h2><p class="text-body-sm text-ink-3">Its profile, role and instructions</p></div>
+    </div>
+    {% if section == "agent" and errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div><label class="kx-label" for="name">Name</label><input id="name" name="name" maxlength="60" class="kx-input" value="{{ v.get('name', '') }}" placeholder="Ada">{{ ui.field_error(errors, "name") }}</div>
+      <div><label class="kx-label" for="job">Job</label><input id="job" name="job" maxlength="160" class="kx-input" value="{{ v.get('job', '') }}" placeholder="HR agent"><span class="kx-hint">One line shown to people choosing an agent.</span>{{ ui.field_error(errors, "job") }}</div>
+    </div>
+    <div>
+      <label class="kx-label" for="role_id">Role</label>
+      <select id="role_id" name="role_id" class="kx-input">
+        <option value="">Choose a role</option>
+        {% for id, name, bad in roles %}<option value="{{ id }}" {% if v.get("role_id") == id|string %}selected{% endif %}>{{ name }}{% if bad %} (has approval or admin permissions){% endif %}</option>{% endfor %}
+      </select>
+      <span class="kx-hint">Approval and administration permissions can't be given to an agent. It only does what both its role and the person giving the task are allowed.</span>
+      {{ ui.field_error(errors, "role_id") }}
+    </div>
+    <div><label class="kx-label" for="instructions">Instructions</label><textarea id="instructions" name="instructions" rows="6" maxlength="8000" class="kx-input" placeholder="Write in British English. Ask before guessing a start date…">{{ v.get("instructions", "") }}</textarea>{{ ui.field_error(errors, "instructions") }}</div>
+    <label class="flex items-center justify-between gap-4">
+      <span><span class="block font-medium">On</span><span class="block text-body-sm text-ink-3">People can give it tasks</span></span>
+      <input type="checkbox" role="switch" class="kx-switch" name="is_active" {% if v.get("is_active") %}checked{% endif %}>
+    </label>
+    <div class="flex justify-end gap-2 border-t border-line pt-4">
+      <a href="/agents/settings" class="kx-btn-secondary">Cancel</a>
+      <button type="submit" class="kx-btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<form id="limits" method="post" action="/agents/settings/limits" class="kx-card mt-6 p-5 md:p-6" novalidate>
+  {{ ui.csrf_field() }}
+  <h2 class="font-h3 text-h3">Limits</h2>
+  <p class="text-body-sm text-ink-3">For every agent.</p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <div><label class="kx-label flex items-center gap-2" for="task_cap">Tasks per person each month {{ ui.badge("warning", "to confirm") }}</label><input id="task_cap" name="task_cap" type="number" min="1" max="10000" class="kx-input" value="{{ limits.task_cap }}">{{ ui.field_error(errors, "task_cap") }}</div>
+    <div><label class="kx-label flex items-center gap-2" for="step_cap">Steps per task {{ ui.badge("warning", "to confirm") }}</label><input id="step_cap" name="step_cap" type="number" min="5" max="200" class="kx-input" value="{{ limits.step_cap }}"><span class="kx-hint">Then the agent asks whether to carry on.</span>{{ ui.field_error(errors, "step_cap") }}</div>
+  </div>
+  <div class="mt-4 flex justify-end"><button type="submit" class="kx-btn-primary">Save limits</button></div>
+</form>
+
+<section class="kx-card mt-6 flex flex-wrap items-center justify-between gap-4 p-5" aria-labelledby="data-h">
+  <div class="flex gap-3">
+    {{ ui.icon("shield-check") }}
+    <div><h2 id="data-h" class="font-semibold">Data</h2><p class="text-body-sm text-ink-3">Agents send only the data kinds accepted in Assistant settings. Pay, bank details and statutory IDs are never sent.</p></div>
+  </div>
+  <a href="/assistant/settings" class="inline-flex items-center gap-1 font-medium underline underline-offset-4">Assistant settings {{ ui.icon("arrow-right", "sm") }}</a>
+</section>
+
+<section class="kx-card mt-6 overflow-hidden" aria-labelledby="usage-h">
+  <h2 id="usage-h" class="px-5 pt-5 font-h3 text-h3">Usage this month</h2>
+  {% if usage %}
+  <div class="kx-scroll-x mt-3">
+    <table class="kx-table">
+      <thead><tr><th>Person</th><th class="text-right">Tasks</th><th class="text-right">Steps</th><th class="text-right">Tokens</th></tr></thead>
+      <tbody>{% for u in usage %}<tr><td>{{ u.name }}</td><td class="tnum text-right">{{ u.tasks }}</td><td class="tnum text-right">{{ u.steps }}</td><td class="tnum text-right">{{ "{:,}".format(u.tokens) }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="px-5 pb-5 pt-2 text-body-sm text-ink-3">No tasks this month.</p>
+  {% endif %}
+</section>
+{% endblock %}

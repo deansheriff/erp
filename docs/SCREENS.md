@@ -327,3 +327,11 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **A job for employees, and applying with their HR record, the screening questions, an optional CV and note** (`recruitment.staff_job`) | `GET /me/jobs/{id}` | recruitment.application.submit (Self, employed and not leaving) | directory, personal | Dean Sheriff (2026-12-10) |
 | **Recruitment report (applications, hires, time to hire and offers accepted for a period; by job and source; CSV)** (`recruitment.reports`) | `GET /hr/recruitment/reports` | recruitment.job.manage | — | Dean Sheriff (2026-12-10) |
 | **Jobs in the app (open jobs, my applications with Withdraw, a job and applying)** (`app.jobs`) | `app /jobs` | recruitment.application.submit (Self) | directory | Dean Sheriff (2026-12-10) |
+
+## Phase 18
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Tasks (give an agent a task; your tasks by status)** (`agents.tasks`) | `GET /agents/tasks` | agents.task.give | directory | Dean Sheriff (2026-12-10) |
+| **A task (its timeline, answering a question, carrying on, adding more, cancelling, what the agent can do)** (`agents.task`) | `GET /agents/tasks/{id}` | agents.task.give (their own tasks only) | directory, personal | Dean Sheriff (2026-12-10) |
+| **Agents (each agent's role, job, instructions and on/off; limits; the data note; usage this month)** (`agents.settings`) | `GET /agents/settings` | agents.agent.manage | — | Dean Sheriff (2026-12-10) |
