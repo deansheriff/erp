@@ -36,6 +36,7 @@ MODULES: tuple[NavModule, ...] = (
         "/hr/org-chart",
         (
             NavSection("Directory", "/directory", permission="hr.employee.read"),
+            NavSection("Jobs", "/me/jobs", permission="recruitment.application.submit"),
             NavSection("Org chart", "/hr/org-chart", permission="org.structure.read"),
             NavSection("People", "/hr/people", permission="hr.employee.update"),
             NavSection(

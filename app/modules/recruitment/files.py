@@ -1,7 +1,8 @@
 """File purposes for recruitment (ADR 0040): an applicant's CV and cover letter, on their
 application. The careers page attaches them as its service account (which holds only
-`recruitment.application.submit`); HR and the job's hiring manager open them
-(`recruitment.applicant.read`, the hiring manager at Self scope)."""
+`recruitment.application.submit`), and an employee applying attaches their own (Self
+scope); HR and the job's hiring manager open them (`recruitment.applicant.read`, the
+hiring manager at Self scope)."""
 
 import uuid
 from datetime import timedelta
@@ -30,7 +31,13 @@ def _application(db: Session, entity_id: str) -> Resource | None:
     if row is None:
         return None
     job = db.get(Job, row.job_id)
-    return Resource(owner_employee_id=job.hiring_manager_id if job else None)
+    # An employee applying (17f) owns their own application's files at Self scope.
+    applicant = (
+        people.accounts_of(db, {row.employee_id}).get(row.employee_id) if row.employee_id else None
+    )
+    return Resource(
+        owner_user_id=applicant, owner_employee_id=job.hiring_manager_id if job else None
+    )
 
 
 def _purpose(key: str, label: str) -> FilePurpose:

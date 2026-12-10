@@ -3708,6 +3708,7 @@ screens:
       add_note: recruitment.applicant.read
       hold_or_edit_rejection_email: recruitment.applicant.salary (HR only)
       hr_only_answers: recruitment.applicant.salary
+      erase: recruitment.applicant.erase (HR; typed confirmation; only an anonymous count stays)
     field_classes: [personal, compensation]
     approved_by: Dean Sheriff (2026-12-10)
 
@@ -3717,7 +3718,9 @@ screens:
     title: The rejection email's wording, with merge fields and a preview
     route: GET /hr/recruitment/settings/emails/rejection
     template: app/modules/recruitment/templates/recruitment/rejection_template.html
-    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    stitch_screens:
+      desktop: 975ff00e75194ad4a7c599add6f79a3d
+    stitch_pending: true  # export to save
     permission: recruitment.settings.manage
     actions:
       save: recruitment.settings.manage
@@ -3730,7 +3733,9 @@ screens:
     title: Withdrawing an application through the candidate's private link (public)
     route: GET /careers/withdraw/{token}
     template: app/modules/recruitment/templates/careers/withdraw.html
-    stitch_pending: true  # requested 2026-12-10 (mobile); ids and export to add
+    stitch_screens:
+      mobile: 3732cb9551c64c6c9db1a4fd995555a8
+    stitch_pending: true  # export to save
     permission: public (a signed link)
     actions:
       withdraw: public (the signed link)
@@ -3743,7 +3748,9 @@ screens:
     title: Book or change an interview (when, length, how, where or the link, the panel, a message)
     route: GET /hr/recruitment/applicants/{id}/interviews/new
     template: app/modules/recruitment/templates/recruitment/interview_form.html
-    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    stitch_screens:
+      desktop: 2fc1c2faaa384d4c8fc41b5dbcbf40f9
+    stitch_pending: true  # export to save
     permission: recruitment.interview.manage (Self scope for the job's hiring manager)
     actions:
       book: recruitment.interview.manage (emails the panel and the candidate with a calendar file)
@@ -3757,7 +3764,9 @@ screens:
     title: An interview (details, the candidate's CV and answers, your scorecard, the panel's scorecards)
     route: GET /hr/recruitment/interviews/{id}
     template: app/modules/recruitment/templates/recruitment/interview.html
-    stitch_pending: true  # requested 2026-12-10; ids and export to add
+    stitch_screens:
+      desktop: 5fc945a4d284461483002214ff033c8b
+    stitch_pending: true  # export to save
     permission: recruitment.scorecard.submit (a seat on the panel) or recruitment.applicant.read for the job
     actions:
       submit_scorecard: recruitment.scorecard.submit (panel members; changeable until the candidate moves on)
@@ -3783,7 +3792,9 @@ screens:
     title: The candidate's interview through their private link, with the calendar file and "I can't make it" (public)
     route: GET /careers/interview/{token}
     template: app/modules/recruitment/templates/careers/interview.html
-    stitch_pending: true  # requested 2026-12-10 (mobile); ids and export to add
+    stitch_screens:
+      mobile: 21182b5858e148c0999cf26be9ebf0ad
+    stitch_pending: true  # export to save
     permission: public (a signed link)
     actions:
       cant_make_it: public (the signed link; tells HR and the hiring manager)
@@ -3796,7 +3807,9 @@ screens:
     title: Draft or change an offer (position, start date, monthly gross salary, probation, work email, how long it's open, extra terms)
     route: GET /hr/recruitment/applicants/{id}/offers/new
     template: app/modules/recruitment/templates/recruitment/offer_form.html
-    stitch_pending: true  # requested 2026-12-11; generation timed out, ids and export to add
+    stitch_screens:
+      desktop: ca26587005ba40cbbec36589a5c1fc49
+    stitch_pending: true  # export to save
     permission: recruitment.offer.draft
     actions:
       save: recruitment.offer.draft (a draft)
@@ -3810,7 +3823,9 @@ screens:
     title: An offer, its letter (with the PDF), approving or sending it back, extending it, and the candidate's answer
     route: GET /hr/recruitment/offers/{id}
     template: app/modules/recruitment/templates/recruitment/offer.html
-    stitch_pending: true  # requested 2026-12-11; generation timed out, ids and export to add
+    stitch_screens:
+      desktop: fb5e4ad3740946aaa044da523aadeecd
+    stitch_pending: true  # export to save
     permission: recruitment.offer.draft or recruitment.offer.approve
     actions:
       approve: recruitment.offer.approve (never the drafter; fixes the letter, emails the candidate the PDF and a private link)
@@ -3838,10 +3853,69 @@ screens:
     title: The candidate's offer through their private link, with the letter, accepting or declining (public)
     route: GET /careers/offer/{token}
     template: app/modules/recruitment/templates/careers/offer.html
-    stitch_pending: true  # requested 2026-12-11 (mobile); generation timed out, ids and export to add
+    stitch_screens:
+      mobile: a4f27a518e1b4e6d970ad263df4f750a
+    stitch_pending: true  # export to save
     permission: public (a signed link)
     actions:
       accept: public (the signed link; makes the hire, tells HR and the hiring manager)
       decline: public (the signed link; the candidate is marked Withdrawn)
     field_classes: [compensation]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.my_jobs
+    phase: 17
+    module: recruitment
+    title: Jobs for employees (open jobs with internal-only ones, and their applications with a simple status and Withdraw)
+    route: GET /me/jobs
+    template: app/modules/recruitment/templates/recruitment/my_jobs.html
+    stitch_screens:
+      desktop: 611c3d5060d2495580a1caf8cdb6155c
+    stitch_pending: true  # export to save
+    permission: recruitment.application.submit (Self, employed and not leaving)
+    actions:
+      withdraw: recruitment.application.submit (their own, while Applied or In progress)
+    field_classes: [directory]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.staff_job
+    phase: 17
+    module: recruitment
+    title: A job for employees, and applying with their HR record, the screening questions, an optional CV and note
+    route: GET /me/jobs/{id}
+    template: app/modules/recruitment/templates/recruitment/staff_job.html
+    stitch_screens:
+      desktop: 31e59e6a47504dc99ce25680dfb602a2
+    stitch_pending: true  # export to save
+    permission: recruitment.application.submit (Self, employed and not leaving)
+    actions:
+      apply: recruitment.application.submit (tells the job's hiring manager, not their line manager)
+    field_classes: [directory, personal]
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: recruitment.reports
+    phase: 17
+    module: recruitment
+    title: Recruitment report (applications, hires, time to hire and offers accepted for a period; by job and source; CSV)
+    route: GET /hr/recruitment/reports
+    template: app/modules/recruitment/templates/recruitment/reports.html
+    stitch_pending: true  # requested 2026-12-10; generation timed out, ids and export to add
+    permission: recruitment.job.manage
+    actions:
+      csv: recruitment.job.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-10)
+
+  - id: app.jobs
+    phase: 17
+    module: app
+    title: Jobs in the app (open jobs, my applications with Withdraw, a job and applying)
+    route: "app /jobs"
+    template: "mobile/src/app/jobs/index.tsx"
+    stitch_pending: true  # requested 2026-12-10 (mobile); generation timed out, ids and export to add
+    permission: recruitment.application.submit (Self)
+    actions:
+      apply: recruitment.application.submit (POST /api/v1/recruitment/jobs/{id}/apply)
+      withdraw: recruitment.application.submit
+    field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-10)

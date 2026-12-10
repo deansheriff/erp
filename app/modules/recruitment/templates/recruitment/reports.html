@@ -1,0 +1,67 @@
+{# HR → Recruitment → Reports (ADR 0040, 17f): everyone who applied in a period and how
+   far they got, by job and by source, with the time to hire. Counts include
+   applications since deleted. Design: design/stitch/exports/recruitment.reports.html (pending) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set t = r.total %}
+{% include "recruitment/_subnav.html" %}
+{% call ui.page_header("Recruitment report", "People who applied from " ~ (r.start | date) ~ " to " ~ (r.end | date) ~ ", and how far they got.") %}
+  <a href="/hr/recruitment/reports?period={{ period }}&start={{ r.start.isoformat() }}&end={{ r.end.isoformat() }}&format=csv" class="kx-btn-secondary">{{ ui.icon("download", "sm") }} CSV</a>
+{% endcall %}
+
+<form method="get" action="/hr/recruitment/reports" class="group mt-5 flex flex-wrap items-end gap-2">
+  <div class="kx-segment">{% for key, label in periods.items() %}<label><input type="radio" id="period-{{ key }}" name="period" value="{{ key }}" {% if period == key %}checked{% endif %}>{{ label }}</label>{% endfor %}</div>
+  <div class="hidden items-end gap-2 group-has-[#period-custom:checked]:flex">
+    <div><label class="kx-label" for="start">From</label><input id="start" name="start" type="date" class="kx-input h-9" value="{{ r.start.isoformat() }}"></div>
+    <div><label class="kx-label" for="end">To</label><input id="end" name="end" type="date" class="kx-input h-9" value="{{ r.end.isoformat() }}"></div>
+  </div>
+  <button type="submit" class="kx-btn-secondary">Show</button>
+</form>
+
+{{ ui.kpi_row([
+  {"label": "Applications", "value": t.applications, "note": t.internal ~ " from staff"},
+  {"label": "Hires", "value": t.hired},
+  {"label": "Average time to hire", "value": (t.average_days ~ " days") if t.average_days is not none else none, "kind": "text", "note": "Applying to accepting"},
+  {"label": "Offers accepted", "value": t.acceptance, "kind": "percent", "note": t.offered ~ " offered"},
+], label="Recruitment summary") }}
+
+<div class="mt-6 grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
+  <section class="kx-card overflow-hidden" aria-labelledby="jobs-h">
+    <h2 id="jobs-h" class="px-5 pt-5 font-h3 text-h3">By job</h2>
+    {% if r.jobs %}
+    <div class="kx-scroll-x mt-3">
+      <table class="kx-table w-full text-body-sm">
+        <thead><tr><th class="text-left">Job</th><th class="text-right">Applications</th><th class="text-right">From staff</th><th class="text-right">Interviewed</th><th class="text-right">Offered</th><th class="text-right">Hired</th><th class="text-right">Avg. days to hire</th></tr></thead>
+        <tbody>
+          {% for row in r.jobs %}{% set l = row.line %}
+          <tr>
+            <td><a href="/hr/recruitment/jobs/{{ row.job.id }}" class="font-medium underline-offset-4 hover:underline">{{ row.job.title }}</a> <span class="ml-1">{{ ui.badge(job_tones[row.job.status], job_labels[row.job.status]) }}</span></td>
+            <td class="tnum text-right">{{ l.applications }}</td><td class="tnum text-right">{{ l.internal }}</td><td class="tnum text-right">{{ l.interviewed }}</td><td class="tnum text-right">{{ l.offered }}</td><td class="tnum text-right">{{ l.hired }}</td><td class="tnum text-right">{{ l.average_days if l.average_days is not none else "—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr class="font-semibold"><td>Total</td><td class="tnum text-right">{{ t.applications }}</td><td class="tnum text-right">{{ t.internal }}</td><td class="tnum text-right">{{ t.interviewed }}</td><td class="tnum text-right">{{ t.offered }}</td><td class="tnum text-right">{{ t.hired }}</td><td class="tnum text-right">{{ t.average_days if t.average_days is not none else "—" }}</td></tr></tfoot>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-5">{{ ui.empty_state("chart-line", "No applications in this period", "Try a longer period.") }}</div>
+    {% endif %}
+    {% if r.erased %}<p class="border-t border-line px-5 py-3 text-xs text-ink-3">Includes {{ r.erased }} application{{ "s" if r.erased != 1 }} since deleted under the keeping rules or on request; only their counts remain.</p>{% endif %}
+  </section>
+
+  <section class="kx-card h-fit p-5" aria-labelledby="source-h">
+    <h2 id="source-h" class="font-h3 text-h3">Applications by source</h2>
+    {% set most = [r.by_source.values() | max, 1] | max %}
+    <ul class="mt-4 space-y-3 text-body-sm">
+      {% for key, label in source_labels_report.items() %}{% set n = r.by_source.get(key, 0) %}
+      <li>
+        <div class="flex justify-between"><span>{{ label }}</span><span class="tnum font-medium">{{ n }}</span></div>
+        <div class="mt-1 h-2 rounded-full bg-surface-sunken" aria-hidden="true"><div class="h-2 rounded-full bg-ink" style="width: {{ (100 * n / most) | round | int }}%"></div></div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -7,8 +7,8 @@ Phase 17 (ADR 0040). Built so far:
   and withdrawing.
 - **17d:** interviews, panels, calendar emails, reminders and scorecards.
 - **17e:** offers, their approval, the letter, the candidate's answer and the hire.
-
-Still to come: employees applying and keeping data (17f). Permissions are in `docs/PERMISSIONS.md`.
+- **17f:** employees applying (web and app), internal hires, keeping and erasing data,
+  and the report. Permissions are in `docs/PERMISSIONS.md`.
 
 ## Tables
 
@@ -27,6 +27,7 @@ Still to come: employees applying and keeping data (17f). Permissions are in `do
 | `recruitment_interview_panel` | Who's on each interview's panel. |
 | `recruitment_scorecards` | A panel member's scorecard: each criterion's score (1 to 5) and comment, the recommendation, notes, and the stage it was first submitted at. |
 | `recruitment_offers` | Offers (`OFF-`): the application, position, start date, monthly gross salary, probation months, the work email for their account, how many days it's open, extra terms, the letter (fixed on approval), the status (draft, waiting, returned, sent, accepted, declined, expired), who drafted and decided it with the note, when it was sent, expires and was answered with the candidate's note, the employee it made, problems from the hire, and when the invite went. |
+| `recruitment_application_counts` | What's left of a deleted application, for the report: the job, the source, where it ended, when they applied, whether they were interviewed or offered, when they accepted, and why it went (kept too long, or on request). No person. |
 | `recruitment_attempts` | One row per post of the careers form: a salted hash of the visitor's address and the time, for the hourly limit. Deleted after a day. |
 
 ## Who does what
@@ -35,7 +36,8 @@ Still to come: employees applying and keeping data (17f). Permissions are in `do
 |---|---|
 | Line Manager | Raises requisitions for vacant or new positions in their team (Team scope). Sees the requisitions they raised or are hiring for. |
 | HR Officer | Raises requisitions for any position, and standalone ones. Writes, publishes and closes jobs. Sees every requisition with its budget. |
-| HR Officer (offers) | Drafts offers, sends them for approval, and extends sent or expired ones. |
+| HR Officer (offers) | Drafts offers, sends them for approval, and extends sent or expired ones. Erases candidates on request. Reads the report. |
+| Employee | Sees open jobs, internal-only ones included, applies, and withdraws their own application (17f). |
 | HR Manager | Everything an HR Officer does, plus approving requisitions (never one they raised), approving offers (never one they drafted) and the settings. |
 
 ## Requisitions
@@ -266,6 +268,51 @@ their note; the drafter and hiring manager are told.
 sent or expired offer by 1 to 90 days without another approval, as nothing else
 changes; the candidate is emailed the new date.
 
+## Employees applying (17f)
+
+- **Who:** any employee who's employed (active or on leave) and not leaving
+  (`recruitment.application.submit`, Self scope through the Employee role).
+- **Where:** HR → Jobs (`/me/jobs`) on the web, and Jobs under More in the app
+  (`/api/v1/recruitment`). Every published job that hasn't closed shows, internal-only
+  ones included.
+- **Applying:** their name, email, phone and current position come from their HR record.
+  They answer the screening questions (knock-outs work as on the careers page) and may
+  add a CV and a note to HR. One application per job; the job's hiring manager can't
+  apply for it.
+- **Who's told:** the job's hiring manager, as for any applicant. Their line manager
+  isn't. HR sees the candidate is internal (the source "Internal").
+- **Their view:** a simple status: Applied, In progress, Not progressed, Offer, Hired or
+  Withdrawn, never the stage names or reasons. They can withdraw while it's Applied or
+  In progress.
+- **An internal hire:** the offer keeps their work email and account. Accepting moves
+  them: their primary position ends the day before the start date and the new one
+  starts on it. No new record, onboarding or invite. The offer reminds HR to apply the
+  new pay and probation in HR and payroll.
+
+## Keeping and erasing data (17f)
+
+- **The nightly clean-up** (02:30 Lagos time, task `recruitment.clean_up_applications`)
+  deletes every application of a closed job once the keeping period has passed since it
+  closed: 6 months, or 12 for talent-pool opt-ins (Recruitment settings, to confirm).
+  Applications mid-offer are skipped.
+- **Erasing on request:** HR (`recruitment.applicant.erase`) erases a candidate from
+  their page, typing "erase" to confirm. Not while an offer to them is waiting or open.
+- **What goes:** the application with its answers, notes, stage history, rejection email,
+  interviews with their panels and scorecards, and offers; its files (a hire's CV stays on
+  their HR record); the inbox notes about it; and the outbox's copies of the
+  recruitment emails to them.
+- **What stays:** an anonymous count for the report, and an audit entry that it was done
+  (on the job, with nothing erased in it).
+
+## The report (17f)
+
+HR → Recruitment → Reports (`recruitment.job.manage`): everyone who applied in a period
+(this quarter, last quarter, this year or chosen dates), followed through:
+applications, from staff, interviewed (an interview that wasn't cancelled), offered (an
+offer sent), hired (accepted), the average days from applying to accepting, and offers
+accepted as a share of those offered. By job, with a total, by source, and as CSV.
+Deleted applications still count.
+
 ## Settings
 
 Every figure is a default **to confirm** before go-live:
@@ -278,6 +325,7 @@ Every figure is a default **to confirm** before go-live:
 | Probation | 6 months |
 | Offer letter | A short letter with the role, start date, salary, probation, terms and the answer-by date |
 | New hires' invite | On the start date, at 07:00 Lagos time |
+| Line manager told of an internal application | No |
 | Keeping applications | 6 months after the job closes; 12 for talent-pool opt-ins |
 | Rate limit | 5 applications an hour per address |
 | CV size | 10 MB, PDF or Word |
@@ -296,4 +344,5 @@ Every figure is a default **to confirm** before go-live:
 
 Requisitions, Raise a requisition, a requisition, Jobs, a job, the applicants, a
 candidate, interviews, offers, Recruitment settings and the email and letter templates,
-under HR → Recruitment; and the careers page with the candidate's private links. See `docs/SCREENS.md`.
+under HR → Recruitment, with the report; HR → Jobs for employees, and Jobs in the app;
+and the careers page with the candidate's private links. See `docs/SCREENS.md`.

@@ -227,7 +227,7 @@ def _limited(db: Session, digest: str, limit: int) -> bool:
     return (count or 0) >= limit
 
 
-def _answer(q: JobQuestion, raw: str, errors: dict[str, str]) -> str:
+def check_answer(q: JobQuestion, raw: str, errors: dict[str, str]) -> str:
     value = raw.strip()[:500]
     key = f"q_{q.id}"
     if not value:
@@ -248,7 +248,7 @@ def _answer(q: JobQuestion, raw: str, errors: dict[str, str]) -> str:
     return value
 
 
-def _knocked_out(q: JobQuestion, value: str) -> bool:
+def knocked_out(q: JobQuestion, value: str) -> bool:
     rule = q.knockout or {}
     if not rule or not value:
         return False
@@ -264,7 +264,7 @@ def _knocked_out(q: JobQuestion, value: str) -> bool:
     return False
 
 
-def _check_file(upload: Upload | None, key: str, limit: int, errors: dict[str, str]) -> None:
+def check_file(upload: Upload | None, key: str, limit: int, errors: dict[str, str]) -> None:
     if upload is None or not upload.data:
         return
     if len(upload.data) > limit:
@@ -301,13 +301,13 @@ def _validate(
     if data.cv is None or not data.cv.data:
         errors["cv"] = "Attach your CV."
     limit = s.cv_max_mb * MB
-    _check_file(data.cv, "cv", limit, errors)
-    _check_file(data.cover_file, "cover_file", limit, errors)
+    check_file(data.cv, "cv", limit, errors)
+    check_file(data.cover_file, "cover_file", limit, errors)
     if len(data.cover_letter) > COVER_LETTER_LIMIT:
         errors["cover_letter"] = f"Keep the cover letter under {COVER_LETTER_LIMIT:,} characters."
     if not data.consent:
         errors["consent"] = "Agree to the privacy notice to apply."
-    answers = {q.id: _answer(q, data.answers.get(str(q.id), ""), errors) for q in questions}
+    answers = {q.id: check_answer(q, data.answers.get(str(q.id), ""), errors) for q in questions}
     return errors, answers
 
 
@@ -363,10 +363,10 @@ def apply(db: Session, slug: str, data: ApplyInput, *, address: str | None) -> R
     row.talent_pool = data.talent_pool
     row.consent_version, row.consent_at = s.privacy_version, clock.now()
     row.updated_at = clock.now()
-    knocked_out = any(_knocked_out(q, answers[q.id]) for q in questions)
-    row.status = "rejected" if knocked_out else "active"
-    row.rejection_reason = SCREENING_REASON if knocked_out else None
-    row.rejected_at = clock.now() if knocked_out else None
+    screened_out = any(knocked_out(q, answers[q.id]) for q in questions)
+    row.status = "rejected" if screened_out else "active"
+    row.rejection_reason = SCREENING_REASON if screened_out else None
+    row.rejected_at = clock.now() if screened_out else None
     db.flush()
     for q in questions:
         db.add(
@@ -402,7 +402,7 @@ def apply(db: Session, slug: str, data: ApplyInput, *, address: str | None) -> R
         "recruitment.application.receive",
         entity_type="application",
         entity_id=str(row.id),
-        changes={"knocked_out": knocked_out} if knocked_out else None,
+        changes={"knocked_out": True} if screened_out else None,
     )
     if is_new:
         pipeline.first_stage_change(db, row)

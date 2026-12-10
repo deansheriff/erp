@@ -10,7 +10,7 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import ColumnElement, case, func, or_, select
 from sqlalchemy.orm import Session
@@ -834,6 +834,63 @@ def assign_for_hire(
 ) -> uuid.UUID:
     """A new hire's primary position from their start date (ADR 0040), when they accept
     an offer an HR Manager approved. The same checks as `assign`; no person acts."""
+    return _assign(
+        db,
+        None,
+        position_id=position_id,
+        employee_id=employee_id,
+        kind="primary",
+        start_date=start_date,
+        end_date=None,
+        reason=reason,
+    )
+
+
+def move_for_internal_hire(
+    db: Session, *, position_id: uuid.UUID, employee_id: uuid.UUID, start_date: date, reason: str
+) -> uuid.UUID:
+    """An employee who accepts an internal offer (ADR 0040, 17f) moves to the new position
+    from the start date: their primary position ends the day before (one starting later
+    is cancelled), then the new one is assigned. No person acts; the approved offer
+    authorises it. Raises like `assign` when the new position is taken, leaving the old
+    one as it was (callers run this in a savepoint)."""
+    last_day = start_date - timedelta(days=1)
+    rows = list(
+        db.scalars(
+            select(PositionAssignment).where(
+                PositionAssignment.employee_id == employee_id,
+                PositionAssignment.kind == "primary",
+                or_(PositionAssignment.end_date.is_(None), PositionAssignment.end_date > last_day),
+            )
+        )
+    )
+    for row in rows:
+        if row.start_date > last_day:
+            db.delete(row)
+            action = "org.assignment.cancel"
+            changes: dict[str, dict[str, str | None]] = {
+                "employee_id": {"from": str(employee_id), "to": None}
+            }
+        else:
+            previous = row.end_date
+            row.end_date = last_day
+            action = "org.assignment.end"
+            changes = {
+                "end_date": {
+                    "from": previous.isoformat() if previous else None,
+                    "to": last_day.isoformat(),
+                }
+            }
+        record_by(
+            db,
+            None,
+            action,
+            entity_type="position",
+            entity_id=str(row.position_id),
+            reason=reason,
+            changes=changes,
+        )
+    db.flush()
     return _assign(
         db,
         None,

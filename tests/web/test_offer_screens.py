@@ -30,6 +30,14 @@ def _post(client: TestClient, url: str, data: dict[str, Any] | None = None) -> A
     return client.post(url, data={**(data or {}), "csrf_token": csrf_token(client)})
 
 
+def _check_preview(admin: TestClient, app_id: str, values: dict[str, str]) -> None:  # noqa: F811
+    r = _post(admin, f"/hr/recruitment/applicants/{app_id}/offers/preview", values)
+    preview = html.unescape(r.text)
+    assert "Dear Ngozi Eze" in preview and "₦300,000.00" in preview
+    with session_scope() as db:
+        assert db.scalars(select(Offer)).first() is None  # a preview saves nothing
+
+
 def test_an_offer_from_draft_to_accepted(admin: TestClient) -> None:  # noqa: F811
     slug, question = _publish(admin)
     position = _vacancy()
@@ -53,6 +61,7 @@ def test_an_offer_from_draft_to_accepted(admin: TestClient) -> None:  # noqa: F8
         "terms": "",
         "action": "submit",
     }
+    _check_preview(admin, app_id, values)
     r = _post(admin, f"/hr/recruitment/applicants/{app_id}/offers/new", {**values, "salary": ""})
     assert r.status_code == 422 and "monthly gross salary" in html.unescape(r.text)
     r = _post(admin, f"/hr/recruitment/applicants/{app_id}/offers/new", values)
@@ -80,13 +89,12 @@ def test_an_offer_from_draft_to_accepted(admin: TestClient) -> None:  # noqa: F8
     token = found.group(1)
 
     page = html.unescape(visitor.get(f"/careers/offer/{token}").text)
-    assert "Your offer for" in page and "₦300,000.00 a month, gross" in page
+    assert "Your offer" in page and "₦300,000.00 a month (gross)" in page
     letter = visitor.get(f"/careers/offer/{token}/letter.pdf")
     assert letter.status_code == 200 and letter.content.startswith(b"%PDF")
     assert visitor.get(f"/careers/offer/{token[:-2]}00").status_code == 404
-    r = visitor.post(f"/careers/offer/{token}", data={"answer": "accept"})
-    assert r.status_code == 422 and "Tick the box" in r.text
-    r = visitor.post(f"/careers/offer/{token}", data={"answer": "accept", "agree": "on"})
+    assert "Offer of employment" in page and "Dear Ngozi Eze" in page
+    r = visitor.post(f"/careers/offer/{token}", data={"answer": "accept", "note": "Thank you!"})
     assert r.status_code == 200 and "You've accepted." in html.unescape(r.text)
     with session_scope() as db:
         employee = db.scalars(select(Employee).where(Employee.first_name == "Ngozi")).one()

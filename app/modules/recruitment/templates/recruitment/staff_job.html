@@ -1,0 +1,73 @@
+{# HR → Jobs → a job (ADR 0040, 17f): the job and an employee's application: their details
+   from their HR record, the screening questions, an optional CV and note.
+   Design: Stitch 31e59e6a47504dc99ce25680dfb602a2 (recruitment.staff_job) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set job = p.job %}
+{% set v = values %}
+<a href="/me/jobs" class="kx-btn-ghost">{{ ui.icon("arrow-left", "sm") }} Jobs</a>
+
+<div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+  <article class="kx-card self-start p-5 md:p-8">
+    <div class="border-b border-line pb-4">
+      <h1 class="flex flex-wrap items-center gap-3 font-h1 text-h1">{{ job.title }} {% if job.internal_only %}{{ ui.badge("neutral", "Internal") }}{% endif %}</h1>
+      <p class="mt-2 text-body-sm text-ink-3">{{ [p.department, p.location, job.employment_type, pattern_labels.get(job.work_pattern, job.work_pattern), ("Closes " ~ (job.closing_date | date)) if job.closing_date else "Open until filled"] | select | join(" · ") }}</p>
+      {% if job.show_salary and job.salary_min is not none and job.salary_max is not none %}<p class="mt-2 font-medium tnum">{{ job.salary_min | money }} – {{ job.salary_max | money }} a month</p>{% endif %}
+    </div>
+    <div class="kx-prose mt-5 max-w-none">{{ p.description_html | safe }}</div>
+  </article>
+
+  <aside class="lg:sticky lg:top-6 lg:self-start">
+    {% if p.mine %}
+    <section class="kx-card p-6 text-body-sm">
+      <h2 class="font-h2 text-h2">You've applied</h2>
+      <p class="mt-2 flex items-center gap-2 text-ink-2">Status: {{ ui.badge(status_tones[status_key], status_labels[status_key]) }}</p>
+      <a href="/me/jobs" class="kx-btn-secondary mt-4">See your applications</a>
+    </section>
+    {% elif p.is_hiring_manager %}
+    <section class="kx-card p-6 text-body-sm">
+      <h2 class="font-h2 text-h2">You're hiring for this job</h2>
+      <p class="mt-2 text-ink-3">The hiring manager can't apply for their own job.</p>
+    </section>
+    {% else %}
+    <form method="post" action="/me/jobs/{{ job.id }}" enctype="multipart/form-data" class="kx-card space-y-4 p-5 md:p-6" novalidate>
+      {{ ui.csrf_field() }}
+      <h2 class="font-h1 text-h1">Apply</h2>
+      {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% elif errors %}{{ ui.alert("danger", "Check the highlighted answers.") }}{% endif %}
+      <div class="rounded-xl border border-line bg-surface-sunken p-4 text-body-sm">
+        <p class="kx-overline">From your HR record</p>
+        <dl class="mt-2 space-y-1.5">
+          <div class="flex justify-between gap-4"><dt class="text-ink-3">Name</dt><dd class="text-right font-medium">{{ p.me.first_name }} {{ p.me.last_name }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-ink-3">Work email</dt><dd class="min-w-0 truncate text-right">{{ p.me.email or "—" }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-ink-3">Current position</dt><dd class="text-right">{{ p.me.position or "—" }}</dd></div>
+        </dl>
+      </div>
+      {% for q in p.questions %}
+      {% set key = "q_" ~ q.id %}
+      <div>
+        {% if q.kind in ("yes_no", "choice") %}
+        <fieldset><legend class="kx-label">{{ q.text }}{% if q.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</legend>
+          <div class="kx-segment mt-1">
+            {% for value in (["yes", "no"] if q.kind == "yes_no" else q.choices) %}
+            <label><input type="radio" name="{{ key }}" value="{{ value }}" {% if v.get(key) == value %}checked{% endif %}>{{ {"yes": "Yes", "no": "No"}.get(value, value) if q.kind == "yes_no" else value }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% else %}
+        <label class="kx-label" for="{{ key }}">{{ q.text }}{% if q.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</label>
+        <input id="{{ key }}" name="{{ key }}" class="kx-input" maxlength="500" {% if q.kind == "number" %}inputmode="decimal"{% endif %} value="{{ v.get(key, '') }}">
+        {% endif %}
+        {{ ui.field_error(errors, key) }}
+      </div>
+      {% endfor %}
+      <div><label class="kx-label" for="cv">CV <span class="font-normal text-ink-3">(optional)</span></label><input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx" class="kx-input"><span class="kx-hint">PDF or Word, up to {{ p.cv_limit_mb }} MB.</span>{{ ui.field_error(errors, "cv") }}</div>
+      <div><label class="kx-label" for="note">A note to HR <span class="font-normal text-ink-3">(optional)</span></label><textarea id="note" name="note" rows="3" maxlength="2000" class="kx-input">{{ v.get("note", "") }}</textarea>{{ ui.field_error(errors, "note") }}</div>
+      <p class="text-xs text-ink-3">Only HR and the hiring manager see your application. Your manager isn't told.</p>
+      <button type="submit" class="kx-btn-primary w-full">Send application</button>
+    </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

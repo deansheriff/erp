@@ -1,7 +1,7 @@
 {# HR → Recruitment → draft or change an offer (ADR 0040, 17e): the position, start date,
    monthly gross salary, probation, the work email for their account, how long it stays
    open, and extra terms. Saved as a draft or sent for an HR Manager's approval.
-   Design: design/stitch/exports/recruitment.offer_form.html (pending) #}
+   Design: Stitch ca26587005ba40cbbec36589a5c1fc49 (recruitment.offer_form) #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -16,8 +16,8 @@
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 {% if offer and offer.status == "returned" and offer.decision_note %}<div class="mt-5">{{ ui.alert("warning", "Sent back: " ~ offer.decision_note) }}</div>{% endif %}
 
-<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-  <form method="post" action="{{ ('/hr/recruitment/offers/' ~ offer.id ~ '/edit') if offer else ('/hr/recruitment/applicants/' ~ a.id ~ '/offers/new') }}" class="kx-card space-y-5 p-5 md:p-6" novalidate>
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <form id="offer-form" method="post" action="{{ ('/hr/recruitment/offers/' ~ offer.id ~ '/edit') if offer else ('/hr/recruitment/applicants/' ~ a.id ~ '/offers/new') }}" class="kx-card space-y-5 p-5 md:p-6" novalidate>
     {{ ui.csrf_field() }}
     <div>
       <label class="kx-label" for="position_id">Position</label>
@@ -30,16 +30,20 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
       <div><label class="kx-label" for="start_date">Start date</label><input id="start_date" name="start_date" type="date" class="kx-input" value="{{ v.get('start_date', '') }}">{{ ui.field_error(errors, "start_date") }}</div>
-      <div><label class="kx-label" for="salary">Monthly gross salary</label>
+      <div><label class="kx-label flex items-center gap-2" for="salary">Monthly gross salary <span class="inline-flex items-center gap-1 text-xs font-normal text-ink-3">{{ ui.icon("lock", "sm") }} HR only until sent</span></label>
         <div class="relative"><span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-ink-3">₦</span><input id="salary" name="salary" inputmode="decimal" class="kx-input pl-7 tnum" value="{{ v.get('salary', '') }}"></div>
         {% if c.job.salary_min is not none and c.job.salary_max is not none %}<span class="kx-hint">The job's range: {{ c.job.salary_min | money }} – {{ c.job.salary_max | money }}.</span>{% endif %}
         {{ ui.field_error(errors, "salary") }}</div>
     </div>
     <div class="grid gap-4 sm:grid-cols-2">
-      <div><label class="kx-label" for="probation_months">Probation</label><div class="flex items-center gap-2"><input id="probation_months" name="probation_months" type="number" min="0" max="24" class="kx-input w-24" value="{{ v.get('probation_months', '') }}"><span class="text-body-sm text-ink-3">months</span></div>{{ ui.field_error(errors, "probation_months") }}</div>
+      <div><label class="kx-label flex items-center gap-2" for="probation_months">Probation {{ ui.badge("warning", "to confirm") }}</label><div class="flex items-center gap-2"><input id="probation_months" name="probation_months" type="number" min="0" max="24" class="kx-input w-24" value="{{ v.get('probation_months', '') }}"><span class="text-body-sm text-ink-3">months</span></div>{{ ui.field_error(errors, "probation_months") }}</div>
       <div><label class="kx-label" for="expiry_days">Open for</label><div class="flex items-center gap-2"><input id="expiry_days" name="expiry_days" type="number" min="1" max="90" class="kx-input w-24" value="{{ v.get('expiry_days', '') }}"><span class="text-body-sm text-ink-3">days once sent</span></div>{{ ui.field_error(errors, "expiry_days") }}</div>
     </div>
+    {% if a.employee_id %}
+    <div><span class="kx-label">Work email</span><p class="text-body-sm">{{ v.get('work_email') or "None on their record" }}</p><span class="kx-hint">{{ a.first_name }} already works here, so they keep their account. Accepting moves them to the new position from the start date.</span></div>
+    {% else %}
     <div><label class="kx-label" for="work_email">Work email</label><input id="work_email" name="work_email" type="email" maxlength="254" class="kx-input" placeholder="ngozi.okafor@yourcompany.ng" value="{{ v.get('work_email', '') }}"><span class="kx-hint">Their sign-in invite goes here on their start date.</span>{{ ui.field_error(errors, "work_email") }}</div>
+    {% endif %}
     <div><label class="kx-label" for="terms">Extra terms <span class="font-normal text-ink-3">(optional)</span></label><textarea id="terms" name="terms" rows="4" maxlength="5000" class="kx-input" placeholder="Allowances, notice period, where they'll work…">{{ v.get("terms", "") }}</textarea><span class="kx-hint">Shown in the letter where it says {terms}.</span>{{ ui.field_error(errors, "terms") }}</div>
     <div class="flex flex-wrap justify-end gap-2 border-t border-line pt-5">
       <a href="{{ back }}" class="kx-btn-ghost">Cancel</a>
@@ -48,14 +52,13 @@
     </div>
   </form>
 
-  <aside class="kx-card h-fit p-5 text-body-sm">
-    <h2 class="font-h3 text-h3">What happens</h2>
-    <ul class="mt-3 space-y-2 text-ink-2">
-      <li class="flex gap-2">{{ ui.icon("shield-check", "sm") }} An HR Manager approves it, never whoever drafted it.</li>
-      <li class="flex gap-2">{{ ui.icon("mail", "sm") }} {{ a.first_name }} gets the letter as a PDF and a private link to accept or decline.</li>
-      <li class="flex gap-2">{{ ui.icon("user-plus", "sm") }} When they accept, they become an employee with this position and onboarding from the start date.</li>
-      <li class="flex gap-2">{{ ui.icon("key-round", "sm") }} Their sign-in invite goes to the work email on the start date.</li>
-    </ul>
+  <aside class="kx-card h-fit p-5 text-body-sm md:p-6" aria-labelledby="preview-h">
+    <h2 id="preview-h" class="font-h3 text-h3">Letter preview</h2>
+    <div class="mt-4" hx-post="/hr/recruitment/applicants/{{ a.id }}/offers/preview" hx-include="#offer-form" hx-trigger="load, change from:#offer-form, keyup changed delay:700ms from:#offer-form" hx-swap="innerHTML">
+      <p class="text-ink-3">Filling in the letter…</p>
+    </div>
+    <p class="mt-3 text-xs text-ink-3">Filled in from the template as you type. It's fixed when an HR Manager approves the offer.</p>
+    {% if can_edit_template %}<a href="/hr/recruitment/settings/letters/offer" class="mt-3 inline-flex items-center gap-1.5 font-medium underline underline-offset-4">{{ ui.icon("sliders-horizontal", "sm") }} Edit the letter template</a>{% endif %}
   </aside>
 </div>
 {% endblock %}

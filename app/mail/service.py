@@ -246,6 +246,23 @@ def send_pending(limit: int = 50) -> int:
     return sent
 
 
+def forget(db: Session, *, to: str, templates: tuple[str, ...]) -> int:
+    """Delete the outbox's copies of these emails to one address (ADR 0040: erasing a
+    candidate). Other emails to the address stay."""
+    rows = list(
+        db.scalars(
+            select(MailOutbox).where(
+                func.lower(MailOutbox.to_address) == to.strip().lower(),
+                MailOutbox.template.in_(templates),
+            )
+        )
+    )
+    for row in rows:
+        db.delete(row)
+    db.flush()
+    return len(rows)
+
+
 def outbox_stats(db: Session) -> OutboxStats:
     start_of_day = clock.now().replace(hour=0, minute=0, second=0, microsecond=0)
     counts = dict(

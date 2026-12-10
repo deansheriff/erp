@@ -88,8 +88,15 @@ def _application(db: Session, actor: Actor, application_id: uuid.UUID) -> tuple[
     return row, job
 
 
+def _current_email(db: Session, row: Application) -> str:
+    """An internal candidate's work email now (17f): they keep their account."""
+    if row.employee_id is None:
+        return ""
+    return people.work_emails(db, {row.employee_id}).get(row.employee_id, "")
+
+
 def defaults(db: Session, actor: Actor, application_id: uuid.UUID) -> dict[str, str]:
-    _, job = _application(db, actor, application_id)
+    row, job = _application(db, actor, application_id)
     s = common.settings(db)
     req = db.get(JobRequisition, job.requisition_id) if job.requisition_id else None
     start = req.target_start if req and req.target_start else None
@@ -98,7 +105,7 @@ def defaults(db: Session, actor: Actor, application_id: uuid.UUID) -> dict[str, 
         "start_date": start.isoformat() if start else "",
         "salary": f"{job.salary_min:f}" if job.salary_min is not None else "",
         "probation_months": str(s.probation_months),
-        "work_email": "",
+        "work_email": _current_email(db, row),
         "expiry_days": str(s.offer_expiry_days),
         "terms": "",
     }
@@ -114,7 +121,7 @@ def position_choices(db: Session, job: Job) -> list[tuple[uuid.UUID, str]]:
     ]
 
 
-def _clean(db: Session, job: Job, data: OfferInput) -> dict[str, object]:
+def _clean(db: Session, row: Application, job: Job, data: OfferInput) -> dict[str, object]:
     errors: dict[str, str] = {}
     position = common.uuid_or_none(data.position_id)
     if position is None or position not in {p for p, _ in position_choices(db, job)}:
@@ -129,7 +136,9 @@ def _clean(db: Session, job: Job, data: OfferInput) -> dict[str, object]:
     )
     expiry = common.parse_count(data.expiry_days, "expiry_days", errors, low=1, high=90)
     email = data.work_email.strip().lower()
-    if not EMAIL.match(email):
+    if row.employee_id is not None:
+        email = _current_email(db, row)  # they keep their account and email
+    elif not EMAIL.match(email):
         errors["work_email"] = "Enter their work email, like name@yourcompany.ng."
     elif people.work_email_in_use(db, email):
         errors["work_email"] = "Someone already has this email."
@@ -168,7 +177,7 @@ def save(
             select(Offer.id).where(Offer.application_id == row.id, Offer.status.in_(OPEN))
         ):
             raise Conflict("This candidate already has an offer under way.")
-        clean = _clean(db, job, data)
+        clean = _clean(db, row, job, data)
         offer = Offer(
             number=numbering.next_number(db, "offer"),
             application_id=row.id,
@@ -182,7 +191,7 @@ def save(
             raise NotFound()
         if offer.status not in ("draft", "returned"):
             raise Conflict("Only a draft or an offer sent back can be changed.")
-        for key, value in _clean(db, job, data).items():
+        for key, value in _clean(db, row, job, data).items():
             setattr(offer, key, value)
     if submit:
         offer.status, offer.submitted_at = "waiting", clock.now()
@@ -254,6 +263,25 @@ def render_letter(db: Session, offer: Offer, row: Application, job: Job) -> str:
     for key, value in values.items():
         text = text.replace("{" + key + "}", value)
     return text.strip()
+
+
+def preview(db: Session, actor: Actor, application_id: uuid.UUID, data: OfferInput) -> str:
+    """The letter as the form stands, for the form's live preview. Nothing is checked or
+    saved; what can't be read yet shows as a gap."""
+    row, job = _application(db, actor, application_id)
+    errors: dict[str, str] = {}
+    draft = Offer(
+        number="",
+        application_id=row.id,
+        position_id=common.uuid_or_none(data.position_id),
+        start_date=data.start_date or clock.today(),
+        salary=common.parse_money(data.salary, "salary", errors, label="salary") or Decimal(0),
+        probation_months=common.parse_count(data.probation_months, "p", errors, low=0, high=24),
+        work_email="",
+        expiry_days=common.parse_count(data.expiry_days, "e", errors, low=1, high=90),
+        terms=data.terms.strip()[:5000],
+    )
+    return render_letter(db, draft, row, job)
 
 
 def decide(db: Session, actor: Actor, offer_id: uuid.UUID, *, approve: bool, note: str) -> None:
@@ -427,6 +455,7 @@ class ForCandidate:
     first_name: str
     expires: str
     open: bool
+    internal: bool  # an employee moving (17f): no new account
 
 
 def for_candidate(db: Session, token: str) -> ForCandidate:
@@ -444,6 +473,7 @@ def for_candidate(db: Session, token: str) -> ForCandidate:
         expires,
         # Not if HR has since rejected them or marked them withdrawn.
         offer.status == "sent" and row is not None and row.status == "active",
+        row is not None and row.employee_id is not None,
     )
 
 
@@ -466,29 +496,48 @@ def answer(db: Session, token: str, *, accept: bool, note: str) -> ForCandidate:
     if accept:
         offer.status = "accepted"
         pipeline.record_move(db, row, "hired", "hired", reason=None, by=None)
-        result = people.hire_from_recruitment(
-            db,
-            people.HireInput(
-                first_name=row.first_name,
-                last_name=row.last_name,
-                work_email=offer.work_email,
-                personal_email=row.email,
-                phone=row.phone,
+        if row.employee_id is not None:  # an employee moving (17f)
+            problems = people.move_internal_hire(
+                db,
+                row.employee_id,
                 position_id=offer.position_id,
                 start_date=offer.start_date,
-                probation_months=offer.probation_months,
-                cv_file_id=row.cv_file_id,
                 reference=offer.number,
-            ),
-        )
-        offer.employee_id, offer.hire_problems = result.employee_id, result.problems
+            )
+            problems.append(
+                f"Apply the new pay ({format_money(offer.salary)} a month) and probation "
+                f"from {format_date(offer.start_date)} in HR and payroll."
+            )
+            offer.employee_id, offer.hire_problems = row.employee_id, problems
+            offer.invited_at = clock.now()  # they already sign in
+        else:
+            result = people.hire_from_recruitment(
+                db,
+                people.HireInput(
+                    first_name=row.first_name,
+                    last_name=row.last_name,
+                    work_email=offer.work_email,
+                    personal_email=row.email,
+                    phone=row.phone,
+                    position_id=offer.position_id,
+                    start_date=offer.start_date,
+                    probation_months=offer.probation_months,
+                    cv_file_id=row.cv_file_id,
+                    reference=offer.number,
+                ),
+            )
+            offer.employee_id, offer.hire_problems = result.employee_id, result.problems
         notifications.notify(
             db,
             list(tell),
             "decision",
             f"{name} accepted the offer for {job.title}",
             context=f"Starts {format_date(offer.start_date)}"
-            + (f" · Needs attention: {'; '.join(result.problems)}" if result.problems else ""),
+            + (
+                f" · Needs attention: {'; '.join(offer.hire_problems)}"
+                if offer.hire_problems
+                else ""
+            ),
             link=f"/hr/recruitment/offers/{offer.id}",
             entity_type="offer",
             entity_id=str(offer.id),

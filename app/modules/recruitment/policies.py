@@ -1,5 +1,6 @@
-"""Recruitment permissions (ADR 0040), stage 17a. A line manager raises requisitions for
-their team, an HR Manager approves them, and HR writes and publishes the jobs."""
+"""Recruitment permissions (ADR 0040). A line manager raises requisitions for their team,
+an HR Manager approves them, HR writes and publishes the jobs and runs the pipeline,
+hiring managers and panels take part in their jobs, and employees apply themselves."""
 
 from app.authz.permissions import ORG_ONLY, Permission, Scope
 
@@ -37,9 +38,10 @@ SETTINGS_MANAGE = Permission(
 APPLICATION_SUBMIT = Permission(
     "recruitment.application.submit",
     "Send applications",
-    "Attach an applicant's CV and cover letter to their application. Held only by the "
-    "Careers page service account, which can't sign in.",
-    scopes=ORG_ONLY,
+    "Apply for jobs and attach the CV and cover letter. Self scope: an employee applying "
+    "for an open job themselves (17f); Organisation scope: the Careers page service "
+    "account, which can't sign in.",
+    scopes=(Scope.SELF, Scope.ORGANIZATION),
 )
 
 APPLICANT_READ = Permission(
@@ -71,6 +73,16 @@ INTERVIEW_MANAGE = Permission(
     "the hiring manager for; Organisation scope: every job.",
     scopes=(Scope.SELF, Scope.ORGANIZATION),
 )
+APPLICANT_ERASE = Permission(
+    "recruitment.applicant.erase",
+    "Erase applicants",
+    "Erase a candidate's application on request: their details, files, answers, notes, "
+    "interviews and scorecards. Only anonymous counts stay for reports; the audit log "
+    "records that it was done, not what was erased.",
+    sensitive=True,
+    scopes=ORG_ONLY,
+)
+
 SCORECARD_SUBMIT = Permission(
     "recruitment.scorecard.submit",
     "Fill in interview scorecards",
@@ -105,6 +117,7 @@ PERMISSIONS = (
     APPLICANT_READ,
     APPLICANT_MOVE,
     APPLICANT_SALARY,
+    APPLICANT_ERASE,
     INTERVIEW_MANAGE,
     SCORECARD_SUBMIT,
     OFFER_DRAFT,

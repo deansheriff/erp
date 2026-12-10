@@ -117,6 +117,25 @@ def deciders(
     return out
 
 
+def forget(db: Session, entity_type: str, entity_ids: Iterable[str]) -> int:
+    """Delete everyone's notifications about these records (ADR 0040: erasing a candidate,
+    whose name is in them)."""
+    ids = list(entity_ids)
+    if not ids:
+        return 0
+    rows = list(
+        db.scalars(
+            select(Notification).where(
+                Notification.entity_type == entity_type, Notification.entity_id.in_(ids)
+            )
+        )
+    )
+    for row in rows:
+        db.delete(row)
+    db.flush()
+    return len(rows)
+
+
 # ------------------------------------------------------------------ the inbox
 
 

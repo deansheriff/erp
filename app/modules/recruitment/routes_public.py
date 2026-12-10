@@ -164,11 +164,6 @@ def offer_letter(db: Db, token: str) -> Response:
 @screen("careers.offer")
 def answer_offer(request: Request, db: Db, token: str, f: Fields) -> HTMLResponse:
     accept = f.get("answer") == "accept"
-    if accept and f.get("agree") != "on":
-        view = offers.for_candidate(db, token)
-        errors = {"agree": "Tick the box to confirm you accept."}
-        context = _base(db, of=view, token=token, errors=errors)
-        return _render(request, "careers/offer.html", {**context, "page_title": "Your offer"}, 422)
     with db.begin_nested():
         view = offers.answer(db, token, accept=accept, note=f.get("note", ""))
     context = _base(db, of=view, token=token, errors={}, answered=True)

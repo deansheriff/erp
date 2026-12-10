@@ -1,0 +1,59 @@
+{# HR → Jobs (ADR 0040, 17f): an employee's view of open jobs, internal-only ones
+   included, and their own applications with a simple status and Withdraw.
+   Design: Stitch 611c3d5060d2495580a1caf8cdb6155c (recruitment.my_jobs) #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Jobs", "Open roles here, including ones only staff can see.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+{% if mine %}
+<section class="kx-card mt-6 p-5" aria-labelledby="mine-h">
+  <div class="flex items-baseline justify-between gap-2"><h2 id="mine-h" class="font-h3 text-h3">Your applications</h2><span class="text-body-sm text-ink-3">{{ mine | length }} total</span></div>
+  <ul class="mt-3 divide-y divide-line">
+    {% for m in mine %}
+    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <span><span class="block font-medium">{{ m.job_title }}</span><span class="text-xs text-ink-3">Applied {{ m.app.created_at | date }}</span></span>
+      <span class="flex items-center gap-2">
+        {{ ui.badge(status_tones[m.status], status_labels[m.status]) }}
+        {% if m.can_withdraw %}
+        <form method="post" action="/me/jobs/applications/{{ m.app.id }}/withdraw">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost h-9 px-3">Withdraw</button></form>
+        {% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="mt-6" aria-labelledby="open-h">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <h2 id="open-h" class="font-h2 text-h2">Open jobs</h2>
+    <form method="get" action="/me/jobs" class="flex flex-wrap gap-2">
+      <label class="sr-only" for="q">Search</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="Search jobs" class="kx-input w-56">
+      <label class="sr-only" for="department">Department</label>
+      <select id="department" name="department" class="kx-input w-48"><option value="">All departments</option>{% for id, name in departments %}<option value="{{ id }}" {% if department == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+      <button type="submit" class="kx-btn-secondary">Filter</button>
+    </form>
+  </div>
+  {% if jobs %}
+  <ul class="mt-4 grid gap-4 md:grid-cols-2">
+    {% for j in jobs %}
+    <li class="kx-card flex flex-col p-5">
+      <div class="flex items-start justify-between gap-2">
+        <a href="/me/jobs/{{ j.job.id }}" class="font-h3 text-h3 underline-offset-4 hover:underline">{{ j.job.title }}</a>
+        {% if j.job.internal_only %}{{ ui.badge("neutral", "Internal") }}{% endif %}
+      </div>
+      <p class="mt-1 text-body-sm text-ink-2">{{ [j.department, j.location, j.job.employment_type] | select | join(" · ") }}</p>
+      <p class="mt-1 text-body-sm">{% if j.job.show_salary and j.job.salary_min is not none and j.job.salary_max is not none %}<span class="font-medium tnum">{{ j.job.salary_min | money }} – {{ j.job.salary_max | money }} a month</span> <span class="text-ink-3">·</span> {% endif %}<span class="text-ink-3">{{ ("Closes " ~ (j.job.closing_date | date)) if j.job.closing_date else "Open until filled" }}</span></p>
+      <div class="mt-4 flex justify-end">{% if j.mine %}<span class="kx-btn-secondary pointer-events-none opacity-60">Applied</span>{% else %}<a href="/me/jobs/{{ j.job.id }}" class="kx-btn-primary">Apply</a>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="mt-4">{{ ui.empty_state("briefcase", "No open jobs right now", "New roles appear here as soon as HR publishes them.") }}</div>
+  {% endif %}
+</section>
+{% endblock %}

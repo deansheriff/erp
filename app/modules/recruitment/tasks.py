@@ -1,13 +1,13 @@
 """Recruitment background tasks (ADR 0040): closing jobs after their closing date,
 dropping the careers page's rate-limit records after a day, rejection emails, interview
-reminders, expiring unanswered offers, and sending new hires their invite on their start
-date."""
+reminders, expiring unanswered offers, sending new hires their invite on their start
+date, and deleting applications once the keeping period has passed."""
 
 from celery.schedules import crontab
 
 from app.core.db import session_scope
 from app.core.worker import celery_app
-from app.modules.recruitment import careers, interviews, jobs, offers, pipeline
+from app.modules.recruitment import careers, interviews, jobs, keeping, offers, pipeline
 
 
 @celery_app.task(name="recruitment.close_expired_jobs")  # type: ignore[untyped-decorator]
@@ -42,8 +42,18 @@ def invite_hires() -> int:
         return offers.invite_due(db)
 
 
+@celery_app.task(name="recruitment.clean_up_applications")  # type: ignore[untyped-decorator]
+def clean_up_applications() -> int:
+    with session_scope() as db:
+        return keeping.clean_up_due(db)
+
+
 celery_app.conf.beat_schedule = {
     **(celery_app.conf.beat_schedule or {}),
+    "recruitment-clean-up-applications": {
+        "task": "recruitment.clean_up_applications",
+        "schedule": crontab(hour=1, minute=30),  # 02:30 in Lagos
+    },
     "recruitment-close-expired-jobs": {
         "task": "recruitment.close_expired_jobs",
         "schedule": crontab(hour=23, minute=5),  # 00:05 in Lagos, after the closing date

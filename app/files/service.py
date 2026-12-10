@@ -308,6 +308,31 @@ def link_by_system(db: Session, *, file_id: uuid.UUID, purpose_key: str, entity_
         )
 
 
+def unlink_by_system(db: Session, *, entity_type: str, entity_ids: list[str], reason: str) -> int:
+    """Remove every link from these entities to their files, without a person (ADR 0040:
+    erasing a candidate). A file left with no link is deleted; one still linked elsewhere,
+    such as a hire's CV on their HR record, stays. Returns the files deleted."""
+    if not entity_ids:
+        return 0
+    links = list(
+        db.scalars(
+            select(FileLink).where(
+                FileLink.entity_type == entity_type, FileLink.entity_id.in_(entity_ids)
+            )
+        )
+    )
+    file_ids = {link.file_id for link in links}
+    for link in links:
+        db.delete(link)
+    db.flush()
+    deleted = 0
+    for file_id in file_ids:
+        if db.scalar(select(FileLink.id).where(FileLink.file_id == file_id)) is None:
+            delete_by_system(db, file_id, reason)
+            deleted += 1
+    return deleted
+
+
 def request_scan() -> None:
     """Ask a worker to scan soon. Best effort: the beat schedule sweeps pending files
     anyway, so a missing broker only delays scanning."""

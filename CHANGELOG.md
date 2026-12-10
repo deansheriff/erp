@@ -5,6 +5,20 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 17f: Employees applying, keeping data and the report
+- **Employees apply** under HR → Jobs and in the app (Jobs, under More): every open
+  job, internal-only ones included, with their details from their HR record, the
+  screening questions, an optional CV and a note. Their line manager isn't told. They
+  see a simple status and can withdraw while it's in progress.
+- **Internal hires:** accepting an offer moves the employee to the new position from
+  the start date; no new record or invite. HR is reminded to apply the new pay.
+- **Keeping data:** a nightly task deletes applications of closed jobs after 6 months
+  (12 for the talent pool). HR can erase a candidate on request; their files, notes,
+  interviews, offers, inbox notes and emails go, and only an anonymous count stays.
+- **The recruitment report:** applications, hires, time to hire and offers accepted
+  for a period, by job and source, with CSV.
+- The app API `/api/v1/recruitment`. Migration 0043, tests and docs.
+
 ### Added — Phase 17e: Offers and hiring
 - **Offers** drafted from the candidate's page: the position (the job's, or a vacant
   one), start date, monthly gross salary, probation, the work email for their account,

@@ -546,6 +546,36 @@ def hire_from_recruitment(db: Session, data: HireInput) -> HireResult:
     return HireResult(row.id, assigned, started, problems)
 
 
+def move_internal_hire(
+    db: Session,
+    employee_id: uuid.UUID,
+    *,
+    position_id: uuid.UUID | None,
+    start_date: date,
+    reference: str,
+) -> list[str]:
+    """An employee accepted an internal offer (ADR 0040, 17f): they move to the new
+    position from the start date. No new record, onboarding or invite. Returns what HR
+    needs to look at, such as a position that's taken by then."""
+    row = db.get(Employee, employee_id)
+    if row is None or row.status == "terminated":
+        return ["Not moved: they've left the organisation."]
+    if position_id is None:
+        return []
+    try:
+        with db.begin_nested():
+            org.move_for_internal_hire(
+                db,
+                position_id=position_id,
+                employee_id=employee_id,
+                start_date=start_date,
+                reason=f"Internal hire ({reference})",
+            )
+    except (Conflict, NotFound, ValidationFailed) as exc:
+        return [f"Position not changed: {exc.message}"]
+    return []
+
+
 def invite_hire(db: Session, employee_id: uuid.UUID) -> uuid.UUID | None:
     """Send a new hire's sign-in invite on their start date (no person acts) and give the
     account the Employee role. None when there's nothing to do (already invited, left,
@@ -579,4 +609,45 @@ def work_email_in_use(db: Session, email: str) -> bool:
     return (
         db.scalar(select(Employee.id).where(func.lower(Employee.work_email) == wanted)) is not None
         or db.scalar(select(User.id).where(func.lower(User.email) == wanted)) is not None
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class InternalApplicant:
+    """An employee applying for an internal job (ADR 0040, 17f): their details come from
+    their record."""
+
+    employee_id: uuid.UUID
+    first_name: str
+    last_name: str
+    email: str
+    phone: str
+    position: str | None  # their primary position now
+
+
+def internal_applicant(db: Session, user_id: uuid.UUID) -> InternalApplicant | None:
+    """The person behind this account, if they may apply: employed (active or on leave)
+    and not leaving. None otherwise."""
+    row = db.scalars(select(Employee).where(Employee.user_id == user_id)).first()
+    if row is None or row.status not in ("active", "on_leave"):
+        return None
+    leaving = db.scalar(
+        select(EmployeeExit.id).where(
+            EmployeeExit.employee_id == row.id, EmployeeExit.status.in_(("scheduled", "revoked"))
+        )
+    )
+    if leaving is not None:
+        return None
+    held = org.primary_position(db, row.id)
+    title = None
+    if held is not None:
+        node = next((n for n in org.list_positions(db) if n.id == held[0]), None)
+        title = " — ".join(x for x in (node.title, node.department) if x) if node else None
+    return InternalApplicant(
+        employee_id=row.id,
+        first_name=row.first_name,
+        last_name=row.last_name,
+        email=row.work_email or row.personal_email or "",
+        phone=row.phone or "",
+        position=title,
     )

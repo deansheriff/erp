@@ -75,6 +75,8 @@ function Routes() {
         <Stack.Screen name="expenses/index" options={{ title: 'My expenses' }} />
         <Stack.Screen name="expenses/new" options={{ title: 'New claim' }} />
         <Stack.Screen name="expenses/[id]" options={{ title: 'Claim' }} />
+        <Stack.Screen name="jobs/index" options={{ title: 'Jobs' }} />
+        <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
         <Stack.Screen name="people/index" options={{ title: 'People' }} />
         <Stack.Screen name="people/[id]" options={{ title: 'Colleague' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />

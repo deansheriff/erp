@@ -417,3 +417,27 @@ class Offer(IdMixin, Base):
     employee_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("employees.id"))
     hire_problems: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     invited_at: Mapped[datetime | None]
+
+
+class ApplicationCount(IdMixin, Base):
+    """What's left of an application once it's deleted (17f), after the keeping period or
+    on request: no person, only what the report counts."""
+
+    __tablename__ = "recruitment_application_counts"
+    __table_args__ = (
+        CheckConstraint(_in("status", APPLICATION_STATUSES), name="status"),
+        CheckConstraint(_in("source", SOURCES), name="source"),
+        CheckConstraint(_in("why", ("kept", "request")), name="why"),
+    )
+
+    job_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("recruitment_jobs.id", ondelete="CASCADE"), index=True
+    )
+    source: Mapped[str] = mapped_column(String(8))
+    status: Mapped[str] = mapped_column(String(10))  # where it ended
+    applied_at: Mapped[datetime]
+    interviewed: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    offered: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    hired_at: Mapped[datetime | None]  # when they accepted
+    why: Mapped[str] = mapped_column(String(8))
+    erased_at: Mapped[datetime] = mapped_column(server_default=func.now())

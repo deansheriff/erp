@@ -267,10 +267,11 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
+| `recruitment.applicant.erase` | Erase applicants | Organisation | yes | Erase a candidate's application on request: their details, files, answers, notes, interviews and scorecards. Only anonymous counts stay for reports; the audit log records that it was done, not what was erased. |
 | `recruitment.applicant.move` | Move applicants | Self, Organisation |  | Move applicants between stages, reject them (which queues the rejection email) and mark them withdrawn. Self scope: your jobs as hiring manager. |
 | `recruitment.applicant.read` | See applicants | Self, Organisation |  | See a job's applicants, their CVs, answers and notes, and add notes. Self scope: the jobs you're the hiring manager for; Organisation scope: every job. |
 | `recruitment.applicant.salary` | See applicants' pay answers | Organisation | yes | See HR-only answers such as expected salary, and hold or edit rejection emails. |
-| `recruitment.application.submit` | Send applications | Organisation |  | Attach an applicant's CV and cover letter to their application. Held only by the Careers page service account, which can't sign in. |
+| `recruitment.application.submit` | Send applications | Self, Organisation |  | Apply for jobs and attach the CV and cover letter. Self scope: an employee applying for an open job themselves (17f); Organisation scope: the Careers page service account, which can't sign in. |
 | `recruitment.interview.manage` | Book interviews | Self, Organisation |  | Book, change and cancel interviews, choosing the panel. Self scope: the jobs you're the hiring manager for; Organisation scope: every job. |
 | `recruitment.job.manage` | Manage jobs | Organisation | yes | See every requisition with its budget; write, publish and close jobs, with their screening questions and salary ranges. |
 | `recruitment.offer.approve` | Approve job offers | Organisation | yes | Approve an offer, which sends it to the candidate, or send it back; never one you drafted. When the candidate accepts, they become an employee. |
@@ -467,6 +468,7 @@ Everything, including technical settings. Can't be edited or removed.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.applicant.erase` | O |
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
@@ -653,6 +655,7 @@ Everything except technical settings such as mail, branding and security.
 | `projects.time.approve` | O |
 | `projects.time.approve_any` | O |
 | `projects.time.log` | O |
+| `recruitment.applicant.erase` | O |
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
@@ -758,6 +761,7 @@ Self-service: their own profile, requests and payslips.
 | `projects.time.log` | S |
 | `recruitment.applicant.move` | S |
 | `recruitment.applicant.read` | S |
+| `recruitment.application.submit` | S |
 | `recruitment.interview.manage` | S |
 | `recruitment.scorecard.submit` | S |
 | `support.ticket.create` | S |
@@ -817,6 +821,7 @@ Day-to-day HR records and requests.
 | `leave.request.read` | O |
 | `org.structure.read` | O |
 | `payroll.relief.verify` | O |
+| `recruitment.applicant.erase` | O |
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |
@@ -869,6 +874,7 @@ All HR records, including sensitive ones.
 | `leave.request.read` | O |
 | `leave.settings.manage` | O |
 | `org.structure.read` | O |
+| `recruitment.applicant.erase` | O |
 | `recruitment.applicant.move` | O |
 | `recruitment.applicant.read` | O |
 | `recruitment.applicant.salary` | O |

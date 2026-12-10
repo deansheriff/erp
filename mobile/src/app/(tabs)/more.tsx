@@ -66,6 +66,7 @@ export default function More() {
         <ListRow icon="receipt" tone="success" title="Payslips" subtitle="By month, and tax certificates" onPress={() => router.push('/payslips')} />
         <ListRow icon="receipt-long" tone="warning" title="Expenses" subtitle="Claims and their status" onPress={() => router.push('/expenses')} />
         <ListRow icon="people" tone="iris" title="People" subtitle="Find a colleague" onPress={() => router.push('/people')} />
+        <ListRow icon="work-outline" tone="info" title="Jobs" subtitle="Open roles and your applications" onPress={() => router.push('/jobs')} />
         <ListRow icon="auto-awesome" tone="success" title="Ask about a policy" subtitle="Answers from HR's policy documents" onPress={() => router.push('/assistant')} />
       </Group>
 

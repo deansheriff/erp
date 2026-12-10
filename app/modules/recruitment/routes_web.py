@@ -20,8 +20,10 @@ from app.modules.recruitment import (
     common,
     interviews,
     jobs,
+    keeping,
     offers,
     pipeline,
+    reports,
     requisitions,
     setup,
 )
@@ -77,6 +79,8 @@ def _tabs(db: Session, actor: Actor, active: str) -> dict[str, Any]:
         shown.append(("jobs", "Jobs", f"{BASE}/jobs"))
     if common.can(db, actor, common.RAISE):
         shown.append(("requisitions", "Requisitions", f"{BASE}/requisitions"))
+    if common.can(db, actor, common.JOBS):
+        shown.append(("reports", "Reports", f"{BASE}/reports"))
     if common.can(db, actor, common.SETTINGS):
         shown.append(("settings", "Settings", f"{BASE}/settings"))
     return {"subnav": shown, "subnav_active": active}
@@ -720,6 +724,7 @@ PIPELINE_NOTICES = {
     "edited": "Rejection email changed.",
     "bulk": "Applicants moved.",
     "need_reason": "Choose a reason before rejecting.",
+    "erased": "Candidate erased. Only an anonymous count stays for the report.",
 }
 
 
@@ -810,6 +815,7 @@ def _candidate_context(
         and not any(o.status in offers.OPEN for o in offers.for_application(db, application_id)),
         "offer_labels": offers.STATUS_LABELS,
         "offer_tones": offers.STATUS_TONES,
+        "can_erase": common.can(db, actor, keeping.ERASE),
         "mode_labels": interviews.MODE_LABELS,
         "page_title": f"{c.app.first_name} {c.app.last_name}",
         **_pipeline_labels(db),
@@ -1238,6 +1244,7 @@ def _offer_form_context(
         "values": values,
         "errors": {},
         "positions": offers.position_choices(db, c.job),
+        "can_edit_template": common.can(db, actor, common.SETTINGS),
         "page_title": f"Offer for {name}",
         **_pipeline_labels(db),
         **_labels(),
@@ -1271,6 +1278,20 @@ def create_offer(
         context = _offer_form_context(db, actor, application_id, values=f, errors=_errors(exc))
         return _render(request, "recruitment/offer_form.html", context, 422)
     return _see_other(f"{BASE}/offers/{offer_id}?notice={'sent' if submit else 'saved'}")
+
+
+@router.post(
+    f"{BASE}/applicants/{{application_id:uuid}}/offers/preview", response_class=HTMLResponse
+)
+@requires("recruitment.offer.draft")
+@screen("recruitment.offer_form")
+def preview_offer(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> HTMLResponse:
+    """The form's letter preview (htmx)."""
+    letter = offers.preview(db, actor, application_id, _offer_input(f))  # never saved
+    context = {"letter": letter, "organisation": pipeline.organisation_name(db)}
+    return _render(request, "recruitment/_offer_preview.html", context)
 
 
 @router.get(f"{BASE}/offers/{{offer_id:uuid}}/edit", response_class=HTMLResponse)
@@ -1318,6 +1339,7 @@ def _offer_context(db: Session, actor: Actor, offer_id: uuid.UUID, **extra: Any)
         "notice": None,
         "offer_labels": offers.STATUS_LABELS,
         "offer_tones": offers.STATUS_TONES,
+        "organisation": pipeline.organisation_name(db),
         "page_title": f"Offer {v.offer.number}",
         **_pipeline_labels(db),
         **_labels(),
@@ -1427,3 +1449,65 @@ def save_offer_template(request: Request, db: Db, actor: CurrentActor, f: Fields
         context = _letter_context(db, actor, values=f, errors=_errors(exc))
         return _render(request, "recruitment/offer_template.html", context, 422)
     return _see_other(f"{BASE}/settings?notice=saved#offers")
+
+
+# ------------------------------------------------------------------ keeping and the report (17f)
+
+
+@router.post(f"{BASE}/applicants/{{application_id:uuid}}/erase", response_class=HTMLResponse)
+@requires("recruitment.applicant.erase")
+@screen("recruitment.candidate")
+def erase_candidate(
+    request: Request, db: Db, actor: CurrentActor, application_id: uuid.UUID, f: Fields
+) -> Response:
+    c = pipeline.candidate(db, actor, application_id)
+    job_id = c.job.id
+    if f.get("confirm") != "erase":
+        context = _candidate_context(
+            db, actor, application_id, errors={"erase": "Type erase to confirm."}
+        )
+        return _render(request, "recruitment/candidate.html", context, 422)
+    try:
+        with db.begin_nested():
+            keeping.erase(db, actor, application_id)
+    except (Conflict, PermissionDenied) as exc:
+        context = _candidate_context(db, actor, application_id, errors={"erase": exc.message})
+        return _render(request, "recruitment/candidate.html", context, 422)
+    return _see_other(f"{BASE}/jobs/{job_id}/applicants?notice=erased")
+
+
+@router.get(f"{BASE}/reports", response_class=HTMLResponse)
+@requires("recruitment.job.manage")
+@screen("recruitment.reports")
+def reports_page(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    period: str = "this_quarter",
+    start: str = "",
+    end: str = "",
+    format: str = "",
+) -> Response:
+    first, last = reports.period_dates(period, parse_day(start), parse_day(end))
+    report = reports.build(db, actor, first, last)
+    if format == "csv":
+        return Response(
+            reports.to_csv(report),
+            media_type="text/csv",
+            headers={
+                "Content-Disposition": (
+                    f'attachment; filename="recruitment-{first.isoformat()}-{last.isoformat()}.csv"'
+                )
+            },
+        )
+    context = {
+        "shell": _shell(db, actor, "Reports"),
+        "r": report,
+        "period": period if period in reports.PERIODS else "this_quarter",
+        "periods": reports.PERIODS,
+        "source_labels_report": reports.SOURCE_LABELS,
+        "page_title": "Recruitment report",
+        **_labels(),
+        **_tabs(db, actor, "reports"),
+    }
+    return _render(request, "recruitment/reports.html", context)

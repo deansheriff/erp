@@ -125,6 +125,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.move": SELF,
             "recruitment.interview.manage": SELF,  # their jobs as hiring manager
             "recruitment.scorecard.submit": SELF,  # interviews they're on the panel for
+            "recruitment.application.submit": SELF,  # applying for open jobs themselves
         },
     ),
     RoleTemplate(
@@ -185,6 +186,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.read": ORG,
             "recruitment.applicant.move": ORG,
             "recruitment.applicant.salary": ORG,
+            "recruitment.applicant.erase": ORG,
             "recruitment.interview.manage": ORG,
             "recruitment.scorecard.submit": ORG,
             "recruitment.offer.draft": ORG,
@@ -209,6 +211,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "recruitment.applicant.read": ORG,
             "recruitment.applicant.move": ORG,
             "recruitment.applicant.salary": ORG,
+            "recruitment.applicant.erase": ORG,
             "recruitment.interview.manage": ORG,
             "recruitment.scorecard.submit": ORG,
             "recruitment.offer.draft": ORG,
