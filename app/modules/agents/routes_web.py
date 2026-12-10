@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.authz.declarations import requires, screen
+from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
@@ -163,7 +164,11 @@ def _draft_forms(db: Session, v: work.View) -> list[dict[str, Any]]:
                     "shown": drafting.describe(value, options) if value else "",
                 }
             )
-        out.append({"d": d, "kind": kind, "fields": fields})
+        left = None
+        if d.status == "pending":
+            age = (clock.now() - d.created_at).days
+            left = max(0, common.settings(db).draft_days - age)
+        out.append({"d": d, "kind": kind, "fields": fields, "expires_in": left})
     return out
 
 

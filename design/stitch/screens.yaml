@@ -78,7 +78,7 @@ screens:
     title: Approvals inbox
     route: GET /approvals
     template: app/modules/inbox/templates/inbox/approvals.html
-    stitch_pending: true  # built from the design system; request a Stitch design
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: signed in (lists only what the person may decide)
     actions: {}
     field_classes: []
@@ -121,7 +121,9 @@ screens:
     title: Announcement
     route: GET /announcements/{id}
     template: app/modules/announcements/templates/announcements/detail.html
-    stitch_pending: true  # requested 2026-12-01; add ids and exports on arrival
+    stitch_screens:
+      desktop: c1ae877087244889978066f9263383dc
+    stitch_pending: true  # export to save
     permission: signed in (a recipient, or the poster)
     actions:
       acknowledge: signed in (a recipient)
@@ -135,7 +137,7 @@ screens:
     title: Settings hub
     route: GET /settings
     template: app/web/templates/settings.html
-    stitch_pending: true  # built from the design system; request a Stitch design
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: signed in (lists only the pages the person may open)
     actions: {}
     field_classes: []
@@ -2414,7 +2416,7 @@ screens:
     title: Your assistant history
     route: GET /assistant/history
     template: app/modules/assistant/templates/assistant/history.html
-    stitch_pending: true  # requested 2026-11-27; add ids and exports on arrival
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: assistant.policy.ask
     actions: {}
     field_classes: []
@@ -2444,7 +2446,7 @@ screens:
     title: Connect to your organisation
     route: "app /setup"
     template: "mobile/src/app/setup.tsx"
-    stitch_pending: true  # requested 2026-12-02
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: public (before sign-in)
     actions: {}
     field_classes: [directory]
@@ -2833,7 +2835,9 @@ screens:
     title: Claim
     route: "app /expenses/{id}"
     template: "mobile/src/app/expenses/[id].tsx"
-    stitch_pending: true  # requested 2026-12-02
+    stitch_screens:
+      mobile: de3b0802493e48a495e0a9430b83f3ff
+    stitch_pending: true  # export to save
     permission: expenses.claim.read
     actions:
       cancel: expenses.claim.create
@@ -3671,7 +3675,7 @@ screens:
     title: The careers privacy notice with its version (public)
     route: GET /careers/privacy
     template: app/modules/recruitment/templates/careers/privacy.html
-    stitch_pending: true  # built from the design system; no screen of its own requested
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: public
     actions: {}
     field_classes: []
@@ -3780,7 +3784,7 @@ screens:
     title: Your interviews (a card on the profile page, loaded on its own)
     route: GET /hr/recruitment/interviews/mine
     template: app/modules/recruitment/templates/recruitment/_my_interviews.html
-    stitch_pending: true  # a card in the design system's style; no screen of its own requested
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: signed in (empty without recruitment.scorecard.submit)
     actions: {}
     field_classes: [directory]
@@ -3840,7 +3844,7 @@ screens:
     title: The offer letter's wording, with merge fields and a preview
     route: GET /hr/recruitment/settings/letters/offer
     template: app/modules/recruitment/templates/recruitment/offer_template.html
-    stitch_pending: true  # to request; follows recruitment.rejection_template
+    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
     permission: recruitment.settings.manage
     actions:
       save: recruitment.settings.manage
@@ -3946,6 +3950,7 @@ screens:
     route: GET /agents/tasks/{id}
     template: app/modules/agents/templates/agents/task.html
     stitch_screens:
+      drafts: f605fb412af345af8bbd4554de85a400
       desktop: a95b4061828c4f54a2e8eaa9f0419852
     stitch_pending: true  # export to save
     permission: agents.task.give (their own tasks only)
