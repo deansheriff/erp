@@ -36,6 +36,13 @@ The product owner settled the rest on 2026-12-10:
 - **First kinds of work:** HR records, writing replies, finance drafts, and answering
   questions.
 - **Where:** a Tasks page on the web and in the app, and agents in Chat.
+- **Chat (decided 2026-12-11):** a direct chat with an agent is one ongoing conversation
+  (each message continues the current task; once it's done, the next starts a new one).
+  Agents post in that chat when any task has a question, drafts to confirm or is done.
+  Drafts are confirmed on the task page, linked from the chat (blanks are never typed
+  into chat). Direct chats only for now.
+- **Suggestions (2026-12-11):** agents suggest details rather than ask, marking them on
+  the draft for the person to check.
 - **Data sent:** a new "Personal details" data kind (with "HR records" and "Business
   records" for the lookups, also off until accepted). Pay, bank details and statutory IDs
   (NIN, BVN, TIN, pension PIN) are never sent; the agent leaves those fields for the
@@ -151,9 +158,10 @@ committed after approval.
 | **18a** Agents and tasks | The module, permissions, agent setup (service account, role, instructions, on/off), the "Personal details" data kind, the Tasks page (give a task, the list, a task's timeline with questions and answers, cancel), the background run loop with steps and caps, and the first read-only tools for answering questions. |
 | **18b** Drafts and HR records | Drafts with preview, confirm and discard (and Confirm all), blanks for sensitive fields, the HR tools (new employee, non-sensitive changes, onboarding, requisition, job post). |
 | **18c** Documents | Files on a task (scanned first), text and images to the provider, a CV into a new-employee draft. |
-| **18d** Finance drafts | Supplier bills (from details or an invoice PDF or photo), customer invoices, expense claims. |
-| **18e** Writing replies | Pasting an email or message, context from the customer's or supplier's account, the drafted reply to copy. |
-| **18f** Chat and the app | Agents in Chat (a message starts or continues a task), the app's Tasks screens and `/api/v1/agents`, notifications. |
+| **18d** Agents in Chat | A direct chat with an agent is one ongoing conversation: each message continues the current task, and the next message after it's done starts a new one (counted). The agent answers in the chat, and posts there when any task (from Chat or the Tasks page) has a question, drafts to confirm or is done, with a link to the task for drafts. Direct chats only. |
+| **18e** Finance drafts | Supplier bills (from details or an invoice PDF or photo), customer invoices, expense claims. |
+| **18f** Writing replies | Pasting an email or message, context from the customer's or supplier's account, the drafted reply to copy. |
+| **18g** The app | The app's Tasks screens and `/api/v1/agents`. |
 
 ## Consequences
 
