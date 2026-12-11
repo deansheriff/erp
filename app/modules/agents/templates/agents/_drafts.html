@@ -46,9 +46,9 @@
             {% set key = "f_" ~ f.name ~ "_" ~ d.position %}
             <div class="{{ 'sm:col-span-2' if f.kind == 'textarea' else '' }}">
               <label class="kx-label" for="{{ key }}">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</label>
-              {% if f.kind == "select" %}
+              {% if f.kind in ("select", "attachment") %}
               <select id="{{ key }}" name="f_{{ f.name }}" class="kx-input">
-                <option value="">—</option>
+                <option value="">{{ "Don't file one" if f.kind == "attachment" else "—" }}</option>
                 {% if x.value.startswith("draft:") %}<option value="{{ x.value }}" selected>{{ x.shown }}</option>{% endif %}
                 {% for value, label in x.options %}<option value="{{ value }}" {% if value == x.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
               </select>

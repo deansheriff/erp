@@ -462,10 +462,7 @@ def hire_from_recruitment(db: Session, data: HireInput) -> HireResult:
     acts, the approved offer authorises it). Their position from the start date and
     onboarding are best efforts: if the position has a holder by then, or there's no
     onboarding template, the hire is still made and the problems are returned for HR."""
-    from app.files import service as files  # noqa: PLC0415  (only hiring needs it)
     from app.modules.hr import checklists  # noqa: PLC0415  (checklists import this module)
-    from app.modules.hr.files import DOCUMENT_PURPOSES  # noqa: PLC0415
-    from app.modules.hr.models import DocumentCategory, EmployeeDocument  # noqa: PLC0415
 
     problems: list[str] = []
     email: str | None = (data.work_email or "").strip().lower() or None
@@ -522,29 +519,7 @@ def hire_from_recruitment(db: Session, data: HireInput) -> HireResult:
     except Conflict as exc:
         problems.append(f"Onboarding not started: {exc.message}")
     if data.cv_file_id is not None:
-        category = db.scalars(
-            select(DocumentCategory).where(
-                DocumentCategory.name == "CV", DocumentCategory.is_active
-            )
-        ).first()
-        if category is not None:
-            purpose = DOCUMENT_PURPOSES[category.field_class]
-            files.link_by_system(
-                db, file_id=data.cv_file_id, purpose_key=purpose.key, entity_id=str(row.id)
-            )
-            group_id = files.group_of(db, data.cv_file_id)
-            if group_id is not None:
-                db.add(
-                    EmployeeDocument(
-                        employee_id=row.id,
-                        category_id=category.id,
-                        title="CV (from their application)",
-                        field_class=category.field_class,
-                        version_group_id=group_id,
-                        added_by=None,
-                    )
-                )
-                db.flush()
+        file_cv(db, row.id, data.cv_file_id, title="CV (from their application)")
     return HireResult(row.id, assigned, started, problems)
 
 
@@ -576,6 +551,37 @@ def move_internal_hire(
     except (Conflict, NotFound, ValidationFailed) as exc:
         return [f"Position not changed: {exc.message}"]
     return []
+
+
+def file_cv(db: Session, employee_id: uuid.UUID, file_id: uuid.UUID, *, title: str) -> bool:
+    """File a CV on someone's record under the HR document category "CV", without a
+    person (recruitment's hire, ADR 0040; an agent's confirmed draft, ADR 0041). False
+    when there's no active "CV" category."""
+    from app.files import service as files  # noqa: PLC0415
+    from app.modules.hr.files import DOCUMENT_PURPOSES  # noqa: PLC0415
+    from app.modules.hr.models import DocumentCategory, EmployeeDocument  # noqa: PLC0415
+
+    category = db.scalars(
+        select(DocumentCategory).where(DocumentCategory.name == "CV", DocumentCategory.is_active)
+    ).first()
+    if category is None:
+        return False
+    purpose = DOCUMENT_PURPOSES[category.field_class]
+    files.link_by_system(db, file_id=file_id, purpose_key=purpose.key, entity_id=str(employee_id))
+    group_id = files.group_of(db, file_id)
+    if group_id is not None:
+        db.add(
+            EmployeeDocument(
+                employee_id=employee_id,
+                category_id=category.id,
+                title=title[:160],
+                field_class=category.field_class,
+                version_group_id=group_id,
+                added_by=None,
+            )
+        )
+        db.flush()
+    return True
 
 
 def invite_hire(db: Session, employee_id: uuid.UUID) -> uuid.UUID | None:

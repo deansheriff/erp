@@ -155,6 +155,16 @@ def to_wire(messages: list[Message]) -> list[dict[str, Any]]:
                 out.append({"role": "assistant", "content": blocks})
             elif m.get("content"):
                 out.append({"role": "assistant", "content": m["content"]})
+        elif m.get("attachments"):
+            files: list[dict[str, Any]] = [
+                {
+                    "type": "document" if a["mime"] == "application/pdf" else "image",
+                    "source": {"type": "base64", "media_type": a["mime"], "data": a["data"]},
+                }
+                for a in m["attachments"]
+            ]
+            files.append({"type": "text", "text": m.get("content") or "(see the files)"})
+            out.append({"role": "user", "content": files})
         elif m.get("content"):
             out.append({"role": "user", "content": m["content"]})
     flush()

@@ -12,8 +12,10 @@ from sqlalchemy.orm import Session
 from app.audit.service import record_by
 from app.core import clock, numbering
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.files import service as files
 from app.identity.schemas import Actor
 from app.modules.agents import common, run, tools
+from app.modules.agents import files as agent_files
 from app.modules.agents.models import Agent, AgentDraft, AgentTask, TaskEvent
 from app.modules.agents.tools import drafting
 from app.modules.assistant import service as assistant
@@ -57,7 +59,20 @@ def problem(db: Session) -> str | None:
     return assistant.agents_problem(db)
 
 
-def give(db: Session, actor: Actor, agent_id: uuid.UUID | None, request: str) -> uuid.UUID:
+@dataclass(frozen=True, slots=True)
+class Upload:
+    filename: str | None
+    content_type: str | None
+    data: bytes
+
+
+def give(
+    db: Session,
+    actor: Actor,
+    agent_id: uuid.UUID | None,
+    request: str,
+    uploads: list[Upload] | None = None,
+) -> uuid.UUID:
     common.require(db, actor, common.GIVE)
     errors: dict[str, str] = {}
     agent = db.get(Agent, agent_id) if agent_id else None
@@ -68,9 +83,21 @@ def give(db: Session, actor: Actor, agent_id: uuid.UUID | None, request: str) ->
         errors["request"] = "Say what you need."
     elif len(text) > REQUEST_LIMIT:
         errors["request"] = f"Keep it under {REQUEST_LIMIT:,} characters."
+    uploads = [u for u in uploads or [] if u.data]
+    if len(uploads) > agent_files.MAX_FILES:
+        errors["files"] = f"Attach up to {agent_files.MAX_FILES} files."
     if errors:
         raise ValidationFailed(field_errors=errors)
     assert agent is not None  # noqa: S101  (checked above)
+    if uploads:
+        _, kinds = assistant.agents_provider(db)
+        if "attached_documents" not in kinds:
+            raise ValidationFailed(
+                field_errors={
+                    "files": "Attached documents haven't been accepted to go to the AI "
+                    "provider. A Super Administrator can accept them in Assistant settings."
+                }
+            )
     why = problem(db)
     if why:
         raise Conflict(why)
@@ -88,7 +115,41 @@ def give(db: Session, actor: Actor, agent_id: uuid.UUID | None, request: str) ->
     )
     db.add(task)
     db.flush()
-    db.add(TaskEvent(task_id=task.id, kind="request", text=text))
+    attached = []
+    for upload in uploads:
+        try:
+            file_id = files.upload(
+                db,
+                actor,
+                purpose_key="agent_attachment",
+                entity_id=str(task.id),
+                filename=upload.filename,
+                declared_mime=upload.content_type,
+                data=upload.data,
+            )
+        except ValidationFailed as exc:
+            issue = "; ".join((exc.field_errors or {}).values()) or exc.message
+            raise ValidationFailed(
+                field_errors={"files": f"{upload.filename or 'A file'}: {issue}"}
+            ) from None
+        attached.append(
+            {
+                "id": str(file_id),
+                "name": (upload.filename or "file")[:120],
+                "size": len(upload.data),
+            }
+        )
+    if attached:
+        task.attachments = attached
+        task.transcript = [{"role": "user", "content": text, "files": [a["id"] for a in attached]}]
+    db.add(
+        TaskEvent(
+            task_id=task.id,
+            kind="request",
+            text=text,
+            data={"files": attached} if attached else None,
+        )
+    )
     record_by(
         db,
         actor,
@@ -428,3 +489,57 @@ def expire_due(db: Session) -> int:
         _settle(db, task)
     db.flush()
     return len(rows)
+
+
+def remove_old_files(db: Session) -> int:
+    """Files attached to tasks that ended longer ago than the keeping period (the daily
+    task). A file a confirmed draft filed elsewhere (a CV on a record) stays there."""
+    days = common.settings(db).file_days
+    cutoff = clock.now() - timedelta(days=days)
+    removed = 0
+    for task in db.scalars(
+        select(AgentTask).where(
+            AgentTask.status.in_(("done", "failed", "cancelled")),
+            AgentTask.finished_at < cutoff,
+            AgentTask.attachments != [],
+        )
+    ):
+        live = [a for a in task.attachments if not a.get("removed")]
+        if not live:
+            continue
+        files.unlink_by_system(
+            db,
+            entity_type="agent_task",
+            entity_ids=[str(task.id)],
+            reason=f"Agents: files kept {days} days after the task ended",
+        )
+        task.attachments = [{**a, "removed": True} for a in task.attachments]
+        db.add(
+            TaskEvent(
+                task_id=task.id,
+                kind="note",
+                text=f"The attached files were deleted {days} days after the task ended.",
+            )
+        )
+        removed += len(live)
+    db.flush()
+    return removed
+
+
+FILE_STATES = {
+    "pending_scan": ("neutral", "Checking for viruses…"),
+    "clean": ("success", "Ready"),
+    "infected": ("danger", "Blocked: infected"),
+    "quarantined": ("danger", "Blocked"),
+    "deleted": ("neutral", "Deleted"),
+}
+
+
+def file_states(db: Session, task: AgentTask) -> dict[str, tuple[str, str]]:
+    """Each attachment's state for the timeline: (tone, label)."""
+    status = files.statuses(db, [uuid.UUID(a["id"]) for a in task.attachments])
+    out = {}
+    for a in task.attachments:
+        key = "deleted" if a.get("removed") else status.get(uuid.UUID(a["id"]), "deleted")
+        out[a["id"]] = FILE_STATES.get(key, FILE_STATES["deleted"])
+    return out

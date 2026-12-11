@@ -155,7 +155,13 @@ def save(db: Session, actor: Actor, agent_id: uuid.UUID | None, data: AgentInput
 
 
 def save_limits(
-    db: Session, actor: Actor, task_cap: str, step_cap: str, draft_days: str = ""
+    db: Session,
+    actor: Actor,
+    task_cap: str,
+    step_cap: str,
+    *,
+    draft_days: str = "",
+    file_days: str = "",
 ) -> None:
     common.require(db, actor, common.MANAGE)
     errors: dict[str, str] = {}
@@ -163,6 +169,8 @@ def save_limits(
     checks = [("task_cap", task_cap, 1, 10000), ("step_cap", step_cap, 5, 200)]
     if draft_days:
         checks.append(("draft_days", draft_days, 1, 90))
+    if file_days:
+        checks.append(("file_days", file_days, 1, 365))
     for key, text, low, high in checks:
         try:
             value = int(text.strip())

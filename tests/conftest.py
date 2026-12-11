@@ -210,6 +210,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
         _migration("0042_recruitment_offers.py").seed_defaults(conn)
         _migration("0044_agents.py").seed_defaults(conn)
         _migration("0045_agent_drafts.py").seed_defaults(conn)
+        _migration("0046_agent_attachments.py").seed_defaults(conn)
         conn.execute(
             text(
                 "UPDATE installation SET installed_at = NULL, setup_token_hash = NULL, "

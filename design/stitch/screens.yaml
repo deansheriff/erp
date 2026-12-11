@@ -78,7 +78,9 @@ screens:
     title: Approvals inbox
     route: GET /approvals
     template: app/modules/inbox/templates/inbox/approvals.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: 9cf297e41b244724bf102802153fd86d
+    stitch_pending: true  # export to save; the page was built before the design
     permission: signed in (lists only what the person may decide)
     actions: {}
     field_classes: []
@@ -137,7 +139,9 @@ screens:
     title: Settings hub
     route: GET /settings
     template: app/web/templates/settings.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: 6d296124ad96466391a4b2ffc918b372
+    stitch_pending: true  # export to save; the page was built before the design
     permission: signed in (lists only the pages the person may open)
     actions: {}
     field_classes: []
@@ -2416,7 +2420,9 @@ screens:
     title: Your assistant history
     route: GET /assistant/history
     template: app/modules/assistant/templates/assistant/history.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: ad328d50e4664b1788ccb3b696abd71b
+    stitch_pending: true  # export to save; the page was built before the design
     permission: assistant.policy.ask
     actions: {}
     field_classes: []
@@ -2446,7 +2452,9 @@ screens:
     title: Connect to your organisation
     route: "app /setup"
     template: "mobile/src/app/setup.tsx"
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      mobile: 27afe575f59b4c7b94efe52872aff5df
+    stitch_pending: true  # export to save; the page was built before the design
     permission: public (before sign-in)
     actions: {}
     field_classes: [directory]
@@ -3675,7 +3683,9 @@ screens:
     title: The careers privacy notice with its version (public)
     route: GET /careers/privacy
     template: app/modules/recruitment/templates/careers/privacy.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: a766b1b925db4f2a9d64eb66393f36da
+    stitch_pending: true  # export to save; the page was built before the design
     permission: public
     actions: {}
     field_classes: []
@@ -3784,7 +3794,9 @@ screens:
     title: Your interviews (a card on the profile page, loaded on its own)
     route: GET /hr/recruitment/interviews/mine
     template: app/modules/recruitment/templates/recruitment/_my_interviews.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: a3f3ca4c5a11449694690c538929462f
+    stitch_pending: true  # export to save; the page was built before the design
     permission: signed in (empty without recruitment.scorecard.submit)
     actions: {}
     field_classes: [directory]
@@ -3844,7 +3856,9 @@ screens:
     title: The offer letter's wording, with merge fields and a preview
     route: GET /hr/recruitment/settings/letters/offer
     template: app/modules/recruitment/templates/recruitment/offer_template.html
-    stitch_pending: true  # requested 2026-12-11; add ids and exports on arrival
+    stitch_screens:
+      desktop: 7dd974dcd6e2431ebc94ce821893d5ad
+    stitch_pending: true  # export to save; the page was built before the design
     permission: recruitment.settings.manage
     actions:
       save: recruitment.settings.manage
@@ -3931,17 +3945,19 @@ screens:
   - id: agents.tasks
     phase: 18
     module: agents
-    title: Tasks (give an agent a task; your tasks by status)
+    title: Tasks (give an agent a task, with files; your tasks by status)
     route: GET /agents/tasks
     template: app/modules/agents/templates/agents/tasks.html
     stitch_screens:
+      attachments: 5fa507e7425d4f46bf85d5aebfdc180b
       desktop: c6f4ffdfe223451fa02d8584997b2975
     stitch_pending: true  # export to save
     permission: agents.task.give
     actions:
       give: agents.task.give (counts against the person's monthly tasks)
+      attach_files: agents.task.give (needs the Attached documents kind; scanned first)
     field_classes: [directory]
-    approved_by: Dean Sheriff (2026-12-10)
+    approved_by: Dean Sheriff (2026-12-10; files 2026-12-11)
 
   - id: agents.task
     phase: 18

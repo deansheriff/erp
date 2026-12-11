@@ -192,8 +192,10 @@ def test_the_candidate_withdraws_with_their_private_link(rec: Rec) -> None:
     app = _one(rec)
     pipeline.move(rec.db, rec.actor("Dayo"), app.id, to="rejected", reason="Other")
     pipeline.move(rec.db, rec.actor("Dayo"), app.id, to="screening")
+    token = received.withdraw_token
+    tampered = token[:-1] + ("1" if token.endswith("0") else "0")
     with pytest.raises(NotFound):
-        pipeline.withdrawal(rec.db, received.withdraw_token[:-1] + "0")
+        pipeline.withdrawal(rec.db, tampered)
     with pytest.raises(NotFound):
         pipeline.withdrawal(rec.db, "nonsense")
     assert pipeline.withdrawal(rec.db, received.withdraw_token).status == "active"

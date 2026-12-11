@@ -92,7 +92,8 @@ def test_an_offer_from_draft_to_accepted(admin: TestClient) -> None:  # noqa: F8
     assert "Your offer" in page and "₦300,000.00 a month (gross)" in page
     letter = visitor.get(f"/careers/offer/{token}/letter.pdf")
     assert letter.status_code == 200 and letter.content.startswith(b"%PDF")
-    assert visitor.get(f"/careers/offer/{token[:-2]}00").status_code == 404
+    tampered = token[:-1] + ("1" if token.endswith("0") else "0")
+    assert visitor.get(f"/careers/offer/{tampered}").status_code == 404
     assert "Offer of employment" in page and "Dear Ngozi Eze" in page
     r = visitor.post(f"/careers/offer/{token}", data={"answer": "accept", "note": "Thank you!"})
     assert r.status_code == 200 and "You've accepted." in html.unescape(r.text)

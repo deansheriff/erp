@@ -16,8 +16,10 @@ from app.authz.declarations import requires, screen
 from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.files.web import ReceivedUpload, upload_files
 from app.identity.schemas import Actor
 from app.modules.agents import common, setup, work
+from app.modules.agents import files as agent_files
 from app.modules.agents.setup import AgentInput
 from app.modules.agents.tools import drafting
 from app.web.access import require_actor
@@ -30,6 +32,10 @@ router = APIRouter(include_in_schema=False)
 Db = Annotated[Session, Depends(get_db)]
 CurrentActor = Annotated[Actor, Depends(require_actor)]
 Fields = Annotated[dict[str, str], Depends(all_fields)]
+# The task form, with up to five files of up to 10 MB (18c).
+Uploads = Annotated[
+    ReceivedUpload, Depends(upload_files(agent_files.MAX_BYTES, agent_files.MAX_FILES))
+]
 Problem = ValidationFailed | Conflict | PermissionDenied
 TAB_LABELS = {"waiting": "Waiting for you", "working": "Working", "done": "Done", "all": "All"}
 NOTICES = {
@@ -107,6 +113,8 @@ def _tasks_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict[st
         "tab": tab,
         "tabs": TAB_LABELS,
         "choices": work.choices(db, actor),
+        "max_files": agent_files.MAX_FILES,
+        "file_days": common.settings(db).file_days,
         "problem": work.problem(db),
         "tasks_left": work.tasks_left(db, actor),
         "task_cap": common.settings(db).task_cap,
@@ -132,15 +140,25 @@ def tasks_page(
 @router.post("/agents/tasks", response_class=HTMLResponse)
 @requires(common.GIVE)
 @screen("agents.tasks")
-def give_task(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+def give_task(request: Request, db: Db, actor: CurrentActor, form: Uploads) -> Response:
+    f = form.fields
+    if form.errors:
+        problem = "; ".join(form.errors.values())
+        context = _tasks_context(db, actor, "waiting", values=f, errors={"files": problem})
+        return _render(request, "agents/tasks.html", context, 422)
     agent_id = None
     try:
         agent_id = uuid.UUID(f.get("agent_id", ""))
     except ValueError:
         agent_id = None
+    uploads = [
+        work.Upload(name, kind, data)
+        for key, (name, kind, data) in form.files.items()
+        if key.split("#")[0] == "files" and data
+    ]
     try:
         with db.begin_nested():
-            task_id = work.give(db, actor, agent_id, f.get("request", ""))
+            task_id = work.give(db, actor, agent_id, f.get("request", ""), uploads)
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         context = _tasks_context(db, actor, "waiting", values=f, errors=_errors(exc))
         return _render(request, "agents/tasks.html", context, 422)
@@ -155,6 +173,8 @@ def _draft_forms(db: Session, v: work.View) -> list[dict[str, Any]]:
         fields = []
         for f in kind.fields if kind else ():
             options = f.choices(db) if f.choices else []
+            if f.kind == "attachment":
+                options = drafting.attachment_choices(v.task)
             value = str(d.values.get(f.name, "") or "")
             fields.append(
                 {
@@ -176,6 +196,7 @@ def _task_context(db: Session, actor: Actor, task_id: uuid.UUID, **extra: Any) -
     v = work.get(db, actor, task_id)
     return {
         "drafts": _draft_forms(db, v),
+        "file_states": work.file_states(db, v.task),
         "pending": sum(1 for d in v.drafts if d.status == "pending"),
         "draft_errors": {},
         "open_draft": None,
@@ -354,6 +375,7 @@ def _settings_context(
             "task_cap": limits.task_cap,
             "step_cap": limits.step_cap,
             "draft_days": limits.draft_days,
+            "file_days": limits.file_days,
         },
         "usage": setup.usage(db, actor),
         "errors": {},
@@ -431,7 +453,12 @@ def save_limits(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Res
     try:
         with db.begin_nested():
             setup.save_limits(
-                db, actor, f.get("task_cap", ""), f.get("step_cap", ""), f.get("draft_days", "")
+                db,
+                actor,
+                f.get("task_cap", ""),
+                f.get("step_cap", ""),
+                draft_days=f.get("draft_days", ""),
+                file_days=f.get("file_days", ""),
             )
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         context = _settings_context(db, actor, None, section="limits", errors=_errors(exc))
@@ -439,6 +466,7 @@ def save_limits(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Res
             "task_cap": f.get("task_cap", ""),
             "step_cap": f.get("step_cap", ""),
             "draft_days": f.get("draft_days", ""),
+            "file_days": f.get("file_days", ""),
         }
         return _render(request, "agents/settings.html", context, 422)
     return _see_other("/agents/settings?notice=limits#limits")

@@ -36,6 +36,7 @@ KIND_LABELS = {
     "personal_details": "Personal details",
     "hr_records": "HR records",
     "business_records": "Business records",
+    "attached_documents": "Attached documents",
 }
 KIND_HINTS = {
     "policies": "The text of the policy library.",
@@ -49,6 +50,22 @@ KIND_HINTS = {
         "For the restaurant chat bot (ADR 0038): what customers write in Chatwoot, what the "
         "bot remembers about them (name, language, preferences, past-chat summaries, never "
         "the phone), knowledge passages, and the menu, hours, zones and order results."
+    ),
+    "personal_details": (
+        "For agents (ADR 0041): people's names, contact details, addresses, dates of birth "
+        "and next of kin, as a task needs them. Never pay, bank details or statutory IDs."
+    ),
+    "hr_records": (
+        "For agents: leave balances and requests, and expense claims, of the person giving "
+        "the task."
+    ),
+    "business_records": (
+        "For agents: customers and suppliers with their balances, stock levels, positions, "
+        "and jobs with their applicant counts."
+    ),
+    "attached_documents": (
+        "For agents: the files people attach to a task (PDF, Word, Excel, CSV, photos), as "
+        "text or images, so the agent can read them."
     ),
 }
 FEATURE_LABELS = {

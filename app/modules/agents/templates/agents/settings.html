@@ -76,10 +76,11 @@
   {{ ui.csrf_field() }}
   <h2 class="font-h3 text-h3">Limits</h2>
   <p class="text-body-sm text-ink-3">For every agent.</p>
-  <div class="mt-4 grid gap-4 sm:grid-cols-3">
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div><label class="kx-label flex items-center gap-2" for="task_cap">Tasks per person each month {{ ui.badge("warning", "to confirm") }}</label><input id="task_cap" name="task_cap" type="number" min="1" max="10000" class="kx-input" value="{{ limits.task_cap }}">{{ ui.field_error(errors, "task_cap") }}</div>
     <div><label class="kx-label flex items-center gap-2" for="step_cap">Steps per task {{ ui.badge("warning", "to confirm") }}</label><input id="step_cap" name="step_cap" type="number" min="5" max="200" class="kx-input" value="{{ limits.step_cap }}"><span class="kx-hint">Then the agent asks whether to carry on.</span>{{ ui.field_error(errors, "step_cap") }}</div>
     <div><label class="kx-label flex items-center gap-2" for="draft_days">Drafts last {{ ui.badge("warning", "to confirm") }}</label><div class="flex items-center gap-2"><input id="draft_days" name="draft_days" type="number" min="1" max="90" class="kx-input w-24" value="{{ limits.draft_days }}"><span class="text-body-sm text-ink-3">days</span></div><span class="kx-hint">Unconfirmed drafts expire after this.</span>{{ ui.field_error(errors, "draft_days") }}</div>
+    <div><label class="kx-label flex items-center gap-2" for="file_days">Attached files kept {{ ui.badge("warning", "to confirm") }}</label><div class="flex items-center gap-2"><input id="file_days" name="file_days" type="number" min="1" max="365" class="kx-input w-24" value="{{ limits.file_days }}"><span class="text-body-sm text-ink-3">days</span></div><span class="kx-hint">After the task ends; a CV filed on a record stays there.</span>{{ ui.field_error(errors, "file_days") }}</div>
   </div>
   <div class="mt-4 flex justify-end"><button type="submit" class="kx-btn-primary">Save limits</button></div>
 </form>

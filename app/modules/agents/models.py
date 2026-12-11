@@ -41,12 +41,14 @@ class AgentSettings(Base):
         CheckConstraint("task_cap BETWEEN 1 AND 10000", name="task_cap"),
         CheckConstraint("step_cap BETWEEN 5 AND 200", name="step_cap"),
         CheckConstraint("draft_days BETWEEN 1 AND 90", name="draft_days"),
+        CheckConstraint("file_days BETWEEN 1 AND 365", name="file_days"),
     )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     task_cap: Mapped[int] = mapped_column(Integer, server_default="100")  # per person a month
     step_cap: Mapped[int] = mapped_column(Integer, server_default="25")  # per task, then it asks
     draft_days: Mapped[int] = mapped_column(Integer, server_default="14")  # then drafts expire
+    file_days: Mapped[int] = mapped_column(Integer, server_default="30")  # after a task ends
 
 
 class Agent(IdMixin, Base):
@@ -85,6 +87,8 @@ class AgentTask(IdMixin, Base):
     steps: Mapped[int] = mapped_column(Integer, server_default="0")
     step_budget: Mapped[int] = mapped_column(Integer)  # steps allowed before it asks again
     transcript: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    # Files attached (18c): id, name, mime, size, and "removed" once deleted.
+    attachments: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
     input_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
     output_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
     error: Mapped[str | None] = mapped_column(String(200))

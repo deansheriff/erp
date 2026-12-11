@@ -5,6 +5,18 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18c: Files on agents' tasks
+- **Attach files** when giving a task: PDF, Word, Excel, CSV, text and JPG/PNG photos, up
+  to 10 MB each and 5 a task. Needs the new "Attached documents" kind accepted.
+- **The virus check comes first**; the task waits, and a blocked file stops it. Each file
+  shows its state on the timeline.
+- **Agents read them:** text for PDF, Word, CSV and spreadsheets (as tables); photos and
+  scanned PDFs go to the model as files. All three providers (Anthropic, OpenAI, Gemini).
+- **A CV** named on a new-employee draft is filed on the employee's record when confirmed.
+- Files are deleted 30 days after the task ends (to confirm, editable).
+- Upload forms can send several files under one field.
+- Migration 0046, tests and docs.
+
 ### Added — Phase 18b: Drafts and HR records
 - **Drafts:** agents draft changes; nothing is written until the person who gave the
   task confirms. Each draft opens as a form to correct; bank and statutory fields are

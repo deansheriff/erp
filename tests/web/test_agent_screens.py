@@ -17,6 +17,7 @@ from app.modules.agents.models import Agent, AgentTask
 from app.modules.assistant import providers
 from tests.agents.conftest import LOOKUPS, Brain, looks, make_role, says
 from tests.conftest import csrf_token
+from tests.files.conftest import scanner  # noqa: F401  (fixture)
 from tests.web.test_finance_screens import admin  # noqa: F401  (fixture)
 from tests.web.test_hr_screens import _add_and_invite
 
@@ -57,6 +58,16 @@ def _turn_on(
     assert "The assistant is on." in _post(admin, "/assistant/settings/on", {"accept": "1"}).text
 
 
+def _give(client: TestClient, data: dict[str, str]) -> Any:
+    """The task form posts as multipart (it can carry files), with the CSRF header."""
+    return client.post(
+        "/agents/tasks",
+        data=data,
+        files=[("files", ("", b"", "application/octet-stream"))],
+        headers={"X-CSRF-Token": csrf_token(client)},
+    )
+
+
 def _role() -> str:
     with session_scope() as db:
         return str(make_role(db, "Agent lookups", LOOKUPS).id)
@@ -91,10 +102,10 @@ def test_an_agent_answers_a_task(admin: TestClient, brain: Brain) -> None:  # no
 
     page = html.unescape(admin.get("/agents/tasks").text)
     assert "Ada — HR agent" in page and "Can work on: People" in page
-    r = _post(admin, "/agents/tasks", {"agent_id": agent_id, "request": ""})
+    r = _give(admin, {"agent_id": agent_id, "request": ""})
     assert r.status_code == 422 and "Say what you need." in r.text
     brain.turns = [looks("find_people", query="Amaka"), says("Which Amaka?", kind="question")]
-    r = _post(admin, "/agents/tasks", {"agent_id": agent_id, "request": "Find Amaka's email"})
+    r = _give(admin, {"agent_id": agent_id, "request": "Find Amaka's email"})
     assert r.status_code == 200
     page = html.unescape(r.text)
     assert "Find Amaka's email" in page and 'hx-trigger="every 3s"' in page  # it polls
@@ -149,11 +160,7 @@ def test_drafts_are_confirmed_on_the_task_page(admin: TestClient, brain: Brain) 
         looks("draft_requisition", reason="Spare.", title="Not needed"),
         says("Three drafts for you."),
     ]
-    _post(
-        admin,
-        "/agents/tasks",
-        {"agent_id": agent_id, "request": "Add Ngozi and raise two requisitions"},
-    )
+    _give(admin, {"agent_id": agent_id, "request": "Add Ngozi and raise two requisitions"})
     with session_scope() as db:
         task_id = db.scalars(select(AgentTask.id)).one()
         run.settle(db, task_id)
@@ -196,3 +203,38 @@ def test_drafts_are_confirmed_on_the_task_page(admin: TestClient, brain: Brain) 
     assert r.status_code == 200 and "Confirmed." in r.text
     page = html.unescape(admin.get(f"/agents/tasks/{task_id}").text)
     assert page.count("Confirmed") >= 2 and "Discarded" in page
+
+
+def test_files_are_attached_on_the_tasks_page(
+    admin: TestClient,  # noqa: F811
+    brain: Brain,
+    scanner: object,  # noqa: F811
+) -> None:
+    _turn_on(admin, ("directory", "attached_documents"))
+    role = _role()
+    _post(
+        admin,
+        "/agents/settings/agents",
+        {"name": "Ada", "job": "HR agent", "role_id": role, "is_active": "on"},
+    )
+    with session_scope() as db:
+        agent_id = str(db.scalars(select(Agent.id)).one())
+    page = html.unescape(admin.get("/agents/tasks").text)
+    assert 'name="files"' in page and "Attached files go to the AI provider" in page
+    r = admin.post(
+        "/agents/tasks",
+        data={"agent_id": agent_id, "request": "What's in this note?"},
+        files=[
+            ("files", ("note.txt", b"Deliver 20 cartons to Lekki on Friday.", "text/plain")),
+            ("files", ("costs.csv", b"Item,Amount\nDiesel,45000\n", "text/csv")),
+        ],
+        headers={"X-CSRF-Token": csrf_token(admin)},
+    )
+    assert r.status_code == 200, r.text[:300]
+    page = html.unescape(r.text)
+    assert "note.txt" in page and "costs.csv" in page and "Checking for viruses…" in page
+    with session_scope() as db:
+        task = db.scalars(select(AgentTask)).one()
+        assert [a["name"] for a in task.attachments] == ["note.txt", "costs.csv"]
+    rows = html.unescape(admin.get("/agents/tasks?tab=all").text)
+    assert "What's in this note?" in rows

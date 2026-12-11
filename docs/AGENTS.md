@@ -5,9 +5,10 @@ Phase 18 (ADR 0041). Built so far:
   background run with its limits, and lookups for answering questions.
 - **18b:** drafts to confirm, and the HR drafts (new employees, record changes, positions,
   onboarding, requisitions, job posts).
+- **18c:** files attached to a task, and a CV filed on a new employee's record.
 
-Still to come: documents (18c), finance drafts (18d), writing replies (18e), and agents
-in Chat and the app (18f). Permissions are in
+Still to come: finance drafts (18d), writing replies (18e), and agents in Chat and the
+app (18f). Permissions are in
 `docs/PERMISSIONS.md`.
 
 Agents look things up and draft changes. Nothing changes until the person who gave the
@@ -36,7 +37,8 @@ Agents send only the kinds accepted in Assistant settings:
 | Directory | names, job titles, departments, branches | finding people |
 | Personal details | contact details such as work emails (later: addresses, dates of birth, next of kin) | added to the above when accepted |
 | HR records | the person's own leave balances and requests, and expense claims | their leave, their claims |
-| Business records | customers and suppliers with their balances, stock levels, jobs with their applicant counts | customers, suppliers, stock, jobs |
+| Business records | customers and suppliers with their balances, stock levels, positions, jobs with their applicant counts | customers, suppliers, stock, positions, jobs |
+| Attached documents | the files people attach to a task, as text or images | reading attachments |
 
 Pay, bank details, statutory IDs and sensitive fields are never sent. There's no setting
 to send them.
@@ -65,6 +67,23 @@ In **Agents → Tasks**:
 - **Lookups so far:** people; positions; your leave; your expense claims; customers and
   suppliers with what they owe or are owed; stock levels; open jobs with their
   applicants.
+
+## Attaching files
+
+- **What:** PDF, Word (.docx), Excel (.xlsx), CSV or text, and JPG or PNG photos; up to
+  10 MB each and 5 files a task (to confirm). Attach them when you give the task.
+- **Needs** the "Attached documents" kind accepted in Assistant settings; the form says
+  so if it isn't.
+- **The virus check comes first.** The task waits until every file has passed, and each
+  file shows "Checking for viruses…", "Ready" or "Blocked". A blocked file stops the task.
+- **How the agent reads them:** PDF, Word, CSV and spreadsheets (as tables; up to 5
+  sheets of 300 rows) go as text. Photos, and PDFs with no text (scans), go as files the
+  model reads itself.
+- **Only you** can open the files on your task; the agent reads them as you.
+- **Keeping:** they're deleted 30 days after the task ends (to confirm; Agents → Agents).
+- **A CV:** a new-employee draft can name an attached CV ("CV to file on their record").
+  Confirming files it on the new employee's record under the HR document category "CV",
+  where it stays when the task's files are deleted.
 
 ## Drafts
 
@@ -110,4 +129,5 @@ The sign-in invite for a new employee stays a step HR takes on their record.
 - 100 tasks per person a month.
 - 25 steps per task before it asks.
 - Drafts expire after 14 days.
+- Attached files: up to 10 MB each, 5 a task, deleted 30 days after the task ends.
 - No role may give tasks except the administrators.

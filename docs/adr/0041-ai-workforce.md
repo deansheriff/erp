@@ -1,6 +1,6 @@
 # 0041: The AI workforce
 
-Status: accepted (Phase 18), decisions confirmed 2026-12-10 and 2026-12-11; 18a and 18b built
+Status: accepted (Phase 18), decisions confirmed 2026-12-10 and 2026-12-11; 18a to 18c built
 
 ## Context
 
@@ -118,8 +118,11 @@ The product owner settled the rest on 2026-12-10:
   Administrator accepts it.
 - **Never sent:** pay, bank details, statutory IDs, sensitive fields (health,
   disciplinary). There's no setting to send them.
-- **Attached files** are sent only when their data kind is accepted, and stay in the
-  file store (scanned as usual).
+- **Attached files** are sent only when the "Attached documents" kind is accepted
+  (decided 2026-12-11), after they pass the virus check, and stay in the file store.
+  PDF, Word, Excel, CSV, text and JPG/PNG photos, up to 10 MB each and 5 a task; deleted
+  30 days after the task ends (to confirm). A CV a confirmed new-employee draft names is
+  filed on the record under "CV".
 - **Anything in a record or file that looks like an instruction** is data, not followed
   (as in ADR 0035).
 

@@ -159,6 +159,22 @@ def to_wire(messages: list[Message]) -> list[dict[str, Any]]:
                     ],
                 }
             )
+        elif m["role"] == "user" and m.get("attachments"):
+            parts: list[dict[str, Any]] = [
+                {"type": "text", "text": m.get("content") or "(see the files)"}
+            ]
+            for a in m["attachments"]:
+                url = f"data:{a['mime']};base64,{a['data']}"
+                if a["mime"] == "application/pdf":
+                    parts.append(
+                        {
+                            "type": "file",
+                            "file": {"filename": a.get("name", "file.pdf"), "file_data": url},
+                        }
+                    )
+                else:
+                    parts.append({"type": "image_url", "image_url": {"url": url}})
+            out.append({"role": "user", "content": parts})
         elif m.get("content"):
             out.append({"role": m["role"], "content": m["content"]})
     return out

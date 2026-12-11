@@ -58,7 +58,9 @@ class Turn:
 
 
 # Messages for `converse` are provider-neutral dicts:
-#   {"role": "user", "content": str}
+#   {"role": "user", "content": str,
+#    "attachments": [{"mime": str, "data": base64 str, "name": str}]}  (optional: images
+#    and PDFs the model reads itself; ADR 0041)
 #   {"role": "assistant", "content": str | None, "tool_calls": [ToolCall], "raw": Any}
 #   {"role": "tool", "tool_call_id": str, "name": str, "content": str (JSON)}
 Message = dict[str, Any]

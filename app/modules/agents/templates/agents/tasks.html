@@ -1,5 +1,5 @@
 {# Agents → Tasks (ADR 0041, 18a): give an agent a task, and the list of yours by status.
-   Design: Stitch c6f4ffdfe223451fa02d8584997b2975 (agents.tasks) #}
+   Design: Stitch c6f4ffdfe223451fa02d8584997b2975, with files 5fa507e7425d4f46bf85d5aebfdc180b #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -19,7 +19,7 @@
   {% elif not choices %}
   {{ ui.empty_state("bot", "No agents yet", "An administrator sets up agents in Agents → Agents.") }}
   {% else %}
-  <form method="post" action="/agents/tasks" class="group space-y-5" novalidate>
+  <form method="post" action="/agents/tasks" enctype="multipart/form-data" class="group space-y-5" novalidate>
     {{ ui.csrf_field() }}
     {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
     <fieldset>
@@ -41,6 +41,13 @@
       <label class="kx-label" for="request">What do you need?</label>
       <textarea id="request" name="request" rows="3" maxlength="4000" class="kx-input" placeholder="How much do our customers owe us, and who is most overdue?">{{ v.get("request", "") }}</textarea>
       {{ ui.field_error(errors, "request") }}
+    </div>
+    <div class="rounded-xl border border-dashed border-line-strong p-4">
+      <label class="kx-label flex items-center gap-2" for="files">{{ ui.icon("paperclip", "sm") }} Attach files <span class="font-normal text-ink-3">(optional)</span></label>
+      <input id="files" name="files" type="file" multiple accept=".pdf,.docx,.xlsx,.csv,.txt,.jpg,.jpeg,.png" class="kx-input">
+      <p class="kx-hint">PDF, Word, Excel, CSV or photos; up to 10 MB each, {{ max_files }} files.</p>
+      <p class="mt-2 flex items-start gap-2 text-xs text-ink-3">{{ ui.icon("shield-check", "sm") }} Attached files go to the AI provider so the agent can read them. They're checked for viruses first and deleted {{ file_days }} days after the task ends.</p>
+      {{ ui.field_error(errors, "files") }}
     </div>
     <div class="flex flex-wrap items-center justify-end gap-4">
       <span class="text-body-sm text-ink-3">{{ tasks_left }} of your {{ task_cap }} tasks left this month</span>
@@ -64,7 +71,7 @@
     <a href="/agents/tasks/{{ t.id }}" class="flex items-center gap-4 px-5 py-4 hover:bg-surface-sunken/50">
       {{ avatar(r.agent, t.status == "waiting") }}
       <span class="min-w-0 flex-1">
-        <span class="block text-body-sm"><span class="font-semibold">{{ r.agent }}</span> <span class="text-ink-3">{{ t.number }}</span></span>
+        <span class="block text-body-sm"><span class="font-semibold">{{ r.agent }}</span> <span class="text-ink-3">{{ t.number }}</span>{% if t.attachments %} <span class="inline-flex items-center gap-0.5 text-ink-3">{{ ui.icon("paperclip", "sm") }}{{ t.attachments | length }}</span>{% endif %}</span>
         <span class="block truncate">{{ t.request }}</span>
       </span>
       {% if t.status == "waiting" %}{{ ui.badge("warning", {"question": "A question", "drafts": "Drafts to confirm"}.get(t.waiting_for, "Needs a go-ahead")) }}{% else %}{{ ui.badge(status_tones[t.status], status_labels[t.status], pulse=t.status == "working") }}{% endif %}

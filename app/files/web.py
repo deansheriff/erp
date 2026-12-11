@@ -87,13 +87,18 @@ class _Collector:
             filename = disposition[b"filename"].decode("utf-8", "replace")
             content_type = self.headers.get(b"content-type", b"").decode("latin-1") or None
             if self.max_files > 1:
-                # A form with several file inputs: keep each by its field name. An empty
-                # input (no file chosen) arrives with an empty name and no data.
+                # A form with several file inputs: keep each by its field name (a field
+                # sending several is numbered). An empty input (no file chosen) arrives
+                # with an empty name and no data.
                 name = disposition.get(b"name", b"").decode("utf-8", "replace")
                 if self.body or filename:
                     if len(self.result.files) >= self.max_files:
                         raise ValidationFailed(field_errors={"file": "Too many files."})
-                    self.result.files[name] = (filename, content_type, bytes(self.body))
+                    key, n = name, 1
+                    while key in self.result.files:  # <input multiple>: files, files#2, …
+                        n += 1
+                        key = f"{name}#{n}"
+                    self.result.files[key] = (filename, content_type, bytes(self.body))
                 return
             if self.seen_file:
                 raise ValidationFailed(field_errors={"file": "Upload one file at a time."})

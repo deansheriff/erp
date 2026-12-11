@@ -333,6 +333,25 @@ def unlink_by_system(db: Session, *, entity_type: str, entity_ids: list[str], re
     return deleted
 
 
+def statuses(db: Session, file_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Each file's status: pending_scan, clean, infected, quarantined or deleted (ADR
+    0041: an agent waits until a task's files are checked)."""
+    if not file_ids:
+        return {}
+    return dict(
+        db.execute(
+            select(StoredFile.id, StoredFile.status).where(StoredFile.id.in_(file_ids))
+        ).all()
+    )
+
+
+def read_bytes(db: Session, actor: Actor, file_id: uuid.UUID) -> tuple[str, bytes]:
+    """A clean file's type and bytes, for someone allowed to open it (ADR 0041: an agent
+    reading an attachment as the person who gave the task)."""
+    download = open_for_download(db, actor, file_id)
+    return download.mime, b"".join(download.chunks)
+
+
 def request_scan() -> None:
     """Ask a worker to scan soon. Best effort: the beat schedule sweeps pending files
     anyway, so a missing broker only delays scanning."""

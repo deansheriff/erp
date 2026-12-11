@@ -56,7 +56,7 @@ def settings(db: Session, *, lock: bool = False) -> AgentSettings:
     query = select(AgentSettings).where(AgentSettings.id == 1)
     row = db.scalars(query.with_for_update() if lock else query).first()
     if row is None:  # seeded by the migration; recreated if it ever goes missing
-        row = AgentSettings(id=1, task_cap=100, step_cap=25, draft_days=14)
+        row = AgentSettings(id=1, task_cap=100, step_cap=25, draft_days=14, file_days=30)
         db.add(row)
         db.flush()
     return row

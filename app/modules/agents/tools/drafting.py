@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.agents.models import AgentDraft
+from app.modules.agents.models import AgentDraft, AgentTask
 from app.modules.agents.tools import Context, Tool, register
 
 Choices = Callable[[Session], list[tuple[str, str]]]
@@ -27,7 +27,7 @@ Resolve = Callable[[str], uuid.UUID]
 class FormField:
     name: str
     label: str
-    kind: str = "text"  # text, email, date, number, textarea, select
+    kind: str = "text"  # text, email, date, number, textarea, select, attachment
     required: bool = False
     choices: Choices | None = None
     blank: bool = False  # sensitive: never offered to the agent; the person fills it
@@ -81,6 +81,7 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
         if missing:
             return {"error": f"Give these first: {', '.join(missing)}."}
         notes = kind.prepare(ctx.db, values)
+        notes += _attachments(ctx, kind, values)
         for f in kind.fields:
             values.setdefault(f.name, "")
         position = (
@@ -117,6 +118,26 @@ def _label(kind: DraftKind) -> Callable[[dict[str, Any]], str]:
         return f"Drafted: {kind.title({key: str(v) for key, v in args.items()})}"
 
     return label
+
+
+def _attachments(ctx: Context, kind: DraftKind, values: dict[str, str]) -> list[str]:
+    """Swap the name of a file attached to the task for a reference to it."""
+    notes = []
+    task = ctx.db.get(AgentTask, ctx.task_id) if ctx.task_id else None
+    attached = [a for a in (task.attachments if task else []) if not a.get("removed")]
+    for f in kind.fields:
+        name = values.get(f.name, "")
+        if f.kind != "attachment" or not name:
+            continue
+        found = [a for a in attached if a["name"].lower() == name.lower()]
+        values[f.name] = f"file:{found[0]['id']}" if len(found) == 1 else ""
+        if not found:
+            notes.append(f"Couldn't find the attached file “{name}”.")
+    return notes
+
+
+def attachment_choices(task: AgentTask) -> list[tuple[str, str]]:
+    return [(f"file:{a['id']}", a["name"]) for a in task.attachments if not a.get("removed")]
 
 
 def draft_kind(
@@ -187,6 +208,12 @@ def make_resolver(db: Session, task_id: uuid.UUID) -> Resolve:
 
     def resolve(value: str) -> uuid.UUID:
         text = (value or "").strip()
+        if text.startswith("file:"):  # only a file attached to this task
+            task = db.get(AgentTask, task_id)
+            ids = {a["id"] for a in (task.attachments if task else []) if not a.get("removed")}
+            if text[5:] not in ids:
+                raise ValidationFailed(field_errors={"form": "That file isn't on this task."})
+            return uuid.UUID(text[5:])
         if text.startswith("draft:"):
             try:
                 position = int(text.split(":", 1)[1])

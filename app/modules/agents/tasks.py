@@ -68,3 +68,20 @@ celery_app.conf.beat_schedule = {
     **(celery_app.conf.beat_schedule or {}),
     "agents-expire-drafts": {"task": "agents.expire_drafts", "schedule": crontab(minute=15)},
 }
+
+
+@celery_app.task(name="agents.remove_old_files")  # type: ignore[untyped-decorator]
+def remove_old_files() -> int:
+    from app.modules.agents import work  # noqa: PLC0415
+
+    with session_scope() as db:
+        return work.remove_old_files(db)
+
+
+celery_app.conf.beat_schedule = {
+    **(celery_app.conf.beat_schedule or {}),
+    "agents-remove-old-files": {
+        "task": "agents.remove_old_files",
+        "schedule": crontab(hour=1, minute=45),  # 02:45 in Lagos
+    },
+}

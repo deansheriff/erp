@@ -103,7 +103,12 @@ def _nonblank(values: dict[str, str]) -> dict[str, str]:
 def _apply_new(
     db: Session, actor: Actor, values: dict[str, str], resolve: Resolve
 ) -> tuple[str | None, str | None]:
+    values = dict(values)
+    cv = values.pop("cv_attachment", "")
+    cv_file = resolve(cv) if cv else None
     employee_id = people.create_from_draft(db, actor, _nonblank(values))
+    if cv_file is not None:
+        people.file_cv(db, employee_id, cv_file, title="CV (from an agent's task)")
     return str(employee_id), f"/hr/people/{employee_id}"
 
 
@@ -114,6 +119,12 @@ NEW_EMPLOYEE = draft_kind(
         fields=(
             *DIRECTORY,
             FormField("branch_id", "Branch", "select", choices=branches, description="Branch name"),
+            FormField(
+                "cv_attachment",
+                "CV to file on their record",
+                "attachment",
+                description="If a CV was attached to the task, that file's name",
+            ),
             *_classed(blanks=True),
         ),
         title=lambda v: f"New employee: {v.get('first_name', '')} {v.get('last_name', '')}".strip(),

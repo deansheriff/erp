@@ -183,6 +183,13 @@ def to_wire(messages: list[Message]) -> list[dict[str, Any]]:
                 contents.append({"role": "model", "parts": parts})
             elif m.get("content"):
                 add_text("model", m["content"])
+        elif m.get("attachments"):
+            parts = [
+                {"inline_data": {"mime_type": a["mime"], "data": a["data"]}}
+                for a in m["attachments"]
+            ]
+            parts.append({"text": m.get("content") or "(see the files)"})
+            contents.append({"role": "user", "parts": parts})
         elif m.get("content"):
             add_text("user", m["content"])
     flush()

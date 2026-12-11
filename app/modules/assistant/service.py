@@ -31,6 +31,7 @@ __all__ = [
     "agents_provider",
     "customer_chats_problem",
     "customer_chats_provider",
+    "document_text",
     "kind_labels",
 ]
 
@@ -86,3 +87,15 @@ def agents_provider(db: Session) -> tuple[BotProvider, frozenset[str]]:
 
 def kind_labels() -> dict[str, str]:
     return dict(common.KIND_LABELS)
+
+
+def document_text(data: bytes) -> str | None:
+    """The text of a PDF, Word or text file (ADR 0041: files attached to an agent's task);
+    None when there's no text to read (a scanned PDF) or it isn't one of those."""
+    from app.core.errors import ValidationFailed  # noqa: PLC0415
+    from app.modules.assistant import library  # noqa: PLC0415
+
+    try:
+        return library.extract(data)
+    except ValidationFailed:
+        return None

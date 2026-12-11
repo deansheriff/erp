@@ -35,6 +35,7 @@ KINDS = (
     "personal_details",
     "hr_records",
     "business_records",
+    "attached_documents",
 )
 FEATURES = ("policy", "hiring", "evidence", "ticket")
 
