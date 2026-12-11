@@ -16,6 +16,7 @@ from app.modules.agents.models import Agent, AgentDraft, AgentTask
 from app.modules.agents.setup import AgentInput
 from app.modules.hr.models import Checklist, Employee
 from app.modules.recruitment.models import JobRequisition
+from app.org.models import Department
 from tests.agents.conftest import Ag, looks, make_role, says
 from tests.hr.conftest import add_templates
 
@@ -198,3 +199,36 @@ def test_more_work_while_drafts_wait(hrag: Ag) -> None:
     run.settle(hrag.db, task.id)
     assert (task.status, task.waiting_for) == ("waiting", "drafts")
     assert [d.status for d in _drafts(hrag, task)] == ["pending"]
+
+
+def test_the_agent_suggests_rather_than_asks(hrag: Ag) -> None:
+    hrag.db.add(Department(code="IT", name="IT"))
+    hrag.db.flush()
+    hrag.brain.turns = [
+        looks(
+            "draft_requisition",
+            new_title="DevOps Engineer",
+            department_id="IT",
+            reason="Run our servers and deployments.",
+            budget_min="20000",
+            budget_max="20000",
+            hiring_manager_id="Bola",
+            suggested=["department_id", "hiring_manager_id", "openings", "nonsense"],
+        ),
+        says("Drafted a requisition for a new DevOps Engineer position. I suggested IT and Bola."),
+    ]
+    task = _run(hrag, "Create a devops position with 20,000 naira salary")
+    system = hrag.brain.calls[0]["system"]
+    assert "Prefer suggesting to asking" in system and "ask everything you need in one" in system
+    [draft] = _drafts(hrag, task)
+    assert draft.title == "Requisition: DevOps Engineer (new position)"
+    assert draft.suggested == ["department_id", "hiring_manager_id"]  # filled ones only
+    assert draft.values["department_id"] and draft.values["hiring_manager_id"]
+    work.confirm(hrag.db, hrag.actor("Chi"), draft.id)
+    requisition = hrag.db.scalars(select(JobRequisition)).one()
+    assert (requisition.kind, requisition.new_title, requisition.status) == (
+        "new",
+        "DevOps Engineer",
+        "submitted",
+    )
+    assert requisition.budget_min == requisition.budget_max == 20000

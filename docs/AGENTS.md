@@ -90,6 +90,10 @@ In **Agents → Tasks**:
 When you ask for a change, the agent drafts it. Drafts show on the task, under the
 timeline:
 
+- **Agents suggest rather than ask.** Details you didn't give are filled with the agent's
+  suggestions (it looks at similar records first) and marked **Suggested** for you to
+  check. It asks only for what it can't sensibly suggest or what only you can decide
+  (such as pay), and then everything at once.
 - **Each draft opens as a form** with what the agent filled in. Correct anything, then
   **Confirm**. It runs as you, with your permissions and every module's own rules; a
   problem keeps the draft waiting with the reason.
@@ -111,7 +115,7 @@ timeline:
 | Record changes | Changes directory and personal fields on someone's record | `hr.employee.update` |
 | Position | Gives someone their primary position from a date | `org.assignment.manage` |
 | Onboarding | Starts their onboarding checklist from their hire date | `hr.checklist.manage` |
-| Requisition | Raises it as you and sends it for an HR Manager's approval | `recruitment.requisition.raise` |
+| Requisition | Raises it as you (into a vacant position, for a new position, or standalone) and sends it for an HR Manager's approval; approving a new-position one creates the position | `recruitment.requisition.raise` |
 | Job post | Saves a draft job for HR to finish and publish | `recruitment.job.manage` |
 
 The sign-in invite for a new employee stays a step HR takes on their record.

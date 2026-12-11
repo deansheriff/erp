@@ -59,6 +59,14 @@ def _schema(kind: DraftKind) -> dict[str, Any]:
         if f.blank:
             continue
         props[f.name] = {"type": "string", "description": f.description or f.label}
+    props["suggested"] = {
+        "type": "array",
+        "items": {"type": "string"},
+        "description": (
+            "The names of the fields above that you filled with your own suggestion rather "
+            "than what the person said. They're marked for the person to check."
+        ),
+    }
     return {
         "type": "object",
         "properties": props,
@@ -75,6 +83,10 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
         values = {
             k: str(v).strip()[:4000] for k, v in args.items() if k in allowed and v is not None
         }
+        raw = args.get("suggested") or []
+        suggested = sorted(
+            {str(n) for n in raw if str(n) in allowed} if isinstance(raw, list) else set()
+        )
         missing = [
             f.label for f in kind.fields if f.required and not f.blank and not values.get(f.name)
         ]
@@ -100,6 +112,7 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
                 proposed=dict(values),
                 values=dict(values),
                 note="\n".join(notes) or None,
+                suggested=[n for n in suggested if values.get(n)],
             )
         )
         ctx.db.flush()

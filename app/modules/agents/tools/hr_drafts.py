@@ -47,6 +47,10 @@ def employees(db: Session) -> list[tuple[str, str]]:
     return [(str(i), name) for i, name, _ in people.assignable_people(db)]
 
 
+def grades(db: Session) -> list[tuple[str, str]]:
+    return [(str(g.id), g.name) for g in org.list_reference(db, "grades")]
+
+
 def departments(db: Session) -> list[tuple[str, str]]:
     return [(str(d.id), d.name) for d in org.list_departments(db)]
 
@@ -317,9 +321,19 @@ def _apply_requisition(
     low, high = _money(values, "budget_min", errors), _money(values, "budget_max", errors)
     if errors:
         raise ValidationFailed(field_errors=errors)
+    kind = (
+        "existing"
+        if values.get("position_id")
+        else ("new" if values.get("new_title") else "standalone")
+    )
     data = recruitment.RequisitionInput(
-        kind="existing" if values.get("position_id") else "standalone",
+        kind=kind,
         position_id=values.get("position_id", ""),
+        new_title=values.get("new_title", ""),
+        department_id=values.get("department_id", ""),
+        grade_id=values.get("grade_id", ""),
+        branch_id=values.get("branch_id", ""),
+        parent_id=values.get("parent_id", ""),
         title=values.get("title", ""),
         openings=values.get("openings") or "1",
         hiring_manager_id=values.get("hiring_manager_id", ""),
@@ -342,9 +356,46 @@ REQUISITION = draft_kind(
                 "Vacant position",
                 "select",
                 choices=positions,
-                description="The vacant position's title, or empty for a standalone requisition",
+                description="A vacant position's title, when hiring into one",
             ),
-            FormField("title", "Title (standalone only)"),
+            FormField(
+                "new_title",
+                "New position: title",
+                description="For a position that doesn't exist yet: its title",
+            ),
+            FormField(
+                "department_id",
+                "New position: department",
+                "select",
+                choices=departments,
+                description="The new position's department",
+            ),
+            FormField(
+                "grade_id",
+                "New position: grade",
+                "select",
+                choices=grades,
+                description="The new position's grade (look at similar positions)",
+            ),
+            FormField(
+                "branch_id",
+                "New position: branch",
+                "select",
+                choices=branches,
+                description="The new position's branch",
+            ),
+            FormField(
+                "parent_id",
+                "New position: reports to",
+                "select",
+                choices=positions,
+                description="The position the new one reports to",
+            ),
+            FormField(
+                "title",
+                "Title (standalone only)",
+                description="Only for a standalone requisition with no position",
+            ),
             FormField("openings", "Openings", "number"),
             FormField(
                 "hiring_manager_id",
@@ -358,17 +409,26 @@ REQUISITION = draft_kind(
             FormField("budget_min", "Budget from (a month)", "number"),
             FormField("budget_max", "Budget to (a month)", "number"),
         ),
-        title=lambda v: f"Requisition: {v.get('title') or 'a vacant position'}",
+        title=lambda v: (
+            f"Requisition: {v.get('new_title') or v.get('title') or 'a vacant position'}"
+            + (" (new position)" if v.get("new_title") else "")
+        ),
         apply=_apply_requisition,
         prepare=lambda db, v: [
             *resolve_choice(db, v, "position_id", positions, "position"),
+            *resolve_choice(db, v, "department_id", departments, "department"),
+            *resolve_choice(db, v, "grade_id", grades, "grade"),
+            *resolve_choice(db, v, "branch_id", branches, "branch"),
+            *resolve_choice(db, v, "parent_id", positions, "position it reports to"),
             *resolve_choice(db, v, "hiring_manager_id", employees, "hiring manager"),
         ],
         icon="briefcase",
     ),
     description=(
-        "Draft a requisition (a request to hire). Confirming sends it for an HR Manager's "
-        "approval. Use a vacant position when there is one."
+        "Draft a requisition (a request to hire): into a vacant position, for a new position "
+        "(give new_title with its department, grade, branch and who it reports to; approving "
+        "creates the position), or standalone. Confirming sends it for an HR Manager's "
+        "approval. Put the monthly pay the person gave in budget_min/budget_max."
     ),
     permission="recruitment.requisition.raise",
     data_kind="business_records",

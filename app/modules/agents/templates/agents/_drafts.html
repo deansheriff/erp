@@ -38,6 +38,7 @@
         <p class="text-body-sm text-ink-3">{{ "Expired unconfirmed" if d.status == "expired" else "Discarded" }} {{ d.decided_at | datetime }}.</p>
         {% else %}
         {% if d.note %}<div class="mb-4">{{ ui.alert("warning", d.note) }}</div>{% endif %}
+        {% if d.suggested %}<p class="mb-4 text-body-sm text-ink-3">Fields marked <span class="font-medium text-ink-2">Suggested</span> are {{ v.agent.name }}'s suggestions. Check them before confirming.</p>{% endif %}
         {% if errs.get("form") %}<div class="mb-4">{{ ui.alert("danger", errs["form"]) }}</div>{% elif d.error %}<div class="mb-4">{{ ui.alert("danger", d.error) }}</div>{% endif %}
         <form id="confirm-{{ d.id }}" method="post" action="/agents/drafts/{{ d.id }}/confirm" novalidate>
           {{ ui.csrf_field() }}
@@ -45,7 +46,7 @@
             {% set f = x.f %}
             {% set key = "f_" ~ f.name ~ "_" ~ d.position %}
             <div class="{{ 'sm:col-span-2' if f.kind == 'textarea' else '' }}">
-              <label class="kx-label" for="{{ key }}">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</label>
+              <label class="kx-label flex flex-wrap items-center gap-2" for="{{ key }}">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}{% if f.name in d.suggested %} {{ ui.badge("warning", "Suggested") }}{% endif %}</label>
               {% if f.kind in ("select", "attachment") %}
               <select id="{{ key }}" name="f_{{ f.name }}" class="kx-input">
                 <option value="">{{ "Don't file one" if f.kind == "attachment" else "—" }}</option>
@@ -63,15 +64,15 @@
           {% endmacro %}
           {% set main = item.fields | rejectattr("f.blank") | list %}
           {% set extra = namespace(n=0) %}
-          {% for x in main if not (x.value or x.f.required or errs.get(x.f.name)) %}{% set extra.n = extra.n + 1 %}{% endfor %}
+          {% for x in main if not (x.value or x.f.required or errs.get(x.f.name) or x.f.name in d.suggested) %}{% set extra.n = extra.n + 1 %}{% endfor %}
           <div class="grid gap-4 sm:grid-cols-2">
-            {% for x in main if x.value or x.f.required or errs.get(x.f.name) %}{{ field(x) }}{% endfor %}
+            {% for x in main if x.value or x.f.required or errs.get(x.f.name) or x.f.name in d.suggested %}{{ field(x) }}{% endfor %}
           </div>
           {% if extra.n %}
           <details class="mt-4">
             <summary class="cursor-pointer text-body-sm font-medium text-ink-2">More fields ({{ extra.n }})</summary>
             <div class="mt-3 grid gap-4 sm:grid-cols-2">
-              {% for x in main if not (x.value or x.f.required or errs.get(x.f.name)) %}{{ field(x) }}{% endfor %}
+              {% for x in main if not (x.value or x.f.required or errs.get(x.f.name) or x.f.name in d.suggested) %}{{ field(x) }}{% endfor %}
             </div>
           </details>
           {% endif %}

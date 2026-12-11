@@ -155,7 +155,14 @@ def test_drafts_are_confirmed_on_the_task_page(admin: TestClient, brain: Brain) 
     with session_scope() as db:
         agent_id = str(db.scalars(select(Agent.id)).one())
     brain.turns = [
-        looks("draft_new_employee", first_name="Ngozi", last_name="Okafor", phone="0803 123 4567"),
+        looks(
+            "draft_new_employee",
+            first_name="Ngozi",
+            last_name="Okafor",
+            phone="0803 123 4567",
+            employment_type="Permanent",
+            suggested=["employment_type"],
+        ),
         looks("draft_requisition", reason="Lekki is busy.", title="Sales Executive"),
         looks("draft_requisition", reason="Spare.", title="Not needed"),
         says("Three drafts for you."),
@@ -171,6 +178,7 @@ def test_drafts_are_confirmed_on_the_task_page(admin: TestClient, brain: Brain) 
     assert "New employee: Ngozi Okafor" in page and "Confirm all (3)" in page
     assert "Left for you to fill" in page and 'name="f_nin"' in page
     assert 'value="0803 123 4567"' in page
+    assert "Suggested" in page and "Check them before confirming." in page
 
     r = _post(
         admin, f"/agents/drafts/{drafts[1]}/confirm", {"f_first_name": "", "f_last_name": "Okafor"}

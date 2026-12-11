@@ -131,6 +131,8 @@ class AgentDraft(IdMixin, Base):
     proposed: Mapped[dict[str, Any]] = mapped_column(JSONB)
     values: Mapped[dict[str, Any]] = mapped_column(JSONB)
     note: Mapped[str | None] = mapped_column(Text)  # what the agent couldn't fill, and why
+    # Fields the agent filled with its own suggestion, for the person to check.
+    suggested: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     status: Mapped[str] = mapped_column(String(10), server_default="pending", index=True)
     error: Mapped[str | None] = mapped_column(String(300))  # the last confirm that failed
     result_id: Mapped[str | None] = mapped_column(String(64))  # what confirming made

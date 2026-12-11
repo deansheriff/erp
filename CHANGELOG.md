@@ -5,6 +5,13 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Changed — agents suggest instead of asking
+- Agents fill details you didn't give with suggestions, marked **Suggested** on the draft,
+  and ask only for what they can't sensibly suggest (then all at once).
+- A requisition draft can propose a new position (title, department, grade, branch,
+  reports to); approving it creates the position.
+- Migration 0047.
+
 ### Added — Phase 18c: Files on agents' tasks
 - **Attach files** when giving a task: PDF, Word, Excel, CSV, text and JPG/PNG photos, up
   to 10 MB each and 5 a task. Needs the new "Attached documents" kind accepted.
