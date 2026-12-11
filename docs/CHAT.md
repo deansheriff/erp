@@ -8,7 +8,7 @@ Phase 12 (ADR 0034). Permissions are in `docs/PERMISSIONS.md`.
 |---|---|
 | `chat_conversations` | Direct messages (one per pair, by `direct_key`), groups (with a name) and department channels (one per department, read-only once it's deactivated). |
 | `chat_members` | Current members, their role (member or admin) and their last-read message. Removing someone deletes the row. |
-| `chat_messages` | Text up to 4,000 characters, when it was edited, and who deleted it and when. Ids are UUIDv7, so they sort by time. |
+| `chat_messages` | Text up to 4,000 characters, an optional card from an AI agent (title, line, links within the app), when it was edited, and who deleted it and when. Ids are UUIDv7, so they sort by time. |
 | `chat_mentions`, `chat_reactions`, `chat_pins` | Who's mentioned in a message; reactions from a fixed set (👍 ❤️ 😂 🎉 😮 🙏); pins with who pinned them. |
 | `chat_attachments` | Files on a message (file purpose `chat_attachment`). |
 | `chat_settings`, `chat_email_notices` | The edit window, the email delay and retention; the unread emails already sent. |
@@ -80,11 +80,21 @@ The page opens a WebSocket to `/ws/chat`.
 - **Without a socket:** sending still works as a form post, and the list refreshes on
   navigation.
 
+## AI agents (ADR 0041, 18d)
+
+`app/modules/chat/service.py` is what other modules use. The AI workforce registers its
+agents' accounts as bots: chat lists them under "AI agents" for a direct message (never
+groups) to people who may give tasks, hands each message sent there to the agents module,
+and shows the agent's job and status in the header. Agents answer with `post_as`, which
+needs no chat permission and notifies only the open pages; the agents module sends its
+own notifications. Chat never imports the agents module. See `docs/AGENTS.md`.
+
 ## Email
 
 Every 5 minutes, someone with a mention, or a direct message, still unread after 30
 minutes gets an email. It names the conversation and the sender, never includes the
-message, and goes at most once per conversation per day.
+message, and goes at most once per conversation per day. AI agents never get one: a
+message to an agent counts as read by it.
 
 ## Defaults (confirm before go-live)
 

@@ -14,7 +14,7 @@ from app.core import clock
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.models import User
 from app.identity.schemas import Actor
-from app.modules.chat import channels, common
+from app.modules.chat import channels, common, service
 from app.modules.chat.models import Attachment, ChatMember, Conversation, Message, Pin
 from app.realtime import broker as realtime
 
@@ -22,18 +22,27 @@ TITLE_LIMIT = 120
 
 
 def people(db: Session, actor: Actor) -> list[tuple[uuid.UUID, str, str]]:
-    """Active people who can use chat, other than the actor: (id, name, email)."""
+    """Active people who can use chat, other than the actor: (id, name, email). Bots
+    (AI agents) are listed apart: `service.listed_bots`."""
     rows = db.execute(
         select(User.id, User.full_name, User.email)
         .where(User.status == "active", User.id != actor.user_id)
         .order_by(User.full_name)
     ).all()
-    return [(u, n, e) for u, n, e in rows if common.can(db, u, common.USE)]
+    return [
+        (u, n, e) for u, n, e in rows if common.can(db, u, common.USE) and not service.is_bot(db, u)
+    ]
 
 
 def _usable(db: Session, user_id: uuid.UUID) -> bool:
+    """A person who can be messaged or added to a group (bots only by direct message)."""
     user = db.get(User, user_id)
-    return user is not None and user.status == "active" and common.can(db, user_id, common.USE)
+    return (
+        user is not None
+        and user.status == "active"
+        and common.can(db, user_id, common.USE)
+        and not service.is_bot(db, user_id)
+    )
 
 
 def _latest(db: Session, conversation_id: uuid.UUID) -> uuid.UUID | None:
@@ -44,7 +53,11 @@ def open_direct(db: Session, actor: Actor, other: str) -> uuid.UUID:
     """The direct conversation with someone, created the first time."""
     common.require(db, actor, common.USE)
     other_id = common.uuid_or_none(other)
-    if other_id is None or other_id == actor.user_id or not _usable(db, other_id):
+    if (
+        other_id is None
+        or other_id == actor.user_id
+        or not (_usable(db, other_id) or service.can_talk(db, actor, other_id))
+    ):
         raise ValidationFailed(field_errors={"person_id": "Choose someone to message."})
     key = ":".join(sorted((str(actor.user_id), str(other_id))))
     found = db.scalar(select(Conversation.id).where(Conversation.direct_key == key))

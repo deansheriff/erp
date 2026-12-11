@@ -1,0 +1,11 @@
+{# An AI agent's status line in its direct message (ADR 0041 18d). Context: bot (BotInfo),
+   current. While it's working the line checks again every few seconds, in case the page
+   has no socket. #}
+{% import "components/ui.html" as ui with context %}
+{% if bot and bot.status %}
+<p class="flex items-center gap-2 px-4 pb-1.5 text-xs {{ 'text-iris-hover' if bot.busy else 'text-ink-3' }}" role="status"
+   {% if bot.busy %}hx-get="/chat/{{ current.id }}/bot" hx-trigger="every 6s" hx-target="#chat-bot" hx-swap="innerHTML"{% endif %}>
+  {% if bot.busy %}<span class="flex gap-0.5" aria-hidden="true"><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-iris"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-iris [animation-delay:150ms]"></span><span class="h-1.5 w-1.5 animate-bounce rounded-full bg-iris [animation-delay:300ms]"></span></span>{% endif %}
+  <span>{{ bot.status }}</span>
+</p>
+{% endif %}

@@ -89,6 +89,9 @@ class AgentTask(IdMixin, Base):
     transcript: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
     # Files attached (18c): id, name, mime, size, and "removed" once deleted.
     attachments: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    # What the person said in chat while the agent was working (18d): it reads them
+    # before it replies.
+    pending_messages: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
     input_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
     output_tokens: Mapped[int] = mapped_column(Integer, server_default="0")
     error: Mapped[str | None] = mapped_column(String(200))

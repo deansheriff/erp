@@ -1472,6 +1472,8 @@
               if (self.again) { self.again = false; self.fetchNew(); return; }
               self.refreshList();
               self.refresh("/chat/" + self.conversation + "/receipt", "chat-receipt");
+              // An AI agent's status line (ADR 0041 18d): working, waiting for you…
+              if (document.getElementById("chat-bot")) self.refresh("/chat/" + self.conversation + "/bot", "chat-bot");
             });
         },
         append: function (html, stick) {

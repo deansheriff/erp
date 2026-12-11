@@ -26,7 +26,7 @@ from app.files import service as files
 from app.identity import service as identity
 from app.identity.models import User
 from app.identity.schemas import Actor
-from app.modules.agents import common, reading, tools
+from app.modules.agents import common, reading, talk, tools
 from app.modules.agents.models import Agent, AgentDraft, AgentTask, TaskEvent
 from app.modules.assistant import service as assistant
 from app.notifications import service as notifications
@@ -160,6 +160,9 @@ message, offering your suggestion for each ("Department: IT?").
 go in drafts, marked, never stated as facts.
 - Only say what the tool results show. If you can't find something, say so plainly.
 - Write in British English, briefly and plainly. No internal ids.
+- Your replies are posted as messages in a chat with the person, and what they say \
+there comes back to you on this task. Keep replies conversational and short. If they \
+only greet you or chat, answer briefly.
 
 When you're finished, or need to ask, reply WITHOUT calling a tool, with JSON only:
 {{"type": "answer" or "question", "text": "your message", \
@@ -218,8 +221,10 @@ def _tell(db: Session, task: AgentTask, agent: Agent, title: str) -> None:
 def _fail(db: Session, task: AgentTask, agent: Agent, message: str) -> None:
     task.status, task.error, task.waiting_for = "failed", message[:200], None
     task.finished_at = task.updated_at = clock.now()
+    unread, task.pending_messages = len(task.pending_messages), []
     _event(db, task, "error", message)
     _tell(db, task, agent, f"{agent.name} couldn't finish {task.number}")
+    talk.failed(db, task, agent, message, unread=unread)
 
 
 def _ready(
@@ -256,6 +261,7 @@ def _out_of_steps(db: Session, task: AgentTask, agent: Agent) -> bool:
         {"steps": True},
     )
     _tell(db, task, agent, f"{agent.name} needs your go-ahead on {task.number}")
+    talk.needs_go_ahead(db, task, agent)
     return True
 
 
@@ -329,8 +335,13 @@ def _close(db: Session, task: AgentTask, agent: Agent, text: str | None) -> None
         task.status, task.waiting_for = "waiting", "question"
         _event(db, task, "question", message)
         _tell(db, task, agent, f"{agent.name} has a question about {task.number}")
+        talk.asked(db, task, agent, message)
     else:
-        _event(db, task, "result", message, {"links": _links(reply.get("links"))})
+        links = _links(reply.get("links"))
+        _event(db, task, "result", message, {"links": links})
+        talk.answered(
+            db, task, agent, message, [{"label": x["label"], "href": x["url"]} for x in links]
+        )
         pending = pending_drafts(db, task.id)
         if pending:
             task.status, task.waiting_for = "waiting", "drafts"
@@ -344,6 +355,23 @@ def _close(db: Session, task: AgentTask, agent: Agent, text: str | None) -> None
         else:
             task.status, task.waiting_for, task.finished_at = "done", None, clock.now()
             _tell(db, task, agent, f"{agent.name} finished {task.number}")
+
+
+def _take_pending(db: Session, task: AgentTask) -> bool:
+    """What the person said in chat while the agent worked: once it has replied, it
+    carries on with them (18d). Returns whether there was any."""
+    if not task.pending_messages or task.status not in ("waiting", "done"):
+        return False
+    if task.waiting_for == "steps":  # they decide on the go-ahead first
+        return False
+    if task.status == "done" or task.waiting_for == "drafts":
+        task.step_budget = task.steps + common.settings(db).step_cap
+    text = "\n\n".join(str(m) for m in task.pending_messages)
+    task.pending_messages = []
+    task.transcript = [*task.transcript, {"role": "user", "content": text}]
+    task.status, task.waiting_for, task.finished_at = "working", None, None
+    task.updated_at = clock.now()
+    return True
 
 
 def pending_drafts(db: Session, task_id: uuid.UUID) -> int:
@@ -412,7 +440,7 @@ def step(db: Session, task_id: uuid.UUID) -> bool:
         _run_tools(db, task, turn, offered, tools.Context(db, actor, clock.today(), kinds, task.id))
         return True
     _close(db, task, agent, turn.text)
-    return False
+    return _take_pending(db, task)
 
 
 def _use(

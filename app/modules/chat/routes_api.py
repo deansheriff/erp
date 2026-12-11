@@ -16,7 +16,7 @@ from app.core.errors import NotFound, ValidationFailed
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
-from app.modules.chat import common, conversations, messages
+from app.modules.chat import common, conversations, messages, service
 from app.modules.chat.files import CHAT_ATTACHMENT
 from app.modules.chat.models import BODY_LIMIT, REACTIONS
 from app.web.access import require_actor
@@ -54,6 +54,7 @@ def _message(v: messages.MessageView) -> dict[str, Any]:
         "can_edit": v.can_edit,
         "can_delete": v.can_delete,
         "mentions_me": v.mentions_me,
+        "card": None if deleted else m.card,  # from an AI agent (ADR 0041 18d)
     }
 
 
@@ -87,7 +88,11 @@ def people(db: Db, actor: CurrentActor) -> dict[str, Any]:
         "people": [
             {"user_id": str(u), "name": n, "email": e}
             for u, n, e in conversations.people(db, actor)
-        ]
+        ],
+        # AI agents this person may message (ADR 0041 18d): direct messages only.
+        "agents": [
+            {"user_id": str(u), "name": n, "job": j} for u, n, j in service.listed_bots(db, actor)
+        ],
     }
 
 

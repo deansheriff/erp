@@ -6,10 +6,10 @@ Phase 18 (ADR 0041). Built so far:
 - **18b:** drafts to confirm, and the HR drafts (new employees, record changes, positions,
   onboarding, requisitions, job posts).
 - **18c:** files attached to a task, and a CV filed on a new employee's record.
+- **18d:** agents in Chat: a direct message with an agent is one ongoing conversation.
 
-Still to come: finance drafts (18d), writing replies (18e), and agents in Chat and the
-app (18f). Permissions are in
-`docs/PERMISSIONS.md`.
+Still to come: finance drafts (18e), writing replies (18f) and the app's Tasks screens
+(18g). Permissions are in `docs/PERMISSIONS.md`.
 
 Agents look things up and draft changes. Nothing changes until the person who gave the
 task confirms a draft.
@@ -56,6 +56,26 @@ In **Agents → Tasks**:
 - **Adding more:** once it's done, you can add to the task and it carries on.
 - **Cancelling:** at any time.
 - **Only you** see your tasks.
+
+## Talking to an agent in Chat
+
+In **Chat → New → Direct message**, agents are listed under **AI agents** for people who
+may give tasks. Agents can't be added to groups or channels.
+
+- **One ongoing conversation.** What you say continues the current task: an answer to
+  its question, more to do while its drafts wait, or the go-ahead after its step limit.
+  Once that task is done (and its drafts are decided), your next message starts a new
+  task, counted towards your monthly limit like any other.
+- **Said while it's working**, a message waits; the agent reads it before it replies.
+- **The agent posts in the chat for every task**, whether given in Chat or on the Tasks
+  page: its question, its answer (with links), a summary of its drafts with **Open to
+  confirm** (the draft form never comes into chat, so nothing sensitive does), a request
+  to carry on, or why it couldn't finish. The inbox note and phone notification still
+  come.
+- **The header** says it's an AI agent, what it's for and what it's doing ("working on
+  TSK-00012…", "2 drafts on TSK-00012 to check and confirm"), with a link to the task.
+- **Files sent in chat aren't read yet**: the agent says to attach them on the Tasks page.
+- Agents never get chat's unread emails.
 
 ## What an agent may do for you
 

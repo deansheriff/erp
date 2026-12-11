@@ -1,7 +1,8 @@
 {# Chat (ADR 0034): the conversation list and the open conversation, kept current by the
    chatRoom component over /ws/chat. The socket only says what changed; this page fetches
    the fragments through ordinary routes. Without a socket the page still works.
-   Design: design/stitch/exports/chat.home.html (pending) #}
+   Design: design/stitch/exports/chat.home.html (pending); a direct message with an AI agent
+   (ADR 0041 18d) shows its job, a status line, its cards and a link to its tasks. #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -29,10 +30,17 @@
         <a href="/chat" class="kx-btn-icon -ml-2 lg:hidden" aria-label="All conversations">{{ ui.icon("arrow-left") }}</a>
         <div class="min-w-0">
           <h2 class="truncate font-h3 text-h3">{% if current.kind == "channel" %}# {% endif %}{{ title }}</h2>
+          {% if bot %}
+          <p class="flex items-center gap-1.5 text-xs text-ink-3"><span class="rounded-full bg-iris-tint px-1.5 py-px text-[11px] font-semibold text-iris-hover">AI agent</span><span class="truncate">{{ bot.subtitle }}</span></p>
+          {% else %}
           <p class="text-xs text-ink-3">{{ kind_labels[current.kind] }}{% if current.kind != "direct" %} · {{ members }} members{% endif %}{% if current.read_only %} · read-only{% endif %}</p>
+          {% endif %}
         </div>
       </div>
-      <a href="/chat/{{ current.id }}/details" class="kx-btn-ghost">{{ ui.icon("info", "sm") }} Details</a>
+      <div class="flex items-center gap-1">
+        {% if bot and bot.link %}<a href="{{ bot.link }}" class="kx-btn-ghost">{{ ui.icon("list-checks", "sm") }} {{ bot.link_label }}</a>{% endif %}
+        <a href="/chat/{{ current.id }}/details" class="kx-btn-ghost">{{ ui.icon("info", "sm") }} Details</a>
+      </div>
     </header>
 
     <div id="chat-pins">{% set conversation_id = current.id %}{% include "chat/_pins.html" %}</div>
@@ -49,7 +57,11 @@
       {% endif %}
     </div>
 
+    {% if bot %}
+    <div id="chat-bot">{% include "chat/_bot.html" %}</div>
+    {% else %}
     <div id="chat-receipt" class="px-4 pb-1 text-right text-xs text-ink-3">{% include "chat/_receipt.html" %}</div>
+    {% endif %}
 
     {% if current.read_only %}
     <p class="border-t border-line px-4 py-3 text-body-sm text-ink-3">This channel is read-only: its department has closed.</p>
@@ -59,13 +71,14 @@
           class="border-t border-line px-4 py-3" novalidate>
       {{ ui.csrf_field() }}
       <label class="sr-only" for="body">Message</label>
-      <textarea id="body" name="body" rows="2" maxlength="{{ body_limit }}" class="kx-input resize-none" placeholder="Message {{ title }} — type @ and a name to mention someone" x-on:keydown.enter="sendOnEnter">{{ values.get("body", "") }}</textarea>
+      <textarea id="body" name="body" rows="2" maxlength="{{ body_limit }}" class="kx-input resize-none" placeholder="{% if bot %}Ask {{ title }} to look something up or draft a change{% else %}Message {{ title }} — type @ and a name to mention someone{% endif %}" x-on:keydown.enter="sendOnEnter">{{ values.get("body", "") }}</textarea>
       <div id="chat-composer-error" class="mt-1">{{ ui.field_error(errors, "body") }}</div>
       <div class="mt-2 flex items-center justify-between gap-3">
         <label class="flex cursor-pointer items-center gap-2 text-xs text-ink-2">{{ ui.icon("paperclip", "sm") }}<span>Attach a file</span><input type="file" name="file" class="sr-only" x-on:change="fileChosen"></label>
         <span class="min-w-0 flex-1 truncate text-xs text-ink-3" x-text="fileName"></span>
         <button type="submit" class="kx-btn-primary">{{ ui.icon("send", "sm") }} Send</button>
       </div>
+      {% if bot and bot.note %}<p class="mt-2 flex items-start gap-1.5 text-xs text-ink-3">{{ ui.icon("shield-check", "sm") }}<span>{{ bot.note }}</span></p>{% endif %}
     </form>
     {% endif %}
   </section>

@@ -9,7 +9,7 @@
   {% endif %}
   <div class="flex gap-3 rounded-lg px-2 {{ 'pt-2' if m.starts_group else '' }} pb-0.5 {{ 'bg-warning-bg/40' if m.mentions_me else 'hover:bg-surface-sunken' }}">
     <div class="w-8 shrink-0">
-      {% if m.starts_group %}<span class="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-iris-tint text-xs font-semibold text-iris-hover">{{ (m.sender or "?")[:1] | upper }}</span>{% endif %}
+      {% if m.starts_group %}<span class="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-iris-tint text-xs font-semibold text-iris-hover">{% if m.bot %}{{ ui.icon("bot", "sm") }}{% else %}{{ (m.sender or "?")[:1] | upper }}{% endif %}</span>{% endif %}
     </div>
     <div class="min-w-0 flex-1">
       {% if m.starts_group %}<p class="text-xs"><span class="font-semibold text-ink">{{ m.sender or "Former colleague" }}</span> <span class="text-ink-3">{{ msg.created_at | clock }}</span></p>{% endif %}
@@ -17,6 +17,13 @@
       <p class="text-body-sm italic text-ink-3">Message deleted</p>
       {% else %}
       {% if m.segments %}<p class="whitespace-pre-line break-words text-body-sm">{% for s in m.segments %}{% if s.mention %}<span class="rounded px-0.5 font-semibold {{ 'bg-warning-bg text-warning-text' if s.me else 'bg-iris-tint text-iris-hover' }}">{{ s.text }}</span>{% else %}{{ s.text }}{% endif %}{% endfor %}{% if msg.edited_at %} <span class="text-xs text-ink-3">(edited)</span>{% endif %}</p>{% endif %}
+      {% if msg.card %}{% set c = msg.card %}
+      <div class="mt-1.5 max-w-md rounded-xl border border-line bg-surface p-3 shadow-card" data-chat-card>
+        {% if c.title %}<p class="flex items-center gap-1.5 text-body-sm font-semibold {{ {'warning': 'text-warning-text', 'danger': 'text-danger-text', 'success': 'text-success-text'}.get(c.tone, 'text-ink') }}">{{ ui.icon({'warning': 'file-pen-line', 'danger': 'circle-alert', 'success': 'circle-check'}.get(c.tone, 'bot'), "sm") }}{{ c.title }}</p>{% endif %}
+        {% if c.text %}<p class="mt-1 whitespace-pre-line text-xs text-ink-2">{{ c.text }}</p>{% endif %}
+        {% if c.links %}<div class="mt-2.5 flex flex-wrap gap-2">{% for l in c.links %}<a href="{{ l.href }}" class="{{ 'kx-btn-primary' if loop.first else 'kx-btn-secondary' }} h-8 px-3 text-xs">{{ l.label }}</a>{% endfor %}</div>{% endif %}
+      </div>
+      {% endif %}
       {% for a in m.attachments %}
       <a href="/files/{{ a.file_id }}" target="_blank" rel="noopener" class="mt-1 inline-flex max-w-full items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-xs text-iris">{{ ui.icon("paperclip", "sm") }}<span class="truncate">{{ a.name }}</span><span class="text-ink-3">{{ a.size_bytes | filesize }}</span></a>
       {% endfor %}

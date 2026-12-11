@@ -15,7 +15,8 @@
     {{ ui.csrf_field() }}
     <h2 class="font-h3 text-h3">{{ ui.icon("message-circle", "sm") }} Direct message</h2>
     <div><label class="kx-label" for="person_id">Person</label>
-      <select id="person_id" name="person_id" class="kx-input"><option value="">Choose a person</option>{% for id, name, email in people %}<option value="{{ id }}" {% if v.get("person_id") == id|string %}selected{% endif %}>{{ name }} · {{ email }}</option>{% endfor %}</select>
+      <select id="person_id" name="person_id" class="kx-input"><option value="">Choose a person</option>{% for id, name, email in people %}<option value="{{ id }}" {% if v.get("person_id") == id|string %}selected{% endif %}>{{ name }} · {{ email }}</option>{% endfor %}{% if bots %}<optgroup label="AI agents">{% for id, name, job in bots %}<option value="{{ id }}" {% if v.get("person_id") == id|string %}selected{% endif %}>{{ name }} · {{ job }}</option>{% endfor %}</optgroup>{% endif %}</select>
+      {% if bots %}<p class="mt-1 text-xs text-ink-3">AI agents look things up and draft changes for you to confirm.</p>{% endif %}
       {{ ui.field_error(errors, "person_id") }}</div>
     <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Open chat</button></div>
   </form>

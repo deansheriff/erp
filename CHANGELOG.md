@@ -5,6 +5,21 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18d: Agents in Chat
+- **Message an agent in Chat**: agents are listed under "AI agents" for a direct message
+  (never groups), for people who may give tasks.
+- **One ongoing conversation**: a message continues the current task (an answer, more to
+  do while drafts wait, the go-ahead) or, once it's done, starts a new one (counted).
+  Messages sent while the agent works wait and are read before it replies.
+- **Agents post in the chat for every task**, from Chat or the Tasks page: questions,
+  answers with links, a summary of drafts with "Open to confirm", the go-ahead request,
+  and failures. Chat messages can carry a card (title, line, links within the app).
+- **The chat header** shows "AI agent", its job, what it's doing and a link to the task.
+- Files sent in chat aren't read yet (the agent points to the Tasks page); agents never
+  get chat's unread emails. The phone app's people list and messages include agents and
+  cards.
+- Migration 0048, tests and docs.
+
 ### Changed — agents suggest instead of asking
 - Agents fill details you didn't give with suggestions, marked **Suggested** on the draft,
   and ask only for what they can't sensibly suggest (then all at once).

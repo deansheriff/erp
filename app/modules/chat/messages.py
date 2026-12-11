@@ -15,7 +15,7 @@ from app.core import clock
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.files import service as files
 from app.identity.schemas import Actor
-from app.modules.chat import common
+from app.modules.chat import common, service
 from app.modules.chat.models import (
     BODY_LIMIT,
     REACTIONS,
@@ -183,10 +183,17 @@ def send(
             )
         )
     mentioned = _save_mentions(db, message, _member_names(db, conversation_id))
-    _tell_recipients(db, found, actor, mentioned)
+    bot = service.direct_bot(db, found.conversation, actor.user_id)
+    if bot is None:
+        _tell_recipients(db, found, actor, mentioned)
     found.conversation.last_message_at = clock.now()
     found.member.last_read_message_id = message.id  # your own message is read
     db.flush()
+    if bot is not None:  # an AI agent takes it from here (ADR 0041 18d)
+        service.hand_to_bot(
+            db, actor, found.conversation, message, attached=bool(upload and upload.data)
+        )
+        db.flush()
     common.notify(db, conversation_id, "message", message=str(message.id))
     return message.id
 
@@ -331,6 +338,7 @@ class MessageView:
     starts_group: bool = True  # a new sender or a gap: show the name and time
     new_day: bool = True  # the first message of a day: show the date
     day: date | None = None  # in the organisation's timezone
+    bot: bool = False  # sent by an AI agent (ADR 0041 18d)
 
 
 def _views(
@@ -348,6 +356,7 @@ def _views(
     names = _member_names(db, found.conversation.id)
     others = {m.sender_id for m in rows if m.sender_id and m.sender_id not in names}
     senders = {**names, **common.user_names(db, others)}
+    bots = {u for u in {m.sender_id for m in rows} if u and service.is_bot(db, u)}
     attachments: dict[uuid.UUID, list[Attachment]] = {}
     for a in db.scalars(select(Attachment).where(Attachment.message_id.in_(ids))):
         attachments.setdefault(a.message_id, []).append(a)
@@ -399,6 +408,7 @@ def _views(
             )
         )
         out[-1].day = clock.local_date(m.created_at)
+        out[-1].bot = m.sender_id in bots
         previous = m
     return out
 

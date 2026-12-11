@@ -246,3 +246,56 @@ def test_files_are_attached_on_the_tasks_page(
         assert [a["name"] for a in task.attachments] == ["note.txt", "costs.csv"]
     rows = html.unescape(admin.get("/agents/tasks?tab=all").text)
     assert "What's in this note?" in rows
+
+
+def test_an_agent_in_chat(admin: TestClient, brain: Brain) -> None:  # noqa: F811
+    """18d: the agent is listed for a direct message, the page says it's an AI agent and
+    what it's doing, its question comes back with a card, and the phone app lists it."""
+    from tests.web.test_chat_screens import _hx
+
+    _turn_on(admin)
+    _post(
+        admin,
+        "/agents/settings/agents",
+        {"name": "Ada", "job": "HR agent", "role_id": _role(), "is_active": "on"},
+    )
+    with session_scope() as db:
+        agent_user = str(db.scalars(select(Agent.user_id)).one())
+    new = html.unescape(admin.get("/chat/new").text)
+    assert '<optgroup label="AI agents">' in new and "Ada · HR agent" in new
+    assert new.count("HR agent") == 1  # not offered for groups
+    assert {"user_id": agent_user, "name": "Ada", "job": "HR agent"} in admin.get(
+        "/api/v1/chat/people"
+    ).json()["agents"]
+
+    r = _post(admin, "/chat/new/direct", {"person_id": agent_user})
+    assert r.status_code == 200
+    cid = str(r.url).rstrip("/").rsplit("/", 1)[-1]
+    page = html.unescape(r.text)
+    assert "AI agent" in page and "HR agent" in page
+    assert "Ask Ada (agent) to look something up or draft a change" in page
+    assert "Nothing changes until you confirm." in page and "Seen by" not in page
+
+    brain.turns = [looks("find_people", query="Amaka"), says("Which Amaka?", kind="question")]
+    r = admin.post(
+        f"/chat/{cid}/messages",
+        data={"body": "Find Amaka's email"},
+        files={"file": ("", b"", "application/octet-stream")},
+        headers=_hx(admin),
+    )
+    assert r.status_code == 204
+    status = html.unescape(admin.get(f"/chat/{cid}/bot").text)
+    assert "Ada is working on TSK-" in status and 'hx-trigger="every 6s"' in status
+    with session_scope() as db:
+        task = db.scalars(select(AgentTask)).one()
+        run.settle(db, task.id)
+        number, task_id = task.number, task.id
+    stream = html.unescape(admin.get(f"/chat/{cid}/messages").text)
+    assert "Which Amaka?" in stream and "data-chat-card" in stream and "#bot" in stream
+    assert f'href="/agents/tasks/{task_id}"' in stream and f"Open {number}" in stream
+    status = html.unescape(admin.get(f"/chat/{cid}/bot").text)
+    assert f"Waiting for your answer on {number}" in status and "every 6s" not in status
+    page = html.unescape(admin.get(f"/chat/{cid}").text)
+    assert f'href="/agents/tasks/{task_id}"' in page  # the header links to the task
+    api = admin.get(f"/api/v1/chat/{cid}/messages").json()
+    assert any(m["card"] and m["body"] == "Which Amaka?" for m in api["messages"])

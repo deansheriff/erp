@@ -1,6 +1,7 @@
 """Tasks people give agents (ADR 0041): giving one, answering its questions, letting it
 carry on past its step budget, following up once it's done, cancelling, and reading the
-list and the timeline. Each person sees only their own tasks."""
+list and the timeline. Each person sees only their own tasks. Messages in a direct
+message with an agent come in through `from_chat` (18d, see `talk`)."""
 
 import uuid
 from dataclasses import dataclass
@@ -14,11 +15,12 @@ from app.core import clock, numbering
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.files import service as files
 from app.identity.schemas import Actor
-from app.modules.agents import common, run, tools
+from app.modules.agents import common, run, talk, tools
 from app.modules.agents import files as agent_files
 from app.modules.agents.models import Agent, AgentDraft, AgentTask, TaskEvent
 from app.modules.agents.tools import drafting
 from app.modules.assistant import service as assistant
+from app.modules.chat import service as chat
 
 REQUEST_LIMIT = 4000
 TABS = {
@@ -543,3 +545,83 @@ def file_states(db: Session, task: AgentTask) -> dict[str, tuple[str, str]]:
         key = "deleted" if a.get("removed") else status.get(uuid.UUID(a["id"]), "deleted")
         out[a["id"]] = FILE_STATES.get(key, FILE_STATES["deleted"])
     return out
+
+
+# ------------------------------------------------------------------ chat (18d)
+
+FILES_IN_CHAT = (
+    "I can't open files sent in chat yet. To give me a file, attach it to a task on the Tasks page."
+)
+
+
+def from_chat(
+    db: Session, actor: Actor, agent_user_id: uuid.UUID, body: str, attached: bool
+) -> None:
+    """A message to an agent in chat: it continues the current task with this person, or
+    starts a new one. Anything that stops it is said back in the chat."""
+    agent = talk.agent_of(db, agent_user_id)
+    if agent is None:
+        return
+    text = body.strip()[:REQUEST_LIMIT]
+    if attached:
+        talk.say(db, agent, actor.user_id, FILES_IN_CHAT, {"links": [_tasks_link()]})
+    if not text:
+        return
+    if not common.can(db, actor, common.GIVE):
+        talk.say(
+            db,
+            agent,
+            actor.user_id,
+            "You can't give tasks to AI agents yet. An administrator can give you access.",
+        )
+        return
+    if not agent.is_active or agent.role_id is None:
+        talk.say(
+            db, agent, actor.user_id, f"{agent.name} is turned off, so it can't take tasks now."
+        )
+        return
+    task = talk.current(db, agent.id, actor.user_id)
+    try:
+        with db.begin_nested():
+            if task is None:
+                give(db, actor, agent.id, text)
+            elif task.status in ("queued", "working"):  # it reads this before it replies
+                task.pending_messages = [*task.pending_messages, text]
+                db.add(TaskEvent(task_id=task.id, kind="answer", text=text))
+            elif task.waiting_for == "steps":  # a message is the go-ahead
+                task.step_budget = task.steps + common.settings(db).step_cap
+                task.transcript = [*task.transcript, {"role": "user", "content": text}]
+                task.status, task.waiting_for, task.updated_at = "queued", None, clock.now()
+                db.add(TaskEvent(task_id=task.id, kind="answer", text=text))
+                run.queue(db, task.id)
+            else:
+                reply(db, actor, task.id, text)
+            db.flush()
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        reason = (
+            "; ".join((exc.field_errors or {}).values())
+            if isinstance(exc, ValidationFailed)
+            else ""
+        )
+        talk.say(
+            db,
+            agent,
+            actor.user_id,
+            reason or exc.message or "I couldn't take that on.",
+            {"links": [_tasks_link()]},
+        )
+
+
+def _tasks_link() -> dict[str, str]:
+    return {"label": "Open Tasks", "href": "/agents/tasks"}
+
+
+chat.register_bot(
+    chat.BotHooks(
+        is_bot=talk.is_agent,
+        listed=talk.listed,
+        can_talk=talk.can_talk,
+        received=from_chat,
+        info=talk.info,
+    )
+)

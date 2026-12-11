@@ -17,7 +17,7 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
-from app.modules.chat import common, conversations, messages, notices
+from app.modules.chat import common, conversations, messages, notices, service
 from app.modules.chat.files import CHAT_ATTACHMENT
 from app.modules.chat.models import BODY_LIMIT, REACTIONS
 from app.web.access import require_actor
@@ -97,6 +97,7 @@ def _page_context(
             unread_after=unread_after,
             pins=messages.pinned(db, actor, conversation_id),
             page_title=common.title(db, found.conversation, actor.user_id),
+            bot=service.bot_info(db, actor, found.conversation),
         )
         messages.mark_read(db, actor, conversation_id)
         context["receipt"] = messages.receipt(db, actor, conversation_id)
@@ -184,6 +185,21 @@ def receipt_fragment(
 ) -> HTMLResponse:
     context = {"receipt": messages.receipt(db, actor, conversation_id)}
     return _render(request, "chat/_receipt.html", context)
+
+
+@router.get("/chat/{conversation_id:uuid}/bot", response_class=HTMLResponse)
+@requires(USE)
+@screen("chat.home")
+def bot_fragment(
+    request: Request, db: Db, actor: CurrentActor, conversation_id: uuid.UUID
+) -> HTMLResponse:
+    """An AI agent's status line (ADR 0041 18d)."""
+    found = common.access(db, actor, conversation_id)
+    context = {
+        "bot": service.bot_info(db, actor, found.conversation),
+        "current": found.conversation,
+    }
+    return _render(request, "chat/_bot.html", context)
 
 
 @router.get("/chat/{conversation_id:uuid}/pins", response_class=HTMLResponse)
@@ -303,6 +319,7 @@ def _new_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
     return {
         "shell": _shell(db, actor, "Chat", "New conversation"),
         "people": conversations.people(db, actor),
+        "bots": service.listed_bots(db, actor),
         "values": {},
         "errors": {},
         "page_title": "New conversation",
