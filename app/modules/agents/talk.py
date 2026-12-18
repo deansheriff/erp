@@ -21,9 +21,10 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.identity.schemas import Actor
 from app.modules.agents import common
-from app.modules.agents.models import Agent, AgentDraft, AgentTask
+from app.modules.agents.models import Agent, AgentDraft, AgentReply, AgentTask
 from app.modules.chat import service as chat
 
 NOTE = "{name} looks things up and drafts changes as you. Nothing changes until you confirm."
@@ -145,9 +146,33 @@ def asked(db: Session, task: AgentTask, agent: Agent, question: str) -> None:
     say(db, agent, task.given_by, question, {"text": _about(task), "links": [_task_link(task)]})
 
 
+def _post_replies(db: Session, task: AgentTask, agent: Agent) -> None:
+    """Each new reply as its own message, easy to copy, with the figures to check (18f)."""
+    for reply in db.scalars(
+        select(AgentReply)
+        .where(AgentReply.task_id == task.id, AgentReply.posted_at.is_(None))
+        .order_by(AgentReply.position)
+    ):
+        figures = "\n".join(f"• {f['label']}: {f['value']}" for f in reply.figures[:8])
+        checks = [{"label": f["label"], "href": f["link"]} for f in reply.figures if f["link"]]
+        card = {
+            "title": f"Reply to {reply.recipient}",
+            "text": (
+                f"Figures to check before you copy it:\n{figures}"
+                if figures
+                else "Check it before you copy it. Nothing is sent from here."
+            ),
+            "tone": "warning" if figures else "neutral",
+            "links": [*checks[:3], _task_link(task)],
+        }
+        say(db, agent, task.given_by, reply.body, card)
+        reply.posted_at = clock.now()
+
+
 def answered(
     db: Session, task: AgentTask, agent: Agent, text: str, links: list[dict[str, str]]
 ) -> None:
+    _post_replies(db, task, agent)
     drafts = _pending_drafts(db, task.id)
     if drafts:
         n = len(drafts)

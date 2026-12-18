@@ -1541,6 +1541,10 @@
         copy: function () {
           var self = this;
           var text = this.$el.getAttribute("data-copy");
+          // Or what's in a field now, edits included (an agent's reply, 18f).
+          var from = this.$el.getAttribute("data-copy-from");
+          var field = from ? document.getElementById(from) : null;
+          if (field) { text = field.value; }
           if (navigator.clipboard && text) {
             navigator.clipboard.writeText(text).then(function () {
               self.copied = true;

@@ -28,6 +28,7 @@
     <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
       <div class="flex min-w-0 items-center gap-2">
         <a href="/chat" class="kx-btn-icon -ml-2 lg:hidden" aria-label="All conversations">{{ ui.icon("arrow-left") }}</a>
+        {% if bot %}<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-iris text-on-iris" aria-hidden="true">{{ ui.icon("bot") }}</span>{% endif %}
         <div class="min-w-0">
           <h2 class="truncate font-h3 text-h3">{% if current.kind == "channel" %}# {% endif %}{{ title }}</h2>
           {% if bot %}

@@ -165,6 +165,27 @@ def give_task(request: Request, db: Db, actor: CurrentActor, form: Uploads) -> R
     return _see_other(f"/agents/tasks/{task_id}")
 
 
+def _lines_field(db: Session, v: work.View, d: Any, f: drafting.FormField) -> dict[str, Any]:
+    """A lines field (18e): its rows and an empty one to add, each cell with its choices."""
+    options = {
+        c.name: (
+            drafting.attachment_choices(v.task)
+            if c.kind == "attachment"
+            else (c.choices(db) if c.choices else [])
+        )
+        for c in f.columns
+    }
+    found = drafting.rows(d.values, f.name)
+    shown = f"{len(found)} line{'s' if len(found) != 1 else ''}" if found else ""
+    return {
+        "f": f,
+        "options": options,
+        "value": d.values.get(f.name, ""),
+        "rows": [*found, {}] if d.status == "pending" else found,
+        "shown": shown,
+    }
+
+
 def _draft_forms(db: Session, v: work.View) -> list[dict[str, Any]]:
     """Each draft with its kind's fields and their choices, for the cards."""
     out = []
@@ -176,6 +197,9 @@ def _draft_forms(db: Session, v: work.View) -> list[dict[str, Any]]:
             if f.kind == "attachment":
                 options = drafting.attachment_choices(v.task)
             value = str(d.values.get(f.name, "") or "")
+            if f.kind == "lines":
+                fields.append(_lines_field(db, v, d, f))
+                continue
             fields.append(
                 {
                     "f": f,

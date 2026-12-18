@@ -17,7 +17,7 @@ from app.files import service as files
 from app.identity.schemas import Actor
 from app.modules.agents import common, run, talk, tools
 from app.modules.agents import files as agent_files
-from app.modules.agents.models import Agent, AgentDraft, AgentTask, TaskEvent
+from app.modules.agents.models import Agent, AgentDraft, AgentReply, AgentTask, TaskEvent
 from app.modules.agents.tools import drafting
 from app.modules.assistant import service as assistant
 from app.modules.chat import service as chat
@@ -277,6 +277,7 @@ class View:
     areas: list[str]
     tasks_left: int
     drafts: list[AgentDraft]
+    replies: list[AgentReply]
 
 
 def get(db: Session, actor: Actor, task_id: uuid.UUID) -> View:
@@ -288,7 +289,14 @@ def get(db: Session, actor: Actor, task_id: uuid.UUID) -> View:
     )
     choice = next((c for c in choices(db, actor) if c.agent.id == agent.id), None)
     left = max(0, common.settings(db).task_cap - common.tasks_this_month(db, actor.user_id))
-    return View(task, agent, events, choice.areas if choice else [], left, drafts_of(db, task.id))
+    replies = list(
+        db.scalars(
+            select(AgentReply).where(AgentReply.task_id == task.id).order_by(AgentReply.position)
+        )
+    )
+    return View(
+        task, agent, events, choice.areas if choice else [], left, drafts_of(db, task.id), replies
+    )
 
 
 def tasks_left(db: Session, actor: Actor) -> int:
@@ -346,6 +354,7 @@ def remember_problem(
     if draft is None or kind is None or draft.status != "pending":
         return
     blanks = {f.name for f in kind.fields if f.blank}
+    submitted = drafting.pack(kind, submitted)
     draft.values = {
         **draft.values,
         **{k: v.strip() for k, v in submitted.items() if k in draft.values and k not in blanks},
@@ -372,6 +381,8 @@ def confirm(
     blanks = {f.name for f in kind.fields if f.blank}
     values = dict(draft.values)
     secret: dict[str, str] = {}
+    if submitted is not None:
+        submitted = drafting.pack(kind, submitted)
     for f in kind.fields:
         if submitted is None or f.name not in submitted:
             continue

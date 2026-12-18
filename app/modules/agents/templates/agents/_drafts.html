@@ -42,8 +42,47 @@
         {% if errs.get("form") %}<div class="mb-4">{{ ui.alert("danger", errs["form"]) }}</div>{% elif d.error %}<div class="mb-4">{{ ui.alert("danger", d.error) }}</div>{% endif %}
         <form id="confirm-{{ d.id }}" method="post" action="/agents/drafts/{{ d.id }}/confirm" novalidate>
           {{ ui.csrf_field() }}
+          {% macro lines(x) %}
+            {% set f = x.f %}
+            <div class="sm:col-span-2">
+              <p class="kx-label">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}</p>
+              <div class="overflow-x-auto rounded-xl border border-line">
+                <table class="w-full min-w-[640px] text-body-sm">
+                  <thead class="bg-surface-sunken text-left text-xs text-ink-3"><tr>{% for c in f.columns if c.kind != "hidden" %}<th scope="col" class="px-2 py-2 font-medium {{ 'text-right' if c.kind == 'number' }}">{{ c.label }}</th>{% endfor %}</tr></thead>
+                  <tbody class="divide-y divide-line">
+                    {% for row in x.rows %}
+                    {% set n = loop.index0 %}
+                    <tr {% if not row %}class="bg-surface-sunken/40"{% endif %}>
+                      {% for c in f.columns %}
+                      {% set cell = f.name ~ "." ~ n ~ "." ~ c.name %}
+                      {% set value = row.get(c.name, "") %}
+                      {% if c.kind == "hidden" %}<input type="hidden" name="f_{{ cell }}" value="{{ value }}">{% else %}
+                      <td class="px-1.5 py-1.5 align-top">
+                        <label class="sr-only" for="f_{{ cell }}_{{ d.position }}">{{ c.label }}, line {{ n + 1 }}</label>
+                        {% if c.kind in ("select", "attachment") %}
+                        <select id="f_{{ cell }}_{{ d.position }}" name="f_{{ cell }}" class="kx-input h-9 min-w-[9rem] !pr-8 !text-xs {{ 'border-warning-text' if cell in d.suggested }}">
+                          <option value="">{{ "None" if c.kind == "attachment" else "—" }}</option>
+                          {% for ov, ol in x.options[c.name] %}<option value="{{ ov }}" {% if ov == value %}selected{% endif %}>{{ ol }}</option>{% endfor %}
+                        </select>
+                        {% else %}
+                        <input id="f_{{ cell }}_{{ d.position }}" name="f_{{ cell }}" type="{{ c.kind if c.kind in ('date', 'number') else 'text' }}" {% if c.kind == 'number' %}step="any"{% endif %} value="{{ value }}" class="kx-input h-9 text-xs {{ 'text-right' if c.kind == 'number' }} {{ 'min-w-[12rem]' if c.name == 'description' else 'min-w-[5rem]' }} {{ 'border-warning-text' if cell in d.suggested }}" {% if not row and loop.first %}placeholder="Add a line"{% endif %}>
+                        {% endif %}
+                        {% if cell in d.suggested %}<span class="mt-0.5 block text-[11px] font-medium text-warning-text">Suggested</span>{% endif %}
+                      </td>
+                      {% endif %}
+                      {% endfor %}
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <p class="kx-hint">Clear a line's cells to remove it.</p>
+              {{ ui.field_error(errs, f.name) }}
+            </div>
+          {% endmacro %}
           {% macro field(x) %}
             {% set f = x.f %}
+            {% if f.kind == "lines" %}{{ lines(x) }}{% else %}
             {% set key = "f_" ~ f.name ~ "_" ~ d.position %}
             <div class="{{ 'sm:col-span-2' if f.kind == 'textarea' else '' }}">
               <label class="kx-label flex flex-wrap items-center gap-2" for="{{ key }}">{{ f.label }}{% if f.required %} <span class="text-danger-text" aria-hidden="true">*</span>{% endif %}{% if f.name in d.suggested %} {{ ui.badge("warning", "Suggested") }}{% endif %}</label>
@@ -61,6 +100,7 @@
               {% if x.value.startswith("draft:") and f.kind != "select" %}<span class="kx-hint">{{ x.shown }}</span>{% endif %}
               {{ ui.field_error(errs, f.name) }}
             </div>
+          {% endif %}
           {% endmacro %}
           {% set main = item.fields | rejectattr("f.blank") | list %}
           {% set extra = namespace(n=0) %}

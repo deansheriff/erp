@@ -31,6 +31,8 @@
   <div class="space-y-4">
     {% include "agents/_timeline.html" %}
     {% include "agents/_drafts.html" %}
+    {% set replies = v.replies %}
+    {% include "agents/_replies.html" %}
     {% if t.status == "done" or t.waiting_for == "drafts" %}
     <form method="post" action="/agents/tasks/{{ t.id }}/reply" class="kx-card flex flex-wrap items-center gap-2 p-3" novalidate>
       {{ ui.csrf_field() }}

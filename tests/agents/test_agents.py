@@ -76,14 +76,22 @@ def test_only_what_both_may_do_and_only_accepted_data(ag: Ag) -> None:
         t.name for t in tools.offered(ag.db, asker_id=chi, agent_user_id=agent.user_id, kinds=every)
     ]
     # Chi can't read suppliers or stock, and the agent can't read jobs.
-    assert names == ["find_customers", "find_people", "my_expense_claims", "my_leave"]
+    assert names == [
+        "customer_account",  # for replies (18f)
+        "draft_expense_claim",  # their own claim (18e)
+        "find_customers",
+        "find_people",
+        "my_expense_claims",
+        "my_leave",
+        "write_reply",  # needs only Chi's permission (18f)
+    ]
     names = [
         t.name
         for t in tools.offered(
             ag.db, asker_id=chi, agent_user_id=agent.user_id, kinds=frozenset({"directory"})
         )
     ]
-    assert names == ["find_people"]
+    assert names == ["find_people", "write_reply"]
     # An agent with a narrower scope than the person isn't offered the tool.
     narrow = make_role(ag.db, "Narrow", {"hr.employee.read": "team"})
     setup.save(
@@ -92,8 +100,9 @@ def test_only_what_both_may_do_and_only_accepted_data(ag: Ag) -> None:
         ag.agent_id,
         AgentInput("Femi", "Finance agent", "", str(narrow.id), True),
     )
-    assert tools.offered(ag.db, asker_id=chi, agent_user_id=agent.user_id, kinds=every) == []
-    assert [c.areas for c in work.choices(ag.db, ag.actor("Chi"))] == [[]]
+    offered = tools.offered(ag.db, asker_id=chi, agent_user_id=agent.user_id, kinds=every)
+    assert [t.name for t in offered] == ["write_reply"]  # touches no records (18f)
+    assert [c.areas for c in work.choices(ag.db, ag.actor("Chi"))] == [["Replies"]]
 
 
 def test_giving_tasks_and_the_limits(ag: Ag) -> None:

@@ -238,6 +238,7 @@ class ConversationRow:
     unread: int
     preview: str | None
     last_at: datetime | None
+    bot: bool = False  # a direct message with an AI agent (ADR 0041 18d)
 
 
 def unread_counts(db: Session, user_id: uuid.UUID) -> dict[uuid.UUID, int]:
@@ -321,6 +322,7 @@ def list_for(db: Session, actor: Actor, *, sync: bool = True) -> list[Conversati
             unread.get(c.id, 0),
             _preview_text(db, previews.get(c.id), actor.user_id),
             c.last_message_at,
+            service.direct_bot(db, c, actor.user_id) is not None,
         )
         for c in conversations
     ]

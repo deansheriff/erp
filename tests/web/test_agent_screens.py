@@ -297,5 +297,77 @@ def test_an_agent_in_chat(admin: TestClient, brain: Brain) -> None:  # noqa: F81
     assert f"Waiting for your answer on {number}" in status and "every 6s" not in status
     page = html.unescape(admin.get(f"/chat/{cid}").text)
     assert f'href="/agents/tasks/{task_id}"' in page  # the header links to the task
+    listing = html.unescape(admin.get("/chat/list").text)
+    assert "Ada (agent)" in listing and ">AI agent</span>" in listing
     api = admin.get(f"/api/v1/chat/{cid}/messages").json()
     assert any(m["card"] and m["body"] == "Which Amaka?" for m in api["messages"])
+
+
+def test_line_items_and_a_reply_on_the_task_page(admin: TestClient, brain: Brain) -> None:  # noqa: F811
+    """18e and 18f: a bill's lines show as a table whose cells are corrected through the
+    form (kept when confirming fails); a reply shows with Copy and its figures."""
+    import json
+
+    from app.modules.agents.models import AgentDraft
+    from tests.agents.test_finance_drafts import FINANCE_AGENT
+
+    _turn_on(admin, ("directory", "business_records"))
+    with session_scope() as db:
+        role = str(make_role(db, "Finance drafts", FINANCE_AGENT).id)
+    _post(
+        admin,
+        "/agents/settings/agents",
+        {"name": "Femi", "job": "Finance agent", "role_id": role, "is_active": "on"},
+    )
+    with session_scope() as db:
+        agent_id = str(db.scalars(select(Agent.id)).one())
+    brain.turns = [
+        looks(
+            "draft_supplier_bill",
+            supplier_id="Nobody on file",
+            supplier_reference="LOS-778",
+            bill_date="2026-09-12",
+            lines=[{"description": "A4 paper, boxes", "quantity": "8", "unit_price": "10000"}],
+            suggested=["lines.0.unit_price"],
+        ),
+        looks(
+            "write_reply",
+            to="Bisi",
+            language="English",
+            body="Dear Bisi,\n\nThe balance is ₦118,250.00.\n\nKind regards,",
+            figures=[{"label": "Balance", "value": "₦118,250.00", "link": "/finance/customers"}],
+        ),
+        says("A bill to confirm and a reply to copy."),
+    ]
+    _give(admin, {"agent_id": agent_id, "request": "Record this invoice and answer Bisi"})
+    with session_scope() as db:
+        task_id = db.scalars(select(AgentTask.id)).one()
+        run.settle(db, task_id)
+        draft_id = db.scalars(select(AgentDraft.id)).one()
+    page = html.unescape(admin.get(f"/agents/tasks/{task_id}").text)
+    assert 'name="f_lines.0.description"' in page and 'value="A4 paper, boxes"' in page
+    assert 'name="f_lines.1.description"' in page  # an empty row to add a line
+    assert 'name="f_lines.0.order_line_id"' in page and 'type="hidden"' in page
+    assert "Reply to Bisi" in page and "Copy reply" in page and "Figures to check" in page
+    assert 'data-copy-from="reply-1"' in page and "Kind regards," in page
+
+    r = _post(
+        admin,
+        f"/agents/drafts/{draft_id}/confirm",
+        {
+            "f_supplier_id": "",
+            "f_supplier_reference": "LOS-778",
+            "f_bill_date": "2026-09-12",
+            "f_lines.0.description": "A4 paper, boxes",
+            "f_lines.0.quantity": "8",
+            "f_lines.0.unit_price": "9500",
+            "f_lines.1.description": "",
+        },
+    )
+    assert r.status_code == 422
+    with session_scope() as db:
+        draft = db.get(AgentDraft, uuid.UUID(str(draft_id)))
+        assert draft is not None and draft.status == "pending"
+        assert json.loads(draft.values["lines"]) == [
+            {"description": "A4 paper, boxes", "quantity": "8", "unit_price": "9500"}
+        ]

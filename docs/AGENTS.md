@@ -7,9 +7,11 @@ Phase 18 (ADR 0041). Built so far:
   onboarding, requisitions, job posts).
 - **18c:** files attached to a task, and a CV filed on a new employee's record.
 - **18d:** agents in Chat: a direct message with an agent is one ongoing conversation.
+- **18e:** finance drafts: suppliers, supplier bills, customer invoices and expense
+  claims, with line items.
+- **18f:** writing replies: paste an email or message; the agent writes a reply to copy.
 
-Still to come: finance drafts (18e), writing replies (18f) and the app's Tasks screens
-(18g). Permissions are in `docs/PERMISSIONS.md`.
+Still to come: the app's Tasks screens (18g). Permissions are in `docs/PERMISSIONS.md`.
 
 Agents look things up and draft changes. Nothing changes until the person who gave the
 task confirms a draft.
@@ -85,7 +87,8 @@ may give tasks. Agents can't be added to groups or channels.
 - **It runs as you**, so every module's own rules apply. Each lookup is in the audit log
   as yours, with the agent's task.
 - **Lookups so far:** people; positions; your leave; your expense claims; customers and
-  suppliers with what they owe or are owed; stock levels; open jobs with their
+  suppliers with what they owe or are owed; one customer's or supplier's account (open
+  invoices or bills, latest documents or orders); stock levels; open jobs with their
   applicants.
 
 ## Attaching files
@@ -137,8 +140,58 @@ timeline:
 | Onboarding | Starts their onboarding checklist from their hire date | `hr.checklist.manage` |
 | Requisition | Raises it as you (into a vacant position, for a new position, or standalone) and sends it for an HR Manager's approval; approving a new-position one creates the position | `recruitment.requisition.raise` |
 | Job post | Saves a draft job for HR to finish and publish | `recruitment.job.manage` |
+| New supplier | Adds the supplier, with the bank details you filled in | `finance.supplier.manage` |
+| Supplier bill | Saves a draft bill (from its purchase order if it names one) for approval as usual | `finance.purchase.create` |
+| Customer invoice | Saves a draft invoice; you issue it from the invoice page | `finance.sales.create` |
+| Expense claim | Adds the lines and their receipts to your draft claim (or starts one); you submit it | `expenses.claim.create` |
 
 The sign-in invite for a new employee stays a step HR takes on their record.
+
+### Finance drafts (18e)
+
+- **Line items** show as a table on the draft: correct any cell, add a line in the empty
+  last row, or clear a line's cells to remove it. A suggested cell is marked.
+- **From an invoice:** attach the supplier's invoice (PDF or photo) and ask for the bill.
+  If the supplier isn't on file, the agent drafts the supplier first, with its bank
+  details left for you, and the bill names that draft: confirm the supplier first.
+- **From a purchase order:** if the invoice names an approved order, the bill's lines are
+  what's been received on it and not yet billed, at the order's prices and accounts. The
+  draft notes any quantity or price on the invoice that differs, and anything on the
+  invoice that isn't on the order. Approval then matches it three ways as usual.
+- **Invoice prices:** a line you didn't price gets the last price this customer was
+  invoiced for that item (or line description), or else the last price anyone was,
+  marked Suggested; its income account and VAT come from that sale too. With no earlier
+  sale it's left for you. (Stock items have no selling price of their own; till prices
+  include VAT, so they aren't used.)
+- **Expense claims** are always yours: lines go on your latest draft claim, or a new
+  one, with the attached receipt for each line. You submit the claim yourself. A
+  receipt already on one of your claims, or the same amount on the same day, is flagged
+  on the draft as a possible duplicate.
+- **The invoice file** isn't filed on the bill (bills have no attachments yet); it stays
+  on the task until the task's files are deleted.
+
+## Writing replies
+
+Paste an email or message into a task (or a chat with the agent) and ask for a reply.
+
+- **It looks at the account first:** for a customer, their balance, what's overdue,
+  open invoices and latest documents; for a supplier, what's owed to them, open bills and
+  open orders (never their bank details). Only what you may see, and only when both you
+  and the agent may read customers or suppliers.
+- **The reply shows on the task** in a box you can edit, with **Copy reply**. Nothing is
+  sent from Kxmeleon: paste it into your email or messaging app.
+- **Signed as you:** it ends with your name, your job title and the organisation's name,
+  taken from your records (the agent never writes the signature).
+- **Figures to check:** every figure it quotes (a balance, an invoice and its due date)
+  is listed under the reply with a link to where it came from. Links only ever go to
+  pages in Kxmeleon.
+- **Language:** it replies in the language the message was written in.
+- **What to do:** anything you must do yourself, such as attaching an invoice, is noted
+  under the reply.
+- **In Chat** the reply is posted as its own message, easy to copy, with a card listing
+  the figures to check.
+- **Needs** only that you may give tasks; looking at an account needs the read permission
+  on both you and the agent.
 
 ## Limits
 

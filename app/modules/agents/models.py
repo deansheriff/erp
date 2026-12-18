@@ -142,3 +142,23 @@ class AgentDraft(IdMixin, Base):
     link: Mapped[str | None] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     decided_at: Mapped[datetime | None]
+
+
+class AgentReply(IdMixin, Base):
+    """A reply an agent wrote to a pasted email or message (18f), for the person to check
+    and copy: nothing is sent. `figures` are what it quoted from an account (label, value
+    and a link to check it)."""
+
+    __tablename__ = "agent_replies"
+
+    task_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("agent_tasks.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    recipient: Mapped[str] = mapped_column(String(200))
+    language: Mapped[str] = mapped_column(String(40))
+    body: Mapped[str] = mapped_column(Text)
+    figures: Mapped[list[dict[str, str]]] = mapped_column(JSONB, server_default="[]")
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    posted_at: Mapped[datetime | None]  # when it was posted in Chat (18f)

@@ -49,6 +49,9 @@ class Tool:
     # The widest reach the tool ever uses. A tool reading only the person's own records
     # says Self, so both holding the permission at any scope is enough.
     reach: Scope | None = None
+    # A tool that reads and writes no records (a reply to copy, 18f) needs only the
+    # person's permission, not the agent's.
+    asker_only: bool = False
 
 
 @dataclass(slots=True)
@@ -77,7 +80,13 @@ def offered(db: Session, *, asker_id: Any, agent_user_id: Any, kinds: frozenset[
     out = []
     for tool in REGISTRY.tools.values():
         mine, theirs = asker.widest(tool.permission), agent.widest(tool.permission)
-        if mine is None or theirs is None:
+        if mine is None:
+            continue
+        if tool.asker_only:
+            if tool.kind in kinds:
+                out.append(tool)
+            continue
+        if theirs is None:
             continue
         needed = mine if tool.reach is None else min(mine, tool.reach, key=lambda s: s.rank)
         if theirs.rank < needed.rank:
@@ -96,4 +105,9 @@ def output_text(data: dict[str, Any]) -> str:
 
 def load() -> None:
     """Import every tool module so they register."""
-    from app.modules.agents.tools import hr_drafts, lookups  # noqa: F401, PLC0415
+    from app.modules.agents.tools import (  # noqa: F401, PLC0415
+        finance_drafts,
+        hr_drafts,
+        lookups,
+        replies,
+    )

@@ -5,6 +5,29 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18f: Writing replies
+- **Paste an email or message** into a task or a chat with an agent and ask for a reply.
+  The agent looks at the customer's or supplier's account (balance, overdue, open
+  invoices or bills, latest documents or orders; never bank details) and writes a reply.
+- **On the task:** an editable reply with **Copy reply**; nothing is sent. Signed with
+  your name, job title and the organisation. Every figure quoted is listed with a link to
+  check it. Written in the message's language.
+- **In Chat** the reply is posted as its own message with a card of figures to check.
+- Migration 0049, tests and docs.
+
+### Added — Phase 18e: Finance drafts
+- **Agents draft finance records** for you to confirm: a new supplier (bank details left
+  for you), a supplier bill (from details or an attached invoice PDF or photo), a
+  customer invoice, and expense-claim lines.
+- **Line items** on drafts: a table you can correct cell by cell, add to or trim.
+- **Bills from a purchase order** take the order's received, unbilled lines; the draft
+  notes any quantity or price on the invoice that differs.
+- **Invoice prices** left blank are suggested from the last price to the customer (or
+  else to anyone) and marked Suggested.
+- **Expense lines** go on your own draft claim with their receipts; possible duplicates
+  (the same receipt, or the same amount on the same day) are flagged. You submit it.
+- Tests and docs.
+
 ### Added — Phase 18d: Agents in Chat
 - **Message an agent in Chat**: agents are listed under "AI agents" for a direct message
   (never groups), for people who may give tasks.

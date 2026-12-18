@@ -345,6 +345,23 @@ def statuses(db: Session, file_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
     )
 
 
+def with_sha256(db: Session, sha256: str) -> list[uuid.UUID]:
+    """Live files with these contents (ADR 0041: spotting a receipt claimed twice)."""
+    return list(
+        db.scalars(
+            select(StoredFile.id).where(
+                StoredFile.sha256 == sha256,
+                StoredFile.status.not_in(("deleted", "quarantined", "infected")),
+            )
+        )
+    )
+
+
+def sha256_of(db: Session, file_id: uuid.UUID) -> str | None:
+    row = db.get(StoredFile, file_id)
+    return row.sha256 if row is not None else None
+
+
 def read_bytes(db: Session, actor: Actor, file_id: uuid.UUID) -> tuple[str, bytes]:
     """A clean file's type and bytes, for someone allowed to open it (ADR 0041: an agent
     reading an attachment as the person who gave the task)."""

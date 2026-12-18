@@ -1111,6 +1111,13 @@ def primary_position(db: Session, employee_id: uuid.UUID) -> tuple[uuid.UUID, uu
     return (row[0], row[1]) if row else None
 
 
+def position_title(db: Session, employee_id: uuid.UUID) -> str | None:
+    """Today's best position's title (ADR 0041: an agent's reply signed as the person)."""
+    found = primary_position(db, employee_id)
+    position = db.get(Position, found[0]) if found else None
+    return position.title if position is not None else None
+
+
 def grades_of(db: Session, employee_ids: list[uuid.UUID]) -> dict[uuid.UUID, uuid.UUID]:
     """Today's grade of each employee: the grade of their best current position."""
     if not employee_ids:

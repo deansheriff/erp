@@ -5,6 +5,7 @@ agent never sees (bank and statutory fields), and confirms it, which runs the mo
 service as them. A later draft can name an earlier one ("draft:1") for something it
 makes, such as the new employee to give a position to."""
 
+import json
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -27,12 +28,16 @@ Resolve = Callable[[str], uuid.UUID]
 class FormField:
     name: str
     label: str
-    kind: str = "text"  # text, email, date, number, textarea, select, attachment
+    # text, email, date, number, textarea, select, attachment; lines (a table, 18e) and
+    # hidden (a column the person doesn't edit, like a bill line's order line)
+    kind: str = "text"
     required: bool = False
     choices: Choices | None = None
     blank: bool = False  # sensitive: never offered to the agent; the person fills it
     hint: str = ""
     description: str = ""  # for the model
+    # A "lines" field (18e) is a table: these are its columns. Its value is kept as JSON.
+    columns: tuple["FormField", ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +51,9 @@ class DraftKind:
     # Turns what the model sent (names) into form values (ids); returns notes for the
     # person about anything it couldn't match.
     prepare: Callable[[Session, dict[str, str]], list[str]] = lambda db, v: []
+    # Checks needing the person (18e): fills suggestions it makes itself (returns their
+    # names, "lines.0.unit_price" for a cell) and adds notes, such as a possible duplicate.
+    check: Callable[[Context, dict[str, str]], tuple[list[str], list[str]]] | None = None
     icon: str = "file-text"
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -58,13 +66,29 @@ def _schema(kind: DraftKind) -> dict[str, Any]:
     for f in kind.fields:
         if f.blank:
             continue
+        if f.kind == "lines":
+            props[f.name] = {
+                "type": "array",
+                "description": f.description or f.label,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        c.name: {"type": "string", "description": c.description or c.label}
+                        for c in f.columns
+                        if c.kind != "hidden"
+                    },
+                    "additionalProperties": False,
+                },
+            }
+            continue
         props[f.name] = {"type": "string", "description": f.description or f.label}
     props["suggested"] = {
         "type": "array",
         "items": {"type": "string"},
         "description": (
             "The names of the fields above that you filled with your own suggestion rather "
-            "than what the person said. They're marked for the person to check."
+            "than what the person said; for a line's cell, like lines.0.unit_price. They're "
+            "marked for the person to check."
         ),
     }
     return {
@@ -80,12 +104,17 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
         if ctx.task_id is None:
             return {"error": "Drafts need a task."}
         allowed = {f.name for f in kind.fields if not f.blank}
+        tables = {f.name: f for f in kind.fields if f.kind == "lines"}
         values = {
-            k: str(v).strip()[:4000] for k, v in args.items() if k in allowed and v is not None
+            k: (_table(tables[k], v) if k in tables else str(v).strip()[:4000])
+            for k, v in args.items()
+            if k in allowed and v is not None
         }
         raw = args.get("suggested") or []
         suggested = sorted(
-            {str(n) for n in raw if str(n) in allowed} if isinstance(raw, list) else set()
+            {str(n) for n in raw if _suggestable(str(n), allowed)}
+            if isinstance(raw, list)
+            else set()
         )
         missing = [
             f.label for f in kind.fields if f.required and not f.blank and not values.get(f.name)
@@ -94,6 +123,10 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
             return {"error": f"Give these first: {', '.join(missing)}."}
         notes = kind.prepare(ctx.db, values)
         notes += _attachments(ctx, kind, values)
+        if kind.check is not None:
+            filled, more = kind.check(ctx, values)
+            suggested = sorted({*suggested, *filled})
+            notes += more
         for f in kind.fields:
             values.setdefault(f.name, "")
         position = (
@@ -112,7 +145,7 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
                 proposed=dict(values),
                 values=dict(values),
                 note="\n".join(notes) or None,
-                suggested=[n for n in suggested if values.get(n)],
+                suggested=[n for n in suggested if _filled(values, n)],
             )
         )
         ctx.db.flush()
@@ -124,6 +157,85 @@ def _make(kind: DraftKind) -> Callable[[Context, dict[str, Any]], dict[str, Any]
         }
 
     return run
+
+
+def _suggestable(name: str, allowed: set[str]) -> bool:
+    return name in allowed or (name.count(".") == 2 and name.split(".", 1)[0] in allowed)
+
+
+def _filled(values: dict[str, str], name: str) -> bool:
+    """Whether a field, or a line's cell ("lines.0.unit_price"), has a value."""
+    if name.count(".") != 2:
+        return bool(values.get(name))
+    field, n, column = name.split(".")
+    found = rows(values, field)
+    return n.isdigit() and int(n) < len(found) and bool(found[int(n)].get(column))
+
+
+MAX_ROWS = 50
+
+
+def _table(f: FormField, raw: Any) -> str:
+    """What the model sent for a lines field, as JSON rows of the columns' text."""
+    names = {c.name for c in f.columns}
+    out = []
+    for row in raw if isinstance(raw, list) else []:
+        if isinstance(row, dict):
+            kept = {k: str(v).strip()[:400] for k, v in row.items() if k in names and v is not None}
+            if any(kept.values()):
+                out.append(kept)
+    return json.dumps(out[:MAX_ROWS])
+
+
+def rows(values: dict[str, str], name: str) -> list[dict[str, str]]:
+    """A lines field's rows."""
+    try:
+        found = json.loads(values.get(name) or "[]")
+    except ValueError:
+        return []
+    return [r for r in found if isinstance(r, dict)] if isinstance(found, list) else []
+
+
+def set_rows(values: dict[str, str], name: str, found: list[dict[str, str]]) -> None:
+    values[name] = json.dumps(found[:MAX_ROWS])
+
+
+def pack(kind: DraftKind, submitted: dict[str, str]) -> dict[str, str]:
+    """The confirm form's cells ("lines.0.description") gathered back into each lines
+    field's JSON; rows left empty are dropped."""
+    out = {k: v for k, v in submitted.items() if k.count(".") != 2}
+    for f in kind.fields:
+        if f.kind != "lines":
+            continue
+        found: dict[int, dict[str, str]] = {}
+        for key, value in submitted.items():
+            name, _, rest = key.partition(".")
+            n, _, column = rest.partition(".")
+            if name == f.name and n.isdigit() and column in {c.name for c in f.columns}:
+                found.setdefault(int(n), {})[column] = str(value).strip()[:400]
+        if found or f.name in submitted:
+            kept = [found[n] for n in sorted(found) if any(found[n].values())]
+            out[f.name] = json.dumps(kept[:MAX_ROWS])
+    return out
+
+
+def resolve_rows(
+    db: Session,
+    values: dict[str, str],
+    name: str,
+    columns: dict[str, tuple[Choices, str]],
+) -> list[str]:
+    """`resolve_choice` for each row's columns: names the agent gave become ids."""
+    notes: list[str] = []
+    found = rows(values, name)
+    for n, row in enumerate(found, start=1):
+        for column, (choices, label) in columns.items():
+            cell = {"v": row.get(column, "")}
+            for note in resolve_choice(db, cell, "v", choices, label):
+                notes.append(f"Line {n}: {note}")
+            row[column] = cell["v"]
+    set_rows(values, name, found)
+    return notes
 
 
 def _label(kind: DraftKind) -> Callable[[dict[str, Any]], str]:

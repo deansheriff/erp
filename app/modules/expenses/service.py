@@ -1242,3 +1242,74 @@ def recent_journals(db: Session, limit: int = 200) -> list[JournalView]:
         )
         for j in journals
     ]
+
+
+# ------------------------------------------------------------------ an agent's drafts (18e)
+
+
+def draft_claim(db: Session, actor: Actor, title: str) -> uuid.UUID:
+    """The person's latest draft claim, or a new one (ADR 0041: an agent's confirmed
+    expense lines go on it; they submit it themselves)."""
+    employee_id = _me(db, actor)
+    found = db.scalars(
+        select(ExpenseDocument)
+        .where(
+            ExpenseDocument.employee_id == employee_id,
+            ExpenseDocument.kind == "claim",
+            ExpenseDocument.status == "draft",
+        )
+        .order_by(ExpenseDocument.created_at.desc())
+    ).first()
+    return found.id if found is not None else create(db, actor, kind="claim", title=title)
+
+
+def link_receipt(db: Session, actor: Actor, line_id: uuid.UUID, file_id: uuid.UUID) -> None:
+    """A file the person can already open (one on their agent's task) as a line's receipt."""
+    line = db.get(ExpenseLine, line_id)
+    if line is None:
+        raise NotFound()
+    _editable(db, actor, line.document_id)
+    files.link_existing(
+        db, actor, file_id=file_id, purpose_key=EXPENSE_RECEIPT.key, entity_id=str(line.id)
+    )
+    line.receipt_file_id, line.no_receipt_reason = file_id, None
+    db.flush()
+
+
+def category_choices(db: Session) -> list[tuple[str, str]]:
+    return [(str(c.id), c.name) for c in config.list_categories(db, active_only=True)]
+
+
+def possible_duplicates(
+    db: Session, actor: Actor, day: date | None, amount: Decimal | None, sha256: str | None
+) -> list[str]:
+    """Claim lines of the person's that look like the same expense: the same receipt
+    file, or the same amount on the same day (cancelled and rejected claims don't count)."""
+    employee_id = people.employee_of_user(db, actor.user_id)
+    if employee_id is None:
+        return []
+    live = (
+        select(ExpenseLine, ExpenseDocument.number)
+        .join(ExpenseDocument, ExpenseDocument.id == ExpenseLine.document_id)
+        .where(
+            ExpenseDocument.employee_id == employee_id,
+            ExpenseDocument.kind == "claim",
+            ExpenseDocument.status.not_in(("cancelled", "rejected")),
+        )
+    )
+    out = []
+    if sha256:
+        same_file = files.with_sha256(db, sha256)
+        if same_file:
+            for line, number in db.execute(
+                live.where(ExpenseLine.receipt_file_id.in_(same_file))
+            ).all():
+                out.append(f"The same receipt is already on {number} ({line.description}).")
+    if day is not None and amount is not None:
+        for line, number in db.execute(
+            live.where(ExpenseLine.day == day, ExpenseLine.amount == amount)
+        ).all():
+            out.append(
+                f"{number} already has {_naira(amount)} on {day:%d %b %Y} ({line.description})."
+            )
+    return list(dict.fromkeys(out))

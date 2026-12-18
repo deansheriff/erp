@@ -159,8 +159,8 @@ committed after approval.
 | **18b** Drafts and HR records | Drafts with preview, confirm and discard (and Confirm all), blanks for sensitive fields, the HR tools (new employee, non-sensitive changes, onboarding, requisition, job post). |
 | **18c** Documents | Files on a task (scanned first), text and images to the provider, a CV into a new-employee draft. |
 | **18d** Agents in Chat | A direct chat with an agent is one ongoing conversation: each message continues the current task, and the next message after it's done starts a new one (counted). The agent answers in the chat, and posts there when any task (from Chat or the Tasks page) has a question, drafts to confirm or is done, with a link to the task for drafts. Direct chats only. |
-| **18e** Finance drafts | Supplier bills (from details or an invoice PDF or photo), customer invoices, expense claims. |
-| **18f** Writing replies | Pasting an email or message, context from the customer's or supplier's account, the drafted reply to copy. |
+| **18e** Finance drafts | Supplier bills (from details or an invoice PDF or photo), customer invoices, expense claims. Built with: drafts gain line items (a table field kept as JSON rows); a supplier not on file is drafted first with blank bank details; a bill naming a purchase order takes the order's received, unbilled lines and notes differences; unpriced invoice lines take the last price to the customer, else to anyone, marked Suggested; expense lines go on the person's own draft claim, with duplicates flagged. |
+| **18f** Writing replies | Pasting an email or message, context from the customer's or supplier's account, the drafted reply to copy. Built with: replies kept on the task (copied, never sent; also posted in Chat), signed with the person's name, job title and organisation from their records, every quoted figure listed with an in-app link to check, written in the message's language. Writing a reply touches no records, so it needs only the person's permission to give tasks; the account lookups need the read permission on both. |
 | **18g** The app | The app's Tasks screens and `/api/v1/agents`. |
 
 ## Consequences

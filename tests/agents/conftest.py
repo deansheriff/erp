@@ -76,14 +76,14 @@ def says(text: str, *, kind: str = "answer", links: list[dict[str, str]] | None 
     return Turn(json.dumps(body), (), 900, 120, MODEL)
 
 
-def looks(name: str, **arguments: Any) -> Turn:
+def looks(tool: str, /, **arguments: Any) -> Turn:
     return Turn(
         None,
-        (ToolCall(f"call_{uuid.uuid4().hex[:6]}", name, arguments),),
+        (ToolCall(f"call_{uuid.uuid4().hex[:6]}", tool, arguments),),
         800,
         40,
         MODEL,
-        raw=[{"type": "tool_use", "name": name}],
+        raw=[{"type": "tool_use", "name": tool}],
     )
 
 

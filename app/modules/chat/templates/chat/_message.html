@@ -9,10 +9,10 @@
   {% endif %}
   <div class="flex gap-3 rounded-lg px-2 {{ 'pt-2' if m.starts_group else '' }} pb-0.5 {{ 'bg-warning-bg/40' if m.mentions_me else 'hover:bg-surface-sunken' }}">
     <div class="w-8 shrink-0">
-      {% if m.starts_group %}<span class="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-iris-tint text-xs font-semibold text-iris-hover">{% if m.bot %}{{ ui.icon("bot", "sm") }}{% else %}{{ (m.sender or "?")[:1] | upper }}{% endif %}</span>{% endif %}
+      {% if m.starts_group %}<span class="flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold {{ 'border-iris/30 bg-iris text-on-iris' if m.bot else 'border-line bg-iris-tint text-iris-hover' }}">{% if m.bot %}{{ ui.icon("bot", "sm") }}{% else %}{{ (m.sender or "?")[:1] | upper }}{% endif %}</span>{% endif %}
     </div>
     <div class="min-w-0 flex-1">
-      {% if m.starts_group %}<p class="text-xs"><span class="font-semibold text-ink">{{ m.sender or "Former colleague" }}</span> <span class="text-ink-3">{{ msg.created_at | clock }}</span></p>{% endif %}
+      {% if m.starts_group %}<p class="text-xs"><span class="font-semibold text-ink">{{ m.sender or "Former colleague" }}</span>{% if m.bot %} <span class="rounded-full bg-iris-tint px-1.5 py-px text-[11px] font-semibold text-iris-hover">AI agent</span>{% endif %} <span class="text-ink-3">{{ msg.created_at | clock }}</span></p>{% endif %}
       {% if msg.deleted_at %}
       <p class="text-body-sm italic text-ink-3">Message deleted</p>
       {% else %}
