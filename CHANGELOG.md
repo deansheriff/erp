@@ -28,6 +28,29 @@ All notable changes are recorded here. The project follows
   (the same receipt, or the same amount on the same day) are flagged. You submit it.
 - Tests and docs.
 
+### Fixed — feedback from the live server (2026-12-18)
+- **New department** opened its drawer and, at the same time, followed the button's
+  link, whose reload closed the drawer again. It's now a button like the other pages,
+  and `?edit=new` opens the drawer from the server too.
+- **Bins can be renamed and removed** (Inventory → Setup, each bin's "…" menu). A bin
+  nothing has used is deleted; one with stock history is retired: kept for history,
+  hidden from new entries, and can be reactivated ("Show retired bins"). A bin with
+  stock in it can't be removed. Movements, counts and lines refuse a retired bin.
+- **Sounds and pop-ups** on every page: a quick two-note "pop" for chat (direct
+  messages and mentions) and a three-note chime for other notifications, also when the
+  tab is in the background; a pop-up when the tab isn't in front (the browser asks once);
+  the tab title counts what arrived; the bell's dot lights up at once. Several tabs play
+  it once. Switches and previews are on the Inbox page, kept per browser.
+  The chat socket now opens for everyone signed in; chat notices still go only to people
+  who may use chat.
+- **Phone navigation**: the bottom bar is Home, Approvals, New, Chat (Payslips without
+  chat) and Menu. Menu (previously a missing page) opens a sheet with search, every
+  module and its sections, profile, settings, the inbox and sign out. Under the top bar,
+  the current module's sections scroll as tabs.
+- **Attendance tests** failed once the real date passed their fixed test week (16 Nov
+  2026): staff positions began "today", after the test clock. The fixture now backdates
+  them, as it already did for roles.
+
 ### Added — Phase 18d: Agents in Chat
 - **Message an agent in Chat**: agents are listed under "AI agents" for a direct message
   (never groups), for people who may give tasks.

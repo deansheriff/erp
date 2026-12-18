@@ -5,7 +5,7 @@
 {% block content %}
 <div x-data="modal" data-open="{{ 'true' if drawer_open else 'false' }}">
   {% call ui.page_header("Departments", "Departments can sit inside other departments. Department scope covers a department and everything under it.", view_only=not can_manage) %}
-    {% if can_manage %}<a href="/hr/departments?edit=new" class="kx-btn-primary" x-on:click.prevent="show">{{ ui.icon("plus", "sm") }} New department</a>{% endif %}
+    {% if can_manage %}<button type="button" class="kx-btn-primary" x-on:click="show">{{ ui.icon("plus", "sm") }} New department</button>{% endif %}
   {% endcall %}
 
   <div class="mt-5 space-y-3">

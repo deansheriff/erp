@@ -102,7 +102,8 @@ def add_line(
     if item is None or not item.is_active:
         raise ValidationFailed(field_errors={"item_id": "Choose an item."})
     bin_ = uuid_or_none(bin_id)
-    if bin_ and (db.get(Bin, bin_) is None or db.get(Bin, bin_).warehouse_id != row.warehouse_id):  # type: ignore[union-attr]
+    place = db.get(Bin, bin_) if bin_ else None
+    if bin_ and (place is None or place.warehouse_id != row.warehouse_id or not place.is_active):
         raise ValidationFailed(field_errors={"item_id": "Choose a bin in this warehouse."})
     lot_id = None
     if item.tracking == "lot":

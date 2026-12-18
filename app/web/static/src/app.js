@@ -143,6 +143,181 @@
     }
   }
 
+  // ------------------------------------------------------------- sounds and pop-ups
+  // Chat messages (direct messages and mentions) and notifications play a sound on every
+  // page, and a pop-up when the tab is in the background. One socket per tab carries the
+  // inbox notices; the tabs agree which one plays each (the visible tab first), so a
+  // person with three tabs hears it once. The choices are kept in this browser.
+  var alerts = (function () {
+    var SOUND = "kx-sounds", POPUP = "kx-popups", ASKED = "kx-popups-asked";
+    var context = null, socket = null, retry = 1000, started = false, unread = 0, baseTitle = "";
+
+    function soundsOn() { return storageGet(SOUND) !== "off"; }
+    function popupsOn() { return storageGet(POPUP) !== "off"; }
+    function popupState() {
+      if (!("Notification" in window)) return "unsupported";
+      return Notification.permission; // "default", "granted" or "denied"
+    }
+
+    function audio() {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!context) context = new Ctx();
+      if (context.state === "suspended") context.resume().catch(function () { /* needs a click first */ });
+      return context;
+    }
+    // One note: a sine with a softer overtone, a quick attack and a ringing decay.
+    function note(ctx, at, freq, length, peak, overtone, wave) {
+      [[1, peak], [overtone, peak * 0.28]].forEach(function (part) {
+        if (!part[0]) return;
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = wave || "sine";
+        osc.frequency.value = freq * part[0];
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(part[1], at + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + length + 0.05);
+      });
+    }
+    // Chat: a quick rising "pop-pop" (G5 then C6). Notification: a three-note bell chime
+    // (C6, E6, G6) that rings on. Different in rhythm and pitch, so each is recognisable.
+    var TONES = {
+      chat: function (ctx, t) {
+        note(ctx, t, 783.99, 0.16, 0.22, 0, "triangle");
+        note(ctx, t + 0.11, 1046.5, 0.24, 0.22, 0, "triangle");
+      },
+      notification: function (ctx, t) {
+        note(ctx, t, 1046.5, 0.9, 0.16, 2.76);
+        note(ctx, t + 0.14, 1318.51, 0.9, 0.16, 2.76);
+        note(ctx, t + 0.28, 1567.98, 1.3, 0.18, 2.76);
+      },
+    };
+    function play(which) {
+      var ctx = audio();
+      if (!ctx || ctx.state !== "running") return;
+      (TONES[which] || TONES.notification)(ctx, ctx.currentTime + 0.02);
+    }
+
+    function askForPopups() {
+      if (popupState() !== "default" || !popupsOn() || storageGet(ASKED)) return;
+      storageSet(ASKED, "1");
+      try { Notification.requestPermission(); } catch (e) { /* old browsers */ }
+    }
+    // Browsers only start audio, and ask about pop-ups, after the person does something.
+    function unlock() {
+      audio();
+      askForPopups();
+    }
+
+    function showPopup(ev) {
+      if (!popupsOn() || popupState() !== "granted") return;
+      try {
+        var pop = new Notification(ev.title || "Kxmeleon", {
+          body: ev.context || "",
+          tag: ev.id,
+          icon: "/static/img/mark.svg",
+        });
+        pop.onclick = function () {
+          window.focus();
+          if (ev.link) window.location.href = ev.link;
+          pop.close();
+        };
+      } catch (e) { /* some browsers only allow pop-ups from a service worker */ }
+    }
+
+    // The tab that takes the lock for this notice plays it; the others stay quiet. A
+    // background tab waits a moment so a visible tab wins.
+    function claim(id, then) {
+      function run() {
+        if (navigator.locks && navigator.locks.request) {
+          navigator.locks.request("kx-alert-" + id, { ifAvailable: true }, function (lock) {
+            if (!lock) return null;
+            then();
+            return new Promise(function (done) { setTimeout(done, 5000); });
+          });
+          return;
+        }
+        if (storageGet("kx-alert-last") === id) return;
+        storageSet("kx-alert-last", id);
+        then();
+      }
+      if (document.hidden) setTimeout(run, 400); else run();
+    }
+
+    function markUnread() {
+      document.querySelectorAll("[data-kx-unread]").forEach(function (dot) { dot.classList.remove("hidden"); });
+      if (!document.hidden) return;
+      if (!unread) baseTitle = document.title;
+      unread += 1;
+      document.title = "(" + unread + ") " + baseTitle;
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || !unread) return;
+      document.title = baseTitle;
+      unread = 0;
+    });
+
+    function handle(ev) {
+      if (ev.type !== "notification" || !ev.id) return;
+      markUnread();
+      var chat = ev.kind === "message";
+      // Already looking at that conversation: the message appears, no sound needed.
+      var looking = !document.hidden && chat && ev.link && window.location.pathname === ev.link;
+      claim(ev.id, function () {
+        if (looking) return;
+        if (soundsOn()) play(chat ? "chat" : "notification");
+        if (document.hidden) showPopup(ev);
+      });
+    }
+
+    function connect() {
+      if (!("WebSocket" in window)) return;
+      var scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
+      var ws = new WebSocket(scheme + "//" + window.location.host + "/ws/chat");
+      socket = ws;
+      ws.onopen = function () { retry = 1000; };
+      ws.onmessage = function (e) {
+        try { handle(JSON.parse(e.data)); } catch (err) { /* ignore a bad notice */ }
+      };
+      ws.onclose = function (e) {
+        socket = null;
+        if (e.code === 4401 || e.code === 4403) return; // signed out, or not this site
+        setTimeout(connect, retry);
+        retry = Math.min(retry * 2, 30000);
+      };
+    }
+
+    function start() {
+      if (started || !document.querySelector("[data-kx-alerts]")) return;
+      started = true;
+      ["pointerdown", "keydown"].forEach(function (name) {
+        document.addEventListener(name, unlock, { passive: true });
+      });
+      connect();
+    }
+
+    return {
+      start: start,
+      play: function (which) { audio(); play(which); },
+      soundsOn: soundsOn,
+      popupsOn: popupsOn,
+      popupState: popupState,
+      setSounds: function (on) { storageSet(SOUND, on ? "on" : "off"); },
+      setPopups: function (on) {
+        storageSet(POPUP, on ? "on" : "off");
+        if (on && popupState() === "default") {
+          try { return Notification.requestPermission(); } catch (e) { /* old browsers */ }
+        }
+        return Promise.resolve(popupState());
+      },
+    };
+  })();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", alerts.start);
+  else alerts.start();
+  document.addEventListener("htmx:afterSwap", alerts.start);
+
   document.addEventListener("alpine:init", function () {
     var Alpine = window.Alpine;
 
@@ -161,6 +336,76 @@
         },
         get isDark() { return this.theme === "dark"; },
         get isLight() { return this.theme !== "dark"; },
+      };
+    });
+
+    // Inbox → Sounds and pop-ups: this browser's choices (see "alerts" above).
+    Alpine.data("alertPrefs", function () {
+      return {
+        sounds: true,
+        popups: true,
+        state: "default",
+        init: function () {
+          this.sounds = alerts.soundsOn();
+          this.popups = alerts.popupsOn();
+          this.state = alerts.popupState();
+        },
+        toggleSounds: function () {
+          this.sounds = !this.sounds;
+          alerts.setSounds(this.sounds);
+          if (this.sounds) alerts.play("chat");
+        },
+        togglePopups: function () {
+          var self = this;
+          this.popups = !this.popups;
+          Promise.resolve(alerts.setPopups(this.popups)).then(function () { self.state = alerts.popupState(); });
+        },
+        playChat: function () { alerts.play("chat"); },
+        playNotification: function () { alerts.play("notification"); },
+        get blocked() { return this.popups && this.state === "denied"; },
+        get unsupported() { return this.state === "unsupported"; },
+      };
+    });
+
+    // Phones: the Menu sheet over the bottom bar. Going somewhere closes it; the page
+    // underneath doesn't scroll while it's open.
+    Alpine.data("mobileMenu", function () {
+      return {
+        open: false,
+        init: function () {
+          var self = this;
+          this.onLeave = function () { self.hide(); };
+          document.body.addEventListener("htmx:beforeRequest", this.onLeave);
+        },
+        destroy: function () {
+          document.body.removeEventListener("htmx:beforeRequest", this.onLeave);
+          document.documentElement.classList.remove("overflow-hidden");
+        },
+        toggle: function () { if (this.open) this.hide(); else this.show(); },
+        show: function () {
+          var self = this;
+          this.open = true;
+          document.documentElement.classList.add("overflow-hidden");
+          this.$nextTick(function () {
+            var here = self.$root.querySelector("[role=dialog] [aria-current]");
+            if (here && here.scrollIntoView) here.scrollIntoView({ block: "center" });
+          });
+        },
+        hide: function () {
+          this.open = false;
+          document.documentElement.classList.remove("overflow-hidden");
+        },
+        get buttonClass() { return this.open ? "bg-iris-tint text-iris-hover" : "text-ink-3"; },
+      };
+    });
+
+    // A module's sections in the Menu sheet, open for the module you're in.
+    Alpine.data("disclosure", function () {
+      return {
+        open: false,
+        init: function () { this.open = this.$root.getAttribute("data-open") === "true"; },
+        toggle: function () { this.open = !this.open; },
+        get chevronClass() { return this.open ? "inline-flex rotate-180" : "inline-flex"; },
       };
     });
 
@@ -1587,9 +1832,16 @@
   }
 
   // ------------------------------------------------------------- HTMX hooks
+  // Phones: bring the current section tab into view in its scrolling row.
+  function initTabs() {
+    var on = document.querySelector("[data-kx-tabs] [aria-current]");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
   function initAll(root) {
     initCountUps(root);
     initProgress(root);
+    initTabs();
   }
   document.addEventListener("DOMContentLoaded", function () { initAll(document); });
   document.addEventListener("htmx:afterSwap", function (e) { initAll(e.target); });

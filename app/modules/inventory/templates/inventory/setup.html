@@ -16,12 +16,53 @@
   <div class="flex items-center justify-between gap-3"><h2 id="wh-title" class="font-h2 text-h2">Warehouses</h2>{% if can_manage %}<a href="/inventory/setup?warehouse=new#wh-form" class="kx-btn-secondary">{{ ui.icon("plus", "sm") }} Add warehouse</a>{% endif %}</div>
   <div class="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     {% for w in warehouses %}
-    <article class="kx-card p-5">
+    <article id="wh-{{ w.id }}" class="kx-card p-5">
       <div class="flex items-start justify-between gap-3">
         <div><h3 class="font-h3 text-h3">{{ w.name }} <span class="font-mono text-xs text-ink-3">{{ w.code }}</span></h3>{% if w.address %}<p class="text-xs text-ink-3">{{ w.address }}</p>{% endif %}</div>
         {{ ui.badge("success" if w.is_active else "neutral", "Active" if w.is_active else "Off") }}
       </div>
-      <div class="mt-3 flex flex-wrap gap-1.5">{% for b in bins.get(w.id, []) %}<span class="rounded-md bg-surface-sunken px-2 py-0.5 font-mono text-xs">{{ b.code }}</span>{% else %}<span class="text-xs text-ink-3">No bins</span>{% endfor %}</div>
+      {% set retired = retired_bins.get(w.id, []) %}
+      <div class="mt-3 flex flex-wrap gap-1.5" aria-label="Bins in {{ w.name }}">
+        {% for b in bins.get(w.id, []) %}
+        {% if can_manage and renaming == b.id|string %}
+        <form method="post" action="/inventory/setup/bins/{{ b.id }}/rename" class="flex items-center gap-1" novalidate>
+          {{ ui.csrf_field() }}
+          <label class="sr-only" for="rename-{{ b.id }}">New code for bin {{ b.code }}</label>
+          <input id="rename-{{ b.id }}" name="code" value="{{ v.get('code') or b.code }}" class="kx-input h-8 w-28 font-mono text-xs" autocomplete="off" autofocus>
+          <button type="submit" class="kx-btn-icon h-8 w-8" aria-label="Save bin code">{{ ui.icon("check", "sm") }}</button>
+          <a href="/inventory/setup" class="kx-btn-icon h-8 w-8" aria-label="Cancel renaming">{{ ui.icon("x", "sm") }}</a>
+        </form>
+        {% elif can_manage %}
+        {% set used = b.id in bins_in_use %}
+        <span class="relative inline-flex items-center rounded-md bg-surface-sunken font-mono text-xs" x-data="menu" x-on:keydown.escape="close" x-on:click.outside="close">
+          <span class="py-0.5 pl-2">{{ b.code }}</span>
+          <button type="button" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-3 hover:text-ink" x-on:click="toggle" aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="Actions for bin {{ b.code }}">{{ ui.icon("ellipsis", "sm") }}</button>
+          <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="menu" class="absolute left-0 top-full z-10 mt-1 w-64 rounded-2xl border border-line bg-surface-raised p-1.5 font-sans shadow-raised">
+            <a role="menuitem" href="/inventory/setup?rename={{ b.id }}#wh-{{ w.id }}" class="flex h-11 items-center gap-2.5 rounded-lg px-3 text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink">{{ ui.icon("pencil", "sm") }} Rename</a>
+            <form method="post" action="/inventory/setup/bins/{{ b.id }}/remove" hx-confirm="{{ ('Retire bin ' ~ b.code ~ '? It stays in stock history but is hidden from new entries.') if used else ('Delete bin ' ~ b.code ~ '? It has never been used.') }}">
+              {{ ui.csrf_field() }}
+              <button type="submit" role="menuitem" class="flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left text-body-sm text-danger-text hover:bg-danger-bg/50">
+                {{ ui.icon("archive" if used else "trash-2", "sm", "mt-0.5") }}
+                <span>{{ "Retire" if used else "Delete" }}<span class="block text-[11px] leading-snug text-ink-3">{{ "Used in stock history: kept, hidden from new entries" if used else "Never used, so it's deleted" }}</span></span>
+              </button>
+            </form>
+          </div>
+        </span>
+        {% else %}
+        <span class="rounded-md bg-surface-sunken px-2 py-0.5 font-mono text-xs">{{ b.code }}</span>
+        {% endif %}
+        {% else %}<span class="text-xs text-ink-3">No bins</span>{% endfor %}
+        {% if can_manage and show_retired %}
+        {% for b in retired %}
+        <span class="inline-flex items-center gap-1.5 rounded-md border border-dashed border-line px-2 py-0.5 font-mono text-xs text-ink-3">{{ b.code }} <span class="font-sans text-[10px] font-semibold uppercase tracking-wide">Retired</span>
+          <form method="post" action="/inventory/setup/bins/{{ b.id }}/reactivate" class="inline">{{ ui.csrf_field() }}<button type="submit" class="font-sans text-[11px] font-semibold text-iris hover:underline">Reactivate</button></form>
+        </span>
+        {% endfor %}
+        {% endif %}
+      </div>
+      {% if can_manage and retired %}
+      <a href="/inventory/setup{{ '' if show_retired else '?retired=1' }}#wh-{{ w.id }}" class="mt-2 inline-block text-xs text-ink-3 hover:text-ink">{{ "Hide retired bins" if show_retired else "Show retired bins (" ~ retired|length ~ ")" }}</a>
+      {% endif %}
       {% if can_manage %}
       <form method="post" action="/inventory/setup/bin" class="mt-3 flex gap-2" novalidate>
         {{ ui.csrf_field() }}<input type="hidden" name="warehouse_id" value="{{ w.id }}">

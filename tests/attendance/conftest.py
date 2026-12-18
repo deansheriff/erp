@@ -17,7 +17,7 @@ from app.core import clock
 from app.modules.attendance import settings
 from app.modules.attendance.models import ShiftPattern
 from app.modules.hr.models import Employee
-from app.org.models import Branch
+from app.org.models import Branch, PositionAssignment
 from tests.authz.conftest import People, people  # noqa: F401  (re-exported fixtures)
 from tests.files.conftest import scanner  # noqa: F401
 from tests.hr.conftest import Hr, hr  # noqa: F401
@@ -47,6 +47,9 @@ def crew(staff: Hr, monkeypatch: pytest.MonkeyPatch) -> Crew:  # noqa: F811
     # The test clock is in the past: let the fixture's roles start before it.
     for assignment in db.scalars(select(RoleAssignment)):
         assignment.valid_from = datetime(2026, 1, 1, tzinfo=UTC)
+    # Positions too: they start on the real date, which is after the test clock in the end.
+    for position in db.scalars(select(PositionAssignment)):
+        position.start_date = date(2026, 1, 1)
     engine.bump_version(db)
     moment = {"now": lagos(MONDAY, 7, 0)}
     monkeypatch.setattr(clock, "now", lambda: moment["now"].astimezone(UTC))

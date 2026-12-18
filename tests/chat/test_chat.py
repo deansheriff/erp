@@ -175,6 +175,8 @@ def test_notices_go_to_members_after_commit(chat: Chat) -> None:
     assert sent == {
         (realtime.channel(c.user("Efe")), "message"),
         (realtime.channel(c.user("Gbenga")), "message"),
+        # Gbenga's inbox notice also goes to the page, for its sound and pop-up.
+        (realtime.channel(c.user("Gbenga")), "notification"),
     }
     assert all("Ping" not in m for _, m in c.broker.sent)  # no content in a notice
 

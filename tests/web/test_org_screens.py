@@ -54,6 +54,15 @@ def test_every_page_renders_for_the_super_admin(admin: TestClient) -> None:
         assert f'href="{href}"' in nav
 
 
+def test_new_department_opens_the_drawer_and_stays_open(admin: TestClient) -> None:
+    # A link here was both opened by Alpine and followed by htmx's boost, whose reload
+    # closed the drawer again. A button only opens it; ?edit=new opens it from the server.
+    page = admin.get("/hr/departments").text
+    assert 'x-on:click="show">' in page and "?edit=new" not in page
+    assert 'data-open="false"' in page
+    assert 'data-open="true"' in admin.get("/hr/departments?edit=new").text
+
+
 def test_people_without_permission_are_refused(installed: Installed, client: TestClient) -> None:
     token = _invite(client, installed)
     employee = _accept(token, client.app)

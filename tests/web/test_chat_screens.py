@@ -149,9 +149,14 @@ def test_the_socket_checks_origin_and_session_and_closes_on_revocation(
             headers=_hx(amaka),
         )
         assert r.status_code == 204
-        notice = ws.receive_json()
+        notices = {n["type"]: n for n in (ws.receive_json(), ws.receive_json())}
+        notice = notices["message"]
         assert notice == {"type": "message", "conversation": cid, "message": notice["message"]}
-        assert "Are you there?" not in str(notice)
+        # The inbox entry comes too: every page turns it into a sound and a pop-up.
+        inbox = notices["notification"]
+        assert inbox["kind"] == "message" and inbox["link"] == f"/chat/{cid}"
+        assert inbox["title"].startswith("New message from") and inbox["id"]
+        assert "Are you there?" not in str(notices)
         _post(admin, "/logout")
         code = None
         for _ in range(5):  # another notice may come first; the close must follow
@@ -161,3 +166,20 @@ def test_the_socket_checks_origin_and_session_and_closes_on_revocation(
                 code = exc.code
                 break
         assert code == 4401
+
+
+def test_sounds_and_pop_ups_on_every_page(admin: TestClient) -> None:  # noqa: F811
+    _, amaka = _add_and_invite(admin)
+    page = amaka.get("/notifications").text
+    assert "data-kx-alerts" in page  # every signed-in page listens for notices
+    assert 'x-data="alertPrefs"' in page and "Sounds and pop-ups" in page
+    assert 'data-kx-unread class="absolute' in page and "bg-lime ring-2 ring-surface hidden" in page
+    cid = _dm(admin)
+    r = admin.post(
+        f"/chat/{cid}/messages",
+        data={"body": "Hello"},
+        files={"file": ("", b"", "application/octet-stream")},
+        headers=_hx(admin),
+    )
+    assert r.status_code == 204
+    assert "bg-lime ring-2 ring-surface hidden" not in amaka.get("/notifications").text

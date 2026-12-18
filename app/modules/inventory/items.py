@@ -25,6 +25,8 @@ from app.modules.inventory.models import (
     Lot,
     Serial,
     StockBalance,
+    StockCountLine,
+    StockDocumentLine,
     StockMove,
     Unit,
     Warehouse,
@@ -249,6 +251,106 @@ def add_bin(db: Session, actor: Actor, warehouse_id: uuid.UUID, code: str) -> uu
     db.flush()
     _audit(db, actor, "inventory.bin.add", "warehouse_bin", row.id)
     return row.id
+
+
+def rename_bin(db: Session, actor: Actor, bin_id: uuid.UUID, code: str) -> uuid.UUID:
+    """A new code for a bin. Its history follows it, since records point at the bin."""
+    require(db, actor, MANAGE)
+    row = db.get(Bin, bin_id)
+    if row is None:
+        raise NotFound()
+    code = code.strip().upper()
+    if not code or len(code) > 20:
+        raise ValidationFailed(field_errors={"bin_code": "Enter the bin's code."})
+    if db.scalar(
+        select(Bin.id).where(
+            Bin.warehouse_id == row.warehouse_id, Bin.code == code, Bin.id != row.id
+        )
+    ):
+        raise ValidationFailed(field_errors={"bin_code": "That warehouse already has this bin."})
+    row.code = code
+    db.flush()
+    _audit(db, actor, "inventory.bin.rename", "warehouse_bin", row.id)
+    return row.id
+
+
+def bins_in_use(db: Session) -> set[uuid.UUID]:
+    """Bins that stock, moves, serials, documents or counts point at: removing one of
+    these retires it rather than deleting it."""
+    used: set[uuid.UUID] = set()
+    for column in (
+        StockBalance.bin_id,
+        StockMove.bin_id,
+        Serial.bin_id,
+        StockDocumentLine.bin_id,
+        StockDocumentLine.to_bin_id,
+        StockCountLine.bin_id,
+    ):
+        used.update(db.scalars(select(column).where(column.is_not(None)).distinct()))
+    return used
+
+
+def _bin_used(db: Session, bin_id: uuid.UUID) -> bool:
+    checks = (
+        select(StockBalance.id).where(StockBalance.bin_id == bin_id),
+        select(StockMove.id).where(StockMove.bin_id == bin_id),
+        select(Serial.id).where(Serial.bin_id == bin_id),
+        select(StockDocumentLine.id).where(
+            (StockDocumentLine.bin_id == bin_id) | (StockDocumentLine.to_bin_id == bin_id)
+        ),
+        select(StockCountLine.id).where(StockCountLine.bin_id == bin_id),
+    )
+    return any(db.scalar(q.limit(1)) is not None for q in checks)
+
+
+def remove_bin(db: Session, actor: Actor, bin_id: uuid.UUID) -> str:
+    """Delete a bin nothing has used; retire one with history, so the history keeps it.
+    A bin with stock in it can't go. Returns "deleted" or "retired"."""
+    require(db, actor, MANAGE)
+    row = db.get(Bin, bin_id)
+    if row is None:
+        raise NotFound()
+    held = db.scalar(
+        select(func.coalesce(func.sum(StockBalance.quantity), 0)).where(
+            StockBalance.bin_id == bin_id
+        )
+    )
+    if held:
+        raise ValidationFailed(
+            field_errors={"bin_code": f"Bin {row.code} still has stock. Move it out first."}
+        )
+    if _bin_used(db, bin_id):
+        row.is_active = False
+        db.flush()
+        _audit(db, actor, "inventory.bin.retire", "warehouse_bin", row.id)
+        return "retired"
+    _audit(db, actor, "inventory.bin.delete", "warehouse_bin", row.id)
+    db.delete(row)
+    db.flush()
+    return "deleted"
+
+
+def reactivate_bin(db: Session, actor: Actor, bin_id: uuid.UUID) -> uuid.UUID:
+    require(db, actor, MANAGE)
+    row = db.get(Bin, bin_id)
+    if row is None:
+        raise NotFound()
+    row.is_active = True
+    db.flush()
+    _audit(db, actor, "inventory.bin.reactivate", "warehouse_bin", row.id)
+    return row.id
+
+
+def retired_bins(db: Session) -> dict[uuid.UUID, list[Bin]]:
+    out: dict[uuid.UUID, list[Bin]] = {}
+    for row in db.scalars(select(Bin).where(Bin.is_active.is_(False)).order_by(Bin.code)):
+        out.setdefault(row.warehouse_id, []).append(row)
+    return out
+
+
+def bin_codes(db: Session) -> dict[uuid.UUID, str]:
+    """Every bin's code, retired ones too, for naming bins in history."""
+    return {row.id: row.code for row in db.execute(select(Bin.id, Bin.code))}
 
 
 def warehouses(db: Session, *, active_only: bool = False) -> list[Warehouse]:
