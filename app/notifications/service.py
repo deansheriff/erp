@@ -22,6 +22,7 @@ from app.identity import service as identity
 from app.identity.models import User
 from app.identity.schemas import Actor
 from app.notifications.models import KINDS, Notification, NotificationPreference
+from app.realtime import broker as realtime
 
 PUSH_PENDING = "notifications.push_pending"
 PAGE = 50
@@ -77,6 +78,20 @@ def notify(
         )
     if recipients:
         db.info[PUSH_PENDING] = True
+        # Open pages play a sound and, in a background tab, show a pop-up. `id` lets a
+        # person's tabs agree which one of them plays it.
+        realtime.notify_after_commit(
+            db,
+            recipients,
+            {
+                "type": "notification",
+                "id": str(uuid.uuid4()),
+                "kind": kind,
+                "title": title[:200],
+                "context": (context or "")[:200],
+                "link": (link or "")[:300],
+            },
+        )
     return len(recipients)
 
 

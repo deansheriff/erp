@@ -103,9 +103,11 @@ def test_the_socket_takes_the_device_token(client: TestClient, installed: Any) -
             headers={"X-CSRF-Token": csrf_token(client)},
         )
         assert r.status_code == 200, r.text
-        notice = ws.receive_json()
-        assert notice["type"] == "message" and notice["conversation"] == conversation
-        assert "Ready now" not in str(notice)
+        notices = [ws.receive_json(), ws.receive_json()]  # the message, then the inbox notice
+        notice = next(n for n in notices if n["type"] == "message")
+        assert notice["conversation"] == conversation
+        assert {n["type"] for n in notices} == {"message", "notification"}
+        assert "Ready now" not in str(notices)
 
 
 def test_the_assistant_from_the_app(client: TestClient, installed: Any) -> None:

@@ -18,7 +18,7 @@ from app.modules.finance import service as finance
 from app.modules.inventory import counts, documents, items, requests, stock
 from app.modules.inventory.documents import DocumentInput, LineInput
 from app.modules.inventory.items import CategoryInput, ItemInput, can, uuid_or_none
-from app.modules.inventory.models import Item, ItemCategory, Warehouse
+from app.modules.inventory.models import Bin, Item, ItemCategory, Warehouse
 from app.org import service as org
 from app.web.access import require_actor
 from app.web.forms import all_fields, parse_day
@@ -54,6 +54,10 @@ NOTICES = {
     "issued": "Issued.",
     "cancelled": "Cancelled.",
     "request_submitted": "Sent to your line manager.",
+    "bin_renamed": "Bin renamed.",
+    "bin_deleted": "Bin deleted.",
+    "bin_retired": "Bin retired. It has stock history, so it is kept but hidden from new entries.",
+    "bin_reactivated": "Bin reactivated.",
 }
 
 
@@ -246,6 +250,10 @@ def _setup_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
         "shell": _shell(db, actor, "Setup"),
         "warehouses": items.warehouses(db),
         "bins": items.bins_by_warehouse(db),
+        "retired_bins": items.retired_bins(db),
+        "show_retired": False,
+        "bins_in_use": items.bins_in_use(db),
+        "renaming": "",
         "categories": items.categories(db),
         "units": items.units(db),
         "accounts": {a.id: f"{a.code} {a.name}" for a in finance.all_accounts(db)},
@@ -272,10 +280,14 @@ def setup(
     category: str = "",
     warehouse: str = "",
     notice: str = "",
+    retired: int = 0,
+    rename: str = "",
 ) -> HTMLResponse:
     context = _setup_context(
         db,
         actor,
+        show_retired=bool(retired),
+        renaming=rename,
         category=db.get(ItemCategory, uuid_or_none(category)) if uuid_or_none(category) else None,
         warehouse=db.get(Warehouse, uuid_or_none(warehouse)) if uuid_or_none(warehouse) else None,
         form="category" if category == "new" else ("warehouse" if warehouse == "new" else ""),
@@ -353,6 +365,46 @@ def save_setup(
         )
         return _render(request, "inventory/setup.html", context, 422)
     return _see_other("/inventory/setup?notice=saved")
+
+
+@router.post("/inventory/setup/bins/{bin_id}/{action}", response_class=HTMLResponse)
+@requires("inventory.item.manage")
+@screen("inventory.setup")
+def change_bin(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    bin_id: uuid.UUID,
+    action: str,
+    code: FormStr = "",
+) -> Response:
+    """Rename a bin, remove it (deleted if unused, retired if it has history) or bring a
+    retired one back."""
+    row = db.get(Bin, bin_id)
+    warehouse_id = str(row.warehouse_id) if row else ""
+    try:
+        with db.begin_nested():
+            if action == "rename":
+                items.rename_bin(db, actor, bin_id, code)
+                notice = "bin_renamed"
+            elif action == "remove":
+                notice = "bin_" + items.remove_bin(db, actor, bin_id)
+            elif action == "reactivate":
+                items.reactivate_bin(db, actor, bin_id)
+                notice = "bin_reactivated"
+            else:
+                raise Conflict("Choose what to do with the bin.")
+    except (ValidationFailed, Conflict, PermissionDenied) as exc:
+        context = _setup_context(
+            db,
+            actor,
+            form="bin",
+            values={"warehouse_id": warehouse_id, "code": code},
+            renaming=str(bin_id) if action == "rename" else "",
+            errors=_errors(exc),
+        )
+        return _render(request, "inventory/setup.html", context, 422)
+    return _see_other(f"/inventory/setup?notice={notice}")
 
 
 # ------------------------------------------------------------------ movements and counts
@@ -448,9 +500,7 @@ def _document_context(
         "warehouses": items.warehouses(db, active_only=True),
         "warehouse_names": {w.id: w.name for w in items.warehouses(db)},
         "bins": items.bins_by_warehouse(db),
-        "bin_codes": {
-            b.id: b.code for group in items.bins_by_warehouse(db).values() for b in group
-        },
+        "bin_codes": items.bin_codes(db),
         "cost_centres": org.cost_centre_choices(db),
         "postable": finance.postable(db),
         "accounts": {a.id: f"{a.code} {a.name}" for a in finance.all_accounts(db)},

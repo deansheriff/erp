@@ -16,6 +16,7 @@ screens:
     stitch_screens:
       desktop: 01b75fe38d10435aa293cfa2e290bad3
       mobile: 3a8453ff8d5d410d88f5c77fb1998131
+      mobile_menu: fcca5d1212f14bac8de154695b0280d4  # phone Menu sheet and bottom bar (2026-12-18)
     exports:
       - design/stitch/exports/core.shell.desktop.html
       - design/stitch/exports/core.shell.mobile.html
@@ -65,6 +66,8 @@ screens:
     template: app/modules/inbox/templates/inbox/notifications.html
     stitch_screens:
       desktop: 02880500f1bb4fabb88d8513219479d6
+      # "Sounds and pop-ups" card (2026-12-18); designed on My profile, built on the Inbox
+      desktop_sounds: 1e23968b56fd4ce9939e2a6b6c56f0f0
     exports:
       - design/stitch/exports/core.inbox.html
     permission: signed in (own notifications only)
@@ -1678,12 +1681,14 @@ screens:
     template: app/modules/inventory/templates/inventory/setup.html
     stitch_screens:
       desktop: d6cabcbaa8f34eabbb91fea6af4f33aa
+      desktop_bins: a4c08c85c032419b82af8444446b1cd0  # bin rename, delete or retire (2026-12-18)
     exports:
       - design/stitch/exports/inventory.setup.html
     permission: inventory.item.read
     actions:
       save_warehouse: inventory.item.manage
       add_bin: inventory.item.manage
+      change_bin: inventory.item.manage  # rename, delete if unused, else retire; reactivate
       save_category: inventory.item.manage
       add_unit: inventory.item.manage
     field_classes: []

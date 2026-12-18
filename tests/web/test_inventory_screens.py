@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.core.db import session_scope
 from app.modules.inventory.models import (
+    Bin,
     Item,
     ItemCategory,
     StockCount,
@@ -75,6 +76,18 @@ def test_pages_and_setup(admin: TestClient) -> None:  # noqa: F811
     depot = _one(Warehouse, code="ABJ")
     r = _post(admin, "/inventory/setup/bin", {"warehouse_id": depot, "code": "a1"})
     assert r.status_code == 200 and ">A1<" in r.text  # type: ignore[attr-defined]
+    bin_a1 = _one(Bin, code="A1")
+    assert f'href="/inventory/setup?rename={bin_a1}#wh-{depot}"' in r.text  # type: ignore[attr-defined]
+    assert f'action="/inventory/setup/bins/{bin_a1}/remove"' in r.text  # type: ignore[attr-defined]
+    page = admin.get(f"/inventory/setup?rename={bin_a1}").text
+    assert f'action="/inventory/setup/bins/{bin_a1}/rename"' in page
+    _post(admin, "/inventory/setup/bin", {"warehouse_id": depot, "code": "a2"})
+    r = _post(admin, f"/inventory/setup/bins/{bin_a1}/rename", {"code": "a2"})
+    assert r.status_code == 422 and "already has this bin" in r.text  # type: ignore[attr-defined]
+    r = _post(admin, f"/inventory/setup/bins/{bin_a1}/rename", {"code": "b1"})
+    assert ">B1<" in r.text and "Bin renamed." in r.text  # type: ignore[attr-defined]
+    r = _post(admin, f"/inventory/setup/bins/{bin_a1}/remove")
+    assert "Bin deleted." in r.text and ">B1<" not in r.text  # type: ignore[attr-defined]
     r = _post(admin, "/inventory/setup/unit", {"code": "EA", "name": "Each"})
     assert r.status_code == 422  # type: ignore[attr-defined]
     r = _post(admin, "/inventory/setup/category", {"name": "Spares"})

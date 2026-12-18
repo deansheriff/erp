@@ -16,6 +16,7 @@ from app.modules.inventory import alerts, counts, documents, items, requests, st
 from app.modules.inventory.documents import DocumentInput, LineInput
 from app.modules.inventory.items import ItemInput
 from app.modules.inventory.models import (
+    Bin,
     Item,
     ItemValue,
     MaterialRequest,
@@ -297,3 +298,40 @@ def test_low_stock_digest_once_a_day(stock: Stock) -> None:
     assert len(mail) == 2 and "Packing tape" in mail[0].body_text
     assert alerts.send_digest(s.db, date(2026, 11, 26), "Adeyemi Holdings") == 0
     assert alerts.send_digest(s.db, date(2026, 11, 27), "Adeyemi Holdings") == 2
+
+
+def test_bins_rename_delete_and_retire(stock: Stock) -> None:
+    s = stock
+    spare = items.add_bin(s.db, s.actor("Ada"), s.depot, "B9")
+    with pytest.raises(PermissionDenied):
+        items.rename_bin(s.db, s.actor("Hauwa"), spare, "B8")
+    with pytest.raises(ValidationFailed):  # A1 is taken in this warehouse
+        items.rename_bin(s.db, s.actor("Ada"), spare, "a1")
+    items.rename_bin(s.db, s.actor("Ada"), spare, "b8")
+    assert s.db.get(Bin, spare).code == "B8"  # type: ignore[union-attr]
+    assert items.remove_bin(s.db, s.actor("Ada"), spare) == "deleted"  # never used
+    assert s.db.get(Bin, spare) is None
+
+    # Stock in A1: it can't go. Once it's moved out, A1 is retired, not deleted.
+    pens = s.item("Pens")
+    _post_by_other(
+        s,
+        _adjust(
+            s, "Hauwa", [LineInput(str(pens), "5", "50", bin_id=str(s.bin_a1))], warehouse=s.depot
+        ),
+    )
+    with pytest.raises(ValidationFailed):
+        items.remove_bin(s.db, s.actor("Ada"), s.bin_a1)
+    _post_by_other(
+        s,
+        _adjust(s, "Hauwa", [LineInput(str(pens), "-5", bin_id=str(s.bin_a1))], warehouse=s.depot),
+    )
+    assert items.remove_bin(s.db, s.actor("Ada"), s.bin_a1) == "retired"
+    assert s.bin_a1 not in {b.id for b in items.bins_by_warehouse(s.db).get(s.depot, [])}
+    assert items.bin_codes(s.db)[s.bin_a1] == "A1"  # history still names it
+    with pytest.raises(ValidationFailed):  # retired bins take no new entries
+        _adjust(
+            s, "Hauwa", [LineInput(str(pens), "1", "50", bin_id=str(s.bin_a1))], warehouse=s.depot
+        )
+    items.reactivate_bin(s.db, s.actor("Ada"), s.bin_a1)
+    assert s.bin_a1 in {b.id for b in items.bins_by_warehouse(s.db)[s.depot]}

@@ -7,7 +7,7 @@
 {% block body_class %}module-{{ shell.active_module }}{% endblock %}
 
 {% block body %}
-<div x-data="shell" x-bind:data-collapsed="collapsed" class="group/shell min-h-screen" hx-boost="true" hx-indicator="#kx-progress">
+<div x-data="shell" x-bind:data-collapsed="collapsed" class="group/shell min-h-screen" hx-boost="true" hx-indicator="#kx-progress" data-kx-alerts>
 
   {# ------------------------------------------------------------ desktop sidebar #}
   <aside class="fixed inset-y-0 left-0 z-30 hidden w-68 flex-col border-r border-line bg-surface p-4 transition-[width] duration-base ease-standard group-data-[collapsed=true]/shell:w-[76px] lg:flex" aria-label="Main navigation">
@@ -96,7 +96,7 @@
         </a>
         <a href="/notifications" class="kx-btn-icon relative" aria-label="Notifications{% if shell.has_unread %}, unread{% endif %}">
           {{ ui.icon("bell") }}
-          {% if shell.has_unread %}<span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-lime ring-2 ring-surface"></span>{% endif %}
+          <span data-kx-unread class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-lime ring-2 ring-surface {{ '' if shell.has_unread else 'hidden' }}"></span>
         </a>
         <button type="button" class="kx-btn-icon" x-on:click="toggleTheme" aria-label="Switch light or dark theme">
           <span x-show="isLight">{{ ui.icon("moon") }}</span><span x-show="isDark" x-cloak>{{ ui.icon("sun") }}</span>
@@ -137,13 +137,24 @@
       <div class="flex items-center gap-1">
         <a href="/notifications" class="kx-btn-icon relative" aria-label="Notifications">
           {{ ui.icon("bell") }}
-          {% if shell.has_unread %}<span class="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-lime"></span>{% endif %}
+          <span data-kx-unread class="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-lime {{ '' if shell.has_unread else 'hidden' }}"></span>
         </a>
         <a href="/me" class="flex h-11 w-11 items-center justify-center" aria-label="My profile">
           <span class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-iris-tint font-label text-xs font-semibold text-iris-hover">{{ shell.user.initials }}</span>
         </a>
       </div>
     </header>
+
+    {# mobile: the current module's sections, as the sidebar shows them on a desktop #}
+    {% set current = shell.modules | selectattr("key", "equalto", shell.active_module) | first %}
+    {% if current and current.sections | length > 1 %}
+    <nav class="kx-scroll-x sticky top-14 z-10 flex gap-1.5 border-b border-line bg-surface/90 px-4 py-2 backdrop-blur-md lg:hidden" aria-label="{{ current.label }} sections" data-kx-tabs>
+      {% for s in current.sections %}
+      {% set s_active = s.label == shell.active_section %}
+      <a href="{{ s.href }}" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-label {{ 'bg-iris-tint font-semibold text-iris-hover' if s_active else 'text-ink-2' }}" {% if s_active %}aria-current="page"{% endif %}>{{ s.label }}{% if s.count %}<span class="text-[11px] text-ink-3 tnum">{{ s.count }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
 
     <main id="main" class="relative min-h-[calc(100vh-4rem)] overflow-x-clip px-4 pb-28 pt-5 md:px-6 lg:px-8 lg:pb-12 lg:pt-8">
       <div class="relative mx-auto max-w-[1440px]">
@@ -152,23 +163,107 @@
     </main>
   </div>
 
-  {# ------------------------------------------------------------ mobile bottom navigation #}
-  <nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around bg-surface/90 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(22_22_42/0.06)] backdrop-blur-md lg:hidden" aria-label="Quick navigation">
-    {% set mobile_items = [("home", "Home", "house", "/"), ("approvals", "Approvals", "shield-check", "/approvals")] %}
-    {% for key, label, icon_name, href in mobile_items %}
-      {% set on = (key == "home" and shell.active_module == "home") %}
-      <a href="{{ href }}" class="relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center rounded-full px-3 py-1 {{ 'bg-iris-tint text-iris-hover' if on else 'text-ink-3' }}" {% if on %}aria-current="page"{% endif %}>
-        {{ ui.icon(icon_name) }}
-        {% if key == "approvals" and shell.approvals_count %}<span class="absolute right-2 top-0.5 flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold leading-none text-white">{{ shell.approvals_count }}</span>{% endif %}
-        <span class="mt-0.5 text-[10px] font-semibold leading-none">{{ label }}</span>
-      </a>
-    {% endfor %}
-    <a href="/requests/new" class="-mt-6 flex min-w-[56px] flex-col items-center" aria-label="New request">
-      <span class="flex h-14 w-14 items-center justify-center rounded-full bg-iris text-on-iris shadow-lg shadow-iris/30 ring-4 ring-canvas transition-transform duration-fast active:scale-95">{{ ui.icon("plus", "lg") }}</span>
-      <span class="mt-1 text-[10px] font-semibold leading-none text-ink-3">New request</span>
-    </a>
-    <a href="/me/payslips" class="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center px-3 py-1 text-ink-3">{{ ui.icon("receipt") }}<span class="mt-0.5 text-[10px] font-semibold leading-none">Payslips</span></a>
-    <a href="/menu" class="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center px-3 py-1 text-ink-3">{{ ui.icon("ellipsis") }}<span class="mt-0.5 text-[10px] font-semibold leading-none">More</span></a>
-  </nav>
+  {# ------------------------------------------------------------ mobile bottom navigation and menu
+     The bar: Home, Approvals, New request, Chat (Payslips without chat), Menu. Menu opens a
+     sheet with search, every module and its sections, settings and sign out. #}
+  {% set path = request.url.path %}
+  {% set has_chat = shell.modules | selectattr("key", "equalto", "chat") | list %}
+  <div x-data="mobileMenu" class="lg:hidden">
+    <div x-show="open" x-cloak class="fixed inset-x-0 bottom-16 top-0 z-[35]" x-on:keydown.escape.window="hide">
+      <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[2px]" x-on:click="hide" x-show="open" x-transition.opacity.duration.200ms></div>
+      <div role="dialog" aria-modal="true" aria-label="Menu"
+           class="absolute inset-x-0 bottom-0 top-8 flex flex-col rounded-t-sheet border-t border-line bg-surface shadow-overlay"
+           x-show="open" x-transition:enter="transition duration-slow ease-out" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+           x-transition:leave="transition duration-base ease-in" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
+        <span class="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line-strong/50" aria-hidden="true"></span>
+        <div class="flex items-center gap-2 px-4 pb-3 pt-2">
+          <form action="/search" method="get" role="search" class="flex-1">
+            <label class="flex h-11 items-center rounded-control border border-line bg-surface-sunken px-3.5 focus-within:border-iris focus-within:bg-surface">
+              <span class="sr-only">Search or go to</span>
+              {{ ui.icon("search", "sm", "mr-2.5 text-ink-3") }}
+              <input name="q" type="search" placeholder="Search or go to…" class="w-full border-0 bg-transparent p-0 text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-0">
+            </label>
+          </form>
+          <button type="button" class="kx-btn-icon" x-on:click="hide" aria-label="Close menu">{{ ui.icon("x") }}</button>
+        </div>
+        <div class="flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+          <div class="flex items-center gap-3 rounded-xl border border-line bg-surface-sunken/60 p-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-iris font-h2 text-label font-semibold text-on-iris">{{ shell.user.initials }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-body-sm font-semibold text-ink">{{ shell.user.name }}</span>
+              <span class="block truncate text-[12px] text-ink-3">{{ shell.user.role }}</span>
+            </span>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <a href="/me" class="flex h-11 items-center gap-2 rounded-lg border border-line px-3 text-body-sm text-ink-2">{{ ui.icon("user", "sm") }} My profile</a>
+            <a href="/settings" class="flex h-11 items-center gap-2 rounded-lg border border-line px-3 text-body-sm text-ink-2">{{ ui.icon("settings", "sm") }} Settings</a>
+          </div>
+
+          <p class="kx-overline mb-2 mt-5 px-1">Modules</p>
+          <nav class="space-y-0.5" aria-label="Modules">
+            {% for m in shell.modules %}
+            {% set active = m.key == shell.active_module %}
+            <div class="module-{{ m.key }}" x-data="disclosure" data-open="{{ 'true' if active and m.sections else 'false' }}">
+              <div class="flex items-center rounded-lg {{ 'bg-hue/[0.12]' if active }}">
+                <a href="{{ m.href }}" class="flex h-12 min-w-0 flex-1 items-center gap-3 px-2 font-label text-label {{ 'font-semibold text-ink' if active else 'text-ink-2' }}" {% if active %}aria-current="page"{% endif %}>
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-hue/[0.12] text-hue">{{ ui.icon(m.icon, "sm") }}</span>
+                  <span class="truncate">{{ m.label }}</span>
+                </a>
+                {% if m.sections | length > 1 %}
+                <button type="button" class="kx-btn-icon shrink-0 text-ink-3" x-on:click="toggle" x-bind:aria-expanded="open" aria-label="{{ m.label }} sections">
+                  <span class="transition-transform duration-fast" x-bind:class="chevronClass">{{ ui.icon("chevron-down", "sm") }}</span>
+                </button>
+                {% endif %}
+              </div>
+              {% if m.sections | length > 1 %}
+              <div x-show="open" x-cloak class="mb-1 ml-6 mt-1 space-y-0.5 border-l border-line pl-4">
+                {% for s in m.sections %}
+                {% set s_active = active and s.label == shell.active_section %}
+                <a href="{{ s.href }}" class="relative flex min-h-[2.75rem] items-center justify-between rounded-md px-2.5 text-body-sm {{ 'bg-iris-tint font-semibold text-iris-hover' if s_active else 'text-ink-2' }}" {% if s_active %}aria-current="page"{% endif %}>
+                  {% if s_active %}<span class="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-full bg-hue" aria-hidden="true"></span>{% endif %}
+                  <span>{{ s.label }}</span>
+                  {% if s.count %}<span class="rounded-full border border-line bg-surface-sunken px-2 py-0.5 text-[11px] font-semibold text-ink-2">{{ s.count }}</span>{% endif %}
+                </a>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </nav>
+
+          <div class="mt-5 space-y-1 border-t border-line pt-3">
+            {% if has_chat %}<a href="/me/payslips" class="flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-body-sm text-ink-2">{{ ui.icon("receipt", "sm") }} My payslips</a>{% endif %}
+            <a href="/notifications" class="flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-body-sm text-ink-2">{{ ui.icon("bell-ring", "sm") }} Inbox, sounds and pop-ups</a>
+            <form method="post" action="/logout" hx-boost="false">{{ ui.csrf_field() }}
+              <button type="submit" class="flex h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body-sm text-ink-2">{{ ui.icon("log-out", "sm") }} Sign out</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="fixed inset-x-0 bottom-0 z-40 flex h-16 items-center justify-around bg-surface/90 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(22_22_42/0.06)] backdrop-blur-md" aria-label="Quick navigation">
+      {% set fourth = ("chat", "Chat", "messages-square", "/chat") if has_chat else ("payslips", "Payslips", "receipt", "/me/payslips") %}
+      {% set items = [("home", "Home", "house", "/"), ("approvals", "Approvals", "shield-check", "/approvals"), ("new", "", "", ""), fourth] %}
+      {% for key, label, icon_name, href in items %}
+        {% if key == "new" %}
+        <a href="/requests/new" class="-mt-6 flex min-w-[56px] flex-col items-center" aria-label="New request">
+          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-iris text-on-iris shadow-lg shadow-iris/30 ring-4 ring-canvas transition-transform duration-fast active:scale-95">{{ ui.icon("plus", "lg") }}</span>
+          <span class="mt-1 text-[10px] font-semibold leading-none text-ink-3">New</span>
+        </a>
+        {% else %}
+        {% set on = (path == "/" if key == "home" else path.startswith(href)) %}
+        <a href="{{ href }}" class="relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center rounded-full px-3 py-1 {{ 'bg-iris-tint text-iris-hover' if on else 'text-ink-3' }}" {% if on %}aria-current="page"{% endif %}>
+          {{ ui.icon(icon_name) }}
+          {% if key == "approvals" and shell.approvals_count %}<span class="absolute right-2 top-0.5 flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-destructive px-1 text-[9px] font-bold leading-none text-white">{{ shell.approvals_count }}</span>{% endif %}
+          <span class="mt-0.5 text-[10px] font-semibold leading-none">{{ label }}</span>
+        </a>
+        {% endif %}
+      {% endfor %}
+      <button type="button" class="relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center rounded-full px-3 py-1" x-bind:class="buttonClass" x-on:click="toggle" x-bind:aria-expanded="open" aria-haspopup="dialog">
+        {{ ui.icon("layout-grid") }}<span class="mt-0.5 text-[10px] font-semibold leading-none">Menu</span>
+      </button>
+    </nav>
+  </div>
 </div>
 {% endblock %}

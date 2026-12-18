@@ -145,7 +145,7 @@ def _check_bins(
             ("to bin", line.to_bin_id, target),
         ):
             found = db.get(Bin, uuid_or_none(value) or uuid.uuid4()) if value else None
-            if value and (found is None or found.warehouse_id != where):
+            if value and (found is None or found.warehouse_id != where or not found.is_active):
                 errors[f"line_{n}"] = f"Choose a {label} in the right warehouse."
     if (
         data.kind == "transfer"

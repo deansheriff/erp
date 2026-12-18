@@ -425,7 +425,7 @@ def _departments_context(
         "parent_choices": [d for d in rows if d.is_active and (not editing or d.id != editing.id)],
         "cost_centres": [c for c in org.list_reference(db, "cost_centres") if c.is_active],
         "can_manage": _can(db, actor, "org.structure.manage"),
-        "drawer_open": editing is not None,
+        "drawer_open": editing is not None or edit == "new",
         "page_title": "Departments",
         **extra,
     }
@@ -537,7 +537,7 @@ def _structure_context(
         "values": values,
         "errors": {},
         "can_manage": _can(db, actor, "org.structure.manage"),
-        "drawer_open": editing is not None,
+        "drawer_open": editing is not None or edit == "new",
         "page_title": "Structure setup",
         **extra,
     }
