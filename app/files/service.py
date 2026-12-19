@@ -518,6 +518,29 @@ def open_for_download(db: Session, actor: Actor, file_id: uuid.UUID) -> Download
     )
 
 
+PUBLIC_IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/webp"})
+
+
+def open_public_image(db: Session, *, purpose_key: str, entity_id: str) -> Download | None:
+    """The newest clean picture for a purpose everyone may see (`view_permission=None`,
+    such as the organisation's logo), for screens before sign-in. Never SVG, which can
+    carry script. None when there isn't one."""
+    purpose = _purpose(purpose_key)
+    if purpose.view_permission is not None or purpose.resolve(db, entity_id) is None:
+        return None
+    view = current_file(db, purpose_key=purpose_key, entity_id=entity_id, clean_only=True)
+    row = db.get(StoredFile, view.id) if view else None
+    if row is None or row.detected_mime not in PUBLIC_IMAGE_TYPES:
+        return None
+    return Download(
+        filename=row.original_filename,
+        mime=row.detected_mime,
+        size=row.size_bytes,
+        inline=True,
+        chunks=storage.stream(storage.clean_bucket(), row.storage_key),
+    )
+
+
 # ------------------------------------------------------------------ queries
 
 

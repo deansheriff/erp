@@ -9,13 +9,14 @@ import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.authz.declarations import pending_login, public, requires_login
 from app.core.db import get_db
 from app.core.errors import ValidationFailed
+from app.files import service as files
 from app.identity import service as identity
 from app.identity.schemas import Actor
 from app.org import service as org
@@ -52,6 +53,27 @@ def organisation(db: Db) -> dict[str, Any]:
     """The name shown on the app's sign-in screen."""
     row = org.get_organization(db)
     return {"name": row.display_name if row else "Kxmeleon"}
+
+
+@router.get("/organisation/logo", response_model=None)
+@public
+def organisation_logo(db: Db) -> Response:
+    """The organisation's logo for the app's sign-in screen (404 without one; the app
+    shows the initials instead)."""
+    org_id = org.organization_id(db)
+    logo = (
+        files.open_public_image(db, purpose_key="organization_logo", entity_id=str(org_id))
+        if org_id
+        else None
+    )
+    if logo is None:
+        return _error(404, "not_found", "No logo.")
+    headers = {
+        "Content-Length": str(logo.size),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "public, max-age=3600",
+    }
+    return StreamingResponse(logo.chunks, media_type=logo.mime, headers=headers)
 
 
 @router.post("/auth/sign-in", response_model=None)

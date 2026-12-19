@@ -338,7 +338,7 @@ export default function ConversationScreen() {
  * anything else on the web. */
 function AgentCard({ card }: { card: NonNullable<ChatMessage['card']> }) {
   const { server } = useSession();
-  const tone = tones[card.tone ?? 'neutral'];
+  const tone = tones[card.tone ?? 'neutral'] ?? tones.neutral; // an unknown tone looks neutral
   const open = (url: string) => {
     const inApp = taskPathFor(url);
     if (inApp) router.push(inApp);
@@ -350,10 +350,10 @@ function AgentCard({ card }: { card: NonNullable<ChatMessage['card']> }) {
       {card.text ? <Text style={[styles.bodySm, { color: colors.ink2 }]}>{card.text}</Text> : null}
       {card.links?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {card.links.map((l) => (
-            <Pressable key={l.url + l.label} accessibilityRole="link" onPress={() => open(l.url)} style={s.cardLink}>
+          {card.links.filter((l) => l?.href).map((l) => (
+            <Pressable key={l.href + l.label} accessibilityRole="link" onPress={() => open(l.href)} style={s.cardLink}>
               <Text style={[styles.label, { fontSize: 13 }]}>{l.label}</Text>
-              <Icon name={taskPathFor(l.url) ? 'arrow-forward' : 'open-in-new'} size={14} color={colors.ink2} />
+              <Icon name={taskPathFor(l.href) ? 'arrow-forward' : 'open-in-new'} size={14} color={colors.ink2} />
             </Pressable>
           ))}
         </View>

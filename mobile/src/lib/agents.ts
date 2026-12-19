@@ -98,7 +98,8 @@ export type Task = {
 };
 
 /** A task's page in the app, from a web link to it; null for any other link. */
-export function taskPathFor(url: string): string | null {
+export function taskPathFor(url: string | null | undefined): string | null {
+  if (!url) return null;
   const match = /^\/agents\/tasks\/([0-9a-f-]{36})$/.exec(url.split(/[?#]/)[0]);
   return match ? `/tasks/${match[1]}` : null;
 }

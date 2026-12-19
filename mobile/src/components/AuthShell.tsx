@@ -2,11 +2,12 @@
  * and name over a white card, with a note and the Kxmeleon logo under it. Before an
  * organisation is chosen, the Kxmeleon logo leads instead. */
 
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { orgInitials } from '../lib/format';
+import { useSession } from '../lib/session';
 import { Logo } from './Logo';
 import { colors, radius, scheme, space, type } from '../lib/theme';
 
@@ -34,9 +35,7 @@ export function AuthShell({
         <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
           {organisation ? (
             <View style={s.brand}>
-              <View style={s.mark}>
-                <Text style={s.markText}>{orgInitials(organisation)}</Text>
-              </View>
+              <OrgMark organisation={organisation} />
               <Text style={s.orgName}>{organisation}</Text>
             </View>
           ) : (
@@ -64,6 +63,31 @@ export function AuthShell({
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+/** The organisation's logo from the server, or its initials when it has none (or the
+ * phone can't load it). */
+function OrgMark({ organisation }: { organisation: string }) {
+  const { server } = useSession();
+  const [failed, setFailed] = useState(false);
+  if (server && !failed) {
+    return (
+      <View style={s.logoTile}>
+        <Image
+          source={{ uri: `${server}/api/v1/organisation/logo` }}
+          style={s.logo}
+          resizeMode="contain"
+          onError={() => setFailed(true)}
+          accessibilityLabel={`${organisation} logo`}
+        />
+      </View>
+    );
+  }
+  return (
+    <View style={s.mark}>
+      <Text style={s.markText}>{orgInitials(organisation)}</Text>
+    </View>
   );
 }
 
@@ -107,6 +131,16 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   markText: { ...type.h1, color: colors.onIris },
+  logoTile: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: '#FFFFFF', // logos are made for white, also in dark mode
+    padding: 6,
+  },
+  logo: { width: '100%', height: '100%' },
   orgName: { ...type.h2, color: colors.ink, textAlign: 'center' },
   pill: {
     flexDirection: 'row',

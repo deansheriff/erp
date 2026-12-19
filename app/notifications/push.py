@@ -100,6 +100,8 @@ def _plan(db: Session, rows: list[Notification]) -> tuple[list[dict[str, Any]], 
                         "title": row.title,
                         "body": row.context or "",
                         "sound": "default",
+                        "priority": "high",  # delivered at once, even when the phone dozes
+                        "channelId": "default",
                         "data": {"id": str(row.id), "link": row.link},
                     }
                 )

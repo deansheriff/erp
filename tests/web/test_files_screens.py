@@ -55,6 +55,24 @@ def test_logo_upload_scan_and_display(admin: TestClient) -> None:
     assert download.headers["content-disposition"].startswith("inline;")
 
 
+def test_the_app_sign_in_shows_the_logo_without_signing_in(
+    installed: Installed, client: TestClient
+) -> None:
+    public = TestClient(client.app)
+    assert public.get("/api/v1/organisation/logo").status_code == 404  # initials meanwhile
+    sign_in(client, installed.admin_email, installed.admin_password, installed.admin_secret)
+    assert _upload_logo(client, png()).status_code == 200
+    assert public.get("/api/v1/organisation/logo").status_code == 404  # not scanned yet
+    files.scan_pending()
+    logo = public.get("/api/v1/organisation/logo")
+    assert logo.status_code == 200 and logo.content == png()
+    assert logo.headers["content-type"] == "image/png"
+    assert logo.headers["x-content-type-options"] == "nosniff"
+    assert _upload_logo(client, SAFE_SVG, "logo.svg").status_code == 200
+    files.scan_pending()
+    assert public.get("/api/v1/organisation/logo").status_code == 404  # never SVG
+
+
 def test_svg_logos_get_a_locked_down_policy(admin: TestClient) -> None:
     assert _upload_logo(admin, SAFE_SVG, "logo.svg").status_code == 200
     files.scan_pending()

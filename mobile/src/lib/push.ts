@@ -32,7 +32,9 @@ export async function registerForPush(client: Client): Promise<void> {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Notifications',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      // HIGH: a pop-up over other apps as well as the sound, as on the web. Android fixes a
+      // channel's importance once it's created, so this only applies to new installs.
+      importance: Notifications.AndroidImportance.HIGH,
     });
   }
   const current = await Notifications.getPermissionsAsync();

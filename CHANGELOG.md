@@ -5,6 +5,20 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — phone app: logo, Android push, test builds
+- **The organisation's logo on the app's sign-in screen**, from a public
+  `/api/v1/organisation/logo` (PNG, JPEG or WebP; never SVG). Without one, the initials
+  as before.
+- **Android push through Firebase:** the app takes Firebase's `google-services.json` from
+  the EAS file variable `GOOGLE_SERVICES_JSON` (kept out of the public repository).
+  Notifications pop up over other apps with a sound and are sent at high priority.
+- **Test builds:** `eas build --profile preview --platform android` makes an APK to
+  install directly.
+
+### Fixed
+- **Phone app crashed on opening a chat with an AI agent:** the app read the agent card's
+  links as `url`, where the server sends `href`.
+
 ### Added — Phase 18g: agents' tasks in the phone app
 - **More → Tasks** for people who may give tasks, with how many wait for them: tasks by
   status, and how many are left this month.

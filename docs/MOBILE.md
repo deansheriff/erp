@@ -226,3 +226,20 @@ is in [mobile/README.md](../mobile/README.md).
   app, other links on the web. A notification about a task opens the task.
 - **API for the app:** `/api/v1/agents` (`summary`, `tasks`, `tasks/{id}` and its
   actions, `drafts/{id}/confirm` and `discard`).
+
+### Phone app: logo, Android push, test builds
+
+- **Sign-in shows the organisation's logo** from `GET /api/v1/organisation/logo`
+  (public, no sign-in: the logo's files purpose has no view permission). Only PNG, JPEG
+  or WebP; an SVG logo, or none, shows the initials.
+- **Android push needs Firebase:** a Firebase project with the Android app
+  `com.sherpackage.kxmeleon`; its `google-services.json` is uploaded to EAS as the file
+  variable `GOOGLE_SERVICES_JSON` (`app.config.js` adds it to the build), and Firebase's
+  service account key is added under the project's Android credentials on expo.dev (FCM
+  V1). Neither file goes in the repository. Without them the app works but gets no push.
+- **Notifications on the phone** use the channel "Notifications" at high importance (a
+  pop-up and the phone's sound) and are sent at high priority. Android keeps a channel's
+  importance once created, so phones that had the app earlier keep a quieter channel
+  until it's reinstalled.
+- **Test build:** `npx eas-cli build --profile preview --platform android` makes an APK.
+
