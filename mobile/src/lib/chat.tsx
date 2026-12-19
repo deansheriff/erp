@@ -30,6 +30,8 @@ export type ChatMessage = {
   can_edit: boolean;
   can_delete: boolean;
   mentions_me: boolean;
+  /** Under an AI agent's message (ADR 0041 18d): what it's about, with links. */
+  card?: { title?: string; text?: string; tone?: 'success' | 'warning' | 'danger' | 'info' | 'neutral'; links?: { label: string; url: string }[] } | null;
 };
 export type Receipt = { names: string[]; count: number; of: number; show_names: boolean; mine: boolean };
 export type MessagePage = { messages: ChatMessage[]; more_before: boolean; read_only: boolean; receipt: Receipt | null };

@@ -5,6 +5,24 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 18g: agents' tasks in the phone app
+- **More → Tasks** for people who may give tasks, with how many wait for them: tasks by
+  status, and how many are left this month.
+- **Give a task from the phone:** choose the agent, say what it should do, and add up to
+  five photos from the camera or library (PDFs are attached on the web).
+- **A task on the phone:** the timeline, refreshing while the agent works; answer it,
+  carry on or stop, add more, or cancel. Drafts: correct fields, fill the blanks the agent
+  never sees, Confirm, Discard or Confirm all; line items are listed and edited on the
+  web. Replies: edit, then copy or share.
+- **Links open in the app:** a notification about a task, and a task link on an agent's
+  card in Chat (cards now show in the app's chat).
+- **API:** `/api/v1/agents`. Tests and docs. Works in the current app through an update;
+  no new build from the store.
+
+### Fixed
+- **POS bot orders:** from midnight to 1 a.m. Lagos time, the till's list of orders
+  accepted today was empty, because the day started at midnight UTC.
+
 ### Added — Phase 18f: Writing replies
 - **Paste an email or message** into a task or a chat with an agent and ask for a reply.
   The agent looks at the customer's or supplier's account (balance, overdue, open

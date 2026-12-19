@@ -19,6 +19,7 @@ from app.files import scanner
 from app.identity import routes_api as identity_api
 from app.identity import routes_web as identity_web
 from app.identity import service as identity
+from app.modules.agents import routes_api as agents_api
 from app.modules.agents import routes_web as agents_web
 from app.modules.announcements import routes_web as announcements_web
 from app.modules.assistant import routes_api as assistant_api
@@ -178,6 +179,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         chatbot_web.router,
         recruitment_web.router,
         agents_web.router,
+        agents_api.api,
         recruitment_staff.router,
         recruitment_staff.api,
         careers_public.router,

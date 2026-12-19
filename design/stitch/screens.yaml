@@ -3948,6 +3948,47 @@ screens:
     field_classes: [directory]
     approved_by: Dean Sheriff (2026-12-10)
 
+  # ---- Phase 18g: agents' tasks in the app (ADR 0041).
+  - id: app.tasks
+    phase: 18
+    module: app
+    title: Tasks in the app (work given to AI agents, by status; tasks left this month)
+    route: "app /tasks"
+    template: "mobile/src/app/tasks/index.tsx"
+    stitch_pending: true  # requested 2026-12-18: built from the design system meanwhile
+    permission: agents.task.give (GET /api/v1/agents/tasks)
+    actions: {}
+    field_classes: [directory]
+
+  - id: app.task_new
+    phase: 18
+    module: app
+    title: New task in the app (choose an agent, what it should do, photos)
+    route: "app /tasks/new"
+    template: "mobile/src/app/tasks/new.tsx"
+    stitch_pending: true  # requested 2026-12-18: built from the design system meanwhile
+    permission: agents.task.give
+    actions:
+      give: agents.task.give (POST /api/v1/agents/tasks)
+    field_classes: [directory]
+
+  - id: app.task
+    phase: 18
+    module: app
+    title: A task in the app (timeline, answering, drafts to confirm, replies to copy or share)
+    route: "app /tasks/{id}"
+    template: "mobile/src/app/tasks/[id].tsx"
+    stitch_pending: true  # requested 2026-12-18: built from the design system meanwhile
+    permission: agents.task.give (their own tasks only)
+    actions:
+      reply: agents.task.give
+      carry_on: agents.task.give
+      cancel: agents.task.give
+      confirm_draft: agents.task.give, plus the permission the draft's change needs (it runs as the person)
+      discard_draft: agents.task.give
+      confirm_all: agents.task.give
+    field_classes: [directory, personal]
+
   - id: agents.tasks
     phase: 18
     module: agents

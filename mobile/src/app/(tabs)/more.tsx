@@ -16,12 +16,14 @@ export default function More() {
   const { me, organisation, server, api, biometric, setBiometric, signOut } = useSession();
   const [toAck, setToAck] = useState(0);
   const [waiting, setWaiting] = useState(0);
+  const [agents, setAgents] = useState<{ can_give: boolean; waiting: number } | null>(null);
   const [canBiometric, setCanBiometric] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       void api<{ to_acknowledge: number }>('GET', '/announcements?tab=to_acknowledge').then((f) => setToAck(f.to_acknowledge)).catch(() => undefined);
       void api<{ approvals_waiting: number }>('GET', '/notifications/summary').then((s) => setWaiting(s.approvals_waiting)).catch(() => undefined);
+      void api<{ can_give: boolean; waiting: number }>('GET', '/agents/summary').then(setAgents).catch(() => undefined);
     }, [api]),
   );
 
@@ -59,6 +61,9 @@ export default function More() {
         <ListRow icon="campaign" tone="warning" title="Announcements" badge={toAck ? <Badge tone="warning" label={`${toAck} to acknowledge`} /> : undefined} onPress={() => router.push('/announcements')} />
         <ListRow icon="groups" tone="info" title="Team today" onPress={() => router.push('/team')} />
         <ListRow icon="fact-check" tone="iris" title="Approvals" badge={waiting ? <Badge tone="danger" label={`${waiting}`} /> : undefined} onPress={() => router.push('/approvals')} />
+        {agents?.can_give ? (
+          <ListRow icon="smart-toy" tone="iris" title="Tasks" subtitle="Work given to AI agents" badge={agents.waiting ? <Badge tone="warning" label={`${agents.waiting} waiting`} /> : undefined} onPress={() => router.push('/tasks')} />
+        ) : null}
       </Group>
 
       <Group title="My HR">

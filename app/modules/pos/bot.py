@@ -19,12 +19,14 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.authz import service as authz
 from app.core import clock, numbering
+from app.core.config import get_settings
 from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.identity import service as identity
 from app.identity.schemas import Actor
@@ -453,7 +455,10 @@ def queue(
                 int((now - r.received_at).total_seconds() // 60),
             )
         )
-    start = datetime.combine(clock.today(), datetime.min.time(), tzinfo=now.tzinfo)
+    # Midnight where the organisation is, not in UTC: from midnight to 1 a.m. in Lagos,
+    # UTC midnight was still ahead and today's accepted orders vanished.
+    zone = ZoneInfo(get_settings().timezone)
+    start = datetime.combine(clock.today(), datetime.min.time(), tzinfo=zone)
     accepted = list(
         db.scalars(
             select(BotOrder)

@@ -45,7 +45,10 @@ shows a count when something is waiting. Everything else opens from Today or Mor
 | `app.security` | Security | Signed-in devices and sessions (revoke), password, two-step |
 | `app.notification_settings` | Notifications | Quiet hours (off by default) |
 | `app.assistant` | Ask about a policy | The policy assistant, when it's switched on |
-| `app.more` | More | Leave, pay, expenses, announcements, people, assistant, settings, sign out |
+| `app.more` | More | Leave, pay, expenses, announcements, people, assistant, agents' tasks, settings, sign out |
+| `app.tasks` | Tasks (Phase 18g) | Work given to AI agents, by status; tasks left this month |
+| `app.task_new` | New task | Choose an agent, say what it should do, add photos |
+| `app.task` | A task | The timeline, answering, drafts to confirm, replies to copy or share |
 
 ### Web screens added in this phase
 
@@ -212,3 +215,14 @@ is in [mobile/README.md](../mobile/README.md).
   `edit`, `delete`, `pin`, `/{id}/read`, `/{id}/rename`, `add`, `remove`, `admin`, `leave`)
   and `/api/v1/assistant` (overview, ask, a past answer). `/api/v1/people` now includes
   each colleague's `user_id`, to start a chat.
+
+### 18g: agents' tasks
+
+- **More → Tasks**, for people who may give tasks, with how many wait for them. Give a
+  task with up to five photos, follow it, answer the agent, confirm or discard its drafts
+  (line items are edited on the web) and copy or share its replies. Details in
+  `docs/AGENTS.md`.
+- **Chat:** an agent's card shows under its message; a link to a task opens it in the
+  app, other links on the web. A notification about a task opens the task.
+- **API for the app:** `/api/v1/agents` (`summary`, `tasks`, `tasks/{id}` and its
+  actions, `drafts/{id}/confirm` and `discard`).

@@ -3,6 +3,7 @@
  * Hold a message to react, edit, pin or delete it. Kept live by the chat socket. */
 
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -20,13 +21,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Alert, Icon, Loading, styles } from '../../components/ui';
+import { taskPathFor } from '../../lib/agents';
 import { messageOf } from '../../lib/api';
 import { useChatNotices, type ChatMessage, type MessagePage, type Receipt } from '../../lib/chat';
 import type { QueuedPhoto } from '../../lib/clockQueue';
 import { openAttachment } from '../../lib/files';
 import { clockTime, initials, shortDay } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { colors, radius } from '../../lib/theme';
+import { colors, radius, shadow, tones } from '../../lib/theme';
 
 /** The server's reactions (chat/models.py REACTIONS). */
 const REACTIONS = ['👍', '❤️', '😂', '🎉', '😮', '🙏'];
@@ -332,6 +334,34 @@ export default function ConversationScreen() {
   );
 }
 
+/** An agent's card (18d): its title and text, and links; a task opens in the app (18g),
+ * anything else on the web. */
+function AgentCard({ card }: { card: NonNullable<ChatMessage['card']> }) {
+  const { server } = useSession();
+  const tone = tones[card.tone ?? 'neutral'];
+  const open = (url: string) => {
+    const inApp = taskPathFor(url);
+    if (inApp) router.push(inApp);
+    else if (server) void Linking.openURL(url.startsWith('http') ? url : `${server}${url}`);
+  };
+  return (
+    <View style={[s.card, { borderLeftColor: tone.fg }]}>
+      {card.title ? <Text style={[styles.label, { fontWeight: '700', color: colors.ink }]}>{card.title}</Text> : null}
+      {card.text ? <Text style={[styles.bodySm, { color: colors.ink2 }]}>{card.text}</Text> : null}
+      {card.links?.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {card.links.map((l) => (
+            <Pressable key={l.url + l.label} accessibilityRole="link" onPress={() => open(l.url)} style={s.cardLink}>
+              <Text style={[styles.label, { fontSize: 13 }]}>{l.label}</Text>
+              <Icon name={taskPathFor(l.url) ? 'arrow-forward' : 'open-in-new'} size={14} color={colors.ink2} />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function Bubble({
   message: m,
   showName,
@@ -392,6 +422,7 @@ function Bubble({
             ))}
           </View>
         )}
+        {m.card && !m.deleted ? <AgentCard card={m.card} /> : null}
       </Pressable>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
         {m.reactions.map((r) => (
@@ -450,6 +481,8 @@ const s = StyleSheet.create({
   input: { flex: 1, minHeight: 40, maxHeight: 120, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, borderRadius: 20, backgroundColor: colors.sunken, fontSize: 15, color: colors.ink },
   send: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.iris, alignItems: 'center', justifyContent: 'center' },
   readOnly: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 14, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.surface },
+  card: { marginTop: 4, padding: 12, gap: 6, borderRadius: radius.md, borderLeftWidth: 3, backgroundColor: colors.surface, maxWidth: 320, ...shadow },
+  cardLink: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 32, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
   backdrop: { flex: 1, backgroundColor: 'rgba(22,22,42,0.35)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 32, gap: 4 },
   emojiRow: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 8 },

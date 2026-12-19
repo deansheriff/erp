@@ -67,5 +67,8 @@ export function appPathFor(link: string | null | undefined): string | null {
   if (/^\/chat\/[0-9a-f-]{36}$/.test(path)) return path;
   if (path.startsWith('/chat')) return '/chat';
   if (path.startsWith('/assistant')) return '/assistant';
+  const task = /^\/agents\/tasks\/([0-9a-f-]{36})$/.exec(path);
+  if (task) return `/tasks/${task[1]}`;
+  if (path.startsWith('/agents')) return '/tasks';
   return '/inbox';
 }

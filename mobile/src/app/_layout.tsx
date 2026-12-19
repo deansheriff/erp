@@ -83,6 +83,9 @@ function Routes() {
         <Stack.Screen name="chat/new" options={{ title: 'New chat' }} />
         <Stack.Screen name="chat/details/[id]" options={{ title: 'Chat details' }} />
         <Stack.Screen name="assistant" options={{ title: 'Ask about a policy' }} />
+        <Stack.Screen name="tasks/index" options={{ title: 'Tasks' }} />
+        <Stack.Screen name="tasks/new" options={{ title: 'New task' }} />
+        <Stack.Screen name="tasks/[id]" options={{ title: 'Task' }} />
         <Stack.Screen name="me" options={{ title: 'Me' }} />
         <Stack.Screen name="security" options={{ title: 'Security' }} />
         <Stack.Screen name="notification-settings" options={{ title: 'Notifications' }} />

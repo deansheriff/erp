@@ -10,8 +10,9 @@ Phase 18 (ADR 0041). Built so far:
 - **18e:** finance drafts: suppliers, supplier bills, customer invoices and expense
   claims, with line items.
 - **18f:** writing replies: paste an email or message; the agent writes a reply to copy.
+- **18g:** the phone app's Tasks screens and `/api/v1/agents`.
 
-Still to come: the app's Tasks screens (18g). Permissions are in `docs/PERMISSIONS.md`.
+Permissions are in `docs/PERMISSIONS.md`.
 
 Agents look things up and draft changes. Nothing changes until the person who gave the
 task confirms a draft.
@@ -192,6 +193,29 @@ Paste an email or message into a task (or a chat with the agent) and ask for a r
   the figures to check.
 - **Needs** only that you may give tasks; looking at an account needs the read permission
   on both you and the agent.
+
+## In the phone app
+
+**More → Tasks** (only for people who may give tasks) shows how many tasks wait for you.
+
+- **Tasks:** your tasks by Waiting, Working, Done and All, and how many are left this
+  month.
+- **New task:** choose the agent, say what it should do and add up to five photos from
+  the camera or the library (a receipt, an invoice, a CV). PDFs and other files are
+  attached on the web.
+- **A task:** the timeline as on the web, refreshing while the agent works; answer its
+  question, carry on or stop at the step limit, add more once it's done, or cancel.
+- **Drafts:** correct any field, fill the blanks the agent never sees (such as bank
+  details) and Confirm, Discard, or Confirm all. Line items are listed; to change them,
+  **Edit lines on the web** opens the task in the browser.
+- **Replies:** edit the reply and **Copy or share** it through the phone's share sheet.
+  Figures to check open on the web.
+- **Notifications and Chat:** a notification about a task, and a task link on an agent's
+  card in Chat, open the task in the app.
+- **API:** `/api/v1/agents`: `summary`, `tasks` (list; POST multipart with `agent_id`,
+  `request` and `files`), `tasks/{id}` (the timeline, drafts and replies),
+  `tasks/{id}/reply`, `carry-on`, `cancel`, `confirm-all`, and `drafts/{id}/confirm`
+  (`values` by field name; line items are ignored) and `discard`.
 
 ## Limits
 
