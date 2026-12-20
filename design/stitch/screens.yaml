@@ -4050,3 +4050,44 @@ screens:
       save_limits: agents.agent.manage
     field_classes: []
     approved_by: Dean Sheriff (2026-12-10)
+
+  # ------------------------------------------------------------------ 19 Customer conversations (ADR 0042)
+
+  - id: conversations.list
+    phase: 19
+    module: conversations
+    title: Conversations (the list by status, branch, channel and assignee; a chat, read-only in 19a; the customer card)
+    route: GET /conversations
+    template: app/modules/conversations/templates/conversations/list.html
+    stitch_screens:
+      desktop: deddccd9d47d472aa45383447d1c287a
+    exports:
+      - design/stitch/exports/conversations.list.desktop.html
+    permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
+    actions:
+      open_file: conversations.chat.read on that chat (photos and files come through the ERP)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-20)
+
+  - id: conversations.settings
+    phase: 19
+    module: conversations
+    title: Conversations settings (which inboxes show, their branches, the reading token, the webhook address, copy and sync)
+    # Approved with fixes (2026-12-20): the table shows each inbox's branch chips; the
+    # drawer opens on Edit and says "Staff at these branches see its chats"; the bot's
+    # inboxes keep their branches from Chat bot settings. The reading token and webhook
+    # address join the Copy and sync card (ADR 0042).
+    route: GET /conversations/settings
+    template: app/modules/conversations/templates/conversations/settings.html
+    stitch_screens:
+      desktop: f9f2f2c21f074886b569847846f29a23
+    exports:
+      - design/stitch/exports/conversations.settings.desktop.html
+    permission: conversations.settings.manage
+    actions:
+      save_inbox: conversations.settings.manage (shown or not, and its branches)
+      save_sync: conversations.settings.manage (days to copy, the reading token, encrypted and never shown)
+      new_webhook_address: conversations.settings.manage
+      check_now: conversations.settings.manage
+    field_classes: [sensitive]
+    approved_by: Dean Sheriff (2026-12-20)

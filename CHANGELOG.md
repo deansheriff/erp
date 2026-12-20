@@ -5,6 +5,26 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 19a: customer conversations, read-only (ADR 0042)
+- **Conversations** (new menu item): customer chats from Chatwoot's WhatsApp, Instagram,
+  Facebook and website inboxes, with Open, Pending and Resolved tabs, search by name or
+  number, and filters by branch, channel and who it's assigned to. A chat opens with its
+  messages, private notes, photos and files, and a customer card. Replying stays in
+  Chatwoot for now ("Open in Chatwoot").
+- **By branch:** staff see their branch's chats. In an inbox shared by several branches,
+  a chat belongs to the branch the customer chose with the bot; until then every branch
+  of the inbox sees it, marked "Branch not chosen yet".
+- **Conversations settings:** which inboxes show in the ERP and their branches (the chat
+  bot's inboxes keep their branches), a Chatwoot administrator's reading token (saved
+  encrypted), how many days the first copy reaches back (30, to confirm), a webhook
+  address with its own secret key, and Check now.
+- **The copy:** a webhook names the changed chat and the ERP reads it from Chatwoot; a
+  check every 2 minutes catches anything missed. Files are fetched from Chatwoot only when
+  opened, after the same branch check (migration 0051).
+- **Permissions:** `conversations.chat.read`, `conversations.all_branches.read` and
+  `conversations.settings.manage`, all sensitive. A new Conversations Manager role
+  template; Chat Agent can read their branch's chats; Auditor reads all.
+
 ### Added — Phase 16f and 16g: one chat number for several branches (ADR 0039)
 - **Branch inboxes** serve a list of branches, each with its own transfer account and
   Chatwoot team. Existing inboxes become lists of one and work as before (migration

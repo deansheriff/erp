@@ -1,0 +1,133 @@
+# ADR 0042: Customer conversations inside the ERP, through Chatwoot
+
+- **Status:** proposed (2026-12-20)
+- **Builds on:** ADR 0038 (the restaurant chat bot and the Chatwoot panel), ADR 0039
+  (inboxes shared by several branches)
+
+## Context
+
+Staff already talk to customers in Chatwoot. The ERP only joins in through the chat
+bot and its panel tab. The owner wants staff to read and answer customers from inside
+the ERP (and the phone app), next to the customer's orders and invoices, without
+giving up Chatwoot.
+
+## Decisions agreed with the owner (2026-12-20)
+
+1. **Who sees what: by branch.**
+   - Each Chatwoot inbox the ERP shows is given one or more branches.
+   - Staff see a conversation when they work at one of its branches.
+   - People with all-branch access see every conversation.
+   - A shared inbox's chat counts for the branch the customer chose (ADR 0039). Until
+     the customer chooses, it counts for all the inbox's branches.
+   - An inbox with no branch is seen only by people with all-branch access.
+2. **Both work.**
+   - Staff can reply from the ERP or from Chatwoot.
+   - Chatwoot stays the source of truth. The ERP keeps a copy, kept in step by
+     Chatwoot's webhooks and a regular check for missed events.
+3. **Channels at first:** WhatsApp, Instagram and Facebook messages, and website live
+   chat. Email is left for later.
+4. **WhatsApp after 24 hours: approved templates.**
+   - Free typing is locked once 24 hours have passed since the customer's last message.
+   - Staff pick one of the inbox's WhatsApp-approved templates (read from Chatwoot)
+     and fill in its blanks.
+
+## Design
+
+**A new module, `app/modules/conversations`.**
+- It reuses the chat bot's Chatwoot connection (address, account, webhook).
+- It reuses each person's own Chatwoot access token (`ChatbotAgentToken`). Replies
+  therefore go out under the person's own name, and Chatwoot's own access rules still
+  apply.
+- Someone without a saved token can read but not reply. The reply box links to where
+  they add one.
+
+**Inboxes and branches.**
+- A settings screen lists the account's Chatwoot inboxes with their channel.
+- For each inbox it sets:
+  - whether the ERP shows it;
+  - its branches.
+- The bot's inboxes (ADR 0039) keep their branch list. The same list is used here, so
+  a branch is set once.
+
+**Reading Chatwoot (decided while building 19a).**
+- The copy is read with one **reading token**, saved in Conversations settings. It must
+  be a Chatwoot administrator's: agents' and the bot's tokens can't list every inbox.
+  It is checked when saved (Chatwoot's profile must say administrator), stored
+  encrypted, and only its last four characters are ever shown.
+- Replying (19b) still uses each person's own token, as above.
+
+**The copy.**
+- Tables:
+  - conversations: Chatwoot id, inbox, contact, status, who it is assigned to, team,
+    the branch, the customer's last message time;
+  - messages: incoming, outgoing and private notes, plus attachments' links.
+- Webhooks: `message_created`, `message_updated`, `conversation_created`,
+  `conversation_status_changed`, `conversation_updated`.
+  - They come to their own address, `/webhooks/chatwoot/conversations/<key>`. The key
+    is a random secret made on the settings screen; a wrong key gets 404. Chatwoot's
+    account webhooks aren't signed, so the key is the proof.
+  - The body is never trusted. It only names a conversation; the ERP then reads that
+    conversation from Chatwoot with the reading token. A forged call can at most make
+    the ERP re-read a chat.
+- A Celery job every 2 minutes reads recent changes, inbox by inbox, to catch missed
+  webhooks. Check now on the settings screen runs it at once.
+- The first time, the last 30 days (to confirm) are copied.
+- Attachments are not copied. The ERP fetches them from Chatwoot when someone opens
+  them, after checking that person may see the chat. Only Chatwoot's own address is
+  fetched; photos show inline, anything else downloads.
+- Inboxes of the "API" kind (often a WhatsApp provider's) may be shown too, labelled
+  "Other (API)". Email, SMS and Telegram are listed as "Not supported yet".
+
+**Who sees which chat.**
+- A chat in an inbox with one branch belongs to that branch.
+- In an inbox shared by several branches, it belongs to the branch the customer chose
+  with the bot (ADR 0039). Until they choose, every branch of the inbox sees it, marked
+  "Branch not chosen yet".
+- An inbox shown with no branch is seen only by people with the all-branches
+  permission.
+- A person's branch is their HR employee record's branch.
+
+**Permissions (built in 19a).**
+- `conversations.chat.read`: see your branch's conversations.
+- `conversations.all_branches.read`: see every branch's conversations.
+- `conversations.settings.manage`: the settings screen.
+- All three are sensitive: chats hold customers' names, numbers and messages.
+- Roles:
+  - a new **Conversations Manager** template has all three;
+  - **Chat Agent** gains `conversations.chat.read`;
+  - **Auditor** reads both, as it reads everything;
+  - the **Organization Administrator** has all three.
+- `conversations.reply` comes with 19b.
+
+**Notifications.**
+- A new customer message in a chat assigned to you rings in the ERP (with sound and a
+  pop-up, as other notifications do) and on the phone.
+- Who hears about new unassigned chats is asked before 19b is built.
+
+## Phases
+
+| Phase | What | Screens (Stitch first) |
+| --- | --- | --- |
+| 19a | Settings (inboxes, branches), the copy and its sync, the conversations list and a read-only chat, permissions | Conversations settings; Conversations list with chat |
+| 19b | Replying under your own name, private notes, images and files, assign, resolve and reopen, notifications | The chat's reply box, assign and status controls |
+| 19c | The WhatsApp 24-hour window and approved templates | The template picker |
+| 19d | The customer side panel: match or link the contact to an ERP customer; recent invoices and POS orders; the bot's memory of them | The side panel |
+| 19e | The phone app: list, chat, reply, templates, push | Phone list and chat |
+
+## Not decided yet (asked before the phase that needs it)
+
+- Who is told about new unassigned chats (19b).
+- Whether staff may start a new WhatsApp chat with a customer who never wrote, using a
+  template (19c).
+- How a contact is matched to an ERP customer: by phone number only, or also by email
+  (19d).
+- How long the copy is kept. For now there is no limit, and a chat deleted in Chatwoot
+  stays in the copy. "Copy the last days" only sets how far back the first copy
+  reaches.
+
+## Consequences
+
+- Chatwoot stays required. If it is down, the ERP shows the last copy and replying
+  waits.
+- Every replying staff member needs a Chatwoot agent seat and their own token.
+- Email can be added later as another channel without changing this design.

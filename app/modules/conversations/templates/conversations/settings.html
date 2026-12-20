@@ -1,0 +1,178 @@
+{# Conversations → Settings (ADR 0042, 19a): which Chatwoot inboxes staff see in the ERP
+   and their branches (Edit opens the drawer); copy and sync, with the reading token and
+   the webhook address.
+   Design: design/stitch/exports/conversations.settings.desktop.html, approved with fixes
+   (2026-12-20): the table keeps its branch chips; the drawer opens on Edit. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro channel_icon(channel) -%}
+{% set icons = {"whatsapp": "message-circle", "instagram": "instagram", "facebook": "facebook", "website": "globe", "email": "mail", "sms": "smartphone", "telegram": "message-square-text"} %}
+{{ ui.icon(icons.get(channel, "code-xml"), "sm", "text-ink-3") }}
+{%- endmacro %}
+
+{% block content %}
+<div x-data="modal" data-open="{{ 'true' if editing else 'false' }}">
+{% call ui.page_header("Conversations settings", "Choose which Chatwoot inboxes staff see in the ERP, and their branches.", "success" if v.connected else "warning", "Chatwoot connected" if v.connected else "Chatwoot not connected") %}{% endcall %}
+
+<div class="mt-5 space-y-3">
+  {% if notice %}{{ ui.alert("success", notice) }}{% endif %}
+  {% if errors.get("form") %}{{ ui.alert("danger", errors["form"]) }}{% endif %}
+  {% if not v.connected %}
+  <div class="flex items-start gap-3 rounded-xl border border-warning-text/20 bg-warning-bg px-4 py-3 text-body-sm text-warning-text" role="status">{{ ui.icon("circle-alert", "sm", "mt-0.5") }}<p>Connect Chatwoot first, in <a href="/chatbot/settings" class="font-medium underline underline-offset-2">Chat bot settings</a>. Conversations uses the same address and account.</p></div>
+  {% endif %}
+</div>
+
+<section class="kx-card kx-enter mt-6 overflow-hidden" aria-labelledby="inboxes-h">
+  <div class="flex items-center justify-between border-b border-line px-6 py-5">
+    <h2 id="inboxes-h" class="font-h2 text-h2">Inboxes</h2>
+    <span class="text-body-sm text-ink-3">{{ v.inboxes|length }} inbox{{ "es" if v.inboxes|length != 1 }} in Chatwoot</span>
+  </div>
+  {% if v.inboxes %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-body-sm">
+      <thead>
+        <tr class="border-b border-line bg-surface-sunken">
+          <th scope="col" class="px-6 py-3 font-overline text-overline uppercase text-ink-3">Inbox</th>
+          <th scope="col" class="px-6 py-3 font-overline text-overline uppercase text-ink-3">Channel</th>
+          <th scope="col" class="px-6 py-3 font-overline text-overline uppercase text-ink-3">Show in the ERP</th>
+          <th scope="col" class="px-6 py-3 font-overline text-overline uppercase text-ink-3">Branches</th>
+          <th scope="col" class="px-6 py-3 text-right font-overline text-overline uppercase text-ink-3"><span class="sr-only">Action</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        {% for i in v.inboxes %}
+        <tr class="{{ 'bg-iris-tint/40' if editing and editing.id == i.id else 'hover:bg-surface-sunken/60' }}">
+          <td class="px-6 py-4 font-medium {{ 'text-ink' if i.supported and i.in_chatwoot else 'text-ink-2' }}">
+            <span class="flex items-center gap-2">{{ channel_icon(i.channel) }}{{ i.name }}</span>
+            {% if not i.in_chatwoot %}<span class="mt-1 block text-ink-3">No longer in Chatwoot</span>{% endif %}
+          </td>
+          <td class="px-6 py-4 text-ink-2">{{ i.channel_label }}</td>
+          <td class="px-6 py-4">
+            <input type="checkbox" role="switch" class="kx-switch" disabled {% if i.shown %}checked{% endif %} aria-label="{{ i.name }} {{ 'shows' if i.shown else 'is hidden' }} in the ERP">
+          </td>
+          <td class="px-6 py-4">
+            {% if not i.supported %}
+              <span class="inline-flex items-center rounded-lg bg-surface-sunken px-2.5 py-0.5 text-label text-ink-3">Not supported yet</span>
+            {% elif i.branches %}
+              <div class="flex flex-wrap items-center gap-1.5">{% for _, name in i.branches %}<span class="inline-flex items-center rounded-lg bg-surface-sunken px-2.5 py-0.5 text-label text-ink">{{ name }}</span>{% endfor %}</div>
+            {% else %}
+              <span class="inline-flex items-center rounded-lg bg-warning-bg px-2.5 py-0.5 text-label text-warning-text">All-branch staff only</span>
+            {% endif %}
+            {% if i.bot %}<p class="mt-1 text-ink-3">Also answered by the chat bot</p>{% endif %}
+          </td>
+          <td class="px-6 py-4 text-right">
+            {% if i.supported and i.in_chatwoot %}<a href="/conversations/settings?edit={{ i.id }}" class="font-medium text-iris hover:text-iris-hover">Edit<span class="sr-only"> {{ i.name }}</span></a>{% else %}<span class="text-ink-3">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="border-t border-line px-6 py-4 text-body-sm text-ink-3">A chat in a shared inbox counts for the branch the customer chose; until then, for all the inbox's branches.</p>
+  {% else %}
+  {{ ui.empty_state("inbox", "No inboxes yet", "Save a reading token below, then press Check now to read the inboxes from Chatwoot.") }}
+  {% endif %}
+</section>
+
+<section class="kx-card kx-enter mt-6 p-6" aria-labelledby="sync-h">
+  <h2 id="sync-h" class="font-h2 text-h2">Copy and sync</h2>
+  <form method="post" action="/conversations/settings/sync" class="mt-5 grid gap-5 lg:grid-cols-2" novalidate>
+    {{ ui.csrf_field() }}
+    <div class="max-w-[14rem]">{{ ui.text_field("copy_days", "Copy the last days (to confirm)", values.get("copy_days", ""), errors=errors, inputmode="numeric", hint="How far back chats are copied the first time. 30 for now.") }}</div>
+    <div>
+      <label class="kx-label" for="f-reader_token">Chatwoot reading token</label>
+      <span class="kx-hint" id="reader_token-hint">{% if v.reader_hint %}Saved, ending ••••{{ v.reader_hint }}{% if v.reader_name %} ({{ v.reader_name }}){% endif %}. Leave this blank to keep it.{% else %}A Chatwoot administrator's access token (avatar → Profile settings), so every inbox can be read. It's encrypted and never shown again.{% endif %}</span>
+      <input id="f-reader_token" name="reader_token" type="password" autocomplete="off" class="kx-input" value="" {% if errors.get("reader_token") %}aria-invalid="true" aria-describedby="reader_token-error"{% else %}aria-describedby="reader_token-hint"{% endif %}>
+      {{ ui.field_error(errors, "reader_token") }}
+    </div>
+    <div class="flex flex-wrap gap-3 lg:col-span-2">
+      <button type="submit" class="kx-btn-primary">Save</button>
+      {% if v.reader_hint %}<button type="submit" formaction="/conversations/settings/reader/remove" class="kx-btn-ghost">Remove token</button>{% endif %}
+    </div>
+  </form>
+
+  <div class="mt-6 border-t border-line pt-5">
+    <span class="kx-label">Webhook address to paste in Chatwoot</span>
+    <span class="kx-hint">Chatwoot → Settings → Integrations → Webhooks. Tick the message and conversation events.</span>
+    {% if webhook_url %}
+    <div class="mt-2 flex items-center gap-2" x-data="copyText" data-copy="{{ webhook_url }}">
+      <code class="flex-1 truncate rounded-lg bg-surface-sunken px-3 py-2.5 font-mono text-body-sm">{{ webhook_url }}</code>
+      <button type="button" class="kx-btn-secondary" x-on:click="copy"><span x-show="copied" x-cloak class="text-success-text">{{ ui.icon("check", "sm") }}</span><span x-show="notCopied">{{ ui.icon("copy", "sm") }}</span> Copy</button>
+    </div>
+    {% endif %}
+    <form method="post" action="/conversations/settings/webhook" class="mt-3">
+      {{ ui.csrf_field() }}
+      <button type="submit" class="kx-btn-secondary">{{ ui.icon("link", "sm") }} {{ "Make a new address" if webhook_url else "Make the address" }}</button>
+    </form>
+  </div>
+
+  <div class="mt-6 flex flex-col gap-4 border-t border-line pt-5 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-sm">
+      <span class="text-ink-2">Last checked: {{ v.last_sync_at|datetime if v.last_sync_at else "not yet" }}{% if v.last_sync_message %} · {{ v.last_sync_message }}{% endif %}</span>
+      <span class="inline-flex items-center gap-2 font-medium">
+        <span class="h-2 w-2 rounded-full {{ 'bg-success-text' if v.last_webhook_at else 'bg-line-strong' }}" aria-hidden="true"></span>
+        {{ "Webhook: last call " ~ (v.last_webhook_at|datetime) if v.last_webhook_at else "Webhook: nothing received yet" }}
+      </span>
+    </div>
+    <form method="post" action="/conversations/settings/check">
+      {{ ui.csrf_field() }}
+      <button type="submit" class="kx-btn-secondary" {% if not v.reader_hint %}disabled{% endif %}>{{ ui.icon("refresh-cw", "sm") }} Check now</button>
+    </form>
+  </div>
+  {% if v.last_sync_ok == false and v.last_sync_message %}<div class="mt-4">{{ ui.alert("warning", v.last_sync_message) }}</div>{% endif %}
+</section>
+
+{% if editing %}
+<div x-show="open" x-cloak class="fixed inset-0 z-[80] flex justify-end" x-on:keydown.escape.window="hide">
+  <div class="absolute inset-0 bg-[rgb(11_11_18/0.45)] backdrop-blur-[4px]" x-on:click="hide" x-show="open" x-transition.opacity.duration.200ms></div>
+  <aside x-ref="panel" role="dialog" aria-modal="true" aria-labelledby="inbox-title"
+         class="relative flex h-full w-full max-w-[480px] flex-col border-l border-line bg-surface shadow-overlay sm:rounded-l-sheet"
+         x-show="open" x-transition:enter="transition duration-slow ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+         x-transition:leave="transition duration-base ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
+    <form method="post" action="/conversations/settings/inboxes/{{ editing.id }}" class="flex h-full flex-col" novalidate>
+      {{ ui.csrf_field() }}
+      <div class="flex items-center justify-between border-b border-line px-6 py-5">
+        <h2 id="inbox-title" class="truncate pr-4 font-h1 text-[20px]">Edit inbox – {{ editing.name }}</h2>
+        <a href="/conversations/settings" class="kx-btn-icon" aria-label="Close">{{ ui.icon("x") }}</a>
+      </div>
+      <div class="flex-1 space-y-6 overflow-y-auto p-6">
+        <label class="flex items-center justify-between gap-4">
+          <span>
+            <span class="block text-label font-medium text-ink">Show in the ERP</span>
+            <span class="block text-body-sm text-ink-3">Staff at these branches see its chats.</span>
+          </span>
+          <input type="checkbox" role="switch" class="kx-switch" name="shown" {% if editing.shown %}checked{% endif %}>
+        </label>
+        {{ ui.field_error(errors, "shown") }}
+        <div class="h-px bg-line"></div>
+        <fieldset>
+          <legend class="mb-3 font-h3 text-h3">Branches</legend>
+          {% if editing.bot %}
+            <ul class="space-y-2">{% for _, name in editing.branches %}<li class="rounded-xl border border-line px-3 py-3 text-body-sm font-medium">{{ name }}</li>{% else %}<li class="text-body-sm text-ink-3">No branches yet.</li>{% endfor %}</ul>
+            <p class="mt-3 text-body-sm text-ink-3">The chat bot's inboxes keep the branch list set in <a href="/chatbot/settings?tab=inboxes" class="font-medium text-iris underline underline-offset-2">Chat bot settings</a>.</p>
+          {% else %}
+            {% set picked = editing.branches|map(attribute=0)|list %}
+            <div class="space-y-3">
+              {% for id, name in branches %}
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line p-3 hover:bg-surface-sunken">
+                <input type="checkbox" class="kx-check" name="branch_{{ id }}" {% if id in picked %}checked{% endif %}>
+                <span class="text-body-sm font-medium">{{ name }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <p class="mt-3 text-body-sm text-ink-3">No branch: only people who see every branch's conversations see its chats.</p>
+          {% endif %}
+          {{ ui.field_error(errors, "branches") }}
+        </fieldset>
+      </div>
+      <div class="flex items-center justify-end gap-3 border-t border-line bg-surface-sunken/50 p-6">
+        <a href="/conversations/settings" class="kx-btn-secondary">Cancel</a>
+        <button type="submit" class="kx-btn-primary">Save</button>
+      </div>
+    </form>
+  </aside>
+</div>
+{% endif %}
+</div>
+{% endblock %}

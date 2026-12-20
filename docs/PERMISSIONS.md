@@ -76,6 +76,14 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `chatbot.report.read` | Read chat bot reports | Organisation |  | The overview and analytics: chats, handoffs, unanswered questions, orders and AI spend, with CSV. They include what customers asked. |
 | `chatbot.settings.manage` | Manage the chat bot's settings | Organisation | yes | The Chatwoot connection and its secrets, which inbox answers for which branch and its transfer account, handoff rules, limits, the daily AI spend cap and the messages. |
 
+### conversations
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `conversations.all_branches.read` | Read every branch's conversations | Organisation | yes | Read every customer chat the ERP shows, whatever the branch, including inboxes with no branch. |
+| `conversations.chat.read` | Read customer conversations | Organisation | yes | Read the customer chats of the branch you work at, with their messages, photos and files. Chats of an inbox with no branch need every branch's conversations. |
+| `conversations.settings.manage` | Manage Conversations settings | Organisation | yes | Which Chatwoot inboxes show in the ERP and their branches, the reading token, the webhook address and how far back chats are copied. |
+
 ### expenses
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -348,6 +356,9 @@ Everything, including technical settings. Can't be edited or removed.
 | `chatbot.playground.use` | O |
 | `chatbot.report.read` | O |
 | `chatbot.settings.manage` | O |
+| `conversations.all_branches.read` | O |
+| `conversations.chat.read` | O |
+| `conversations.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
@@ -537,6 +548,9 @@ Everything except technical settings such as mail, branding and security.
 | `chatbot.playground.use` | O |
 | `chatbot.report.read` | O |
 | `chatbot.settings.manage` | O |
+| `conversations.all_branches.read` | O |
+| `conversations.chat.read` | O |
+| `conversations.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
@@ -695,6 +709,8 @@ Reads everything, including the audit log. Changes nothing.
 | `audit.log.read` | O |
 | `authz.role.read` | O |
 | `chatbot.report.read` | O |
+| `conversations.all_branches.read` | O |
+| `conversations.chat.read` | O |
 | `expenses.claim.read` | O |
 | `finance.account.read` | O |
 | `finance.asset.read` | O |
@@ -1211,11 +1227,22 @@ Runs the restaurant chat bot: its settings, knowledge, playground, reports and c
 
 ### Chat Agent
 
-Answers customers in Chatwoot, with the chat bot's panel.
+Answers customers in Chatwoot, with the chat bot's panel, and reads their branch's customer conversations in the ERP.
 
 | Permission | Scope |
 |---|---|
 | `chatbot.panel.use` | O |
+| `conversations.chat.read` | O |
+
+### Conversations Manager
+
+Sets up Customer conversations (which Chatwoot inboxes show and their branches) and reads every branch's chats.
+
+| Permission | Scope |
+|---|---|
+| `conversations.all_branches.read` | O |
+| `conversations.chat.read` | O |
+| `conversations.settings.manage` | O |
 
 ## Separation of duties
 

@@ -338,3 +338,10 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **Tasks (give an agent a task, with files; your tasks by status)** (`agents.tasks`) | `GET /agents/tasks` | agents.task.give | directory | Dean Sheriff (2026-12-10; files 2026-12-11) |
 | **A task (its timeline, answering a question, carrying on, adding more, cancelling, drafts to confirm or discard, what the agent can do)** (`agents.task`) | `GET /agents/tasks/{id}` | agents.task.give (their own tasks only) | directory, personal | Dean Sheriff (2026-12-10) |
 | **Agents (each agent's role, job, instructions and on/off; limits; the data note; usage this month)** (`agents.settings`) | `GET /agents/settings` | agents.agent.manage | — | Dean Sheriff (2026-12-10) |
+
+## Phase 19
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Conversations (the list by status, branch, channel and assignee; a chat, read-only in 19a; the customer card)** (`conversations.list`) | `GET /conversations` | conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat) | personal | Dean Sheriff (2026-12-20) |
+| **Conversations settings (which inboxes show, their branches, the reading token, the webhook address, copy and sync)** (`conversations.settings`) | `GET /conversations/settings` | conversations.settings.manage | sensitive | Dean Sheriff (2026-12-20) |

@@ -302,6 +302,22 @@ MODULES: tuple[NavModule, ...] = (
         ),
     ),
     NavModule(
+        "conversations",
+        "Conversations",
+        "message-circle",
+        "/conversations",
+        (
+            NavSection(
+                "Conversations",
+                "/conversations",
+                permission=("conversations.chat.read", "conversations.all_branches.read"),
+            ),
+            NavSection(
+                "Settings", "/conversations/settings", permission="conversations.settings.manage"
+            ),
+        ),
+    ),
+    NavModule(
         "announcements",
         "Announcements",
         "megaphone",

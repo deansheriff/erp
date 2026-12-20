@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 
@@ -101,6 +101,41 @@ class Client:
 
     def get_profile(self) -> Any:
         return self._request("GET", "/api/v1/profile")
+
+    # Customer conversations (ADR 0042) read with an administrator's token.
+
+    def list_inboxes(self) -> list[dict[str, Any]]:
+        data = self._request("GET", f"/api/v1/accounts/{self.account_id}/inboxes")
+        payload = data.get("payload") if isinstance(data, dict) else data
+        return [i for i in payload or [] if isinstance(i, dict)]
+
+    def list_conversations(self, inbox_id: int, page: int) -> list[dict[str, Any]]:
+        """One page (25) of an inbox's chats, every status and assignee, the most
+        recently active first."""
+        query = urlencode(
+            {
+                "inbox_id": int(inbox_id),
+                "status": "all",
+                "assignee_type": "all",
+                "sort_by": "last_activity_at_desc",
+                "page": int(page),
+            }
+        )
+        data = self._request("GET", f"/api/v1/accounts/{self.account_id}/conversations?{query}")
+        inner = data.get("data") if isinstance(data, dict) else None
+        payload = inner.get("payload") if isinstance(inner, dict) else None
+        return [c for c in payload or [] if isinstance(c, dict)]
+
+    def list_messages(
+        self, conversation_id: int, before: int | None = None
+    ) -> list[dict[str, Any]]:
+        """Up to 20 messages, oldest first, ending just before message `before`."""
+        path = f"{self._conversation(conversation_id)}/messages"
+        if before is not None:
+            path += f"?{urlencode({'before': int(before)})}"
+        data = self._request("GET", path)
+        payload = data.get("payload") if isinstance(data, dict) else None
+        return [m for m in payload or [] if isinstance(m, dict)]
 
 
 @dataclass(frozen=True, slots=True)

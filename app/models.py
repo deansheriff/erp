@@ -95,6 +95,13 @@ from app.modules.chatbot.models import (
     KnowledgePassage,
     KnowledgeVersion,
 )
+from app.modules.conversations.models import (
+    ConversationChat,
+    ConversationInbox,
+    ConversationInboxBranch,
+    ConversationMessage,
+    ConversationSettings,
+)
 from app.modules.expenses.models import (
     AdvanceRepayment,
     ExpenseCategory,
@@ -451,6 +458,11 @@ __all__ = [
     "ChecklistTemplate",
     "ChecklistTemplateTask",
     "ClockInReminder",
+    "ConversationChat",
+    "ConversationInbox",
+    "ConversationInboxBranch",
+    "ConversationMessage",
+    "ConversationSettings",
     "CostCentre",
     "CostLayer",
     "CostRate",
