@@ -1,6 +1,7 @@
 """Chat bot settings (ADR 0038, stage 16a): the switch; the Chatwoot connection, whose
 token and secret are encrypted and never shown again; the Chatwoot inboxes, each
-answering for one restaurant branch with an optional transfer account; and the handoff
+answering for a list of restaurant branches, each with an optional transfer account and
+Chatwoot team (ADR 0039); and the handoff
 rules, limits and messages. Every change is audited, never with a secret."""
 
 import re
@@ -9,14 +10,14 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, NotFound, ValidationFailed
 from app.core.secrets import decrypt, encrypt
 from app.identity.schemas import Actor
 from app.modules.chatbot import chatwoot, common
-from app.modules.chatbot.models import CATEGORIES, SWITCH, ChatbotInbox
+from app.modules.chatbot.models import CATEGORIES, SWITCH, ChatbotInbox, ChatbotInboxBranch
 from app.modules.finance import service as finance
 from app.modules.pos import service as pos
 
@@ -140,13 +141,30 @@ def test_connection(db: Session, actor: Actor) -> chatwoot.ConnectionCheck:
 
 # ------------------------------------------------------------------ inboxes
 
+MAX_INBOX_BRANCHES = 20
+
+
+@dataclass(frozen=True, slots=True)
+class BranchInput:
+    branch_id: str  # blank rows are ignored
+    transfer_account_id: str = ""  # blank: pay on collection only
+    team_id: str = ""  # blank: handoffs stay unassigned
+
 
 @dataclass(frozen=True, slots=True)
 class InboxInput:
     inbox_id: str
     name: str
-    branch_id: str
-    transfer_account_id: str  # blank: pay on collection only
+    branches: tuple[BranchInput, ...]  # in the order the bot lists them
+
+
+@dataclass(frozen=True, slots=True)
+class InboxBranchRow:
+    branch_id: uuid.UUID
+    branch: str
+    transfer_account_id: uuid.UUID | None
+    transfer: str | None  # the account's label, or None for collection only
+    team_id: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,10 +172,12 @@ class InboxRow:
     id: uuid.UUID
     inbox_id: int
     name: str
-    branch_id: uuid.UUID
-    branch: str
-    transfer_account_id: uuid.UUID | None
-    transfer: str | None  # the account's label, or None for collection only
+    branches: list[InboxBranchRow]
+
+    @property
+    def asks(self) -> bool:
+        """With several branches the bot asks the customer which one."""
+        return len(self.branches) > 1
 
 
 def _uuid(value: str) -> uuid.UUID | None:
@@ -170,23 +190,61 @@ def _uuid(value: str) -> uuid.UUID | None:
 def inboxes(db: Session) -> list[InboxRow]:
     branches = {b.id: b.name for b in pos.restaurant_branches(db)}
     accounts = {a.id: a.label for a in finance.transfer_accounts(db)}
-    rows = db.scalars(select(ChatbotInbox).order_by(ChatbotInbox.inbox_id))
-    return [
-        InboxRow(
-            r.id,
-            r.inbox_id,
-            r.name,
-            r.branch_id,
-            branches.get(r.branch_id, "A branch that's no longer a restaurant"),
-            r.transfer_account_id,
-            accounts.get(r.transfer_account_id) if r.transfer_account_id else None,
+    links: dict[uuid.UUID, list[InboxBranchRow]] = {}
+    for link in db.scalars(
+        select(ChatbotInboxBranch).order_by(
+            ChatbotInboxBranch.chatbot_inbox_id, ChatbotInboxBranch.position
         )
-        for r in rows
-    ]
+    ):
+        links.setdefault(link.chatbot_inbox_id, []).append(
+            InboxBranchRow(
+                link.branch_id,
+                branches.get(link.branch_id, "A branch that's no longer a restaurant"),
+                link.transfer_account_id,
+                accounts.get(link.transfer_account_id) if link.transfer_account_id else None,
+                link.team_id,
+            )
+        )
+    rows = db.scalars(select(ChatbotInbox).order_by(ChatbotInbox.inbox_id))
+    return [InboxRow(r.id, r.inbox_id, r.name, links.get(r.id, [])) for r in rows]
+
+
+def _branch_rows(
+    db: Session, rows: tuple[BranchInput, ...], errors: dict[str, str]
+) -> list[tuple[uuid.UUID, uuid.UUID | None, int | None]]:
+    """Check the branch rows (blank ones are skipped). Errors are keyed by row number."""
+    out: list[tuple[uuid.UUID, uuid.UUID | None, int | None]] = []
+    seen: set[uuid.UUID] = set()
+    for n, row in enumerate(rows):
+        if not row.branch_id.strip():
+            if row.transfer_account_id.strip() or row.team_id.strip():
+                errors[f"branch_id_{n}"] = "Choose the branch, or clear this row."
+            continue
+        branch_id = _uuid(row.branch_id)
+        if branch_id is None or pos.restaurant_branch(db, branch_id) is None:
+            errors[f"branch_id_{n}"] = "Choose a restaurant branch."
+            continue
+        if branch_id in seen:
+            errors[f"branch_id_{n}"] = "This branch is already in the list."
+            continue
+        seen.add(branch_id)
+        account = row.transfer_account_id.strip()
+        account_id = _uuid(account) if account else None
+        if account and (account_id is None or finance.transfer_account(db, account_id) is None):
+            errors[f"transfer_account_id_{n}"] = "Choose one of Finance's bank accounts, or none."
+        team = row.team_id.strip()
+        if team and (not team.isdigit() or not 1 <= int(team) <= 10_000_000):
+            errors[f"team_id_{n}"] = "Enter the team's number from Chatwoot, or leave it empty."
+        out.append((branch_id, account_id, int(team) if team.isdigit() else None))
+    if not out and not any(k.startswith("branch_id_") for k in errors):
+        errors["branches"] = "Add at least one branch."
+    elif len(out) > MAX_INBOX_BRANCHES:
+        errors["branches"] = f"An inbox can answer for up to {MAX_INBOX_BRANCHES} branches."
+    return out
 
 
 def save_inbox(db: Session, actor: Actor, row_id: uuid.UUID | None, data: InboxInput) -> uuid.UUID:
-    """Link a Chatwoot inbox to a restaurant branch, or change a link."""
+    """Link a Chatwoot inbox to the branches it answers for, or change a link."""
     common.require(db, actor, common.SETTINGS)
     errors: dict[str, str] = {}
     number = data.inbox_id.strip()
@@ -197,34 +255,37 @@ def save_inbox(db: Session, actor: Actor, row_id: uuid.UUID | None, data: InboxI
         errors["inbox_name"] = "Name the inbox, as Chatwoot does."
     elif len(name) > 120:
         errors["inbox_name"] = "Keep it to 120 characters."
-    branch_id = _uuid(data.branch_id)
-    if branch_id is None or pos.restaurant_branch(db, branch_id) is None:
-        errors["branch_id"] = "Choose a restaurant branch."
-    account_id = _uuid(data.transfer_account_id) if data.transfer_account_id.strip() else None
-    if data.transfer_account_id.strip() and (
-        account_id is None or finance.transfer_account(db, account_id) is None
-    ):
-        errors["transfer_account_id"] = "Choose one of Finance's bank accounts, or none."
+    branches = _branch_rows(db, data.branches, errors)
     taken = (
         db.scalars(select(ChatbotInbox.id).where(ChatbotInbox.inbox_id == int(number))).first()
         if "inbox_id" not in errors
         else None
     )
     if taken is not None and taken != row_id:
-        errors["inbox_id"] = "That inbox is already linked to a branch."
+        errors["inbox_id"] = "That inbox is already linked."
     if errors:
         raise ValidationFailed(field_errors=errors)
-    assert branch_id is not None  # noqa: S101  (checked above; narrows the type)
     if row_id is None:
-        row = ChatbotInbox(inbox_id=int(number), name=name, branch_id=branch_id)
+        row = ChatbotInbox(inbox_id=int(number), name=name)
         db.add(row)
     else:
         found = db.get(ChatbotInbox, row_id)
         if found is None:
             raise NotFound()
         row = found
-        row.inbox_id, row.name, row.branch_id = int(number), name, branch_id
-    row.transfer_account_id = account_id
+        row.inbox_id, row.name = int(number), name
+        db.execute(delete(ChatbotInboxBranch).where(ChatbotInboxBranch.chatbot_inbox_id == row.id))
+    db.flush()
+    for position, (branch_id, account_id, team_id) in enumerate(branches):
+        db.add(
+            ChatbotInboxBranch(
+                chatbot_inbox_id=row.id,
+                position=position,
+                branch_id=branch_id,
+                transfer_account_id=account_id,
+                team_id=team_id,
+            )
+        )
     db.flush()
     common.audit(
         db,
@@ -234,8 +295,14 @@ def save_inbox(db: Session, actor: Actor, row_id: uuid.UUID | None, data: InboxI
         row.id,
         inbox_id=row.inbox_id,
         name=name,
-        branch_id=str(branch_id),
-        transfer_account_id=str(account_id) if account_id else None,
+        branches=[
+            {
+                "branch_id": str(b),
+                "transfer_account_id": str(a) if a else None,
+                "team_id": t,
+            }
+            for b, a, t in branches
+        ],
     )
     return row.id
 

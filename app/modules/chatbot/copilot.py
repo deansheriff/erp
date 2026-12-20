@@ -47,9 +47,10 @@ def draft(
     *,
     restaurant: str,
     branch: str,
+    branches: str = "",
 ) -> str:
     """A suggested reply, or '' when the knowledge doesn't cover it or it quotes a price no
-    tool gave."""
+    tool gave. `branches`: the shared inbox's list (ADR 0039)."""
     result = answer.generate(
         db,
         question,
@@ -60,6 +61,7 @@ def draft(
         branch=branch,
         purpose="copilot",
         audience="agent",
+        branches=branches,
     )
     if result.unverified_amounts or (result.needs_human and not result.answered_from_knowledge):
         return ""

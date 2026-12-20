@@ -3373,11 +3373,13 @@ screens:
     phase: 16
     module: chatbot
     title: Chat bot settings (switch, Chatwoot connection, branch inboxes, rules and messages)
+    # 16f (ADR 0039): Branch inboxes redesigned for inboxes with several branches, each
+    # with its transfer account and Chatwoot team; approved by Dean Sheriff (2026-12-09).
     route: GET /chatbot/settings
     template: app/modules/chatbot/templates/chatbot/settings.html
     stitch_screens:
       desktop_connection: 960b79ded39b4bc3ba39a12f06f27a0c
-      desktop_inboxes: 1ec002b601234065910bd2e53f28313e
+      desktop_inboxes: 244fcd31b64f45fdbb5110501fcebc8c
       desktop_rules: 86ca0ae05e264ed39f6b66bf69b0108b
     stitch_pending: true  # export to save
     permission: chatbot.settings.manage
@@ -3385,7 +3387,7 @@ screens:
       switch: chatbot.bot.switch (on needs the connection, an inbox and the AI acceptance)
       save_connection: chatbot.settings.manage (token and secret encrypted, never shown)
       test_connection: chatbot.settings.manage
-      link_inbox: chatbot.settings.manage
+      link_inbox: chatbot.settings.manage (the branches it serves, each with a transfer account and Chatwoot team)
       save_rules: chatbot.settings.manage
     field_classes: [sensitive]
     approved_by: Dean Sheriff (2026-12-06)
@@ -3444,6 +3446,7 @@ screens:
     phase: 16
     module: chatbot
     title: Chat bot Playground (ask the bot; simulate a chat, with the order it would send; real AI calls, nothing sent to Chatwoot or the till)
+    # 16g (ADR 0039): "Ask the customer (inbox …)" in the branch list, and the branch chosen in the result; a small addition in the existing design, no new screen.
     route: GET /chatbot/playground
     template: app/modules/chatbot/templates/chatbot/playground.html
     stitch_screens:
@@ -3480,6 +3483,7 @@ screens:
     phase: 16
     module: chatbot
     title: The chat bot's panel inside Chatwoot (link code; a conversation with the copilot, take over, send, memory)
+    # 16g (ADR 0039): the branch shows "Branch not chosen yet" in a shared inbox; a small addition in the existing design, no new screen.
     route: GET /chatbot/panel/
     template: app/modules/chatbot/templates/chatbot/panel.html
     stitch_screens:
@@ -3515,6 +3519,7 @@ screens:
     phase: 16
     module: chatbot
     title: A chat bot customer (memory, orders through the bot, chats, delete memory or everything)
+    # 16g (ADR 0039): "Last branch" in what the bot remembers; a small addition in the existing design, no new screen.
     route: GET /chatbot/customers/{row_id}
     template: app/modules/chatbot/templates/chatbot/customer.html
     stitch_screens:
@@ -3531,6 +3536,7 @@ screens:
     phase: 16
     module: chatbot
     title: Chat bot analytics (chats, handoffs by reason, unanswered questions, orders, AI spend by day, branches; CSV)
+    # 16g (ADR 0039): "Branch not chosen" in the branch table; a small addition in the existing design, no new screen.
     route: GET /chatbot/analytics
     template: app/modules/chatbot/templates/chatbot/analytics.html
     stitch_screens:

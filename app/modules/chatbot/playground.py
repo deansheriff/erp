@@ -73,6 +73,7 @@ class Result:
     suggestion: str | None = None
     notes: list[str] = field(default_factory=list)
     order: dict[str, Any] | None = None  # what place_order would have sent
+    branch: str = ""  # ADR 0039: in a shared inbox, the branch chosen (or not yet)
 
     @property
     def handed_off(self) -> bool:
@@ -85,6 +86,16 @@ class Result:
             and not self.reply.unverified_amounts
             and bool(answer.amounts(self.reply.reply))
         )
+
+
+def _shared_inbox(db: Session, value: str) -> tuple[int, list[tools.Choice]] | None:
+    """ADR 0039: "inbox:12" runs as a chat in inbox 12 before the customer chose a branch."""
+    if not value.startswith("inbox:") or not value[6:].isdigit():
+        return None
+    options = pipeline.choices(db, int(value[6:]))
+    if not options:
+        raise ValidationFailed(field_errors={"branch_id": "That inbox serves one branch."})
+    return int(value[6:]), options
 
 
 def _branch(db: Session, value: str) -> uuid.UUID:
@@ -110,7 +121,8 @@ def run(
     receipt_sent: bool = False,
 ) -> Result:
     common.require(db, actor, common.PLAYGROUND)
-    branch_id = _branch(db, branch)
+    shared = _shared_inbox(db, branch)
+    branch_id = None if shared else _branch(db, branch)
     messages = parse_transcript(transcript)
     past, question = messages[:-1], messages[-1]["content"]
     turns = sum(1 for m in past if m["role"] == "assistant")
@@ -123,8 +135,9 @@ def run(
         contact_name=name.strip()[:120],
         dry_run=True,  # orders are priced and checked, never sent
         receipt_sent=receipt_sent,
+        choices=shared[1] if shared else [],
     )
-    place = pipeline.where(db, branch_id)
+    place = pipeline.where(db, branch_id, shared[0] if shared else None)
     turn = ChatbotTurn(branch_id=branch_id, question=question[:4000], dry_run=True)
     db.add(turn)
     db.flush()
@@ -135,6 +148,15 @@ def run(
         pipeline.record(turn, reply)
         turn.reply = reply.reply
     result = Result(question, decision, reply, order=ctx.placed[-1] if ctx.placed else None)
+    if shared:
+        chosen = next((c.name for c in shared[1] if c.branch_id == ctx.chosen), "")
+        result.branch = chosen or "Branch not chosen yet"
+        result.notes.append(
+            f"The customer chose {chosen}." if chosen else "The customer hasn't chosen a branch."
+        )
+        if ctx.chosen:
+            turn.branch_id = ctx.chosen
+            place = pipeline.where(db, ctx.chosen, shared[0])
     if decision is None and force_handoff:
         decision = handoff.Decision("Simulated in the Playground", "forced")
         result.decision, result.forced = decision, True
@@ -149,7 +171,7 @@ def run(
         )
         result.lines, result.suggestion = lines, suggestion
         result.holding = common.settings(db).holding_message
-        if decision.category in ("spend_cap", "error", "no_branch"):
+        if decision.category in ("spend_cap", "error", "no_branch", "branch_change"):
             result.notes.append(
                 "No AI calls this time: the summary is the plain one, with no suggestion."
             )
@@ -167,7 +189,8 @@ def run(
         "playground.run",
         "chatbot_turn",
         turn.id,
-        branch_id=str(branch_id),
+        branch_id=str(turn.branch_id) if turn.branch_id else None,
+        inbox=shared[0] if shared else None,
         handoff=result.handed_off,
         forced=result.forced,
     )
@@ -176,7 +199,7 @@ def run(
 
 def summary_note(result: Result) -> str:
     return (
-        handoff.summary_note(result.lines, result.question, result.decision)
+        handoff.summary_note(result.lines, result.question, result.decision, result.branch)
         if result.decision
         else ""
     )

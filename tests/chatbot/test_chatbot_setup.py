@@ -4,6 +4,7 @@ bot token and webhook secret are encrypted, never shown and never audited; inbox
 answer for restaurant branches only, with a Finance bank account for transfers; handoff
 rules and messages are checked. Chatwoot is a mock; nothing reaches the internet."""
 
+import uuid
 from collections.abc import Iterator
 
 import httpx
@@ -14,9 +15,10 @@ from app.audit.models import AuditLog
 from app.core.errors import Conflict, PermissionDenied, ValidationFailed
 from app.core.secrets import decrypt
 from app.modules.chatbot import chatwoot, common, setup
-from app.modules.chatbot.setup import ConnectionInput, InboxInput, RulesInput
+from app.modules.chatbot.models import ChatbotInboxBranch
+from app.modules.chatbot.setup import BranchInput, ConnectionInput, InboxInput, RulesInput
 from app.modules.pos import bot as pos_bot
-from tests.chatbot.conftest import Bot
+from tests.chatbot.conftest import Bot, make_restaurant
 
 pytestmark = pytest.mark.db
 
@@ -37,7 +39,7 @@ def _inbox(b: Bot, number: str = "4", branch: str = "", account: str = "") -> No
         b.db,
         b.actor("Chi"),
         None,
-        InboxInput(number, "WhatsApp Lekki", branch or str(b.lekki), account),
+        InboxInput(number, "WhatsApp Lekki", (BranchInput(branch or str(b.lekki), account),)),
     )
 
 
@@ -137,24 +139,73 @@ def test_test_connection_reports_the_token(bot: Bot, chatwoot_answers: list[http
 def test_inboxes_answer_for_restaurant_branches(bot: Bot) -> None:
     with pytest.raises(ValidationFailed) as problem:
         _inbox(bot, branch=str(bot.wuse))  # not a restaurant
-    assert "branch_id" in problem.value.field_errors
+    assert "branch_id_0" in problem.value.field_errors
     with pytest.raises(ValidationFailed) as problem:
         _inbox(bot, account=str(bot.lekki))  # not a bank account
-    assert "transfer_account_id" in problem.value.field_errors
+    assert "transfer_account_id_0" in problem.value.field_errors
     _inbox(bot, account=str(bot.bank))
     rows = setup.inboxes(bot.db)
-    assert [(r.inbox_id, r.branch) for r in rows] == [(4, "Lagos Lekki")]
-    assert rows[0].transfer == "Mama Put · GTBank · 0123456789"
+    assert [(r.inbox_id, [b.branch for b in r.branches], r.asks) for r in rows] == [
+        (4, ["Lagos Lekki"], False)
+    ]
+    assert rows[0].branches[0].transfer == "Mama Put · GTBank · 0123456789"
     with pytest.raises(ValidationFailed) as problem:
         _inbox(bot)  # inbox 4 again
-    assert problem.value.field_errors == {"inbox_id": "That inbox is already linked to a branch."}
+    assert problem.value.field_errors == {"inbox_id": "That inbox is already linked."}
     # Changing the link: no transfer account means pay on collection only.
     setup.save_inbox(
-        bot.db, bot.actor("Chi"), rows[0].id, InboxInput("4", "WhatsApp Lekki", str(bot.lekki), "")
+        bot.db,
+        bot.actor("Chi"),
+        rows[0].id,
+        InboxInput("4", "WhatsApp Lekki", (BranchInput(str(bot.lekki)),)),
     )
-    assert setup.inboxes(bot.db)[0].transfer is None
+    assert setup.inboxes(bot.db)[0].branches[0].transfer is None
     setup.remove_inbox(bot.db, bot.actor("Chi"), rows[0].id)
     assert setup.inboxes(bot.db) == []
+
+
+def test_an_inbox_answers_for_several_branches(bot: Bot) -> None:
+    """ADR 0039: a list of branches, each with its own transfer account and team."""
+    wuse = make_restaurant(bot.shop, "Wuse")
+    chi = bot.actor("Chi")
+
+    def save(*rows: BranchInput, row_id: uuid.UUID | None = None) -> uuid.UUID:
+        return setup.save_inbox(bot.db, chi, row_id, InboxInput("12", "Main WhatsApp", rows))
+
+    with pytest.raises(ValidationFailed) as problem:
+        save(BranchInput(""), BranchInput(""))
+    assert problem.value.field_errors == {"branches": "Add at least one branch."}
+    with pytest.raises(ValidationFailed) as problem:
+        save(
+            BranchInput(str(bot.lekki), team_id="four"),
+            BranchInput(str(bot.lekki)),
+            BranchInput("", team_id="5"),
+        )
+    assert problem.value.field_errors == {
+        "team_id_0": "Enter the team's number from Chatwoot, or leave it empty.",
+        "branch_id_1": "This branch is already in the list.",
+        "branch_id_2": "Choose the branch, or clear this row.",
+    }
+    row_id = save(
+        BranchInput(str(wuse), "", ""),
+        BranchInput(""),  # a blank row is skipped
+        BranchInput(str(bot.lekki), str(bot.bank), "4"),
+    )
+    [inbox] = setup.inboxes(bot.db)
+    assert inbox.asks
+    assert [(b.branch, b.transfer, b.team_id) for b in inbox.branches] == [
+        ("Abuja Wuse", None, None),
+        ("Lagos Lekki", "Mama Put · GTBank · 0123456789", 4),
+    ]
+    entry = bot.db.scalars(select(AuditLog).where(AuditLog.action == "chatbot.inbox.save")).one()
+    assert entry.changes is not None and entry.changes["branches"][1]["team_id"] == 4
+    # Editing replaces the list, in the new order.
+    save(BranchInput(str(bot.lekki)), row_id=row_id)
+    assert [b.branch for b in setup.inboxes(bot.db)[0].branches] == ["Lagos Lekki"]
+    # Removing the inbox removes its branch rows.
+    setup.remove_inbox(bot.db, chi, row_id)
+    assert setup.inboxes(bot.db) == []
+    assert not bot.db.scalars(select(ChatbotInboxBranch)).first()
 
 
 def test_the_switch_waits_for_what_the_bot_needs(bot: Bot) -> None:

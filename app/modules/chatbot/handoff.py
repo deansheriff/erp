@@ -22,6 +22,7 @@ LABELS = {
     "spend_cap": "Daily AI cap reached",
     "bot_off": "Bot switched off",
     "no_branch": "Inbox not linked to a branch",
+    "branch_change": "Another branch after ordering",
     "error": "The bot had a problem",
     "forced": "Simulated",
 }
@@ -101,12 +102,14 @@ def after_answer(
     return None
 
 
-def summary_note(lines: list[str], question: str, decision: Decision) -> str:
+def summary_note(lines: list[str], question: str, decision: Decision, branch: str = "") -> str:
+    """`branch`: the chat's branch, "Branch not chosen yet", or empty to leave it out."""
     three = [*lines, "", "", ""][:3]
     flag = "\U0001f6a9 " if decision.red_flag else ""
     return (
         f"{flag}Bot handoff\n"
-        f"Summary:\n- {three[0][:200]}\n- {three[1][:200]}\n- {three[2][:200]}\n"
+        + (f"Branch: {branch}\n" if branch else "")
+        + f"Summary:\n- {three[0][:200]}\n- {three[1][:200]}\n- {three[2][:200]}\n"
         f"Customer's question: {question[:500]}\n"
         f"Reason: {decision.reason}"
     )

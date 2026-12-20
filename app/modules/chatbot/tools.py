@@ -1,6 +1,7 @@
 """The tools the model may call (ADR 0038). Prices, availability, fees, hours and order
-status come only from here, read from the POS for the branch linked to the chat's inbox,
-as the Restaurant bot service account. Ported from bott's tools."""
+status come only from here, read from the POS for the chat's branch, as the Restaurant
+bot service account. Ported from bott's tools. In an inbox that serves several branches,
+the customer chooses one with `choose_branch` first (ADR 0039)."""
 
 import json
 import re
@@ -96,6 +97,15 @@ STOPWORDS = frozenset(
 )
 
 
+@dataclass(frozen=True, slots=True)
+class Choice:
+    """A branch the chat's inbox serves, as the customer chooses it (ADR 0039)."""
+
+    branch_id: uuid.UUID
+    name: str
+    transfer: str | None  # the account customers pay into for this branch, or None
+
+
 @dataclass
 class ToolContext:
     db: Session
@@ -108,6 +118,13 @@ class ToolContext:
     dry_run: bool = False
     receipt_sent: bool = False
     placed: list[dict[str, Any]] = field(default_factory=list)  # orders placed this turn
+    # ADR 0039: the branches to choose from (only when the inbox serves several), the one
+    # chosen this turn, the orders already placed in the chat (a change after one goes to
+    # people), and whether the customer asked for that.
+    choices: list[Choice] = field(default_factory=list)
+    chosen: uuid.UUID | None = None
+    orders_placed: int = 0
+    change_after_order: bool = False
 
 
 SPECS = [
@@ -191,7 +208,29 @@ SPECS.append(
     )
 )
 
+CHOOSE_BRANCH = assistant.ToolSpec(
+    "choose_branch",
+    "Set the branch the customer wants, from the BRANCHES list: its name or number. Call it "
+    "as soon as they say which; the other tools then answer for that branch. It returns the "
+    "branch's transfer account.",
+    {
+        "type": "object",
+        "properties": {
+            "branch": {"type": "string", "description": "The branch's name or its number."}
+        },
+        "required": ["branch"],
+        "additionalProperties": False,
+    },
+)
+
+
+def specs(ctx: ToolContext) -> list[assistant.ToolSpec]:
+    """The tools for this chat: choose_branch only where the inbox serves several."""
+    return [*SPECS, CHOOSE_BRANCH] if ctx.choices else SPECS
+
+
 ALLOWED_ARGS = {
+    "choose_branch": {"branch"},
     "menu_lookup": {"query", "section"},
     "order_status": {"order_number"},
     "delivery_check": {"area"},
@@ -236,13 +275,63 @@ class ToolUnavailable(Exception):
     """The tool can't run here (no branch, or the POS bot account isn't set up)."""
 
 
-def _actor(ctx: ToolContext) -> tuple[Actor, uuid.UUID]:
-    if ctx.branch_id is None:
-        raise ToolUnavailable("This chat's inbox isn't linked to a branch.")
+def _listed(choices: list[Choice]) -> str:
+    return ", ".join(f"{i}. {c.name}" for i, c in enumerate(choices, 1))
+
+
+def _bot(ctx: ToolContext) -> Actor:
     actor = pos.bot_actor(ctx.db)
     if actor is None:
         raise ToolUnavailable("The restaurant bot isn't set up in POS.")
-    return actor, ctx.branch_id
+    return actor
+
+
+def _actor(ctx: ToolContext) -> tuple[Actor, uuid.UUID]:
+    if ctx.branch_id is None:
+        if ctx.choices:
+            raise ToolUnavailable(
+                f"Ask the customer which branch first ({_listed(ctx.choices)}), then call "
+                "choose_branch."
+            )
+        raise ToolUnavailable("This chat's inbox isn't linked to a branch.")
+    return _bot(ctx), ctx.branch_id
+
+
+def _match(choices: list[Choice], text: str) -> Choice | None:
+    wanted = _norm(text)  # padded with spaces, so "in" matches whole words
+    if not wanted.strip():
+        return None
+    number = wanted.strip()
+    if number.isdigit() and 1 <= int(number) <= len(choices):
+        return choices[int(number) - 1]
+    exact = [c for c in choices if _norm(c.name) == wanted]
+    if exact:
+        return exact[0]
+    near = [c for c in choices if wanted in _norm(c.name) or _norm(c.name) in wanted]
+    return near[0] if len(near) == 1 else None
+
+
+def choose_branch(ctx: ToolContext, branch: str = "") -> dict[str, Any]:
+    """ADR 0039: the customer's branch, while the chat has placed no order (a change after
+    one goes to people)."""
+    if not ctx.choices:
+        return {"error": "This chat's branch is already set; there's nothing to choose."}
+    found = _match(ctx.choices, branch)
+    if found is None:
+        return {"error": f"That isn't one of the branches. Ask again: {_listed(ctx.choices)}."}
+    if ctx.branch_id is not None and found.branch_id != ctx.branch_id and ctx.orders_placed:
+        ctx.change_after_order = True
+        return {
+            "error": "The customer has already ordered from another branch in this chat. Tell "
+            "them a team member will help them change branch."
+        }
+    ctx.branch_id = ctx.chosen = found.branch_id
+    return {
+        "branch": found.name,
+        "transfer_account": found.transfer
+        or "None: this branch takes pay on collection only, for takeaway.",
+        "next": "Carry on: the other tools now answer for this branch.",
+    }
 
 
 # ------------------------------------------------------------------ the tools
@@ -393,7 +482,7 @@ def opening_status(ctx: ToolContext) -> dict[str, Any]:
 
 
 def order_status(ctx: ToolContext, order_number: str = "") -> dict[str, Any]:
-    actor, _ = _actor(ctx)
+    actor = _bot(ctx)  # by the chat's phone, whatever the branch
     if not ctx.contact_phone:
         return {"found": False, "message": "This chat has no phone number to look orders up by."}
     orders = pos.orders_for_phone(ctx.db, actor, ctx.contact_phone, limit=5)
@@ -646,6 +735,7 @@ REGISTRY: dict[str, Callable[..., dict[str, Any]]] = {
     "delivery_check": delivery_check,
     "opening_status": opening_status,
     "place_order": place_order,
+    "choose_branch": choose_branch,
 }
 
 

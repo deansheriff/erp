@@ -72,17 +72,34 @@ class ChatbotSettings(Base):
 
 
 class ChatbotInbox(IdMixin, Base):
-    """A Chatwoot inbox, answering for one branch, with the bank account given to
-    customers who pay by transfer (none: pay on collection only)."""
+    """A Chatwoot inbox. It answers for the branches in its ChatbotInboxBranch rows: with
+    one, every chat gets that branch; with several, the bot asks (ADR 0039)."""
 
     __tablename__ = "chatbot_inboxes"
-    __table_args__ = (Index("ix_chatbot_inboxes_branch_id", "branch_id"),)
 
     inbox_id: Mapped[int] = mapped_column(Integer, unique=True)
     name: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ChatbotInboxBranch(IdMixin, Base):
+    """A branch an inbox answers for (ADR 0039), in the order the bot lists them, with
+    the bank account given to customers who pay by transfer (none: pay on collection
+    only) and the Chatwoot team its handoffs are assigned to (none: unassigned)."""
+
+    __tablename__ = "chatbot_inbox_branches"
+    __table_args__ = (
+        UniqueConstraint("chatbot_inbox_id", "branch_id"),
+        Index("ix_chatbot_inbox_branches_branch_id", "branch_id"),
+    )
+
+    chatbot_inbox_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("chatbot_inboxes.id", ondelete="CASCADE")
+    )
+    position: Mapped[int] = mapped_column(Integer, server_default="0")
     branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id"))
     transfer_account_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bank_accounts.id"))
-    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    team_id: Mapped[int | None] = mapped_column(Integer)
 
 
 class KnowledgeFile(IdMixin, Base):
@@ -257,6 +274,9 @@ class ChatbotContact(IdMixin, Base):
     preferences: Mapped[str] = mapped_column(Text, server_default="")
     notes: Mapped[str] = mapped_column(Text, server_default="")
     summaries: Mapped[list[Any]] = mapped_column(JSONB, server_default="[]")
+    last_branch_id: Mapped[uuid.UUID | None] = mapped_column(  # ADR 0039: suggested next time
+        ForeignKey("branches.id", ondelete="SET NULL")
+    )
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 

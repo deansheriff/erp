@@ -343,4 +343,4 @@ approval.
 - **Not done in this phase:**
   - online payment links (a payment provider is still to be chosen);
   - order status for orders keyed at the till;
-  - one inbox serving several branches.
+  - one inbox serving several branches (since done: ADR 0039, stages 16f–16g).

@@ -141,6 +141,8 @@ def _settings_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict
         "webhook_url": "",
         "values": _settings_values(db),
         "editing": None,
+        "rows": [_blank_row()],  # the inbox form's branch rows
+        "max_rows": setup.MAX_INBOX_BRANCHES,
         "errors": {},
         "notice": None,
         "check": None,
@@ -165,27 +167,49 @@ def settings_page(
         found = next((i for i in context["inboxes"] if str(i.id) == edit), None)
         if found is not None:
             context["editing"] = found
-            context["values"].update(
+            context["values"].update({"inbox_id": str(found.inbox_id), "inbox_name": found.name})
+            context["rows"] = [
                 {
-                    "inbox_id": str(found.inbox_id),
-                    "inbox_name": found.name,
-                    "branch_id": str(found.branch_id),
-                    "transfer_account_id": str(found.transfer_account_id or ""),
+                    "branch_id": str(b.branch_id),
+                    "transfer_account_id": str(b.transfer_account_id or ""),
+                    "team_id": str(b.team_id or ""),
                 }
-            )
+                for b in found.branches
+            ] or [_blank_row()]
     context["webhook_url"] = str(request.base_url).rstrip("/") + "/webhooks/chatwoot"
     return _render(request, "chatbot/settings.html", context)
 
 
+def _blank_row() -> dict[str, str]:
+    return {"branch_id": "", "transfer_account_id": "", "team_id": ""}
+
+
+def _form_rows(f: dict[str, str]) -> list[dict[str, str]]:
+    """The inbox form's numbered branch rows (branch_id_0, transfer_account_id_0, …)."""
+    rows = []
+    for n in range(setup.MAX_INBOX_BRANCHES + 5):
+        if f"branch_id_{n}" not in f:
+            break
+        rows.append({k: f.get(f"{k}_{n}", "") for k in _blank_row()})
+    return rows
+
+
 def _settings_problem(
-    request: Request, db: Session, actor: Actor, tab: str, f: dict[str, str], exc: Problem
+    request: Request,
+    db: Session,
+    actor: Actor,
+    tab: str,
+    f: dict[str, str],
+    exc: Problem | None,
+    rows: list[dict[str, str]] | None = None,
 ) -> HTMLResponse:
-    context = _settings_context(db, actor, tab, errors=_errors(exc))
+    context = _settings_context(db, actor, tab, errors=_errors(exc) if exc else {})
     context["values"].update(f)
+    context["rows"] = rows if rows is not None else (_form_rows(f) or [_blank_row()])
     context["webhook_url"] = str(request.base_url).rstrip("/") + "/webhooks/chatwoot"
     if f.get("edit"):
         context["editing"] = next((i for i in context["inboxes"] if str(i.id) == f["edit"]), None)
-    return _render(request, "chatbot/settings.html", context, 422)
+    return _render(request, "chatbot/settings.html", context, 422 if exc else 200)
 
 
 @router.post("/chatbot/settings/switch", response_class=HTMLResponse)
@@ -241,12 +265,21 @@ def test_connection(request: Request, db: Db, actor: CurrentActor) -> Response:
 @requires("chatbot.settings.manage")
 @screen("chatbot.settings")
 def save_inbox(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    """Save an inbox; or, for the form's own buttons, add a branch row or remove one."""
     edit = f.get("edit", "")
+    rows = _form_rows(f)
+    if "more" in f:
+        if len(rows) < setup.MAX_INBOX_BRANCHES:
+            rows.append(_blank_row())
+        return _settings_problem(request, db, actor, "inboxes", f, None, rows)
+    if f.get("drop", "").isdigit():
+        drop = int(f["drop"])
+        rows = [r for n, r in enumerate(rows) if n != drop] or [_blank_row()]
+        return _settings_problem(request, db, actor, "inboxes", f, None, rows)
     data = setup.InboxInput(
         f.get("inbox_id", ""),
         f.get("inbox_name", ""),
-        f.get("branch_id", ""),
-        f.get("transfer_account_id", ""),
+        tuple(setup.BranchInput(**r) for r in rows),
     )
     try:
         with db.begin_nested():
@@ -555,9 +588,17 @@ def _playground_context(db: Session, actor: Actor, tab: str, **extra: Any) -> di
         "tab": tab if tab in PLAYGROUND_TABS else "ask",
         "tabs": PLAYGROUND_TABS,
         "branches": [
-            (b, [i.inbox_id for i in setup.inboxes(db) if i.branch_id == b.id])
+            (
+                b,
+                [
+                    i.inbox_id
+                    for i in setup.inboxes(db)
+                    if any(x.branch_id == b.id for x in i.branches)
+                ],
+            )
             for b in pos.restaurant_branches(db)
         ],
+        "shared_inboxes": [i for i in setup.inboxes(db) if i.asks],  # ADR 0039
         "spent": usage["spent"],
         "cap": usage["cap"],
         "values": {},

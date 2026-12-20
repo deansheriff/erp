@@ -15,13 +15,16 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
 | 16c | Orders in the chat | Built |
 | 16d | The Chatwoot panel | Built |
 | 16e | Customer data, analytics and keeping | Built |
+| 16f | Inboxes with several branches (ADR 0039) | Built |
+| 16g | Choosing the branch in the chat (ADR 0039) | Built |
 
 ## Tables
 
 | Table | What it holds |
 |---|---|
 | `chatbot_settings` | One row: the switch (on, paused, off); the Chatwoot address, browser address and account; the bot token and webhook secret, encrypted, with their last four characters; handoff keywords by category and the phrases that ask for a person; the turn limit, confidence, daily AI spend cap and keeping period; the greeting, holding, accepted and rejected messages. |
-| `chatbot_inboxes` | Each Chatwoot inbox the bot answers: its number and name, the restaurant branch it answers for, and the Finance bank account given to customers who pay by transfer (none: pay on collection only). |
+| `chatbot_inboxes` | Each Chatwoot inbox the bot answers: its number and name. |
+| `chatbot_inbox_branches` | The branches each inbox answers for (ADR 0039), in the order the bot lists them, each with the Finance bank account given to customers who pay by transfer (none: pay on collection only) and the Chatwoot team its handoffs go to (none: unassigned). |
 | `chatbot_knowledge_files` | Knowledge files by name, with the current version, and who deleted one and when. |
 | `chatbot_knowledge_versions` | Every version's text, its SHA-256, a note, who saved it and when. |
 | `chatbot_knowledge_passages` | The current version split at headings into passages of about 900 characters, with a full-text index (headings weigh more). Deleted files have none. |
@@ -54,10 +57,17 @@ when it should. Permissions are in `docs/PERMISSIONS.md`, and the screens in
      for a conversation that doesn't exist: 404 means the token was accepted, 401 that
      it wasn't. Reasonable, not a documented contract.)
    - Paste the **webhook URL** shown into the agent bot in Chatwoot.
-4. **Branch inboxes:** link each Chatwoot inbox (its number from Chatwoot) to the branch
-   it answers for, with the bank account for transfers, or none for pay on collection
-   only. Transfer accounts come from Finance → Bank accounts, with the bank, number
-   and name filled in. Only restaurant branches can be linked.
+4. **Branch inboxes:** link each Chatwoot inbox (its number from Chatwoot) to the
+   branches it answers for (ADR 0039). With one branch, every chat gets that branch.
+   With several, the bot asks the customer which (16g). For each branch:
+   - the bank account for transfers, or none for pay on collection only. Transfer
+     accounts come from Finance → Bank accounts, with the bank, number and name filled
+     in;
+   - the Chatwoot team its handoffs go to (the team's number from Chatwoot → Teams), or
+     none to leave them unassigned.
+
+   Only restaurant branches can be linked, each once per inbox; a branch may be in
+   several inboxes. **Add a branch** and **Remove** change the rows before you save.
 5. **Rules and messages:** the handoff keywords and phrases, limits and messages. The
    order messages may use `{number}`, and the rejected one `{reason}`.
 6. **The switch** (`chatbot.bot.switch`): On needs the connection, an inbox and customer
@@ -110,7 +120,8 @@ PDF, Word (`.docx`), `.txt` or `.md`, up to 10 MB.
    set back to pending, it starts again with a fresh turn count.
 3. **The switch:** Paused does nothing. Off sets new chats to open, with no AI calls.
 4. **Handed to people before the model runs:**
-   - the inbox isn't linked to a branch;
+   - the inbox isn't linked to a branch (an inbox with several branches asks instead:
+     see below);
    - the daily AI cap is reached;
    - a handoff keyword (refund, complaint, allergy, food poisoning, legal) as a whole
      word, or asking for a person;
@@ -189,6 +200,40 @@ them. An unknown model is priced at $10 / $50, so the cap errs on the safe side.
     to the customer, a handoff in Chatwoot, or the order the bot would send to the till.
   - The AI calls are real and count toward the cap. Nothing is sent to Chatwoot, and
     orders are priced and checked by the POS, then undone.
+
+## Inboxes with several branches (16f–16g)
+
+ADR 0039. One WhatsApp number (one Chatwoot inbox) can serve several branches.
+
+1. **Before a branch is chosen,** the bot answers general questions from the knowledge
+   files. Its instructions list the inbox's branches and say that the menu, prices,
+   hours, delivery and orders need a branch.
+2. **Choosing:** the bot asks, listing the branches; the customer answers with a name or
+   number, and the bot calls `choose_branch`. A branch the inbox doesn't serve is refused
+   and the list given again. The chat's branch is set, and it's remembered for the
+   customer. The tool returns that branch's transfer account.
+3. **Tools without a branch:** `menu_lookup`, `delivery_check`, `opening_status` and
+   `place_order` answer "ask the customer which branch first", with the list.
+   `order_status` finds the bot's orders by phone, whatever the branch.
+4. **Switching:** the customer can change branch until they order in that chat. After an
+   order, a change hands the chat to people ("Another branch after ordering").
+5. **Returning customers:** the bot suggests the branch they chose last time ("Lekki
+   again?"); the customer confirms or picks another.
+6. **Handoffs:** the private note names the branch, or "Branch not chosen yet". A chat
+   with a branch is assigned to that branch's Chatwoot team in this inbox, if it has one.
+   Before a branch is chosen it stays in the inbox, unassigned.
+   - **Risk:** some Chatwoot versions don't let an agent bot assign teams. The handoff
+     happens anyway, and the note adds "Couldn't assign the team: …" so people see it.
+7. **Elsewhere:**
+   - **Playground:** "Ask the customer (inbox …)" runs as a chat in that inbox before a
+     branch is chosen, and says which branch the customer chose.
+   - **Analytics:** turns before a choice count under "Branch not chosen"; a chat that
+     went on to choose counts under its branch.
+   - **The Chatwoot panel** shows the chat's branch, or "Branch not chosen yet", and its
+     suggested replies know the branch list.
+   - **Customers:** a customer's page shows "Last branch". Delete memory deletes it.
+- **Not done:** agents can't change a chat's branch from the panel, and an inbox with
+  several branches has no default branch.
 
 ## Customer data, analytics and keeping (16e)
 

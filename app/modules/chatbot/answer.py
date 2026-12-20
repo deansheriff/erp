@@ -141,6 +141,31 @@ def parse_json(text: str | None) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
+def branches_section(choices: list[tools.Choice], branch: str, last: str = "") -> str:
+    """ADR 0039: for an inbox that serves several branches, the list and what needs one.
+    Empty for an inbox with one branch."""
+    if not choices:
+        return ""
+    listed = "\n".join(f"{i}. {c.name}" for i, c in enumerate(choices, 1))
+    if branch:
+        now = (
+            f"The customer chose {branch}. If they want another branch, call choose_branch "
+            "(possible until they place an order)."
+        )
+    else:
+        suggest = (
+            f" They chose {last} last time: suggest it and let them confirm or pick another."
+            if last
+            else ""
+        )
+        now = (
+            "No branch is chosen yet. Answer general questions from KNOWLEDGE. Before the "
+            "menu, prices, opening hours, delivery or an order, ask which branch (list "
+            f"them) and call choose_branch with their answer.{suggest}"
+        )
+    return f"BRANCHES\nThis chat's number serves several branches:\n{listed}\n{now}\n\n"
+
+
 def system_prompt(  # noqa: PLR0917
     restaurant: str,
     branch: str,
@@ -148,6 +173,7 @@ def system_prompt(  # noqa: PLR0917
     profile: dict[str, Any],
     audience: str,
     transfer: str | None = None,
+    branches: str = "",
 ) -> str:
     zone = get_settings().timezone
     now: datetime = clock.now().astimezone(ZoneInfo(zone))
@@ -162,13 +188,19 @@ def system_prompt(  # noqa: PLR0917
         if audience == "agent"
         else "You reply directly to customers in the restaurant's chat."
     )
-    return f"""You are the customer-service assistant for {restaurant}, {branch} branch. {who}
+    at = f"{restaurant}, {branch} branch" if branch else restaurant
+    account = (
+        (transfer or "None: this branch takes pay on collection only, for takeaway.")
+        if branch
+        else "Depends on the branch: choose_branch returns it."
+    )
+    return f"""You are the customer-service assistant for {at}. {who}
 Current local time: {now:%A %d %B %Y, %H:%M} ({zone}).
 
 {RULES}
 
-TRANSFER ACCOUNT
-{transfer or "None: this branch takes pay on collection only, for takeaway."}
+{branches}TRANSFER ACCOUNT
+{account}
 
 KNOWLEDGE
 {sources}
@@ -190,6 +222,7 @@ def generate(
     transfer: str | None = None,
     purpose: str = "answer",
     audience: str = "customer",
+    branches: str = "",
 ) -> Answer:
     """May raise spend.CapReached, Conflict or ProviderError; callers hand off."""
     hits = knowledge.search(db, question)
@@ -200,7 +233,7 @@ def generate(
         {"role": h["role"], "content": h["content"][:1500]} for h in history[-HISTORY:]
     ]
     messages.append({"role": "user", "content": question[:2000]})
-    system = system_prompt(restaurant, branch, hits, profile, audience, transfer)
+    system = system_prompt(restaurant, branch, hits, profile, audience, transfer, branches)
     total, model, data = Decimal(0), "", None
     for round_no in range(MAX_TOOL_ROUNDS + 1):
         allow_tools = round_no < MAX_TOOL_ROUNDS
@@ -209,7 +242,7 @@ def generate(
             purpose,
             system=system,
             messages=messages,
-            tools=tools.SPECS if allow_tools else None,
+            tools=tools.specs(ctx) if allow_tools else None,
             json_reply=not allow_tools,
             conversation_id=ctx.conversation_id,
         )

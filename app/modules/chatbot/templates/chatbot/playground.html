@@ -70,6 +70,7 @@ result: {{ c.output | tojson(indent=2) }}</pre>
       <select id="f-branch_id" name="branch_id" class="kx-input" {% if errors.get("branch_id") %}aria-invalid="true" aria-describedby="branch_id-error"{% endif %}>
         <option value="">Choose a branch</option>
         {% for b, inboxes in branches %}<option value="{{ b.id }}" {% if values.get("branch_id") == b.id|string %}selected{% endif %}>{{ b.name }}{% if inboxes %} (inbox {{ inboxes | join(", ") }}){% endif %}</option>{% endfor %}
+        {% for i in shared_inboxes %}<option value="inbox:{{ i.inbox_id }}" {% if values.get("branch_id") == "inbox:" ~ i.inbox_id %}selected{% endif %}>Ask the customer (inbox {{ i.inbox_id }} · {{ i.name }})</option>{% endfor %}
       </select>
       {{ ui.field_error(errors, "branch_id") }}
     </div>

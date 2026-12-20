@@ -12,7 +12,12 @@ from sqlalchemy.orm import Session
 
 from app.identity.schemas import Actor
 from app.modules.chatbot import common, handoff, spend
-from app.modules.chatbot.models import ChatbotInbox, ChatbotTurn, ChatbotWebhookEvent
+from app.modules.chatbot.models import (
+    ChatbotInbox,
+    ChatbotInboxBranch,
+    ChatbotTurn,
+    ChatbotWebhookEvent,
+)
 from app.modules.pos import service as pos
 
 
@@ -109,8 +114,12 @@ def today(db: Session, actor: Actor) -> Overview:
             seen.add(t.conversation_id)
         by_branch[t.branch_id] = (seen, done + (0 if t.handoff else 1))
     inboxes: dict[uuid.UUID, list[str]] = {}
-    for link in db.scalars(select(ChatbotInbox).order_by(ChatbotInbox.inbox_id)):
-        inboxes.setdefault(link.branch_id, []).append(str(link.inbox_id))
+    for branch_id, number in db.execute(
+        select(ChatbotInboxBranch.branch_id, ChatbotInbox.inbox_id)
+        .join(ChatbotInbox, ChatbotInbox.id == ChatbotInboxBranch.chatbot_inbox_id)
+        .order_by(ChatbotInbox.inbox_id)
+    ):
+        inboxes.setdefault(branch_id, []).append(str(number))
     branches = [
         BranchRow(
             name,

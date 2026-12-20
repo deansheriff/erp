@@ -28,14 +28,34 @@ def _post(client: TestClient, url: str, data: dict[str, Any]) -> Any:
     return client.post(url, data={**data, "csrf_token": csrf_token(client)})
 
 
-def _restaurant() -> str:
+def _restaurant(code: str = "LKK", name: str = "Lagos Lekki") -> str:
     with session_scope() as db:
-        branch = Branch(code="LKK", name="Lagos Lekki")
+        branch = Branch(code=code, name=name)
         db.add(branch)
         db.flush()
         cash = db.scalars(select(Account.id).where(Account.code == "1030")).one()
         db.add(BranchSettings(branch_id=branch.id, is_restaurant=True, cash_account_id=cash))
         return str(branch.id)
+
+
+def test_an_inbox_with_several_branches(admin: TestClient) -> None:  # noqa: F811
+    """ADR 0039, 16f: add a branch row, remove one, save two branches with a team."""
+    lekki, ikeja = _restaurant(), _restaurant("IKJ", "Ikeja GRA")
+    form = {"inbox_id": "12", "inbox_name": "Main WhatsApp", "branch_id_0": lekki}
+    form |= {"transfer_account_id_0": "", "team_id_0": "4"}
+    r = _post(admin, "/chatbot/settings/inboxes", {**form, "more": "1"})
+    assert r.status_code == 200 and 'name="branch_id_1"' in r.text and "Inbox linked." not in r.text
+    assert 'value="4"' in r.text  # what was typed stays
+    r = _post(admin, "/chatbot/settings/inboxes", {**form, "branch_id_1": "", "drop": "0"})
+    assert 'name="branch_id_1"' not in r.text and 'value="4"' not in r.text
+    r = _post(admin, "/chatbot/settings/inboxes", {**form, "branch_id_1": lekki, "team_id_1": "x"})
+    page = html.unescape(r.text)
+    assert r.status_code == 422 and "This branch is already in the list." in page
+    form |= {"branch_id_1": ikeja, "transfer_account_id_1": "", "team_id_1": ""}
+    page = html.unescape(_post(admin, "/chatbot/settings/inboxes", form).text)
+    assert "Inbox linked." in page and "2 branches · bot asks" in page
+    text = re.sub(r"<[^>]+>", "", page)  # the team number is in a styling span
+    assert "Team 4" in text and "Ikeja GRA" in text
 
 
 def test_every_chatbot_page_renders(admin: TestClient) -> None:  # noqa: F811
@@ -92,12 +112,14 @@ def test_connect_link_an_inbox_and_switch(admin: TestClient) -> None:  # noqa: F
         {
             "inbox_id": "4",
             "inbox_name": "WhatsApp Lekki",
-            "branch_id": branch,
-            "transfer_account_id": "",
+            "branch_id_0": branch,
+            "transfer_account_id_0": "",
+            "team_id_0": "",
         },
     )
     page = html.unescape(r.text)
-    assert "Inbox linked." in page and "WhatsApp Lekki" in page and "Collection only" in page
+    assert "Inbox linked." in page and "WhatsApp Lekki" in page
+    assert "None (pay on collection only)" in page and "No team (unassigned)" in page
 
     r = _post(admin, "/chatbot/settings/switch", {"switch": "on", "tab": "connection"})
     assert r.status_code == 422 and "Set up the Restaurant bot in POS" in html.unescape(r.text)

@@ -24,7 +24,17 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.core.secrets import DecryptionFailed, decrypt, encrypt
 from app.identity import service as identity
 from app.identity.schemas import Actor
-from app.modules.chatbot import chatwoot, common, copilot, handoff, memory, pipeline, spend, tools
+from app.modules.chatbot import (
+    answer,
+    chatwoot,
+    common,
+    copilot,
+    handoff,
+    memory,
+    pipeline,
+    spend,
+    tools,
+)
 from app.modules.chatbot.models import (
     ChatbotAgentToken,
     ChatbotContact,
@@ -338,11 +348,12 @@ def view(db: Session, actor: Actor, conversation_id: int, contact_name: str = ""
     )
     category = (state.handoff_category if state else None) or ""
     place = pipeline.where(db, state.branch_id if state else None)
+    shared = bool(state and pipeline.choices(db, state.inbox_id))  # ADR 0039
     return View(
         conversation_id=conversation_id,
         chatwoot_status=str(conversation.get("status") or "") or None,
         state=state,
-        branch=place.branch,
+        branch=place.branch or ("Branch not chosen yet" if shared else ""),
         latest=latest,
         transcript=transcript,
         contact=person,
@@ -414,8 +425,14 @@ def draft(db: Session, actor: Actor, conversation_id: int) -> str:
         else None
     )
     place = pipeline.where(db, state.branch_id, state.inbox_id)
+    options = pipeline.choices(db, state.inbox_id)  # ADR 0039: a shared inbox
     ctx = tools.ToolContext(
-        db, state.branch_id, person.phone if person else None, conversation_id, dry_run=True
+        db,
+        state.branch_id,
+        person.phone if person else None,
+        conversation_id,
+        dry_run=True,
+        choices=options,
     )
     text = copilot.draft(
         db,
@@ -425,6 +442,7 @@ def draft(db: Session, actor: Actor, conversation_id: int) -> str:
         ctx,
         restaurant=place.restaurant,
         branch=place.branch,
+        branches=answer.branches_section(options, place.branch),
     )
     common.audit(
         db, actor, "panel.draft", "chatbot_conversation", conversation_id, drafted=bool(text)

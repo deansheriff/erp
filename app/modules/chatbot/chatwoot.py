@@ -89,6 +89,13 @@ class Client:
             "POST", f"{self._conversation(conversation_id)}/toggle_status", {"status": status}
         )
 
+    def assign_team(self, conversation_id: int, team_id: int) -> Any:
+        """ADR 0039: a handoff goes to the branch's team. Some Chatwoot versions refuse
+        this for an agent bot; the caller notes it."""
+        return self._request(
+            "POST", f"{self._conversation(conversation_id)}/assignments", {"team_id": int(team_id)}
+        )
+
     def get_conversation(self, conversation_id: int) -> Any:
         return self._request("GET", self._conversation(conversation_id))
 

@@ -113,16 +113,19 @@ def report(db: Session, actor: Actor, f: Filters) -> Report:
     turns = list(db.scalars(query.order_by(ChatbotTurn.created_at.desc())))
     answered = sum(1 for t in turns if not t.handoff)
     reasons: dict[str, int] = {}
-    per_branch: dict[uuid.UUID, list[Any]] = {}
+    # None: turns before the customer chose a branch in a shared inbox (ADR 0039).
+    per_branch: dict[uuid.UUID | None, list[Any]] = {}
     for t in turns:
         if t.handoff:
             key = t.handoff_category or "error"
             reasons[key] = reasons.get(key, 0) + 1
-        if t.branch_id:
-            entry = per_branch.setdefault(t.branch_id, [set(), 0, 0, 0])
-            if t.conversation_id:
-                entry[0].add(t.conversation_id)
-            entry[1] += 0 if t.handoff else 1
+        entry = per_branch.setdefault(t.branch_id, [set(), 0, 0, 0])
+        if t.conversation_id:
+            entry[0].add(t.conversation_id)
+        entry[1] += 0 if t.handoff else 1
+    if None in per_branch:  # a chat that went on to choose counts under its branch
+        chose = set().union(*(e[0] for b, e in per_branch.items() if b is not None))
+        per_branch[None][0] -= chose
     bot = pos.bot_actor(db)
     orders = pos.bot_orders_between(db, bot, low, high) if bot else []
     if f.branch_id:
@@ -170,15 +173,23 @@ def report(db: Session, actor: Actor, f: Filters) -> Report:
         by_day=by_day,
         branches=sorted(
             (
-                (names.get(b, "A former branch"), len(e[0]), e[1], e[2], e[3])
+                (
+                    names.get(b, "A former branch") if b else NOT_CHOSEN,
+                    len(e[0]),
+                    e[1],
+                    e[2],
+                    e[3],
+                )
                 for b, e in per_branch.items()
             ),
-            key=lambda r: r[0],
+            key=lambda r: (r[0] == NOT_CHOSEN, r[0]),
         ),
     )
 
 
 # ------------------------------------------------------------------ CSV
+
+NOT_CHOSEN = "Branch not chosen"  # ADR 0039
 
 TABLES = ("reasons", "unanswered", "spend", "branches")
 _FORMULA = ("=", "+", "-", "@", "\t", "\r")

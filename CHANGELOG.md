@@ -5,6 +5,18 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 16f and 16g: one chat number for several branches (ADR 0039)
+- **Branch inboxes** serve a list of branches, each with its own transfer account and
+  Chatwoot team. Existing inboxes become lists of one and work as before (migration
+  0050).
+- **The bot asks which branch** in an inbox with several, answering general questions
+  meanwhile, and remembers the choice for the customer's next chat ("Lekki again?"). The
+  customer can switch until they order; a switch after an order goes to people.
+- **Handoffs go to the branch's Chatwoot team,** and the note names the branch (or says
+  none is chosen yet). If Chatwoot refuses the team, the note says so.
+- **Playground, Analytics, the Chatwoot panel and Customers** show the branch, or that
+  none is chosen yet.
+
 ### Added — phone app: logo, Android push, test builds
 - **The organisation's logo on the app's sign-in screen**, from a public
   `/api/v1/organisation/logo` (PNG, JPEG or WebP; never SVG). Without one, the initials

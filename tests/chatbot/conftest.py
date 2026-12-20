@@ -52,16 +52,12 @@ class Bot:
         self.db.flush()
 
 
-@pytest.fixture()
-def bot(shop: Shop) -> Bot:  # noqa: F811
-    db = shop.db
-    chi = db.get(User, shop.hr.org.users["Chi"])
-    assert chi is not None
-    shop.hr.people.give(chi, "bot_manager")
+def make_restaurant(shop: Shop, branch: str) -> uuid.UUID:  # noqa: F811
+    """Make one of the shop's branches (Lekki, Wuse) a restaurant, open 08:00 to 22:00."""
     pos_setup.save_branch(
-        db,
+        shop.db,
         shop.actor("Chi"),
-        shop.branches["Lekki"],
+        shop.branches[branch],
         BranchInput(
             True,
             str(shop.account("1030").id),
@@ -74,6 +70,16 @@ def bot(shop: Shop) -> Bot:  # noqa: F811
             ["dine_in"],
         ),
     )
+    return shop.branches[branch]
+
+
+@pytest.fixture()
+def bot(shop: Shop) -> Bot:  # noqa: F811
+    db = shop.db
+    chi = db.get(User, shop.hr.org.users["Chi"])
+    assert chi is not None
+    shop.hr.people.give(chi, "bot_manager")
+    make_restaurant(shop, "Lekki")
     bank = db.scalars(
         select(BankAccount)
         .join(Account, Account.id == BankAccount.account_id)
@@ -159,6 +165,7 @@ class Chatwoot:
 
     status: str = "pending"
     requests: list[httpx.Request] = field(default_factory=list)
+    refuse_teams: bool = False  # some Chatwoot versions don't let a bot assign teams
 
     def handle(self, request: httpx.Request) -> httpx.Response:  # noqa: PLR0911
         if request.url.path.startswith("/rails/active_storage/"):
@@ -173,6 +180,8 @@ class Chatwoot:
             if request.url.path.endswith(("/conversations/7", "/conversations/8")):
                 return httpx.Response(200, json={"status": self.status})
             return httpx.Response(404, json={"error": "not found"})
+        if request.url.path.endswith("/assignments") and self.refuse_teams:
+            return httpx.Response(403, json={"error": "not allowed"})
         if request.url.path.endswith("/messages"):
             return httpx.Response(200, json={"id": 9000 + len(self.requests)})
         return httpx.Response(200, json={})
@@ -182,6 +191,13 @@ class Chatwoot:
             json.loads(r.content)
             for r in self.requests
             if r.method == "POST" and r.url.path.endswith("/messages")
+        ]
+
+    def teams(self) -> list[int]:
+        return [
+            json.loads(r.content)["team_id"]
+            for r in self.requests
+            if r.url.path.endswith("/assignments")
         ]
 
     def statuses(self) -> list[str]:
@@ -251,7 +267,10 @@ def live(place: Any) -> Iterator[Live]:  # noqa: F811
         setup.ConnectionInput("https://chat.example.ng", "", "3", TOKEN, SECRET),
     )
     setup.save_inbox(
-        db, place.actor("Chi"), None, setup.InboxInput("4", "WhatsApp Lekki", str(lekki), "")
+        db,
+        place.actor("Chi"),
+        None,
+        setup.InboxInput("4", "WhatsApp Lekki", (setup.BranchInput(str(lekki)),)),
     )
     row = db.get(AssistantSettings, 1)
     assert row is not None

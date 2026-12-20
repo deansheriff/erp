@@ -1,8 +1,9 @@
 {# Chat bot → settings (ADR 0038, 16a): the switch; the Chatwoot connection with Test
-   connection and what the bot still needs; branch inboxes with transfer accounts; the
-   handoff rules, limits and messages.
+   connection and what the bot still needs; branch inboxes, each with its branches,
+   transfer accounts and Chatwoot teams (ADR 0039, 16f); the handoff rules, limits and
+   messages.
    Design: Stitch screens 960b79ded39b4bc3ba39a12f06f27a0c (Connection),
-   1ec002b601234065910bd2e53f28313e (Branch inboxes), 86ca0ae05e264ed39f6b66bf69b0108b
+   244fcd31b64f45fdbb5110501fcebc8c (Branch inboxes), 86ca0ae05e264ed39f6b66bf69b0108b
    (Rules and messages) (export to save) #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
@@ -106,65 +107,99 @@
 </div>
 
 {% elif tab == "inboxes" %}
-<p class="mt-6 max-w-3xl text-body-sm text-ink-2">Each Chatwoot inbox answers for one branch: its menu, prices, hours and delivery zones. Messages from an inbox that isn't linked go to people.</p>
-<section class="kx-card mt-4 overflow-hidden" aria-label="Linked inboxes">
-  {% if inboxes %}
-  <div class="kx-scroll-x">
-    <table class="w-full min-w-[760px] text-body-sm">
-      <thead class="border-b border-line bg-surface-sunken text-xs text-ink-3"><tr>
-        <th class="px-6 py-3 text-left font-semibold">Chatwoot inbox</th>
-        <th class="px-3 py-3 text-left font-semibold">Branch</th>
-        <th class="px-3 py-3 text-left font-semibold">Transfer account <span class="block font-normal">shown to customers who pay by transfer</span></th>
-        <th class="px-3 py-3 text-left font-semibold">Status</th>
-        <th class="px-6 py-3 text-right font-semibold">Actions</th></tr></thead>
-      <tbody class="divide-y divide-line">
-        {% for i in inboxes %}
-        <tr>
-          <td class="px-6 py-3 font-medium"><span class="tnum">{{ i.inbox_id }}</span> · {{ i.name }}</td>
-          <td class="px-3 py-3">{{ i.branch }}</td>
-          <td class="px-3 py-3 text-ink-2">{% if i.transfer %}{{ i.transfer }}{% else %}No transfer account {{ ui.badge("warning", "Collection only") }}{% endif %}</td>
-          <td class="px-3 py-3">{{ ui.badge("success", "Linked") }}</td>
-          <td class="px-6 py-2 text-right">
-            <a href="/chatbot/settings?tab=inboxes&edit={{ i.id }}" class="kx-btn-ghost" aria-label="Edit inbox {{ i.inbox_id }}">Edit</a>
-            <form method="post" action="/chatbot/settings/inboxes/{{ i.id }}/remove" class="inline" hx-confirm="Remove this inbox? Its messages will go to people.">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost" aria-label="Remove inbox {{ i.inbox_id }}">Remove</button></form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  {{ ui.empty_state("inbox", "No inboxes linked", "Link each Chatwoot inbox to the branch it answers for. Until then the bot hands every chat to people.") }}
-  {% endif %}
+<p class="mt-6 max-w-3xl text-body-sm text-ink-2">Each Chatwoot inbox answers for the branches you add to it: their menus, prices, hours and delivery zones. With one branch, every chat gets that branch. With several, the bot asks the customer which branch and suggests the one they chose last time. Messages from an inbox that isn't here go to people.</p>
+{% if inboxes %}
+<div class="mt-4 space-y-4">
+  {% for i in inboxes %}
+  <section class="kx-card overflow-hidden" aria-labelledby="inbox-{{ i.id }}-h">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 id="inbox-{{ i.id }}-h" class="font-h2 text-h2">Inbox <span class="tnum">{{ i.inbox_id }}</span> · {{ i.name }}</h2>
+        <span class="rounded-md bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-ink-2">{{ i.branches|length }} branch{{ "" if i.branches|length == 1 else "es" }}{% if i.asks %} · bot asks{% endif %}</span>
+      </div>
+      <div class="flex gap-2">
+        <a href="/chatbot/settings?tab=inboxes&edit={{ i.id }}#link-h" class="kx-btn-secondary" aria-label="Edit inbox {{ i.inbox_id }}">Edit</a>
+        <form method="post" action="/chatbot/settings/inboxes/{{ i.id }}/remove" hx-confirm="Remove inbox {{ i.inbox_id }}? Its messages will go to people.">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary" aria-label="Remove inbox {{ i.inbox_id }}">Remove</button></form>
+      </div>
+    </div>
+    <div class="kx-scroll-x">
+      <table class="w-full min-w-[640px] text-body-sm">
+        <thead class="border-y border-line bg-surface-sunken text-xs text-ink-3"><tr>
+          <th class="px-6 py-3 text-left font-semibold">Branch</th>
+          <th class="px-3 py-3 text-left font-semibold">Transfer account</th>
+          <th class="px-6 py-3 text-left font-semibold">Chatwoot team</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {% for b in i.branches %}
+          <tr>
+            <td class="px-6 py-3 font-medium">{{ b.branch }}</td>
+            <td class="px-3 py-3 {{ '' if b.transfer else 'text-ink-3' }}">{{ b.transfer or "None (pay on collection only)" }}</td>
+            <td class="px-6 py-3 {{ '' if b.team_id else 'text-ink-3' }}">{% if b.team_id %}Team <span class="tnum">{{ b.team_id }}</span>{% else %}No team (unassigned){% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="px-6 py-3 text-ink-3">No branches: its messages go to people. Edit it to add one.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<section class="kx-card mt-4" aria-label="Linked inboxes">
+  {{ ui.empty_state("inbox", "No inboxes linked", "Link each Chatwoot inbox to the branches it answers for. Until then the bot hands every chat to people.") }}
 </section>
+{% endif %}
 
 <section class="kx-card mt-6 p-6" aria-labelledby="link-h">
-  <h2 id="link-h" class="font-h2 text-h2">{{ "Change inbox " ~ editing.inbox_id if editing else "Link an inbox" }}</h2>
+  <h2 id="link-h" class="font-h2 text-h2">{{ "Change inbox " ~ editing.inbox_id if editing else "Add an inbox" }}</h2>
   {% if not branches %}<div class="mt-4">{{ ui.alert("warning", "No restaurant branches yet. Mark a branch as a restaurant in POS setup first.") }}</div>{% endif %}
-  <form method="post" action="/chatbot/settings/inboxes" class="mt-4 grid items-start gap-4 md:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)_auto]" novalidate>
+  <form method="post" action="/chatbot/settings/inboxes" class="mt-4" novalidate>
     {{ ui.csrf_field() }}
     {% if editing %}<input type="hidden" name="edit" value="{{ editing.id }}">{% endif %}
-    {{ ui.text_field("inbox_id", "Inbox id", v.get("inbox_id", ""), errors=errors, inputmode="numeric") }}
-    {{ ui.text_field("inbox_name", "Inbox name", v.get("inbox_name", ""), errors=errors) }}
-    <div>
-      <label class="kx-label" for="f-branch_id">Branch</label>
-      <select id="f-branch_id" name="branch_id" class="kx-input" {% if errors.get("branch_id") %}aria-invalid="true" aria-describedby="branch_id-error"{% endif %}>
-        <option value="">Select branch</option>
-        {% for b in branches %}<option value="{{ b.id }}" {% if v.get("branch_id") == b.id|string %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
-      </select>
-      {{ ui.field_error(errors, "branch_id") }}
+    <div class="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+      {{ ui.text_field("inbox_id", "Inbox id", v.get("inbox_id", ""), errors=errors, inputmode="numeric", hint="From Chatwoot → Inboxes") }}
+      {{ ui.text_field("inbox_name", "Inbox name", v.get("inbox_name", ""), errors=errors) }}
     </div>
-    <div>
-      <label class="kx-label" for="f-transfer_account_id">Transfer account</label>
-      <select id="f-transfer_account_id" name="transfer_account_id" class="kx-input" {% if errors.get("transfer_account_id") %}aria-invalid="true" aria-describedby="transfer_account_id-error"{% endif %}>
-        <option value="">None: pay on collection only</option>
-        {% for a in accounts %}<option value="{{ a.id }}" {% if v.get("transfer_account_id") == a.id|string %}selected{% endif %}>{{ a.label }}</option>{% endfor %}
-      </select>
-      {{ ui.field_error(errors, "transfer_account_id") }}
+    <fieldset class="mt-6 border-t border-line pt-5">
+      <legend class="font-h3 text-h3">Branches this inbox serves</legend>
+      {% if errors.get("branches") %}<p class="kx-field-error mt-2" id="branches-error">{{ ui.icon("circle-alert", "sm") }} {{ errors["branches"] }}</p>{% endif %}
+      <div class="mt-3 space-y-3">
+        {% for r in rows %}
+        {% set n = loop.index0 %}
+        <div class="grid items-start gap-4 rounded-xl border border-line bg-surface-sunken p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem_auto]">
+          <div>
+            <label class="kx-label" for="f-branch_id_{{ n }}">Branch</label>
+            <select id="f-branch_id_{{ n }}" name="branch_id_{{ n }}" class="kx-input" {% if errors.get("branch_id_" ~ n) %}aria-invalid="true" aria-describedby="branch_id_{{ n }}-error"{% endif %}>
+              <option value="">Select branch</option>
+              {% for b in branches %}<option value="{{ b.id }}" {% if r.branch_id == b.id|string %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+            </select>
+            {{ ui.field_error(errors, "branch_id_" ~ n) }}
+          </div>
+          <div>
+            <label class="kx-label" for="f-transfer_account_id_{{ n }}">Transfer account</label>
+            <select id="f-transfer_account_id_{{ n }}" name="transfer_account_id_{{ n }}" class="kx-input" {% if errors.get("transfer_account_id_" ~ n) %}aria-invalid="true" aria-describedby="transfer_account_id_{{ n }}-error"{% endif %}>
+              <option value="">None: pay on collection only</option>
+              {% for a in accounts %}<option value="{{ a.id }}" {% if r.transfer_account_id == a.id|string %}selected{% endif %}>{{ a.label }}</option>{% endfor %}
+            </select>
+            {{ ui.field_error(errors, "transfer_account_id_" ~ n) }}
+          </div>
+          <div>
+            <label class="kx-label" for="f-team_id_{{ n }}">Chatwoot team id</label>
+            <input id="f-team_id_{{ n }}" name="team_id_{{ n }}" value="{{ r.team_id }}" inputmode="numeric" placeholder="Optional" class="kx-input" aria-describedby="team_id_{{ n }}-hint{% if errors.get('team_id_' ~ n) %} team_id_{{ n }}-error{% endif %}" {% if errors.get("team_id_" ~ n) %}aria-invalid="true"{% endif %}>
+            <p id="team_id_{{ n }}-hint" class="mt-1 text-xs text-ink-3">From Chatwoot → Teams; leave empty for no team</p>
+            {{ ui.field_error(errors, "team_id_" ~ n) }}
+          </div>
+          <div class="md:pt-7"><button type="submit" name="drop" value="{{ n }}" class="kx-btn-ghost" aria-label="Remove this branch row">{{ ui.icon("trash-2", "sm") }}</button></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if rows|length < max_rows %}<button type="submit" name="more" value="1" class="kx-btn-secondary mt-3">{{ ui.icon("plus", "sm") }} Add a branch</button>{% endif %}
+    </fieldset>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+      <p class="max-w-xl text-body-sm text-ink-3">A chat handed to people goes to its branch's team. Before the customer picks a branch, it stays in the inbox, unassigned. Transfer accounts come from Finance → Bank accounts.</p>
+      <div class="flex gap-2">{% if editing %}<a href="/chatbot/settings?tab=inboxes" class="kx-btn-secondary">Cancel</a>{% endif %}<button type="submit" class="kx-btn-primary">Save inbox</button></div>
     </div>
-    <div class="md:pt-6 flex gap-2"><button type="submit" class="kx-btn-primary">{{ "Save" if editing else "Link inbox" }}</button>{% if editing %}<a href="/chatbot/settings?tab=inboxes" class="kx-btn-ghost">Cancel</a>{% endif %}</div>
   </form>
-  <p class="mt-4 text-body-sm text-ink-3">Transfer accounts come from Finance → Bank accounts. The cashier confirms each transfer's reference before accepting the order.</p>
 </section>
 
 {% else %}

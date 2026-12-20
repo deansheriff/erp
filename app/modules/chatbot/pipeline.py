@@ -21,6 +21,7 @@ from app.modules.chatbot import answer, chatwoot, common, copilot, handoff, memo
 from app.modules.chatbot.models import (
     ChatbotConversation,
     ChatbotInbox,
+    ChatbotInboxBranch,
     ChatbotMessage,
     ChatbotTurn,
     ChatbotWebhookEvent,
@@ -244,8 +245,9 @@ def state_of(
         row.contact_id = contact_id
     if inbox_id and row.inbox_id != inbox_id:
         row.inbox_id = inbox_id
-        link = db.scalars(select(ChatbotInbox).where(ChatbotInbox.inbox_id == inbox_id)).first()
-        row.branch_id = link.branch_id if link else None
+        served = [b.branch_id for b in inbox_branches(db, inbox_id)]
+        # One branch: that one. Several: the customer chooses (ADR 0039).
+        row.branch_id = served[0] if len(served) == 1 else None
     db.flush()
     return row
 
@@ -365,23 +367,65 @@ class Where:
     transfer: str | None = None  # the account customers pay into, as they'd read it
 
 
+def inbox_branches(db: Session, inbox_id: int | None) -> list[ChatbotInboxBranch]:
+    """The branches a Chatwoot inbox answers for, in the order the bot lists them."""
+    if not inbox_id:
+        return []
+    return list(
+        db.scalars(
+            select(ChatbotInboxBranch)
+            .join(ChatbotInbox, ChatbotInbox.id == ChatbotInboxBranch.chatbot_inbox_id)
+            .where(ChatbotInbox.inbox_id == inbox_id)
+            .order_by(ChatbotInboxBranch.position)
+        )
+    )
+
+
+def choices(db: Session, inbox_id: int | None) -> list[tools.Choice]:
+    """The branches the customer chooses from (ADR 0039): only for an inbox that serves
+    several; one branch needs no choosing."""
+    rows = inbox_branches(db, inbox_id)
+    if len(rows) < 2:
+        return []
+    names = {b.id: b.name for b in pos.restaurant_branches(db)}
+    out = []
+    for r in rows:
+        if r.branch_id not in names:
+            continue
+        account = (
+            finance.transfer_account(db, r.transfer_account_id) if r.transfer_account_id else None
+        )
+        out.append(
+            tools.Choice(r.branch_id, names[r.branch_id], account.label if account else None)
+        )
+    return out
+
+
+def team_for(db: Session, inbox_id: int | None, branch_id: Any) -> int | None:
+    """The Chatwoot team a handoff goes to: the chat's branch's, in its inbox."""
+    if not branch_id:
+        return None
+    return next((r.team_id for r in inbox_branches(db, inbox_id) if r.branch_id == branch_id), None)
+
+
 def where(db: Session, branch_id: Any, inbox_id: int | None = None) -> Where:
-    """The branch, and the transfer account of the chat's inbox (or, without one, the
-    first of the branch's inboxes that has an account)."""
+    """The branch, and its transfer account in the chat's inbox (or, without an inbox,
+    the first of the branch's inbox rows that has an account)."""
     found = pos.restaurant_branch(db, branch_id) if branch_id else None
     links = (
         list(
-            db.scalars(
-                select(ChatbotInbox)
-                .where(ChatbotInbox.branch_id == branch_id)
-                .order_by(ChatbotInbox.inbox_id)
-            )
+            db.execute(
+                select(ChatbotInboxBranch, ChatbotInbox.inbox_id)
+                .join(ChatbotInbox, ChatbotInbox.id == ChatbotInboxBranch.chatbot_inbox_id)
+                .where(ChatbotInboxBranch.branch_id == branch_id)
+                .order_by(ChatbotInbox.inbox_id, ChatbotInboxBranch.position)
+            ).all()
         )
         if branch_id
         else []
     )
-    link = next((x for x in links if x.inbox_id == inbox_id), None) if inbox_id else None
-    link = link or next((x for x in links if x.transfer_account_id), None)
+    link = next((x for x, n in links if n == inbox_id), None) if inbox_id else None
+    link = link or next((x for x, _ in links if x.transfer_account_id), None)
     account = (
         finance.transfer_account(db, link.transfer_account_id)
         if link and link.transfer_account_id
@@ -395,7 +439,7 @@ def where(db: Session, branch_id: Any, inbox_id: int | None = None) -> Where:
     )
 
 
-def decide(  # noqa: PLR0917
+def decide(  # noqa: PLR0911, PLR0917  (each rule hands off on its own)
     db: Session,
     question: str,
     past: list[dict[str, str]],
@@ -405,10 +449,12 @@ def decide(  # noqa: PLR0917
     *,
     turns: int,
     purpose: str = "answer",
+    last_branch: str = "",
 ) -> tuple[handoff.Decision | None, answer.Answer | None]:
-    """Every handoff rule and, when none fires first, the model. (decision, answer)."""
+    """Every handoff rule and, when none fires first, the model. (decision, answer). In an
+    inbox that serves several branches, the model may run before a branch is chosen."""
     row = common.settings(db)
-    if place.branch_id is None or not place.branch:
+    if (place.branch_id is None or not place.branch) and not ctx.choices:
         return handoff.Decision("This chat's inbox isn't linked to a branch", "no_branch"), None
     if spend.cap_reached(db):
         return handoff.Decision(SPEND_CAP_REASON, "spend_cap"), None
@@ -428,11 +474,14 @@ def decide(  # noqa: PLR0917
             branch=place.branch,
             transfer=place.transfer,
             purpose=purpose,
+            branches=answer.branches_section(ctx.choices, place.branch, last_branch),
         )
     except spend.CapReached:
         return handoff.Decision(SPEND_CAP_REASON, "spend_cap"), None
     except (Conflict, assistant.ProviderError):
         return handoff.Decision("The AI provider couldn't be used", "error"), None
+    if ctx.change_after_order:
+        return handoff.Decision("Wants to change branch after ordering", "branch_change"), reply
     late = handoff.after_answer(
         reply.confidence,
         reply.needs_human,
@@ -495,10 +544,16 @@ def prepare_handoff(  # noqa: PLR0917
                     past,
                     profile,
                     tools.ToolContext(
-                        db, ctx.branch_id, ctx.contact_phone, ctx.conversation_id, dry_run=True
+                        db,
+                        ctx.branch_id,
+                        ctx.contact_phone,
+                        ctx.conversation_id,
+                        dry_run=True,
+                        choices=ctx.choices,
                     ),
                     restaurant=place.restaurant,
                     branch=place.branch,
+                    branches=answer.branches_section(ctx.choices, place.branch),
                 )
         except (spend.CapReached, Conflict, assistant.ProviderError):
             pass
@@ -513,13 +568,23 @@ def hand_off(  # noqa: PLR0917
     lines: list[str],
     suggestion: str | None,
     holding: str | None,
+    *,
+    branch: str = "",
+    team: int | None = None,
 ) -> None:
-    """Tell the customer, set the chat open, then post the private notes."""
+    """Tell the customer, set the chat open, give it to the branch's team (ADR 0039), then
+    post the private notes. `branch` names the branch in the note."""
     conv_id = state.conversation_id
     if holding:
         client.send_message(conv_id, holding)
     client.toggle_status(conv_id, "open")
-    client.send_message(conv_id, handoff.summary_note(lines, question, decision), private=True)
+    note = handoff.summary_note(lines, question, decision, branch)
+    if team:
+        try:
+            client.assign_team(conv_id, team)
+        except chatwoot.ChatwootError as exc:  # some versions don't let a bot assign teams
+            note += f"\nCouldn't assign the team: {exc.message[:200]}"
+    client.send_message(conv_id, note, private=True)
     if suggestion:
         client.send_message(conv_id, handoff.suggestion_note(suggestion), private=True)
     state.bot_state = "handed_off"
@@ -575,11 +640,33 @@ def process(db: Session, payload: dict[str, Any]) -> None:  # noqa: PLR0915
             turn.handoff_reason = "The bot is switched off"
             return
         phone = person.phone if person and person.phone else msg.contact_phone
+        options = choices(db, state.inbox_id)
         ctx = tools.ToolContext(
-            db, state.branch_id, phone, msg.conversation_id, contact_name=msg.contact_name
+            db,
+            state.branch_id,
+            phone,
+            msg.conversation_id,
+            contact_name=msg.contact_name,
+            choices=options,
+            orders_placed=state.orders_placed,
         )
         place = where(db, state.branch_id, state.inbox_id)
-        decision, reply = decide(db, msg.content, past, profile, ctx, place, turns=state.bot_turns)
+        last = person.last_branch_id if person else None
+        decision, reply = decide(
+            db,
+            msg.content,
+            past,
+            profile,
+            ctx,
+            place,
+            turns=state.bot_turns,
+            last_branch=next((c.name for c in options if c.branch_id == last), ""),
+        )
+        if ctx.chosen is not None:  # the customer chose (or changed) the branch
+            state.branch_id = turn.branch_id = ctx.chosen
+            if person is not None:
+                person.last_branch_id = ctx.chosen
+            place = where(db, state.branch_id, state.inbox_id)
         if reply is not None:
             record(turn, reply)
         if decision is None and reply is not None:
@@ -613,7 +700,17 @@ def process(db: Session, payload: dict[str, Any]) -> None:  # noqa: PLR0915
             name=msg.contact_name,
             turns=state.bot_turns,
         )
-        hand_off(client, state, msg.content, decision, lines, suggestion, row.holding_message)
+        hand_off(
+            client,
+            state,
+            msg.content,
+            decision,
+            lines,
+            suggestion,
+            row.holding_message,
+            branch=place.branch or ("Branch not chosen yet" if options else ""),
+            team=team_for(db, state.inbox_id, state.branch_id),
+        )
         turn.handoff, turn.handoff_category = True, decision.category
         turn.handoff_reason = decision.reason[:300]
         turn.unanswered = decision.category in handoff.UNANSWERED
