@@ -236,6 +236,12 @@ def agent_token(db: Session, actor: Actor) -> ChatbotAgentToken | None:
 def save_token(db: Session, actor: Actor, token: str) -> ChatbotAgentToken:
     """Check the token with Chatwoot (who is it?), then keep it encrypted."""
     common.require(db, actor, common.PANEL)
+    return keep_token(db, actor, token)
+
+
+def keep_token(db: Session, actor: Actor, token: str) -> ChatbotAgentToken:
+    """`save_token` without the panel's permission: the caller has checked its own
+    (replying in Customer conversations, ADR 0042)."""
     token = token.strip()
     if len(token) < 8 or len(token) > 500 or any(c.isspace() for c in token):
         raise ValidationFailed(
@@ -277,7 +283,8 @@ def remove_token(db: Session, actor: Actor) -> None:
         db.flush()
 
 
-def _agent_client(db: Session, actor: Actor) -> chatwoot.Client:
+def agent_client(db: Session, actor: Actor) -> chatwoot.Client:
+    """Chatwoot as this person, with their own token."""
     found = agent_token(db, actor)
     row = common.settings(db)
     if found is None:
@@ -314,7 +321,7 @@ class View:
 def view(db: Session, actor: Actor, conversation_id: int, contact_name: str = "") -> View:
     """What the panel shows for a conversation, after checking with the person's own
     Chatwoot token that they may see it."""
-    with _agent_client(db, actor) as client:
+    with agent_client(db, actor) as client:
         try:
             conversation = client.get_conversation(conversation_id)
         except chatwoot.ChatwootError as exc:
@@ -366,20 +373,27 @@ def view(db: Session, actor: Actor, conversation_id: int, contact_name: str = ""
     )
 
 
+def note_status(state: ChatbotConversation, status: str, reason: str) -> None:
+    """A person set the chat's status: `open` means they took it over from the bot."""
+    if state.last_status == "resolved" and status != "resolved":
+        state.summarized_at = None  # reopened: summarise again when it closes
+    taken = status == "open" and state.last_status != "open"
+    state.last_status = status
+    if taken:
+        state.bot_state, state.handoff_category = "handed_off", "human_request"
+        state.handoff_reason, state.handoff_at = reason, clock.now()
+
+
 def set_status(db: Session, actor: Actor, conversation_id: int, status: str) -> None:
     """Take over (open) or return to the bot (pending), as the person."""
     if status not in ("open", "pending"):
         raise ValidationFailed(field_errors={"status": "Choose take over or return to the bot."})
-    with _agent_client(db, actor) as client:
+    with agent_client(db, actor) as client:
         try:
             client.toggle_status(conversation_id, status)
         except chatwoot.ChatwootError as exc:
             raise Conflict(exc.message) from exc
-    state = pipeline.state_of(db, conversation_id)
-    state.last_status = status
-    if status == "open":
-        state.bot_state, state.handoff_category = "handed_off", "human_request"
-        state.handoff_reason, state.handoff_at = "Taken over in the panel", clock.now()
+    note_status(pipeline.state_of(db, conversation_id), status, "Taken over in the panel")
     common.audit(db, actor, "panel.status", "chatbot_conversation", conversation_id, status=status)
 
 
@@ -389,7 +403,7 @@ def send(db: Session, actor: Actor, conversation_id: int, content: str, *, priva
         raise ValidationFailed(field_errors={"content": "Write the message."})
     if len(text) > 4000:
         raise ValidationFailed(field_errors={"content": "Keep it under 4,000 characters."})
-    with _agent_client(db, actor) as client:
+    with agent_client(db, actor) as client:
         try:
             sent = client.send_message(conversation_id, text, private=private)
         except chatwoot.ChatwootError as exc:

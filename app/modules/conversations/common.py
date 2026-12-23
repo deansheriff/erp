@@ -29,6 +29,7 @@ from app.modules.hr import service as hr
 
 READ = "conversations.chat.read"
 ALL_BRANCHES = "conversations.all_branches.read"
+REPLY = "conversations.chat.reply"
 SETTINGS = "conversations.settings.manage"
 
 COPY_DAYS = 30  # to confirm
@@ -204,3 +205,12 @@ def visible_branches(db: Session, user_id: uuid.UUID) -> list[tuple[uuid.UUID, s
         return sorted(((b, names.get(b, "A branch")) for b in used), key=lambda x: x[1])
     home = home_branch(db, user_id)
     return [(home, names.get(home, "Your branch"))] if home and can(db, user_id, READ) else []
+
+
+def can_see(db: Session, user_id: uuid.UUID, chat_id: uuid.UUID) -> bool:
+    return (
+        db.scalar(
+            select(ConversationChat.id).where(ConversationChat.id == chat_id, visible(db, user_id))
+        )
+        is not None
+    )

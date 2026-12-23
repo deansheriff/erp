@@ -1,0 +1,15 @@
+{# What a reply will do, or why it can't be sent. Swapped with the header, so it never
+   touches what someone is typing; the box reads data-closed after each swap. #}
+{% import "components/ui.html" as ui with context %}
+<div id="reply-notice" data-closed="{{ 1 if box.window_closed else 0 }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+  {% if box.window_closed %}
+  <p class="flex items-start gap-2.5 border-b border-line bg-warning-bg px-4 py-2.5 text-body-sm text-warning-text">{{ ui.icon("clock", "sm", "mt-0.5 shrink-0") }} <span>{{ chat.name }} last wrote more than 24 hours ago. WhatsApp only allows approved templates now.</span></p>
+  {% elif chat.status == "resolved" %}
+  <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-sunken px-4 py-2 text-body-sm text-ink-2">
+    <span class="flex items-center gap-2.5">{{ ui.icon("circle-check", "sm", "shrink-0") }} This chat is resolved. Your reply opens it again.</span>
+    <button type="submit" form="chat-reopen" name="status" value="open" class="inline-flex h-11 shrink-0 items-center rounded-lg border border-line-strong bg-surface px-3 text-label text-ink hover:bg-surface-sunken lg:h-8">Reopen</button>
+  </div>
+  {% elif box.bot_answering %}
+  <p class="flex items-center gap-2.5 border-b border-line bg-info-bg px-4 py-2.5 text-body-sm text-info-text">{{ ui.icon("bot", "sm", "shrink-0") }} The bot is answering this chat. Your reply takes it over.</p>
+  {% endif %}
+</div>

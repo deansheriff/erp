@@ -1,0 +1,71 @@
+{# The chat's header: who, where, its status; and, for people who may reply, who has it,
+   Resolve and the menu. Swapped on its own after each action. The name has its own row
+   so it is never squeezed by the buttons (approved 2026-12-23). #}
+{% import "components/ui.html" as ui with context %}
+{% import "conversations/_macros.html" as cm with context %}
+{% set acts = box.may_reply and box.has_token %}
+<header id="chat-header" class="relative z-20 flex flex-col gap-3 border-b border-line bg-surface px-4 py-3 lg:px-6 lg:py-4" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
+  <div class="flex min-w-0 flex-wrap items-center gap-2">
+    <h2 class="min-w-0 truncate font-h2 text-h2">{{ chat.name }}</h2>
+    {{ cm.channel_badge(chat.channel, chat.channel_label, small=false) }}
+    {% if chat.branch %}<span class="rounded-md bg-surface-sunken px-2 py-0.5 text-overline normal-case tracking-normal text-ink-2">{{ chat.branch }}</span>{% endif %}
+    {{ ui.badge("success" if chat.status == "open" else ("warning" if chat.status == "pending" else "neutral"), chat.status_label) }}
+  </div>
+  <div class="flex items-center justify-between gap-2 text-body-sm">
+    {% if acts %}
+    <div class="relative min-w-0" x-data="colleagues" x-on:keydown.escape="close" x-on:click.outside="close">
+      <button type="button" class="inline-flex h-11 max-w-full items-center lg:max-w-[14rem] gap-2 rounded-lg border border-line-strong bg-surface px-3 text-label text-ink hover:bg-surface-sunken lg:h-9" x-on:click="toggle" aria-haspopup="menu" x-bind:aria-expanded="open">
+        {{ ui.icon("user", "sm", "hidden text-ink-3 sm:block") }}<span class="sr-only">Assigned to</span><span class="truncate">{{ chat.assignee or "Unassigned" }}</span>{{ ui.icon("chevron-down", "sm", "text-ink-3") }}
+      </button>
+      <form method="post" action="/conversations/{{ chat.id }}/assign" hx-post="/conversations/{{ chat.id }}/assign" hx-target="#chat-header" hx-swap="outerHTML transition:false" hx-push-url="false"
+            x-show="open" x-cloak x-transition.opacity.duration.150ms class="absolute left-0 top-full z-30 mt-1.5 w-64 rounded-2xl border border-line bg-surface-raised p-1.5 shadow-raised">
+        {{ ui.csrf_field() }}
+        <label class="relative mb-1.5 block"><span class="sr-only">Find a colleague</span>
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">{{ ui.icon("search", "sm") }}</span>
+          <input type="search" class="kx-input h-9 pl-9 text-body-sm" placeholder="Find a colleague" autocomplete="off" x-ref="find" x-on:input="filter" x-on:keydown.enter.prevent="filter">
+        </label>
+        <div class="max-h-64 overflow-y-auto" x-ref="people">
+          {% for p in box.people if p.user_id == me and p.user_id != box.assignee_user %}
+          <button type="submit" name="user" value="{{ p.user_id }}" class="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-body-sm text-ink hover:bg-surface-sunken lg:min-h-9">{{ ui.icon("user", "sm", "text-ink-3") }} Assign to me</button>
+          {% endfor %}
+          {% for p in box.people if p.user_id != me or p.user_id == box.assignee_user %}
+          {% set on = p.user_id == box.assignee_user %}
+          <button type="submit" name="user" value="{{ p.user_id }}" data-name="{{ p.name|lower }}" class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-body-sm lg:min-h-9 {{ 'bg-iris-tint/60 font-medium text-iris' if on else 'text-ink hover:bg-surface-sunken' }}"><span class="truncate">{{ p.name }}</span>{% if on %}{{ ui.icon("check", "sm") }}<span class="sr-only">Has this chat</span>{% endif %}</button>
+          {% endfor %}
+        </div>
+        <p class="px-3 py-2 text-body-sm text-ink-3">Colleagues who saved their Chatwoot token and see this chat.</p>
+        {% if chat.assignee %}
+        <div class="my-1 h-px bg-line"></div>
+        <button type="submit" name="user" value="" class="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-body-sm text-danger-text hover:bg-danger-bg/50 lg:min-h-9">Unassign</button>
+        {% endif %}
+      </form>
+    </div>
+    <div class="flex shrink-0 items-center gap-2">
+      <form {% if chat.status == "resolved" %}id="chat-reopen"{% endif %} method="post" action="/conversations/{{ chat.id }}/status" hx-post="/conversations/{{ chat.id }}/status" hx-target="#chat-header" hx-swap="outerHTML transition:false" hx-push-url="false">
+        {{ ui.csrf_field() }}
+        {% if chat.status == "resolved" %}
+        <button type="submit" name="status" value="open" class="inline-flex h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-label text-ink hover:bg-surface-sunken lg:h-9">{{ ui.icon("rotate-ccw", "sm") }} Reopen</button>
+        {% else %}
+        <button type="submit" name="status" value="resolved" class="inline-flex h-11 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 text-label text-ink hover:bg-surface-sunken lg:h-9">{{ ui.icon("check", "sm", "text-success-text") }} Resolve</button>
+        {% endif %}
+      </form>
+      <div class="relative" x-data="menu" x-on:keydown.escape="close" x-on:click.outside="close">
+        <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface text-ink-2 hover:bg-surface-sunken hover:text-ink lg:h-9 lg:w-9" x-on:click="toggle" aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="More for this chat">{{ ui.icon("ellipsis-vertical", "sm") }}</button>
+        <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="absolute right-0 top-full z-30 mt-1.5 w-60 rounded-2xl border border-line bg-surface-raised p-1.5 shadow-raised">
+          {% if chat.status != "pending" %}
+          <form method="post" action="/conversations/{{ chat.id }}/status" hx-post="/conversations/{{ chat.id }}/status" hx-target="#chat-header" hx-swap="outerHTML transition:false" hx-push-url="false">
+            {{ ui.csrf_field() }}
+            <button type="submit" name="status" value="pending" class="flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink">{% if box.bot_inbox %}{{ ui.icon("bot", "sm") }} Give back to the bot{% else %}{{ ui.icon("clock", "sm") }} Mark as pending{% endif %}</button>
+          </form>
+          {% endif %}
+          {% if chat.chatwoot_url %}<a href="{{ chat.chatwoot_url }}" target="_blank" rel="noopener noreferrer" class="flex h-11 items-center gap-2.5 rounded-lg px-3 text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink">{{ ui.icon("external-link", "sm") }} Open in Chatwoot</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <span class="text-ink-3">{% if chat.assignee %}Assigned to <span class="font-medium text-ink">{{ chat.assignee }}</span>{% else %}Unassigned{% endif %}{% if chat.team %} · {{ chat.team }}{% endif %}</span>
+    {% if chat.chatwoot_url %}<a href="{{ chat.chatwoot_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 text-label font-medium text-iris hover:text-iris-hover">Open in Chatwoot {{ ui.icon("external-link", "sm") }}</a>{% endif %}
+    {% endif %}
+  </div>
+  {% if header_error %}<p role="alert" class="flex items-start gap-2 rounded-lg bg-danger-bg px-3 py-2 text-body-sm text-danger-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} {{ header_error }}</p>{% endif %}
+</header>

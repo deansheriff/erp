@@ -4,6 +4,7 @@ Efe at Wuse, both Chat Agents; Hauwa has no Conversations permission. Chatwoot i
 account with four inboxes: WhatsApp (the chat bot's, shared by Lekki and Wuse), Facebook,
 Instagram and email."""
 
+import json
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -30,6 +31,11 @@ from app.modules.hr.models import Employee
 
 ADMIN_TOKEN = "admin-token-abcd1234"
 AGENT_TOKEN = "agent-token-wxyz9876"
+# Staff with their own Chatwoot user (19b): token to (Chatwoot user, name).
+STAFF_TOKENS = {
+    "dayo-token-11112222": (41, "Dayo Chatwoot"),
+    "efe-token-33334444": (42, "Efe Chatwoot"),
+}
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
     "1f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082"
@@ -54,6 +60,7 @@ class Account:
     messages: dict[int, list[dict[str, Any]]] = field(default_factory=dict)
     requests: list[httpx.Request] = field(default_factory=list)
     next_message: int = 1000
+    down: bool = False  # refuse what staff send
 
     def chat(
         self,
@@ -112,6 +119,32 @@ class Account:
         self.conversations[number]["last_activity_at"] = _ts(when)
         return self.next_message
 
+    def _staff(self, request: httpx.Request, token: str) -> httpx.Response:
+        """What a person does with their own token: messages, status, assignment."""
+        if self.down:
+            return httpx.Response(500, json={})
+        user, name = STAFF_TOKENS[token]
+        *_, number, action = request.url.path.split("/")
+        chat = self.conversations[int(number)]
+        multipart = request.headers["content-type"].startswith("multipart/")
+        body = {} if multipart else json.loads(request.content)
+        if action == "toggle_status":
+            chat["status"] = body["status"]
+            return httpx.Response(200, json={"payload": {"success": True}})
+        if action == "assignments":
+            chosen = dict(STAFF_TOKENS.values()).get(body["assignee_id"])
+            chat["meta"]["assignee"] = (
+                {"id": body["assignee_id"], "name": chosen} if chosen else None
+            )
+            return httpx.Response(200, json=None)
+        raw = request.content
+        private = b'name="private"\r\n\r\ntrue' in raw if multipart else body["private"]
+        text = "with a file" if multipart else body["content"]
+        self.say(int(number), text, kind=1, private=private, sender="agent")
+        message = self.messages[int(number)][-1]
+        message["sender"] = {"id": user, "name": name, "type": "user"}
+        return httpx.Response(200, json=message)
+
     def handle(self, request: httpx.Request) -> httpx.Response:  # noqa: PLR0911
         if request.url.path.startswith("/rails/active_storage/"):
             return httpx.Response(200, content=PNG, headers={"content-type": "image/png"})
@@ -119,12 +152,17 @@ class Account:
         token = request.headers.get("api_access_token")
         path, query = request.url.path, parse_qs(request.url.query.decode())
         if path == "/api/v1/profile":
+            if token in STAFF_TOKENS:
+                number, name = STAFF_TOKENS[token]
+                return httpx.Response(200, json={"id": number, "name": name, "accounts": []})
             if token not in (ADMIN_TOKEN, AGENT_TOKEN):
                 return httpx.Response(401, json={"error": "unauthorised"})
             role = "administrator" if token == ADMIN_TOKEN else "agent"
             return httpx.Response(
                 200, json={"id": 3, "name": "Sade Admin", "accounts": [{"id": 3, "role": role}]}
             )
+        if token in STAFF_TOKENS and request.method == "POST":
+            return self._staff(request, token)
         if token != ADMIN_TOKEN:
             return httpx.Response(401, json={"error": "unauthorised"})
         if path == "/api/v1/accounts/3/inboxes":

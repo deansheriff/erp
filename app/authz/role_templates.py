@@ -515,17 +515,22 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
     RoleTemplate(
         "chat_agent",
         "Chat Agent",
-        "Answers customers in Chatwoot, with the chat bot's panel, and reads their branch's "
-        "customer conversations in the ERP.",
-        grants={"chatbot.panel.use": ORG, "conversations.chat.read": ORG},
+        "Answers their branch's customers, in the ERP's Conversations or in Chatwoot with the "
+        "chat bot's panel.",
+        grants={
+            "chatbot.panel.use": ORG,
+            "conversations.chat.read": ORG,
+            "conversations.chat.reply": ORG,
+        },
     ),
     RoleTemplate(
         "conversations_manager",
         "Conversations Manager",
         "Sets up Customer conversations (which Chatwoot inboxes show and their branches) and "
-        "reads every branch's chats.",
+        "reads and answers every branch's chats.",
         grants={
             "conversations.chat.read": ORG,
+            "conversations.chat.reply": ORG,
             "conversations.all_branches.read": ORG,
             "conversations.settings.manage": ORG,
         },

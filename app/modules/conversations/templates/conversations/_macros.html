@@ -1,0 +1,10 @@
+{% import "components/ui.html" as ui with context %}
+{% macro channel_badge(channel, label, small=true) -%}
+{% set icons = {"whatsapp": "message-circle", "instagram": "instagram", "facebook": "facebook", "website": "globe", "email": "mail", "sms": "smartphone", "telegram": "message-square-text"} %}
+{% set tones = {"whatsapp": "bg-success-bg text-success-text", "instagram": "bg-danger-bg text-danger-text", "facebook": "bg-info-bg text-info-text", "website": "bg-info-bg text-info-text"} %}
+{% if small %}
+<span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-surface {{ tones.get(channel, 'bg-surface-sunken text-ink-2') }}" title="{{ label }}">{{ ui.icon(icons.get(channel, "code-xml"), "", "h-2.5 w-2.5") }}<span class="sr-only">{{ label }}</span></span>
+{% else %}
+<span class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-overline normal-case tracking-normal {{ tones.get(channel, 'bg-surface-sunken text-ink-2') }}">{{ ui.icon(icons.get(channel, "code-xml"), "", "h-3.5 w-3.5") }} {{ label }}</span>
+{% endif %}
+{%- endmacro %}

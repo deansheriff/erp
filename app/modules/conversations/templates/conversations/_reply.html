@@ -1,0 +1,55 @@
+{# The reply box (ADR 0042, 19b). Design: conversations.reply.desktop, .states, .mobile.
+   Enter makes a new line: only Send sends (approved 2026-12-23). #}
+{% import "components/ui.html" as ui with context %}
+<div id="reply-box" class="border-t border-line bg-surface">
+  {% if not box.may_reply %}
+  <p class="flex items-center gap-2 bg-surface-sunken/70 px-4 py-3.5 text-body-sm text-ink-2 lg:px-6">{{ ui.icon("info", "sm", "text-ink-3") }} You can read this chat. Replying needs the "Reply to customers" permission.</p>
+  {% elif not box.has_token %}
+  <form method="post" action="/conversations/{{ chat.id }}/token" hx-push-url="false" class="flex items-start gap-3.5 bg-surface-sunken/50 p-4 lg:p-5" novalidate>
+    {{ ui.csrf_field() }}
+    <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-iris-tint text-iris sm:flex">{{ ui.icon("key-round", "sm") }}</span>
+    <div class="min-w-0 flex-1">
+      <h3 class="font-h3 text-h3">Add your Chatwoot access token to reply</h3>
+      <p class="mt-1 text-body-sm text-ink-2">Your replies go out under your own name. In Chatwoot, open Profile settings and copy your access token.</p>
+      <div class="mt-4 flex flex-wrap items-end gap-3">
+        <div class="min-w-[12rem] flex-1">
+          <label for="token" class="mb-1.5 block text-label">Access token</label>
+          <input id="token" name="token" type="password" autocomplete="off" class="kx-input bg-surface" {% if errors.token %}aria-invalid="true" aria-describedby="token-error"{% endif %}>
+        </div>
+        <button type="submit" class="kx-btn-primary shrink-0">Save token</button>
+      </div>
+      {{ ui.field_error(errors, "token") }}
+    </div>
+  </form>
+  {% else %}
+  {% set note = mode == "note" %}
+  <form method="post" action="/conversations/{{ chat.id }}/reply" enctype="multipart/form-data"
+        hx-post="/conversations/{{ chat.id }}/reply" hx-encoding="multipart/form-data" hx-target="#reply-box" hx-swap="outerHTML transition:false" hx-push-url="false" hx-disabled-elt="find button[type=submit]"
+        x-data="replyBox" data-mode="{{ 'note' if note else 'reply' }}" data-sender="{{ box.sender }}" data-channel="{{ chat.channel_label }}" data-name="{{ chat.name }}" data-retry="{{ 1 if send_error else 0 }}" x-bind:class="tone" novalidate>
+    {{ ui.csrf_field() }}
+    <input type="hidden" name="mode" value="{{ 'note' if note else 'reply' }}" x-bind:value="mode">
+    <div class="flex items-center gap-5 border-b border-line bg-surface px-4">
+      <button type="button" x-on:click="toReply" x-bind:class="replyTab" x-bind:aria-pressed="isReply" class="-mb-px inline-flex h-11 items-center border-b-2 text-label">Reply</button>
+      <button type="button" x-on:click="toNote" x-bind:class="noteTab" x-bind:aria-pressed="isNote" class="-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 text-label">{{ ui.icon("lock", "", "h-3.5 w-3.5") }} Private note</button>
+    </div>
+    {% if send_error %}<p role="alert" class="flex items-start gap-2.5 border-b border-line bg-danger-bg px-4 py-2.5 text-body-sm text-danger-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} <span>Not sent. {{ send_error }}{% if content %} Your message is kept here.{% endif %}{% if had_file %} Choose the file again.{% endif %}</span></p>{% endif %}
+    {% if warning %}<p role="status" class="flex items-start gap-2.5 border-b border-line bg-warning-bg px-4 py-2.5 text-body-sm text-warning-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} <span>{{ warning }}</span></p>{% endif %}
+    <div x-show="isReply">{% with oob = false %}{% include "conversations/_notice.html" %}{% endwith %}</div>
+    <div class="flex flex-col gap-3 p-4">
+      <div x-show="hasFile" x-cloak class="flex">
+        <span class="inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface-sunken py-1 pl-3 pr-1 text-body-sm text-ink">{{ ui.icon("paperclip", "sm", "shrink-0 text-ink-3") }}<span class="truncate" x-text="fileLabel"></span>
+          <button type="button" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 hover:text-ink" x-on:click="removeFile" aria-label="Remove the file">{{ ui.icon("x", "sm") }}</button></span>
+      </div>
+      <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-2 lg:items-center lg:gap-3">
+        <div class="col-start-2 row-start-1 lg:col-span-3 lg:col-start-1">
+          <label class="sr-only" for="content" x-text="placeholder">Write a reply</label>
+          <textarea id="content" name="content" rows="2" maxlength="4000" class="kx-input min-h-[2.75rem] resize-y lg:min-h-[5.25rem]" x-ref="text" x-bind:placeholder="placeholder" x-bind:disabled="blocked" {% if sent %}autofocus{% endif %}>{{ content }}</textarea>
+        </div>
+        <label class="col-start-1 row-start-1 inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-label text-ink-2 focus-within:ring-2 focus-within:ring-iris/40 hover:bg-surface-sunken hover:text-ink lg:row-start-2 lg:h-9 lg:border lg:border-line lg:bg-surface lg:px-3" x-bind:class="attachClass">{{ ui.icon("paperclip", "sm") }}<span class="sr-only lg:not-sr-only">Attach</span><input type="file" name="file" class="sr-only" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.xlsx,.mp3,.ogg,.mp4" x-ref="file" x-on:change="fileChosen" x-bind:disabled="blocked"></label>
+        <span class="col-span-3 row-start-2 text-body-sm text-ink-3 lg:col-span-1 lg:col-start-2" x-text="hint">Sent as {{ box.sender }} on {{ chat.channel_label }}</span>
+        <button type="submit" class="kx-btn-primary col-start-3 row-start-1 h-11 w-11 rounded-full px-0 lg:row-start-2 lg:w-auto lg:rounded-xl lg:px-5" x-bind:disabled="blocked"><span class="sr-only lg:not-sr-only" x-text="action">Send</span> {{ ui.icon("send", "sm") }}</button>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+</div>

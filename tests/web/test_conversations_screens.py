@@ -1,12 +1,14 @@
-"""Customer conversations, 19a screens (ADR 0042): settings save the reading token without
+"""Customer conversations screens, 19a and 19b (ADR 0042): settings save the reading token without
 showing it, list Chatwoot's inboxes and open the drawer on Edit; the conversations page
-lists a copied chat, opens it read-only with Open in Chatwoot, and passes its photo
-through; the webhook address needs its secret key."""
+lists a copied chat, opens it with Open in Chatwoot, and passes its photo through; the
+webhook address needs its secret key; the reply box asks for a token, sends, keeps what
+didn't send, and follows changes."""
 
 import html
 import json
 import re
 from collections.abc import Iterator
+from datetime import timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -21,7 +23,7 @@ from app.modules.chatbot import common as bot_common
 from app.modules.conversations import routes_webhook, sync
 from app.modules.conversations.models import ConversationChat, ConversationInbox
 from tests.conftest import csrf_token
-from tests.conversations.conftest import ADMIN_TOKEN, Account
+from tests.conversations.conftest import ADMIN_TOKEN, PNG, Account
 from tests.web.test_finance_screens import admin  # noqa: F401  (fixture)
 
 pytestmark = pytest.mark.db
@@ -69,7 +71,7 @@ def fake() -> Iterator[Account]:
         chatwoot.set_transport(None)
 
 
-def test_settings_then_a_chat_read_only(
+def test_settings_then_a_chat(
     admin: TestClient,  # noqa: F811
     fake: Account,
     monkeypatch: pytest.MonkeyPatch,
@@ -122,7 +124,7 @@ def test_settings_then_a_chat_read_only(
     assert "Ngozi Eze" in page and "Here is the receipt" in page
     page = admin.get(f"/conversations?c={chat_id}").text
     text = _text(page)
-    assert "reply in Chatwoot" in text
+    assert "Add your Chatwoot access token to reply" in text
     assert "Private note · Amaka: Customer prefers delivery after 6pm" in text
     assert "https://chat.example.ng/app/accounts/3/conversations/101" in page
     assert "+234 803 ••• 2222" in text
@@ -134,3 +136,84 @@ def test_settings_then_a_chat_read_only(
     assert admin.get(f"/conversations/{chat_id}/files/{chat_id}/0").status_code == 404
 
     _the_webhook_needs_its_key(admin, queued)
+
+
+HX = {"HX-Request": "true"}
+
+
+def _send(client: TestClient, url: str, mode: str, content: str, file: Any = ("", b"")) -> Any:
+    """As htmx sends the reply box: an upload carries the CSRF token in a header."""
+    headers = {**HX, "X-CSRF-Token": csrf_token(client)}
+    data = {"mode": mode, "content": content}
+    return client.post(url, data=data, files={"file": file}, headers=headers)
+
+
+def test_replying(admin: TestClient, fake: Account) -> None:  # noqa: F811, PLR0915
+    fake.chat(601, 5, "Amaka Obi", ago=timedelta(0))  # newer than an earlier test's copy
+    _post(admin, "/conversations/settings/sync", {"copy_days": "30", "reader_token": ADMIN_TOKEN})
+    with session_scope() as db:
+        sync.sync_all(db)
+        inbox = db.scalars(select(ConversationInbox).where(ConversationInbox.inbox_id == 5)).one()
+        inbox.shown = True
+    with session_scope() as db:
+        sync.sync_all(db)
+        chat_id = db.scalars(
+            select(ConversationChat.id).where(ConversationChat.chatwoot_id == 601)
+        ).one()
+    at = f"/conversations/{chat_id}"
+    # First the person's own token, checked with Chatwoot and never shown again.
+    r = _post(admin, f"{at}/token", {"token": "not-a-real-token"})
+    assert r.status_code == 422 and "accept that token" in html.unescape(r.text)
+    page = _post(admin, f"{at}/token", {"token": "dayo-token-11112222"}).text
+    assert "dayo-token" not in page and 'id="reply-box"' in page
+    assert "Sent as Dayo Chatwoot on Facebook" in _text(page)
+    # Nothing new: an open page gets nothing back.
+    poll = re.search(r'hx-get="([^"]+/thread\?[^"]+)"', page)
+    assert poll is not None
+    asked = html.unescape(poll.group(1))
+    assert admin.get(asked, headers=HX).status_code == 204
+    # WhatsApp's 24 hours ran out or started again: the notice comes back, not a new page.
+    r = admin.get(asked.replace("closed=0", "closed=1"), headers=HX)
+    assert r.status_code == 200 and "HX-Refresh" not in r.headers
+    assert 'id="reply-notice" data-closed="0"' in r.text and 'id="reply-box"' not in r.text
+    # A failed send keeps the words; a good one shows them and takes the chat.
+    fake.down = True
+    r = _send(admin, f"{at}/reply", "reply", "Good morning <Amaka>")
+    assert r.status_code == 422 and "<html" not in r.text
+    assert "Not sent." in r.text and "Good morning &lt;Amaka&gt;</textarea>" in r.text
+    fake.down = False
+    r = _send(admin, f"{at}/reply", "reply", "Good morning <Amaka>")
+    assert r.status_code == 200 and "Not sent." not in r.text
+    assert "Good morning &lt;Amaka&gt;</p>" in r.text and "></textarea>" in r.text
+    assert fake.conversations[601]["meta"]["assignee"]["id"] == 41
+    photo = ("cooker.png", PNG, "image/png")
+    r = _send(admin, f"{at}/reply", "note", "Trade customer", photo)
+    assert r.status_code == 200 and "Private note" in r.text
+    r = _send(admin, f"{at}/reply", "reply", " ")
+    assert r.status_code == 422 and "Write the message." in r.text
+    # Rows open chats: the list's own refresh must not reach their links.
+    page = admin.get("/conversations").text
+    rows = re.search(r'<ul id="conversation-rows"[^>]*>', page)
+    assert rows is not None and "hx-" not in rows.group(0)
+    assert re.search(r'<div hx-get="[^"]+" hx-trigger="every 20s"', page)
+    # The open page now hears of the change.
+    r = admin.get(asked, headers=HX)
+    assert r.status_code == 200 and 'id="chat-thread"' in r.text and "hx-swap-oob" in r.text
+    # Status and assignment, by htmx and as an ordinary form.
+    r = admin.post(
+        f"{at}/status",
+        data={"status": "resolved", "csrf_token": csrf_token(admin)},
+        headers=HX,
+    )
+    assert "Reopen" in r.text and "This chat is resolved." in r.text
+    assert fake.conversations[601]["status"] == "resolved"
+    page = _post(admin, f"{at}/status", {"status": "open"}).text
+    assert "<html" in page and "This chat is resolved." not in page
+    _post(admin, f"{at}/assign", {"user": ""})
+    assert fake.conversations[601]["meta"]["assignee"] is None
+    assert _post(admin, f"{at}/assign", {"user": str(chat_id)}).status_code == 404
+    # A message Chatwoot couldn't deliver says so.
+    fake.messages[601][-2]["status"] = "failed"
+    with session_scope() as db:
+        sync.refresh_chat(db, 601)
+    assert "Not delivered" in admin.get(f"/conversations?c={chat_id}").text

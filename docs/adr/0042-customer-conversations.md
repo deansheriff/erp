@@ -38,8 +38,8 @@ giving up Chatwoot.
 - It reuses each person's own Chatwoot access token (`ChatbotAgentToken`). Replies
   therefore go out under the person's own name, and Chatwoot's own access rules still
   apply.
-- Someone without a saved token can read but not reply. The reply box links to where
-  they add one.
+- Someone without a saved token can read but not reply. The reply box asks for the token
+  there and then.
 
 **Inboxes and branches.**
 - A settings screen lists the account's Chatwoot inboxes with their channel.
@@ -97,12 +97,30 @@ giving up Chatwoot.
   - **Chat Agent** gains `conversations.chat.read`;
   - **Auditor** reads both, as it reads everything;
   - the **Organization Administrator** has all three.
-- `conversations.reply` comes with 19b.
+- `conversations.chat.reply` (19b, sensitive): answer the chats you can read. The
+  Organization Administrator, Conversations Manager and Chat Agent have it.
 
-**Notifications.**
+**Replying (19b, decided with the owner 2026-12-23).**
+- **A reply takes the chat over:** it opens the chat, stops the bot, and assigns the chat
+  to the sender if nobody has it. A private note changes nothing.
+- **Anyone who may reply can assign:** to themselves, to nobody, or to a colleague who may
+  reply, saved a Chatwoot token and can see that chat.
+- Replies go out with the person's own Chatwoot token. If Chatwoot refuses or is down,
+  nothing is saved and the words stay in the box. If the message went but the take-over
+  didn't, the page says so and the message isn't sent twice.
+- Files: photos, PDF, Word, Excel, audio and MP4, up to 15 MB (5 MB for a WhatsApp photo;
+  both to confirm). They are checked and scanned like every upload, then passed on, not kept.
+- WhatsApp closes for free typing 24 hours after the customer's last message, also on the
+  server. Templates come with 19c; private notes still work.
+- A message Chatwoot couldn't deliver is marked "Not delivered".
+- An open chat asks for changes every 5 seconds and the list every 20, without touching
+  what someone is typing. Enter makes a new line; only Send sends.
+
+**Notifications (19b).**
 - A new customer message in a chat assigned to you rings in the ERP (with sound and a
-  pop-up, as other notifications do) and on the phone.
-- Who hears about new unassigned chats is asked before 19b is built.
+  pop-up, as other notifications do) and on the phone. So does being given a chat.
+- An unassigned chat that needs a person tells everyone who may reply at its branch, once
+  per wait. If the branch isn't chosen yet, that is everyone at the inbox's branches.
 
 ## Phases
 
@@ -116,7 +134,6 @@ giving up Chatwoot.
 
 ## Not decided yet (asked before the phase that needs it)
 
-- Who is told about new unassigned chats (19b).
 - Whether staff may start a new WhatsApp chat with a customer who never wrote, using a
   template (19c).
 - How a contact is matched to an ERP customer: by phone number only, or also by email

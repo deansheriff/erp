@@ -1,0 +1,45 @@
+{# The messages. Checks for changes every few seconds: nothing comes back unless the chat
+   changed since `version`. #}
+{% import "components/ui.html" as ui with context %}
+<div id="chat-thread" class="flex flex-col gap-4" {% if oob %}hx-swap-oob="outerHTML"{% endif %}
+     hx-get="/conversations/{{ chat.id }}/thread?seen={{ version }}&amp;closed={{ 1 if box.window_closed else 0 }}" hx-trigger="every 5s" hx-target="this" hx-disinherit="*" hx-swap="outerHTML transition:false" hx-push-url="false">
+  {% if chat.earlier %}<p class="text-center text-body-sm text-ink-3">Earlier messages are in Chatwoot.</p>{% endif %}
+  {% for b in chat.bubbles %}
+    {% if b.day %}
+    <div class="my-2 flex items-center gap-3"><div class="h-px flex-1 bg-line"></div><span class="font-overline text-overline uppercase text-ink-3">{{ b.day }}</span><div class="h-px flex-1 bg-line"></div></div>
+    {% endif %}
+    {% set file_links %}
+      {% for file in b.files %}
+        {% set href = "/conversations/" ~ chat.id ~ "/files/" ~ b.id ~ "/" ~ file.n %}
+        {% if file.type == "image" %}
+        <a href="{{ href }}" target="_blank" rel="noopener"><img src="{{ href }}" alt="{{ file.name or 'Photo' }}" loading="lazy" class="max-h-56 w-56 rounded-xl border border-line object-cover"></a>
+        {% else %}
+        <a href="{{ href }}" hx-boost="false" class="inline-flex items-center gap-1.5 underline underline-offset-2">{{ ui.icon("paperclip", "sm") }} {{ file.name or "File" }}</a>
+        {% endif %}
+      {% endfor %}
+    {% endset %}
+    {% if b.kind == "activity" %}
+    <p class="text-center text-body-sm text-ink-3">{{ b.content }} <span class="tnum">· {{ b.time }}</span></p>
+    {% elif b.kind == "note" %}
+    <div class="flex w-full items-start gap-2.5 rounded-xl border border-warning-text/20 bg-warning-bg px-4 py-3">
+      {{ ui.icon("lock", "sm", "mt-0.5 shrink-0 text-warning-text") }}
+      <div class="flex min-w-0 flex-col gap-2 text-body-sm text-warning-text">
+        <p class="whitespace-pre-line break-words"><span class="font-semibold">Private note{% if b.sender %} · {{ b.sender }}{% endif %}:</span> {{ b.content }} <span class="tnum opacity-70">· {{ b.time }}</span></p>
+        {{ file_links }}
+      </div>
+    </div>
+    {% else %}
+    {% set mine = b.kind == "outgoing" %}
+    <div class="flex max-w-[82%] flex-col {{ 'items-end self-end' if mine else 'items-start' }}">
+      {% if mine and b.sender %}<span class="mb-1 mr-1 text-overline normal-case tracking-normal text-ink-3">{{ b.sender }}</span>{% endif %}
+      <div class="flex flex-col gap-2 rounded-2xl px-4 py-3 text-body-sm {{ 'rounded-tr-sm bg-iris text-on-iris' if mine else 'rounded-tl-sm border border-line bg-surface text-ink' }}">
+        {{ file_links }}
+        {% if b.content %}<p class="whitespace-pre-line break-words">{{ b.content }}</p>{% endif %}
+      </div>
+      <span class="mx-1 mt-1 tnum text-overline normal-case tracking-normal text-ink-3">{{ b.time }}{% if b.failed %} <span class="font-semibold text-danger-text">· Not delivered</span>{% endif %}</span>
+    </div>
+    {% endif %}
+  {% else %}
+  <p class="text-center text-body-sm text-ink-3">No messages copied yet.</p>
+  {% endfor %}
+</div>

@@ -19,6 +19,15 @@ ALL_BRANCHES = Permission(
     sensitive=True,
     scopes=ORG_ONLY,
 )
+REPLY = Permission(
+    "conversations.chat.reply",
+    "Reply to customers",
+    "In the chats you can read: reply under your own Chatwoot name, add private notes, send "
+    "photos and files, assign a chat, and resolve or reopen it. Also told when a customer is "
+    "waiting at your branch.",
+    sensitive=True,
+    scopes=ORG_ONLY,
+)
 SETTINGS = Permission(
     "conversations.settings.manage",
     "Manage Conversations settings",
@@ -28,5 +37,5 @@ SETTINGS = Permission(
     scopes=ORG_ONLY,
 )
 
-PERMISSIONS = (READ, ALL_BRANCHES, SETTINGS)
+PERMISSIONS = (READ, ALL_BRANCHES, REPLY, SETTINGS)
 SOD_RULES = ()

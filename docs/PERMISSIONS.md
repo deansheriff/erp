@@ -82,6 +82,7 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 |---|---|---|---|---|
 | `conversations.all_branches.read` | Read every branch's conversations | Organisation | yes | Read every customer chat the ERP shows, whatever the branch, including inboxes with no branch. |
 | `conversations.chat.read` | Read customer conversations | Organisation | yes | Read the customer chats of the branch you work at, with their messages, photos and files. Chats of an inbox with no branch need every branch's conversations. |
+| `conversations.chat.reply` | Reply to customers | Organisation | yes | In the chats you can read: reply under your own Chatwoot name, add private notes, send photos and files, assign a chat, and resolve or reopen it. Also told when a customer is waiting at your branch. |
 | `conversations.settings.manage` | Manage Conversations settings | Organisation | yes | Which Chatwoot inboxes show in the ERP and their branches, the reading token, the webhook address and how far back chats are copied. |
 
 ### expenses
@@ -358,6 +359,7 @@ Everything, including technical settings. Can't be edited or removed.
 | `chatbot.settings.manage` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
+| `conversations.chat.reply` | O |
 | `conversations.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
@@ -550,6 +552,7 @@ Everything except technical settings such as mail, branding and security.
 | `chatbot.settings.manage` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
+| `conversations.chat.reply` | O |
 | `conversations.settings.manage` | O |
 | `expenses.claim.approve` | O |
 | `expenses.claim.approve_any` | O |
@@ -1227,21 +1230,23 @@ Runs the restaurant chat bot: its settings, knowledge, playground, reports and c
 
 ### Chat Agent
 
-Answers customers in Chatwoot, with the chat bot's panel, and reads their branch's customer conversations in the ERP.
+Answers their branch's customers, in the ERP's Conversations or in Chatwoot with the chat bot's panel.
 
 | Permission | Scope |
 |---|---|
 | `chatbot.panel.use` | O |
 | `conversations.chat.read` | O |
+| `conversations.chat.reply` | O |
 
 ### Conversations Manager
 
-Sets up Customer conversations (which Chatwoot inboxes show and their branches) and reads every branch's chats.
+Sets up Customer conversations (which Chatwoot inboxes show and their branches) and reads and answers every branch's chats.
 
 | Permission | Scope |
 |---|---|
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
+| `conversations.chat.reply` | O |
 | `conversations.settings.manage` | O |
 
 ## Separation of duties

@@ -1,0 +1,6 @@
+{# What comes back after an action or a change: the part asked for, with the rest swapped
+   alongside it. `main` is "header", "thread" or "reply". #}
+{% with oob = main != "header" %}{% include "conversations/_header.html" %}{% endwith %}
+{% with oob = main != "thread" %}{% include "conversations/_thread.html" %}{% endwith %}
+{% if main == "reply" %}{% include "conversations/_reply.html" %}
+{% elif box.may_reply and box.has_token %}{% with oob = true %}{% include "conversations/_notice.html" %}{% endwith %}{% endif %}

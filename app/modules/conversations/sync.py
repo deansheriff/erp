@@ -15,11 +15,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.modules.chatbot import service as bot
-from app.modules.conversations import common
+from app.modules.conversations import alerts, common
 from app.modules.conversations.models import (
     ConversationChat,
     ConversationInbox,
@@ -239,6 +240,7 @@ def _save_messages(db: Session, chat: ConversationChat, messages: list[dict[str,
             "sender_name": sender_name,
             "files": _files(m),
             "sent_at": sent,
+            "failed": _text(m.get("status"), 20).lower() == "failed",
         }
         row = known.get(mid)
         if row is None:
@@ -290,7 +292,9 @@ def _copy_messages(
         if new < len(ids) or not ids or oldest_at is None or oldest_at < floor:
             break
         before = min(ids)
+    last_incoming = chat.last_incoming_at
     _summarise(db, chat)
+    alerts.after_copy(db, chat, last_incoming)
 
 
 def _shown(db: Session, inbox_id: int | None) -> bool:
@@ -375,6 +379,20 @@ def sync_all(db: Session) -> int:
     row.last_sync_message = f"{copied} chat{'s' if copied != 1 else ''} copied."
     db.flush()
     return copied
+
+
+def save_sent(db: Session, chat: ConversationChat, message: Any) -> None:
+    """Copy the message Chatwoot returned for a reply sent from the ERP, so it shows at
+    once. The webhook may be copying the same message right now: whichever is second does
+    nothing."""
+    if not isinstance(message, dict):
+        return
+    try:
+        with db.begin_nested():
+            _save_messages(db, chat, [message])
+    except IntegrityError:
+        return
+    _summarise(db, chat)
 
 
 # ------------------------------------------------------------------ the webhook

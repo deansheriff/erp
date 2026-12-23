@@ -1,6 +1,6 @@
 """Customer conversations (ADR 0042): the ERP's copy of Chatwoot's chats, so staff read
 them by branch inside the ERP. Chatwoot stays the source of truth; the copy is refreshed
-by its webhook and a regular check for missed changes. Stage 19a: the settings (which
+by its webhook and a regular check for missed changes. Stages 19a and 19b: the settings (which
 inboxes show and their branches, the reading token, the webhook address), the chats and
 their messages."""
 
@@ -133,6 +133,9 @@ class ConversationChat(IdMixin, Base):
     # The customer's last message: WhatsApp's 24-hour window counts from it (19c).
     last_incoming_at: Mapped[datetime | None]
     started_at: Mapped[datetime | None]
+    # Staff were told this unassigned customer is waiting. Cleared once someone answers or
+    # takes the chat, so each wait is told once (19b).
+    waiting_told_at: Mapped[datetime | None]
     copied_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
 
@@ -159,3 +162,5 @@ class ConversationMessage(IdMixin, Base):
     # [{"type": "image" | "audio" | "video" | "file", "url": ..., "name": ..., "size": ...}]
     files: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default="[]")
     sent_at: Mapped[datetime]
+    # Chatwoot couldn't deliver it (WhatsApp refused it, for example).
+    failed: Mapped[bool] = mapped_column(Boolean, server_default=false())

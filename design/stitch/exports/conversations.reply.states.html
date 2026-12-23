@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conversations: reply box states — Kxmeleon ERP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-raised": "#FFFFFF",
+            "info-text": "#1D55B8",
+            "primary-fixed-dim": "#c5c0ff",
+            "line": "#E4E4EE",
+            "on-primary-fixed": "#140067",
+            "tertiary": "#7a3700",
+            "on-iris": "#FFFFFF",
+            "secondary-container": "#c4ef49",
+            "on-background": "#1a1c1f",
+            "secondary-fixed-dim": "#acd530",
+            "outline-variant": "#c8c4d7",
+            "surface-sunken": "#EFEFF6",
+            "secondary-fixed": "#c7f24c",
+            "on-error": "#ffffff",
+            "tertiary-fixed": "#ffdbc8",
+            "on-primary-container": "#e0dbff",
+            "primary-fixed": "#e4dfff",
+            "primary": "#412ec2",
+            "surface-container-highest": "#e2e2e6",
+            "primary-container": "#5a4bdb",
+            "iris-tint": "#EEECFD",
+            "surface-variant": "#e2e2e6",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "danger-bg": "#FFE4E6",
+            "danger-text": "#B4232F",
+            "inverse-primary": "#c5c0ff",
+            "destructive": "#C42836",
+            "surface-container-low": "#f3f3f7",
+            "on-secondary-fixed": "#161f00",
+            "line-strong": "#8B8BA6",
+            "lime": "#C5F04A",
+            "surface-bright": "#f9f9fd",
+            "iris": "#5A4BDB",
+            "background": "#f9f9fd",
+            "on-surface": "#1a1c1f",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "canvas": "#F6F6FA",
+            "outline": "#787586",
+            "on-tertiary-container": "#ffd7c1",
+            "ink-2": "#4B4B66",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2e3034",
+            "ink": "#16162A",
+            "ink-3": "#626280",
+            "surface-dim": "#d9dade",
+            "warning-text": "#8A4B00",
+            "on-tertiary-fixed": "#321300",
+            "on-primary-fixed-variant": "#3d28be",
+            "iris-hover": "#4A3CC4",
+            "on-secondary": "#ffffff",
+            "success-bg": "#DDF7E8",
+            "on-secondary-container": "#536b00",
+            "tertiary-container": "#9f4a00",
+            "surface-container": "#ededf1",
+            "on-tertiary-fixed-variant": "#743400",
+            "secondary": "#4f6600",
+            "surface-container-high": "#e8e8ec",
+            "success-text": "#0F6B3E",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#ffb68b",
+            "surface": "#FFFFFF",
+            "error-container": "#ffdad6",
+            "surface-tint": "#5646d7",
+            "on-surface-variant": "#474554",
+            "inverse-on-surface": "#f0f0f4",
+            "info-bg": "#DFEBFF",
+            "on-error-container": "#93000a",
+            "warning-bg": "#FFF1D6",
+            "lime-ink": "#4D7A0A"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "space-2xl": "3rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem",
+            "space-xs": "0.25rem",
+            "space-3xl": "4rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "body-sm": ["Inter"],
+            "overline": ["Inter"],
+            "stat": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 w-full bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full max-w-[1440px] mx-auto px-8 h-16">
+<div class="flex items-center gap-3">
+<span class="text-overline font-overline uppercase text-iris bg-iris-tint px-2.5 py-1 rounded-lg">Kxmeleon ERP</span>
+<h1 class="text-h1 font-h1 text-ink">Conversations: reply box states</h1>
+</div>
+<span class="text-body-sm font-body-sm text-ink-3 hidden sm:inline">Design Reference Sheet</span>
+</div>
+</header>
+<!-- Main Content: Two-Column Grid -->
+<main class="max-w-[1440px] mx-auto px-8 py-8">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Card 1: Private note -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">Private note</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl overflow-hidden bg-warning-bg">
+<!-- Tabs -->
+<div class="flex items-center gap-6 px-4 pt-3 border-b border-line bg-surface">
+<button class="pb-2.5 text-label font-label text-ink-3 hover:text-ink transition-colors border-b-2 border-transparent" type="button">
+              Reply
+            </button>
+<button class="pb-2.5 text-label font-label text-iris font-semibold border-b-2 border-iris flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+              Private note
+            </button>
+</div>
+<!-- Textarea -->
+<div class="p-4 bg-warning-bg">
+<textarea class="w-full bg-transparent border-0 p-0 text-body-sm font-body-sm text-ink placeholder:text-warning-text/70 focus:ring-0 resize-none" placeholder="Write a note only staff can see…" rows="3"></textarea>
+</div>
+<!-- Footer -->
+<div class="flex items-center justify-between px-4 pb-3.5 pt-1 bg-warning-bg">
+<div class="flex items-center gap-3">
+<button aria-label="Attach file" class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface/60 transition-colors" title="Attach file" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="attach_file">attach_file</span>
+</button>
+<span class="text-body-sm font-body-sm text-ink-3">Customers never see notes</span>
+</div>
+<button class="h-10 px-4 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris text-label font-label transition-colors" type="button">
+              Add note
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 2: The bot is answering -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">The bot is answering</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl overflow-hidden bg-surface">
+<!-- Tabs -->
+<div class="flex items-center gap-6 px-4 pt-3 border-b border-line bg-surface">
+<button class="pb-2.5 text-label font-label text-iris font-semibold border-b-2 border-iris" type="button">
+              Reply
+            </button>
+<button class="pb-2.5 text-label font-label text-ink-3 hover:text-ink transition-colors border-b-2 border-transparent flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+              Private note
+            </button>
+</div>
+<!-- Info Strip -->
+<div class="flex items-center gap-2.5 px-4 py-2.5 bg-info-bg text-info-text text-body-sm font-body-sm border-b border-line">
+<span class="material-symbols-outlined text-[18px] shrink-0" data-icon="smart_toy">smart_toy</span>
+<span>The bot is answering this chat. Your reply takes it over.</span>
+</div>
+<!-- Textarea -->
+<div class="p-4">
+<textarea class="w-full bg-transparent border-0 p-0 text-body-sm font-body-sm text-ink placeholder:text-ink-3 focus:ring-0 resize-none" placeholder="Write a reply…" rows="3"></textarea>
+</div>
+<!-- Footer -->
+<div class="flex items-center justify-between px-4 pb-3.5 pt-1">
+<div class="flex items-center gap-3">
+<button aria-label="Attach file" class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken transition-colors" title="Attach file" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="attach_file">attach_file</span>
+</button>
+<span class="text-body-sm font-body-sm text-ink-3">Enter to send</span>
+</div>
+<button class="h-10 px-4 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris text-label font-label transition-colors" type="button">
+              Send
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 3: No Chatwoot token -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">No Chatwoot token</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl bg-surface-sunken/50 p-5">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-iris-tint text-iris flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" data-icon="key">key</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="text-h3 font-h3 text-ink mb-1">Add your Chatwoot access token to reply</h3>
+<p class="text-body-sm font-body-sm text-ink-2 mb-4">Your replies go out under your own name. In Chatwoot, open Profile settings and copy your access token.</p>
+<div class="flex flex-col sm:flex-row sm:items-end gap-3">
+<div class="flex-1">
+<label class="block text-label font-label text-ink mb-1.5" for="chatwoot-token">Access token</label>
+<input class="w-full h-11 px-3 rounded-[10px] bg-surface border border-line-strong text-body-sm font-body-sm text-ink focus:border-iris focus:ring-2 focus:ring-iris/20" id="chatwoot-token" placeholder="••••••••••••••••••••" type="password"/>
+</div>
+<button class="h-11 px-5 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris text-label font-label transition-colors shrink-0" type="button">
+                  Save token
+                </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Card 4: WhatsApp, after 24 hours -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">WhatsApp, after 24 hours</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl overflow-hidden bg-surface">
+<!-- Tabs -->
+<div class="flex items-center gap-6 px-4 pt-3 border-b border-line bg-surface">
+<button class="pb-2.5 text-label font-label text-iris font-semibold border-b-2 border-iris" type="button">
+              Reply
+            </button>
+<button class="pb-2.5 text-label font-label text-ink-2 hover:text-ink transition-colors border-b-2 border-transparent flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+              Private note
+            </button>
+</div>
+<!-- Warning Strip -->
+<div class="flex items-start gap-2.5 px-4 py-2.5 bg-warning-bg text-warning-text text-body-sm font-body-sm border-b border-line">
+<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" data-icon="schedule">schedule</span>
+<span>Amaka last wrote more than 24 hours ago. WhatsApp only allows approved templates now.</span>
+</div>
+<!-- Disabled Textarea -->
+<div class="p-4 bg-surface-sunken">
+<textarea class="w-full bg-transparent border-0 p-0 text-body-sm font-body-sm text-ink-3 placeholder:text-ink-3/70 focus:ring-0 resize-none cursor-not-allowed" disabled="" placeholder="Replies are disabled after 24 hours" rows="3"></textarea>
+</div>
+<!-- Footer -->
+<div class="flex items-center justify-between px-4 pb-3.5 pt-2 bg-surface-sunken border-t border-line/60">
+<div class="flex items-center gap-3">
+<button aria-label="Attach file" class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-3/50 cursor-not-allowed" disabled="" title="Attach file" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="attach_file">attach_file</span>
+</button>
+<span class="text-body-sm font-body-sm text-ink-3">Use a private note for staff</span>
+</div>
+<button class="h-10 px-4 rounded-[10px] bg-iris/40 text-on-iris text-label font-label cursor-not-allowed" disabled="" type="button">
+              Send
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 5: Resolved chat -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">Resolved chat</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl overflow-hidden bg-surface">
+<!-- Tabs -->
+<div class="flex items-center gap-6 px-4 pt-3 border-b border-line bg-surface">
+<button class="pb-2.5 text-label font-label text-iris font-semibold border-b-2 border-iris" type="button">
+              Reply
+            </button>
+<button class="pb-2.5 text-label font-label text-ink-3 hover:text-ink transition-colors border-b-2 border-transparent flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+              Private note
+            </button>
+</div>
+<!-- Neutral Strip -->
+<div class="flex items-center justify-between gap-3 px-4 py-2 bg-surface-sunken text-ink-2 text-body-sm font-body-sm border-b border-line">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] shrink-0" data-icon="check_circle">check_circle</span>
+<span>This chat is resolved. Your reply opens it again.</span>
+</div>
+<button class="h-8 px-3 rounded-lg bg-surface border border-line-strong text-ink text-body-sm font-medium hover:bg-surface-container-low transition-colors shrink-0" type="button">
+              Reopen
+            </button>
+</div>
+<!-- Textarea -->
+<div class="p-4">
+<textarea class="w-full bg-transparent border-0 p-0 text-body-sm font-body-sm text-ink placeholder:text-ink-3 focus:ring-0 resize-none" placeholder="Write a reply…" rows="3"></textarea>
+</div>
+<!-- Footer -->
+<div class="flex items-center justify-between px-4 pb-3.5 pt-1">
+<div class="flex items-center gap-3">
+<button aria-label="Attach file" class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken transition-colors" title="Attach file" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="attach_file">attach_file</span>
+</button>
+<span class="text-body-sm font-body-sm text-ink-3">Enter to send</span>
+</div>
+<button class="h-10 px-4 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris text-label font-label transition-colors" type="button">
+              Send
+            </button>
+</div>
+</div>
+</section>
+<!-- Card 6: Not sent -->
+<section class="bg-surface rounded-2xl border border-line p-6 flex flex-col justify-between shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="text-overline font-overline uppercase text-ink-3 mb-5">Not sent</p>
+<div class="w-full max-w-[560px] mx-auto border border-line rounded-xl overflow-hidden bg-surface">
+<!-- Tabs -->
+<div class="flex items-center gap-6 px-4 pt-3 border-b border-line bg-surface">
+<button class="pb-2.5 text-label font-label text-iris font-semibold border-b-2 border-iris" type="button">
+              Reply
+            </button>
+<button class="pb-2.5 text-label font-label text-ink-3 hover:text-ink transition-colors border-b-2 border-transparent flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+              Private note
+            </button>
+</div>
+<!-- Danger Strip -->
+<div class="flex items-center gap-2.5 px-4 py-2.5 bg-danger-bg text-danger-text text-body-sm font-body-sm border-b border-line">
+<span class="material-symbols-outlined text-[18px] shrink-0" data-icon="error">error</span>
+<span>Not sent. Chatwoot couldn't be reached. Your message is kept here.</span>
+</div>
+<!-- Textarea -->
+<div class="p-4">
+<textarea class="w-full bg-transparent border-0 p-0 text-body-sm font-body-sm text-ink focus:ring-0 resize-none" rows="3">Good morning Amaka, shall I keep one for you?</textarea>
+</div>
+<!-- Footer -->
+<div class="flex items-center justify-between px-4 pb-3.5 pt-1">
+<div class="flex items-center gap-3">
+<button aria-label="Attach file" class="w-9 h-9 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-sunken transition-colors" title="Attach file" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="attach_file">attach_file</span>
+</button>
+<span class="text-body-sm font-body-sm text-ink-3">Draft preserved</span>
+</div>
+<button class="h-10 px-4 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris text-label font-label transition-colors" type="button">
+              Try again
+            </button>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

@@ -1,7 +1,8 @@
-"""Customer conversations web routes (ADR 0042, 19a): the conversations list with a chat
-and its customer card, a chat's files through the ERP, and the settings. Routes translate
-forms and render; the services do the work."""
+"""Customer conversations web routes (ADR 0042, 19a and 19b): the conversations list with
+a chat, its reply box and its customer card, a chat's files through the ERP, and the
+settings. Routes translate forms and render; the services do the work."""
 
+import contextlib
 import logging
 import uuid
 from typing import Annotated, Any
@@ -13,9 +14,10 @@ from sqlalchemy.orm import Session
 from app.authz.declarations import requires, requires_login, screen
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
 from app.modules.chatbot import service as bot
-from app.modules.conversations import chats, common, setup
+from app.modules.conversations import chats, common, replies, setup
 from app.web.access import require_actor
 from app.web.forms import all_fields
 from app.web.shell import build_shell
@@ -27,6 +29,7 @@ log = logging.getLogger(__name__)
 Db = Annotated[Session, Depends(get_db)]
 CurrentActor = Annotated[Actor, Depends(require_actor)]
 Fields = Annotated[dict[str, str], Depends(all_fields)]
+ReplyUpload = Annotated[ReceivedUpload, Depends(upload_body(replies.MAX_FILE))]
 Problem = ValidationFailed | Conflict | PermissionDenied
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -86,13 +89,44 @@ def conversations_page(
     c: str = "",
 ) -> HTMLResponse:
     f = chats.clean(tab, q, branch=branch, channel=channel, assigned=assigned, page=page)
+    return _page(request, db, actor, f, c)
+
+
+def _chat_context(db: Session, actor: Actor, chat_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
+    """What the header, the messages and the reply box need."""
+    chat = chats.chat(db, actor, chat_id)
+    return {
+        "chat": chat,
+        "version": chats.version(chat),
+        "box": replies.box(db, actor, chat_id),
+        "me": actor.user_id,
+        "mode": "reply",
+        "content": "",
+        "errors": {},
+        "send_error": "",
+        "header_error": "",
+        "warning": "",
+        "had_file": False,
+        "sent": False,
+        "oob": False,
+        **extra,
+    }
+
+
+def _page(
+    request: Request,
+    db: Session,
+    actor: Actor,
+    f: chats.Filters,
+    c: str = "",
+    status: int = 200,
+    **extra: Any,
+) -> HTMLResponse:
     listing = chats.listing(db, actor, f)
-    selected = None
+    chosen: dict[str, Any] = {"chat": None}
     if c:
-        try:
-            selected = chats.chat(db, actor, _uuid(c))
-        except NotFound:
-            selected = None
+        with contextlib.suppress(NotFound):
+            chosen = _chat_context(db, actor, _uuid(c), **extra)
     params = {
         k: v
         for k, v in {
@@ -112,13 +146,144 @@ def conversations_page(
             "page_title": "Conversations",
             "f": f,
             "listing": listing,
-            "chat": selected,
+            **chosen,
             "params": params,
             "tabs": chats.TABS,
             "can_settings": common.can(db, actor.user_id, common.SETTINGS),
             "set_up": bool(common.shown_inbox_ids(db)),
         },
+        status,
     )
+
+
+# ------------------------------------------------------------------ answering (19b)
+
+
+def _fragment(request: Request) -> bool:
+    """One of the chat's own htmx requests, not a boosted link or form (a whole page)."""
+    return "HX-Request" in request.headers and "HX-Boosted" not in request.headers
+
+
+def _after(
+    request: Request,
+    db: Session,
+    actor: Actor,
+    chat_id: uuid.UUID,
+    main: str,
+    *,
+    problem: Problem | None = None,
+    **extra: Any,
+) -> Response:
+    """Show the chat as it is now: just its parts for htmx, or the whole page."""
+    status = 422 if problem is not None else 200
+    if _fragment(request):
+        context = _chat_context(db, actor, chat_id, main=main, **extra)
+        return _render(request, "conversations/_changed.html", context, status)
+    if problem is None and not extra.get("warning"):
+        return _see_other(f"/conversations?c={chat_id}")
+    f = chats.clean("open", "")
+    return _page(request, db, actor, f, str(chat_id), status, **extra)
+
+
+def _message(exc: Problem) -> str:
+    errors = getattr(exc, "field_errors", None)
+    return next(iter(errors.values())) if errors else exc.message
+
+
+@router.get("/conversations/{chat_id}/thread", response_class=HTMLResponse)
+@requires_login
+@screen("conversations.list")
+def thread(
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    chat_id: str,
+    seen: str = "",
+    closed: str = "0",
+) -> Response:
+    """An open chat asks for changes every few seconds. Nothing changed: 204."""
+    context = _chat_context(db, actor, _uuid(chat_id), main="thread")
+    now_closed = "1" if context["box"].window_closed else "0"
+    if seen == context["version"] and closed == now_closed:
+        return Response(status_code=204)
+    return _render(request, "conversations/_changed.html", context)
+
+
+@router.post("/conversations/{chat_id}/reply", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def reply(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, upload: ReplyUpload
+) -> Response:
+    found = _uuid(chat_id)
+    mode = "note" if upload.fields.get("mode") == "note" else "reply"
+    content = upload.fields.get("content", "")
+    try:
+        if upload.errors:
+            raise ValidationFailed(field_errors=upload.errors)
+        file = replies.Upload(upload.filename, upload.data) if upload.data else None
+        with db.begin_nested():
+            warning = replies.send(db, actor, found, content, private=mode == "note", upload=file)
+    except (ValidationFailed, Conflict) as exc:
+        return _after(
+            request,
+            db,
+            actor,
+            found,
+            "reply",
+            problem=exc,
+            mode=mode,
+            content=content,
+            send_error=_message(exc),
+            had_file=bool(upload.filename),
+        )
+    return _after(request, db, actor, found, "reply", mode=mode, warning=warning or "", sent=True)
+
+
+@router.post("/conversations/{chat_id}/assign", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def assign(request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields) -> Response:
+    found, user = _uuid(chat_id), fields.get("user", "")
+    try:
+        with db.begin_nested():
+            replies.assign(db, actor, found, _uuid(user) if user else None)
+    except (ValidationFailed, Conflict) as exc:
+        text = _message(exc)
+        return _after(request, db, actor, found, "header", problem=exc, header_error=text)
+    return _after(request, db, actor, found, "header")
+
+
+@router.post("/conversations/{chat_id}/status", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def set_status(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields
+) -> Response:
+    found = _uuid(chat_id)
+    try:
+        with db.begin_nested():
+            replies.set_status(db, actor, found, fields.get("status", ""))
+    except (ValidationFailed, Conflict) as exc:
+        text = _message(exc)
+        return _after(request, db, actor, found, "header", problem=exc, header_error=text)
+    return _after(request, db, actor, found, "header")
+
+
+@router.post("/conversations/{chat_id}/token", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def save_token(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields
+) -> Response:
+    found = _uuid(chat_id)
+    try:
+        with db.begin_nested():
+            replies.save_token(db, actor, fields.get("token", ""))
+    except (ValidationFailed, Conflict) as exc:
+        errors = {"token": _message(exc)}
+        return _after(request, db, actor, found, "reply", problem=exc, errors=errors)
+    return _see_other(f"/conversations?c={found}")
 
 
 @router.get("/conversations/{chat_id}/files/{message_id}/{n}")

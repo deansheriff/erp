@@ -2,6 +2,7 @@
 with its messages, the customer card, and a message's files. Every query is limited to
 the chats the person may see (`common.visible`); a chat they can't see is not found."""
 
+import hashlib
 import uuid
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -77,7 +78,7 @@ def initials(name: str) -> str:
     return "".join(p[0] for p in parts[:2]).upper() or "?"
 
 
-def _branch_label(
+def branch_label(
     chat: ConversationChat,
     branches: dict[int, list[uuid.UUID]],
     names: dict[uuid.UUID, str],
@@ -225,7 +226,7 @@ def listing(db: Session, actor: Actor, f: Filters) -> Listing:
             c.preview,
             when(c.last_message_at, now),
             c.unread > 0,
-            _branch_label(c, branches, names),
+            branch_label(c, branches, names),
             c.assignee_name,
             c.status,
         )
@@ -254,6 +255,7 @@ class Bubble:
     time: str
     files: list[dict[str, Any]]
     day: str | None  # a separator before this message
+    failed: bool = False  # Chatwoot couldn't deliver it
 
 
 @dataclass(frozen=True, slots=True)
@@ -284,7 +286,7 @@ class Chat:
     customer: Customer
 
 
-def _visible_chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> ConversationChat:
+def visible_chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> ConversationChat:
     common.require_reader(db, actor)
     chat = db.scalars(
         select(ConversationChat).where(
@@ -314,7 +316,9 @@ def _bubbles(messages: list[ConversationMessage]) -> list[Bubble]:
             kind = "outgoing"
         sender = m.sender_name or {"bot": "Bot", "user": "Staff"}.get(m.sender_kind, "")
         files = [{**f, "n": n} for n, f in enumerate(m.files or [])]
-        out.append(Bubble(m.id, kind, sender, m.content, local.strftime("%H:%M"), files, day))
+        out.append(
+            Bubble(m.id, kind, sender, m.content, local.strftime("%H:%M"), files, day, m.failed)
+        )
     return out
 
 
@@ -347,7 +351,7 @@ def _customer(db: Session, chat: ConversationChat, label: str, branch: str | Non
 
 
 def chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> Chat:
-    found = _visible_chat(db, actor, chat_id)
+    found = visible_chat(db, actor, chat_id)
     total = int(
         db.scalar(
             select(func.count())
@@ -366,7 +370,7 @@ def chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> Chat:
     )[::-1]
     channel = _channels(db).get(found.inbox_id, "other")
     label = common.CHANNEL_LABELS.get(channel, "Chat")
-    branch = _branch_label(found, common.inbox_branches(db), common.branch_names(db))
+    branch = branch_label(found, common.inbox_branches(db), common.branch_names(db))
     return Chat(
         found.id,
         found.contact_name,
@@ -384,6 +388,13 @@ def chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> Chat:
     )
 
 
+def version(view: Chat) -> str:
+    """Changes whenever what the open chat shows changes, so an open page asks "anything
+    since this?" and usually gets nothing back."""
+    seen = (view.status, view.assignee, view.team, view.branch, view.name, view.bubbles)
+    return hashlib.sha256(repr(seen).encode()).hexdigest()[:16]
+
+
 @dataclass(frozen=True, slots=True)
 class FileLink:
     url: str
@@ -392,7 +403,7 @@ class FileLink:
 
 
 def file(db: Session, actor: Actor, chat_id: uuid.UUID, message_id: uuid.UUID, n: int) -> FileLink:
-    found = _visible_chat(db, actor, chat_id)
+    found = visible_chat(db, actor, chat_id)
     message = db.get(ConversationMessage, message_id)
     if message is None or message.chat_id != found.id or not 0 <= n < len(message.files or []):
         raise NotFound()

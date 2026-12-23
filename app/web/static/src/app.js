@@ -1779,6 +1779,113 @@
       };
     });
 
+    // Customer conversations (ADR 0042, 19b). The messages stay at the newest one unless
+    // the person has scrolled up to read.
+    Alpine.data("threadScroll", function () {
+      return {
+        stick: true,
+        watcher: null,
+        init: function () {
+          var self = this;
+          var root = this.$root;
+          this.onLoad = function () { self.settle(); };  // photos grow the page as they load
+          root.addEventListener("load", this.onLoad, true);
+          this.watcher = new MutationObserver(this.onLoad);
+          this.watcher.observe(root, { childList: true });
+          this.$nextTick(function () { self.settle(); });
+        },
+        destroy: function () {
+          if (this.watcher) this.watcher.disconnect();
+          this.$root.removeEventListener("load", this.onLoad, true);
+        },
+        settle: function () { if (this.stick) this.$root.scrollTop = this.$root.scrollHeight; },
+        moved: function () {
+          var r = this.$root;
+          this.stick = r.scrollHeight - r.scrollTop - r.clientHeight < 80;
+        },
+      };
+    });
+
+    // Who a chat may be given to: a menu with a filter over names already on the page.
+    Alpine.data("colleagues", function () {
+      return {
+        open: false,
+        toggle: function () {
+          var self = this;
+          this.open = !this.open;
+          if (this.open) this.$nextTick(function () { if (self.$refs.find) self.$refs.find.focus(); });
+        },
+        close: function () { this.open = false; },
+        filter: function () {
+          var q = this.$refs.find.value.trim().toLowerCase();
+          this.$refs.people.querySelectorAll("[data-name]").forEach(function (el) {
+            el.classList.toggle("hidden", q !== "" && el.getAttribute("data-name").indexOf(q) === -1);
+          });
+        },
+      };
+    });
+
+    // The reply box: a reply to the customer, or a private note for staff. Enter makes a
+    // new line; only the button sends.
+    Alpine.data("replyBox", function () {
+      var on = "border-iris font-semibold text-iris";
+      var off = "border-transparent text-ink-2 hover:text-ink";
+      return {
+        mode: "reply",
+        closed: false,
+        retry: false,
+        fileLabel: "",
+        init: function () {
+          var d = this.$root.dataset;
+          this.mode = d.mode;
+          this.retry = d.retry === "1";
+          this.readClosed();
+          // WhatsApp's 24 hours can run out, or start again, while the chat is open.
+          this.onSwap = this.readClosed.bind(this);
+          document.body.addEventListener("htmx:oobAfterSwap", this.onSwap);
+        },
+        destroy: function () { document.body.removeEventListener("htmx:oobAfterSwap", this.onSwap); },
+        readClosed: function () {
+          var notice = document.getElementById("reply-notice");
+          this.closed = !!notice && notice.dataset.closed === "1";
+        },
+        get isReply() { return this.mode === "reply"; },
+        get isNote() { return this.mode === "note"; },
+        get blocked() { return this.closed && this.mode === "reply"; },
+        get hasFile() { return this.fileLabel !== ""; },
+        get replyTab() { return this.mode === "reply" ? on : off; },
+        get noteTab() { return this.mode === "note" ? on : off; },
+        get tone() { return this.mode === "note" ? "bg-warning-bg" : ""; },
+        get attachClass() { return this.blocked ? "pointer-events-none opacity-50" : ""; },
+        get action() {
+          if (this.retry) return "Try again";
+          return this.mode === "note" ? "Add note" : "Send";
+        },
+        get placeholder() {
+          if (this.mode === "note") return "Write a note only staff can see…";
+          return this.closed ? "Replies are closed after 24 hours" : "Write a reply to " + this.$root.dataset.name + "…";
+        },
+        get hint() {
+          if (this.mode === "note") return "Customers never see notes";
+          if (this.closed) return "Use a private note for staff";
+          return "Sent as " + this.$root.dataset.sender + " on " + this.$root.dataset.channel;
+        },
+        toReply: function () { this.mode = "reply"; this.focus(); },
+        toNote: function () { this.mode = "note"; this.focus(); },
+        focus: function () {
+          var self = this;
+          this.$nextTick(function () { if (self.$refs.text) self.$refs.text.focus(); });
+        },
+        fileChosen: function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) { this.fileLabel = ""; return; }
+          var kb = file.size / 1024;
+          this.fileLabel = file.name + " · " + (kb < 1024 ? Math.max(1, Math.round(kb)) + " KB" : (kb / 1024).toFixed(1) + " MB");
+        },
+        removeFile: function () { this.$refs.file.value = ""; this.fileLabel = ""; },
+      };
+    });
+
     Alpine.data("copyText", function () {
       return {
         copied: false,

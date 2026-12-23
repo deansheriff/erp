@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kxmeleon ERP — Customer Chat</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "ink-2": "#4B4B66",
+            "secondary": "#4f6600",
+            "surface-container": "#ededf1",
+            "warning-text": "#8A4B00",
+            "inverse-on-surface": "#f0f0f4",
+            "ink": "#16162A",
+            "primary-fixed-dim": "#c5c0ff",
+            "on-secondary": "#ffffff",
+            "outline": "#787586",
+            "tertiary-container": "#9f4a00",
+            "tertiary-fixed": "#ffdbc8",
+            "surface-tint": "#5646d7",
+            "info-text": "#1D55B8",
+            "inverse-surface": "#2e3034",
+            "on-secondary-container": "#536b00",
+            "surface-container-low": "#f3f3f7",
+            "on-background": "#1a1c1f",
+            "surface-bright": "#f9f9fd",
+            "secondary-fixed-dim": "#acd530",
+            "on-secondary-fixed": "#161f00",
+            "on-surface-variant": "#474554",
+            "secondary-container": "#c4ef49",
+            "line-strong": "#8B8BA6",
+            "outline-variant": "#c8c4d7",
+            "on-surface": "#1a1c1f",
+            "primary": "#412ec2",
+            "tertiary": "#7a3700",
+            "surface-container-high": "#e8e8ec",
+            "success-bg": "#DDF7E8",
+            "on-tertiary-container": "#ffd7c1",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#e0dbff",
+            "on-tertiary": "#ffffff",
+            "lime": "#C5F04A",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#321300",
+            "destructive": "#C42836",
+            "surface-sunken": "#EFEFF6",
+            "on-primary-fixed-variant": "#3d28be",
+            "info-bg": "#DFEBFF",
+            "danger-text": "#B4232F",
+            "tertiary-fixed-dim": "#ffb68b",
+            "danger-bg": "#FFE4E6",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "inverse-primary": "#c5c0ff",
+            "surface-raised": "#FFFFFF",
+            "surface-variant": "#e2e2e6",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e2e6",
+            "primary-container": "#5a4bdb",
+            "line": "#E4E4EE",
+            "on-iris": "#FFFFFF",
+            "background": "#f9f9fd",
+            "secondary-fixed": "#c7f24c",
+            "surface": "#FFFFFF",
+            "iris-tint": "#EEECFD",
+            "ink-3": "#626280",
+            "primary-fixed": "#e4dfff",
+            "surface-dim": "#d9dade",
+            "success-text": "#0F6B3E",
+            "canvas": "#F6F6FA",
+            "lime-ink": "#4D7A0A",
+            "on-primary": "#ffffff",
+            "iris": "#5A4BDB",
+            "warning-bg": "#FFF1D6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#140067",
+            "iris-hover": "#4A3CC4",
+            "on-tertiary-fixed-variant": "#743400"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-3xl": "4rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "h3": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "overline": ["Inter"],
+            "body-sm": ["Inter"],
+            "label": ["Inter"]
+          },
+          "fontSize": {
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink font-body text-body antialiased flex justify-center min-h-screen">
+<div class="w-full max-w-[390px] min-h-screen bg-canvas flex flex-col relative shadow-sm">
+<!-- 1. TopAppBar (56px height) -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-2 h-14 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-1">
+<button aria-label="Open navigation menu" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<span class="font-h3 text-h3 text-ink font-bold tracking-tight">Kxmeleon ERP</span>
+</div>
+<div class="flex items-center">
+<button aria-label="Notifications" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="More options" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</header>
+<!-- 2. Chat Header -->
+<section class="bg-surface border-b border-line px-4 pt-1 pb-2.5 z-30">
+<!-- Top row: Back link -->
+<div class="flex items-center -ml-2">
+<a class="min-h-[44px] px-2 inline-flex items-center gap-1 text-primary font-label text-label hover:bg-surface-container rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="chevron_left">chevron_left</span>
+<span>All chats</span>
+</a>
+</div>
+<!-- Second row: Customer name + WhatsApp badge | Resolve + more_vert -->
+<div class="flex items-center justify-between gap-2 mt-0.5">
+<div class="flex items-center gap-2 min-w-0">
+<h1 class="font-h2 text-h2 text-ink font-bold truncate">Amaka Obi</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-success-text font-overline text-overline shrink-0">WhatsApp</span>
+</div>
+<div class="flex items-center gap-1 shrink-0 -mr-2">
+<button class="min-h-[44px] px-3 rounded-lg border border-line-strong bg-surface text-ink font-label text-label hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+            Resolve
+          </button>
+<button aria-label="Chat options" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Third row: Lekki chip, Open status badge, Assignee button -->
+<div class="flex items-center justify-between gap-2 mt-1.5">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-surface-sunken text-ink-2 font-label text-label">Lekki</span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-bg text-success-text font-label text-label">Open</span>
+</div>
+<button class="min-h-[44px] px-2.5 -mr-2 inline-flex items-center gap-1 rounded-lg text-ink-2 font-label text-label hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span>Dayo Ade</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</section>
+<!-- 3. Messages (scrollable middle area on #F6F6FA canvas) -->
+<main class="flex-1 overflow-y-auto px-4 py-4 space-y-3 pb-44" id="message-list">
+<!-- Centred day separator -->
+<div class="flex justify-center my-1">
+<span class="px-3 py-1 rounded-full bg-surface-container text-ink-3 font-overline text-overline">Today</span>
+</div>
+<!-- Incoming white bubble -->
+<div class="flex flex-col items-start">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm px-3.5 py-2.5 max-w-[82%] shadow-sm">
+<p class="font-body-sm text-body-sm text-ink">Good morning, is the 2-burner cooker back in stock?</p>
+<span class="block text-right font-overline text-overline text-ink-3 mt-1">09:12</span>
+</div>
+</div>
+<!-- Outgoing iris bubble (Bot) -->
+<div class="flex flex-col items-end">
+<span class="font-overline text-overline text-ink-3 mb-1 mr-1">Bot</span>
+<div class="bg-iris text-on-iris rounded-xl rounded-tr-sm px-3.5 py-2.5 max-w-[82%] shadow-sm">
+<p class="font-body-sm text-body-sm">Yes, we have 4 at Lekki.</p>
+<span class="block text-right font-overline text-overline text-on-iris/80 mt-1">09:12</span>
+</div>
+</div>
+<!-- Centred grey system line -->
+<div class="flex justify-center py-1">
+<span class="font-overline text-overline text-ink-3 text-center">Dayo Ade took over from the bot · 09:15</span>
+</div>
+<!-- Outgoing iris bubble (Dayo Ade) -->
+<div class="flex flex-col items-end">
+<span class="font-overline text-overline text-ink-3 mb-1 mr-1">Dayo Ade</span>
+<div class="bg-iris text-on-iris rounded-xl rounded-tr-sm px-3.5 py-2.5 max-w-[82%] shadow-sm">
+<p class="font-body-sm text-body-sm">Good morning Amaka, shall I keep one for you?</p>
+<span class="block text-right font-overline text-overline text-on-iris/80 mt-1">09:16</span>
+</div>
+</div>
+<!-- Amber private note bar -->
+<div class="bg-warning-bg text-warning-text rounded-xl px-3.5 py-2.5 flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" data-icon="lock">lock</span>
+<p class="font-body-sm text-body-sm">Private note · Chi Eze: She is a trade customer, 5% is fine.</p>
+</div>
+<!-- Incoming white bubble -->
+<div class="flex flex-col items-start">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm px-3.5 py-2.5 max-w-[82%] shadow-sm">
+<p class="font-body-sm text-body-sm text-ink">Yes please, I will come by 2pm.</p>
+<span class="block text-right font-overline text-overline text-ink-3 mt-1">09:21</span>
+</div>
+</div>
+</main>
+<!-- 4. Bottom Reply Box (fixed directly above BottomNavBar) -->
+<section class="fixed bottom-[64px] left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-line px-4 pt-1 pb-2 z-40">
+<!-- Composer tabs -->
+<div class="flex items-center gap-4 border-b border-line mb-2">
+<button class="min-h-[44px] px-1 inline-flex items-center font-label text-label text-iris border-b-2 border-iris transition-colors" id="tab-reply" type="button">
+          Reply
+        </button>
+<button class="min-h-[44px] px-1 inline-flex items-center gap-1.5 font-label text-label text-ink-3 border-b-2 border-transparent hover:text-ink transition-colors" id="tab-note" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="lock">lock</span>
+<span>Private note</span>
+</button>
+</div>
+<!-- Composer row -->
+<form class="flex items-end gap-2" id="composer-form">
+<button aria-label="Attach file" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-ink-2 hover:bg-surface-container active:scale-95 transition-all duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<div class="flex-1">
+<textarea class="w-full min-h-[44px] max-h-28 py-2.5 px-3 rounded-xl bg-surface-sunken border border-line-strong text-ink font-body-sm text-body-sm placeholder:text-ink-3 focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 resize-none" id="composer-input" placeholder="Write a reply…" rows="1"></textarea>
+</div>
+<button aria-label="Send message" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-iris hover:bg-iris-hover text-on-iris active:scale-95 transition-all duration-150 shrink-0" type="submit">
+<span class="material-symbols-outlined text-[20px]" data-icon="send">send</span>
+</button>
+</form>
+<!-- Hint -->
+<p class="font-overline text-overline text-ink-3 mt-1 pl-1">Sent as Dayo Ade on WhatsApp</p>
+</section>
+<!-- 5. Bottom Navigation Bar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 flex justify-around items-center px-2 py-2 bg-surface/80 backdrop-blur-md shadow-sm">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-w-[44px] min-h-[44px] rounded-xl hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+<span class="font-label text-label">Dashboard</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-iris-tint text-primary rounded-xl px-3 py-1.5 min-w-[44px] min-h-[44px] active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="chat" data-weight="fill" style="font-variation-settings: 'FILL' 1;">chat</span>
+<span class="font-label text-label">Inbox</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-w-[44px] min-h-[44px] rounded-xl hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+<span class="font-label text-label">Contacts</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 min-w-[44px] min-h-[44px] rounded-xl hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="menu">menu</span>
+<span class="font-label text-label">More</span>
+</a>
+</nav>
+</div>
+<script>
+    const tabReply = document.getElementById('tab-reply');
+    const tabNote = document.getElementById('tab-note');
+    const composerInput = document.getElementById('composer-input');
+    const composerForm = document.getElementById('composer-form');
+    const messageList = document.getElementById('message-list');
+
+    let mode = 'reply';
+
+    tabReply.addEventListener('click', () => {
+      mode = 'reply';
+      tabReply.classList.add('text-iris', 'border-iris');
+      tabReply.classList.remove('text-ink-3', 'border-transparent');
+      tabNote.classList.add('text-ink-3', 'border-transparent');
+      tabNote.classList.remove('text-warning-text', 'border-warning-text');
+      composerInput.placeholder = 'Write a reply…';
+    });
+
+    tabNote.addEventListener('click', () => {
+      mode = 'note';
+      tabNote.classList.add('text-warning-text', 'border-warning-text');
+      tabNote.classList.remove('text-ink-3', 'border-transparent');
+      tabReply.classList.add('text-ink-3', 'border-transparent');
+      tabReply.classList.remove('text-iris', 'border-iris');
+      composerInput.placeholder = 'Write a private note…';
+    });
+
+    composerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = composerInput.value.trim();
+      if (!text) return;
+
+      const wrapper = document.createElement('div');
+      if (mode === 'note') {
+        wrapper.className = 'bg-warning-bg text-warning-text rounded-xl px-3.5 py-2.5 flex items-start gap-2';
+        wrapper.innerHTML = `
+          <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" data-icon="lock">lock</span>
+          <p class="font-body-sm text-body-sm">Private note · Dayo Ade: ${text}</p>
+        `;
+      } else {
+        wrapper.className = 'flex flex-col items-end';
+        wrapper.innerHTML = `
+          <span class="font-overline text-overline text-ink-3 mb-1 mr-1">Dayo Ade</span>
+          <div class="bg-iris text-on-iris rounded-xl rounded-tr-sm px-3.5 py-2.5 max-w-[82%] shadow-sm">
+            <p class="font-body-sm text-body-sm">${text}</p>
+            <span class="block text-right font-overline text-overline text-on-iris/80 mt-1">Just now</span>
+          </div>
+        `;
+      }
+
+      messageList.appendChild(wrapper);
+      composerInput.value = '';
+      messageList.scrollTop = messageList.scrollHeight;
+    });
+  </script>
+</body></html>

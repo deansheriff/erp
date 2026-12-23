@@ -5,6 +5,23 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 19b: replying to customers from the ERP (ADR 0042)
+- **Reply box** in Conversations: replies go out under your own Chatwoot name, with photos
+  and files (15 MB, or 5 MB for a WhatsApp photo; to confirm), and private notes only staff
+  see. The first time, it asks for your Chatwoot access token. If a message can't be sent,
+  it is kept to try again.
+- **A reply takes the chat over:** the chat opens, the bot stops, and it's yours if nobody
+  had it. "Give back to the bot" undoes that.
+- **Assign, Resolve and Reopen** from the chat. A chat can go to any colleague who may
+  reply and can see it.
+- **Alerts:** new messages in your chats, chats given to you, and, for everyone who may
+  reply at the branch, a customer waiting with nobody assigned (once per wait).
+- **Live:** an open chat and the list update by themselves without losing what you type.
+- **WhatsApp after 24 hours:** replying is locked, as WhatsApp only allows approved
+  templates then (19c). Undelivered messages are marked.
+- **Permission:** `conversations.chat.reply` (sensitive), for the Organization
+  Administrator, Conversations Manager and Chat Agent (migration 0052).
+
 ### Added — Phase 19a: customer conversations, read-only (ADR 0042)
 - **Conversations** (new menu item): customer chats from Chatwoot's WhatsApp, Instagram,
   Facebook and website inboxes, with Open, Pending and Resolved tabs, search by name or

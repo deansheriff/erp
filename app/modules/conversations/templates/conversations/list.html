@@ -1,19 +1,12 @@
 {# Conversations (ADR 0042, 19a): the chats this person may see, by status, with search
-   and filters; the chosen chat, read-only for now; and the customer card. On a phone
-   the list and the chat take turns.
-   Design: design/stitch/exports/conversations.list.desktop.html #}
+   and filters; the chosen chat with its reply box (19b); and the customer card. On a
+   phone the list and the chat take turns.
+   Design: design/stitch/exports/conversations.list.desktop.html and
+   conversations.reply.*.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
-{% macro channel_badge(channel, label, small=true) -%}
-{% set icons = {"whatsapp": "message-circle", "instagram": "instagram", "facebook": "facebook", "website": "globe", "email": "mail", "sms": "smartphone", "telegram": "message-square-text"} %}
-{% set tones = {"whatsapp": "bg-success-bg text-success-text", "instagram": "bg-danger-bg text-danger-text", "facebook": "bg-info-bg text-info-text", "website": "bg-info-bg text-info-text"} %}
-{% if small %}
-<span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-surface {{ tones.get(channel, 'bg-surface-sunken text-ink-2') }}" title="{{ label }}">{{ ui.icon(icons.get(channel, "code-xml"), "", "h-2.5 w-2.5") }}<span class="sr-only">{{ label }}</span></span>
-{% else %}
-<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-overline normal-case tracking-normal {{ tones.get(channel, 'bg-surface-sunken text-ink-2') }}">{{ ui.icon(icons.get(channel, "code-xml"), "", "h-3.5 w-3.5") }} {{ label }}</span>
-{% endif %}
-{%- endmacro %}
+{% import "conversations/_macros.html" as cm with context %}
 
 {% macro url(extra) -%}/conversations?{% for k, v in dict(params, **extra).items() if v != "" and v is not none %}{{ "&" if not loop.first }}{{ k }}={{ v|string|urlencode }}{% endfor %}{%- endmacro %}
 
@@ -25,7 +18,7 @@
 {% if not set_up %}
 <div class="mt-6">{{ ui.empty_state("message-circle", "Nothing to show yet", "Customer conversations appear here once an administrator chooses which Chatwoot inboxes to show, in Conversations settings.") }}</div>
 {% else %}
-<div class="mt-6 grid min-h-[640px] gap-6 lg:grid-cols-12">
+<div class="mt-6 grid gap-6 lg:grid-cols-12 lg:h-[calc(100vh-14.5rem)] lg:min-h-[36rem] lg:grid-rows-[minmax(0,1fr)]">
   {# ---------------------------------------------------------------- the list #}
   <section aria-label="Conversation list" class="kx-card flex flex-col overflow-hidden lg:col-span-4 {{ 'hidden lg:flex' if chat }}">
     <form method="get" action="/conversations" class="flex flex-col gap-3 border-b border-line p-4" x-data="autoSubmit">
@@ -66,14 +59,17 @@
       </div>
       <noscript><button type="submit" class="kx-btn-secondary">Filter</button></noscript>
     </form>
-    <ul class="flex-1 divide-y divide-line overflow-y-auto" role="list">
+    {# New chats and messages show without reloading. Its own element, so the rows' links
+       don't inherit these settings. #}
+    <div hx-get="{{ url({'c': chat.id if chat else '', 'page': f.page if f.page > 1 else ''}) }}" hx-trigger="every 20s" hx-select="#conversation-rows" hx-target="#conversation-rows" hx-swap="outerHTML transition:false" hx-push-url="false"></div>
+    <ul id="conversation-rows" class="flex-1 divide-y divide-line overflow-y-auto" role="list">
       {% for r in listing.rows %}
       {% set selected = chat and chat.id == r.id %}
       <li>
         <a href="{{ url({'c': r.id, 'page': f.page if f.page > 1 else ''}) }}" class="flex items-start gap-3 border-l-4 p-4 {{ 'border-l-iris bg-iris-tint/50' if selected else 'border-l-transparent hover:bg-surface-sunken/70' }}" {% if selected %}aria-current="true"{% endif %}>
           <span class="relative shrink-0">
             <span class="flex h-10 w-10 items-center justify-center rounded-full {{ 'bg-iris text-on-iris' if selected else 'bg-surface-sunken text-ink-2' }} text-label font-semibold">{{ r.initials }}</span>
-            {{ channel_badge(r.channel, r.channel_label) }}
+            {{ cm.channel_badge(r.channel, r.channel_label) }}
           </span>
           <span class="min-w-0 flex-1">
             <span class="flex items-center justify-between gap-2">
@@ -107,67 +103,19 @@
   {# ---------------------------------------------------------------- the chat #}
   <section aria-label="Conversation" class="kx-card flex flex-col overflow-hidden lg:col-span-5 {{ 'hidden lg:flex' if not chat }}">
     {% if chat %}
-    <header class="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
-      <div class="flex min-w-0 flex-col gap-1.5">
-        <a href="{{ url({}) }}" class="mb-1 inline-flex items-center gap-1 text-body-sm text-ink-2 lg:hidden">{{ ui.icon("chevron-left", "sm") }} All chats</a>
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="truncate font-h2 text-h2">{{ chat.name }}</h2>
-          {{ channel_badge(chat.channel, chat.channel_label, small=false) }}
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-body-sm">
-          {% if chat.branch %}<span class="rounded-md bg-surface-sunken px-2 py-0.5 text-overline normal-case tracking-normal text-ink-2">{{ chat.branch }}</span>{% endif %}
-          {{ ui.badge("success" if chat.status == "open" else ("warning" if chat.status == "pending" else "neutral"), chat.status_label) }}
-          <span class="text-ink-3">{% if chat.assignee %}Assigned to <span class="font-medium text-ink">{{ chat.assignee }}</span>{% else %}Unassigned{% endif %}{% if chat.team %} · {{ chat.team }}{% endif %}</span>
-        </div>
-      </div>
-      {% if chat.chatwoot_url %}<a href="{{ chat.chatwoot_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 text-label font-medium text-iris hover:text-iris-hover">Open in Chatwoot {{ ui.icon("external-link", "sm") }}</a>{% endif %}
-    </header>
-    <div class="flex max-h-[70vh] flex-1 flex-col gap-4 overflow-y-auto bg-canvas/50 p-6">
-      {% if chat.earlier %}<p class="text-center text-body-sm text-ink-3">Earlier messages are in Chatwoot.</p>{% endif %}
-      {% for b in chat.bubbles %}
-        {% if b.day %}
-        <div class="my-2 flex items-center gap-3"><div class="h-px flex-1 bg-line"></div><span class="font-overline text-overline uppercase text-ink-3">{{ b.day }}</span><div class="h-px flex-1 bg-line"></div></div>
-        {% endif %}
-        {% if b.kind == "activity" %}
-        <p class="text-center text-body-sm text-ink-3">{{ b.content }} <span class="tnum">· {{ b.time }}</span></p>
-        {% elif b.kind == "note" %}
-        <div class="flex w-full items-start gap-2.5 rounded-xl border border-warning-text/20 bg-warning-bg px-4 py-3">
-          {{ ui.icon("lock", "sm", "mt-0.5 shrink-0 text-warning-text") }}
-          <p class="whitespace-pre-line text-body-sm text-warning-text"><span class="font-semibold">Private note{% if b.sender %} · {{ b.sender }}{% endif %}:</span> {{ b.content }} <span class="tnum opacity-70">· {{ b.time }}</span></p>
-        </div>
-        {% else %}
-        {% set mine = b.kind == "outgoing" %}
-        <div class="flex max-w-[82%] flex-col {{ 'items-end self-end' if mine else 'items-start' }}">
-          {% if mine and b.sender %}<span class="mb-1 mr-1 text-overline normal-case tracking-normal text-ink-3">{{ b.sender }}</span>{% endif %}
-          <div class="flex flex-col gap-2 rounded-2xl px-4 py-3 text-body-sm {{ 'rounded-tr-sm bg-iris text-on-iris' if mine else 'rounded-tl-sm border border-line bg-surface text-ink' }}">
-            {% for file in b.files %}
-              {% set href = "/conversations/" ~ chat.id ~ "/files/" ~ b.id ~ "/" ~ file.n %}
-              {% if file.type == "image" %}
-              <a href="{{ href }}" target="_blank" rel="noopener"><img src="{{ href }}" alt="{{ file.name or 'Photo' }}" loading="lazy" class="max-h-56 w-56 rounded-xl border border-line object-cover"></a>
-              {% else %}
-              <a href="{{ href }}" class="inline-flex items-center gap-1.5 underline underline-offset-2">{{ ui.icon("paperclip", "sm") }} {{ file.name or "File" }}</a>
-              {% endif %}
-            {% endfor %}
-            {% if b.content %}<p class="whitespace-pre-line break-words">{{ b.content }}</p>{% endif %}
-          </div>
-          <span class="mx-1 mt-1 tnum text-overline normal-case tracking-normal text-ink-3">{{ b.time }}</span>
-        </div>
-        {% endif %}
-      {% else %}
-      <p class="text-center text-body-sm text-ink-3">No messages copied yet.</p>
-      {% endfor %}
+    <a href="{{ url({}) }}" class="inline-flex h-11 items-center gap-1 px-4 text-label text-iris lg:hidden">{{ ui.icon("chevron-left", "sm") }} All chats</a>
+    {% include "conversations/_header.html" %}
+    <div class="max-h-[70vh] min-h-[16rem] flex-1 overflow-y-auto lg:max-h-none lg:min-h-0 bg-canvas/50 p-4 lg:p-6" x-data="threadScroll" x-on:scroll.passive="moved" tabindex="0" aria-label="Messages">
+      {% include "conversations/_thread.html" %}
     </div>
-    <footer class="flex items-center justify-between gap-4 border-t border-line bg-surface-sunken/70 px-6 py-3.5">
-      <span class="flex items-center gap-2 text-body-sm text-ink-2">{{ ui.icon("info", "sm", "text-ink-3") }} Read-only for now – reply in Chatwoot</span>
-      {% if chat.chatwoot_url %}<a href="{{ chat.chatwoot_url }}" target="_blank" rel="noopener noreferrer" class="kx-btn-primary shrink-0">Open in Chatwoot {{ ui.icon("external-link", "sm") }}</a>{% endif %}
-    </footer>
+    {% include "conversations/_reply.html" %}
     {% else %}
     <div class="flex flex-1 items-center justify-center p-6">{{ ui.empty_state("message-circle", "Choose a chat", "Its messages show here.") }}</div>
     {% endif %}
   </section>
 
   {# ---------------------------------------------------------------- the customer #}
-  <aside aria-label="Customer" class="kx-card flex flex-col justify-between p-6 lg:col-span-3 {{ 'hidden lg:flex' if not chat }}">
+  <aside aria-label="Customer" class="kx-card flex flex-col justify-between overflow-y-auto p-6 lg:col-span-3 {{ 'hidden lg:flex' if not chat }}">
     {% if chat %}
     {% set cu = chat.customer %}
     <div>
@@ -181,7 +129,7 @@
         </div>
       </div>
       <dl class="flex flex-col gap-4 border-t border-line pt-5 text-body-sm">
-        <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Channel</dt><dd>{{ channel_badge(chat.channel, cu.channel_label, small=false) }}</dd></div>
+        <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Channel</dt><dd>{{ cm.channel_badge(chat.channel, cu.channel_label, small=false) }}</dd></div>
         <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">First contact</dt><dd class="tnum font-medium">{{ cu.first_contact|datetime if cu.first_contact else "—" }}</dd></div>
         <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Last branch</dt><dd class="font-medium">{{ cu.last_branch or "—" }}</dd></div>
       </dl>

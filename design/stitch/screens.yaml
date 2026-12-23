@@ -4056,18 +4056,31 @@ screens:
   - id: conversations.list
     phase: 19
     module: conversations
-    title: Conversations (the list by status, branch, channel and assignee; a chat, read-only in 19a; the customer card)
+    title: Conversations (the list by status, branch, channel and assignee; a chat with its reply box, private notes, assigning and status; the customer card)
+    # 19b approved with fixes (2026-12-23): the customer's name has its own row above the
+    # buttons; Enter makes a new line and only Send sends; phones keep the ERP's own
+    # bottom menu.
     route: GET /conversations
     template: app/modules/conversations/templates/conversations/list.html
     stitch_screens:
       desktop: deddccd9d47d472aa45383447d1c287a
+      reply_desktop: c03176b3618947d1b074dcce3509bb85
+      reply_states: bc82c28ad1a74988b8fef3cd5dd672a7
+      reply_mobile: 4cbab8023db149d28641e154ae503100
     exports:
       - design/stitch/exports/conversations.list.desktop.html
+      - design/stitch/exports/conversations.reply.desktop.html
+      - design/stitch/exports/conversations.reply.states.html
+      - design/stitch/exports/conversations.reply.mobile.html
     permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
     actions:
       open_file: conversations.chat.read on that chat (photos and files come through the ERP)
+      reply: conversations.chat.reply on that chat, with the person's own Chatwoot token (or a private note)
+      assign: conversations.chat.reply on that chat, to someone who may reply and sees it
+      set_status: conversations.chat.reply on that chat (resolve, reopen, pending)
+      save_token: conversations.chat.reply (the person's own token, encrypted and never shown)
     field_classes: [personal]
-    approved_by: Dean Sheriff (2026-12-20)
+    approved_by: Dean Sheriff (2026-12-20; replying 2026-12-23)
 
   - id: conversations.settings
     phase: 19

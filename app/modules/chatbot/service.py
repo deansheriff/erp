@@ -1,7 +1,8 @@
 """What other packages may use from the chat bot (ADR 0038): the listener the POS calls
 when a cashier accepts or rejects one of its orders (wired in app/wiring.py); and, for
 Customer conversations (ADR 0042), the Chatwoot connection and client, the bot's inboxes
-and their branches, the branch a customer chose, and each person's Chatwoot user."""
+and their branches, the branch a customer chose, and each person's Chatwoot user and
+their own access token."""
 
 import uuid
 from dataclasses import dataclass
@@ -9,7 +10,8 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.chatbot import chatwoot
+from app.identity.schemas import Actor
+from app.modules.chatbot import chatwoot, panel
 from app.modules.chatbot.common import settings
 from app.modules.chatbot.models import (
     ChatbotAgentToken,
@@ -25,16 +27,22 @@ ChatwootError = chatwoot.ChatwootError
 fetch_chatwoot_file = chatwoot.fetch
 
 __all__ = [
+    "AgentToken",
     "ChatwootAccount",
     "ChatwootClient",
     "ChatwootError",
+    "agent_client",
+    "agent_token",
     "bot_inbox_branches",
     "chatwoot_account",
     "chatwoot_user_id",
+    "chatwoot_user_ids",
     "chosen_branch",
     "fetch_chatwoot_file",
     "order_decided",
     "remembered_branch",
+    "save_agent_token",
+    "status_set_by_person",
 ]
 
 
@@ -89,3 +97,55 @@ def chatwoot_user_id(db: Session, user_id: uuid.UUID) -> int | None:
     return db.scalar(
         select(ChatbotAgentToken.chatwoot_user_id).where(ChatbotAgentToken.user_id == user_id)
     )
+
+
+def chatwoot_user_ids(db: Session) -> dict[uuid.UUID, int]:
+    """Everyone who saved their own Chatwoot token: ERP user to Chatwoot user."""
+    return {
+        user_id: chatwoot_id
+        for user_id, chatwoot_id in db.execute(
+            select(ChatbotAgentToken.user_id, ChatbotAgentToken.chatwoot_user_id)
+        )
+        if chatwoot_id is not None
+    }
+
+
+def chatwoot_name(db: Session, user_id: uuid.UUID) -> str | None:
+    """What Chatwoot calls this person, from when they saved their token."""
+    return db.scalar(
+        select(ChatbotAgentToken.chatwoot_name).where(ChatbotAgentToken.user_id == user_id)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class AgentToken:
+    """A person's saved Chatwoot token, without the token."""
+
+    hint: str
+    chatwoot_name: str | None
+
+
+def agent_token(db: Session, actor: Actor) -> AgentToken | None:
+    row = panel.agent_token(db, actor)
+    return AgentToken(row.token_hint, row.chatwoot_name) if row else None
+
+
+def agent_client(db: Session, actor: Actor) -> ChatwootClient:
+    """Chatwoot as this person, so what they do goes out under their own name."""
+    return panel.agent_client(db, actor)
+
+
+def save_agent_token(db: Session, actor: Actor, token: str) -> None:
+    """Check and keep the person's own token. The caller has checked they may."""
+    panel.keep_token(db, actor, token)
+
+
+def status_set_by_person(db: Session, conversation_id: int, status: str) -> None:
+    """Staff changed a chat's status in the ERP. If the bot knows the chat, `open` means
+    they took it over, so the bot stays out of it."""
+    state = db.scalars(
+        select(ChatbotConversation).where(ChatbotConversation.conversation_id == conversation_id)
+    ).first()
+    if state is not None:
+        panel.note_status(state, status, "Taken over in Conversations")
+        db.flush()

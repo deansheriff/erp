@@ -3,6 +3,7 @@
 Endpoints (developers.chatwoot.com API reference):
   POST /api/v1/accounts/{account}/conversations/{conversation}/messages
   POST /api/v1/accounts/{account}/conversations/{conversation}/toggle_status
+  POST /api/v1/accounts/{account}/conversations/{conversation}/assignments
   GET  /api/v1/accounts/{account}/conversations/{conversation}
   GET  /api/v1/profile            (user tokens only)
 
@@ -57,12 +58,20 @@ class Client:
     def __exit__(self, *_: object) -> None:
         self._http.close()
 
-    def _request(self, method: str, path: str, json: dict[str, Any] | None = None) -> Any:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        json: dict[str, Any] | None = None,
+        *,
+        form: dict[str, str] | None = None,
+        files: list[tuple[str, tuple[str, bytes, str]]] | None = None,
+    ) -> Any:
         try:
-            resp = self._http.request(method, path, json=json)
+            resp = self._http.request(method, path, json=json, data=form, files=files)
         except httpx.ConnectError:
             try:  # one retry, on a failed connection only
-                resp = self._http.request(method, path, json=json)
+                resp = self._http.request(method, path, json=json, data=form, files=files)
             except httpx.HTTPError as exc:
                 raise ChatwootError(None, "Chatwoot couldn't be reached.") from exc
         except httpx.HTTPError as exc:
@@ -82,6 +91,27 @@ class Client:
         body = {"content": content, "message_type": "outgoing", "private": private}
         return self._request("POST", f"{self._conversation(conversation_id)}/messages", body)
 
+    def send_file(
+        self,
+        conversation_id: int,
+        content: str,
+        file: tuple[str, bytes, str],
+        *,
+        private: bool = False,
+    ) -> Any:
+        """A message with one file: (name, bytes, media type). ADR 0042, 19b."""
+        form = {
+            "content": content,
+            "message_type": "outgoing",
+            "private": "true" if private else "false",
+        }
+        return self._request(
+            "POST",
+            f"{self._conversation(conversation_id)}/messages",
+            form=form,
+            files=[("attachments[]", file)],
+        )
+
     def toggle_status(self, conversation_id: int, status: str) -> Any:
         if status not in STATUSES:
             raise ValueError("unknown status")
@@ -94,6 +124,14 @@ class Client:
         this for an agent bot; the caller notes it."""
         return self._request(
             "POST", f"{self._conversation(conversation_id)}/assignments", {"team_id": int(team_id)}
+        )
+
+    def assign_agent(self, conversation_id: int, agent_id: int | None) -> Any:
+        """To one Chatwoot user, or to nobody (Chatwoot takes 0 for that)."""
+        return self._request(
+            "POST",
+            f"{self._conversation(conversation_id)}/assignments",
+            {"assignee_id": int(agent_id or 0)},
         )
 
     def get_conversation(self, conversation_id: int) -> Any:
