@@ -1,0 +1,87 @@
+{# WhatsApp's approved templates (ADR 0042, 19c): shown once typing is locked. Choose one,
+   fill in its blanks, check the preview, send. On desktop the chat has a fixed height, so
+   the list and the form scroll and leave room for the messages and Send. Design: conversations.template.desktop and
+   .mobile, approved with fixes (2026-12-23). #}
+{% import "components/ui.html" as ui with context %}
+{% set titles = templates|map(attribute="title")|list %}
+{% macro tags(t) %}
+<span class="flex shrink-0 flex-wrap items-center gap-1.5">
+  <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-overline normal-case tracking-normal {{ 'bg-iris-tint text-iris' if t.category == 'Marketing' else 'bg-surface-sunken text-ink-2' }}">{{ t.category }}</span>
+  {% if titles.count(t.title) > 1 %}<span class="inline-flex items-center rounded-full bg-surface-sunken px-2.5 py-0.5 text-overline normal-case tracking-normal text-ink-2">{{ t.language }}</span>{% endif %}
+</span>
+{% endmacro %}
+{% macro filled(pieces) %}{% for text, blank in pieces %}{% if blank %}<span data-blank="{{ blank.field }}" data-empty="[{{ blank.label }}]">{{ given.get(blank.field) or "[" ~ blank.label ~ "]" }}</span>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+<div id="template-picker" x-data="templatePicker" data-chosen="{{ chosen if chosen in templates|map(attribute='id')|map('string')|list else '' }}">
+  {% if templates %}
+  <div x-show="choosing" class="flex flex-col gap-3 p-4">
+    <label class="relative block">
+      <span class="sr-only">Search templates</span>
+      <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">{{ ui.icon("search", "sm") }}</span>
+      <input type="search" class="kx-input pl-9" placeholder="Search templates" autocomplete="off" x-ref="find" x-on:input="filter">
+    </label>
+    <ul x-ref="list" role="list" class="max-h-64 divide-y divide-line overflow-y-auto rounded-xl border border-line lg:max-h-[min(16rem,max(9rem,calc(100vh-41rem)))]">
+      {% for t in templates %}
+      <li data-name="{{ (t.title ~ ' ' ~ t.name ~ ' ' ~ t.body)|lower }}">
+        <button type="button" data-id="{{ t.id }}" x-on:click="choose" class="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken">
+          <span class="min-w-0 flex-1">
+            <span class="block text-label text-ink">{{ t.title }}</span>
+            <span class="mt-0.5 block truncate text-body-sm text-ink-2">{{ t.body }}</span>
+          </span>
+          {{ tags(t) }}
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    <p x-show="nothing" x-cloak role="status" class="text-body-sm text-ink-3">No template matches.</p>
+  </div>
+  {% for t in templates %}
+  <form method="post" action="/conversations/{{ chat.id }}/template" data-template="{{ t.id }}" class="hidden"
+        hx-post="/conversations/{{ chat.id }}/template" hx-target="#reply-box" hx-swap="outerHTML transition:false" hx-push-url="false" hx-disabled-elt="find button[type=submit]" x-on:input="preview" novalidate>
+    {{ ui.csrf_field() }}
+    <input type="hidden" name="template" value="{{ t.id }}">
+    {% set mine = t.id|string == chosen %}
+    <div class="flex flex-col gap-4 p-4 lg:max-h-[max(11.5rem,calc(100vh-39rem))] lg:overflow-y-auto">
+      <div>
+        <button type="button" x-on:click="back" class="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-label text-ink-2 hover:bg-surface-sunken hover:text-ink lg:h-9">{{ ui.icon("arrow-left", "sm") }} All templates</button>
+        <div class="mt-1 flex items-start justify-between gap-3">
+          <h3 class="min-w-0 break-words font-h3 text-h3 focus:outline-none" tabindex="-1">{{ t.title }}</h3>
+          {{ tags(t) }}
+        </div>
+      </div>
+      {% if t.blanks %}
+      <div class="grid gap-3 {{ 'sm:grid-cols-2' if t.blanks|length > 1 }}">
+        {% for b in t.blanks %}
+        {% set id = "t-" ~ t.id ~ "-" ~ b.field %}
+        {% set problem = errors.get(b.field) if mine else none %}
+        {% set hint = "For example: " ~ b.example if b.example else ("Goes here: “" ~ b.around ~ "”" if b.around else "") %}
+        <div class="min-w-0">
+          <label for="{{ id }}" class="mb-1.5 block break-words text-label">{{ b.label }}</label>
+          <input id="{{ id }}" name="{{ b.field }}" type="text" autocomplete="off" maxlength="300" class="kx-input" value="{{ given.get(b.field, '') if mine }}" {% if problem %}aria-invalid="true"{% endif %} {% if hint or problem %}aria-describedby="{{ id }}-{{ 'error' if problem else 'hint' }}"{% endif %}>
+          {% if problem %}<p id="{{ id }}-error" class="mt-1.5 flex items-center gap-1.5 text-body-sm text-danger-text">{{ ui.icon("circle-alert", "sm", "shrink-0") }} {{ problem }}</p>
+          {% elif hint %}<p id="{{ id }}-hint" class="mt-1.5 break-words text-body-sm text-ink-3">{{ hint }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div>
+        <p class="mb-1.5 text-label text-ink-2">Preview</p>
+        <div class="flex flex-col items-end gap-1.5 rounded-xl border border-line bg-canvas p-3">
+          <div class="flex max-w-[90%] flex-col gap-2 rounded-2xl rounded-tr-sm bg-iris px-4 py-3 text-body-sm text-on-iris">
+            {% if t.header %}<p class="whitespace-pre-line break-words font-semibold">{{ filled(t.pieces("header")) }}</p>{% endif %}
+            <p class="whitespace-pre-line break-words">{{ filled(t.pieces("body")) }}</p>
+            {% if t.footer %}<p class="whitespace-pre-line break-words opacity-80">{{ t.footer }}</p>{% endif %}
+          </div>
+          {% if t.buttons %}<ul role="list" aria-label="Buttons the customer sees" class="flex max-w-[90%] flex-wrap justify-end gap-1.5">{% for text in t.buttons %}<li class="rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-label text-iris">{{ text }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col gap-2.5 px-4 pb-4 pt-1 sm:flex-row sm:items-center sm:justify-between lg:border-t lg:border-line lg:pt-3">
+      <span class="text-center text-body-sm text-ink-3 sm:text-left">Sent as {{ box.sender }} on {{ chat.channel_label }}</span>
+      <button type="submit" class="kx-btn-primary shrink-0">Send template {{ ui.icon("send", "sm") }}</button>
+    </div>
+  </form>
+  {% endfor %}
+  {% else %}
+  <p class="p-4 text-body-sm text-ink-2">No templates are switched on for this inbox. Ask your administrator, or use a private note.</p>
+  {% endif %}
+</div>

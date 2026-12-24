@@ -111,10 +111,30 @@ giving up Chatwoot.
 - Files: photos, PDF, Word, Excel, audio and MP4, up to 15 MB (5 MB for a WhatsApp photo;
   both to confirm). They are checked and scanned like every upload, then passed on, not kept.
 - WhatsApp closes for free typing 24 hours after the customer's last message, also on the
-  server. Templates come with 19c; private notes still work.
+  server. Templates (19c) take its place; private notes still work.
 - A message Chatwoot couldn't deliver is marked "Not delivered".
 - An open chat asks for changes every 5 seconds and the list every 20, without touching
   what someone is typing. Enter makes a new line; only Send sends.
+
+**WhatsApp templates (19c, decided with the owner 2026-12-23).**
+- Templates only reopen chats with customers who already wrote. Starting a chat with
+  someone who never wrote isn't offered.
+- **A manager chooses which templates staff may send,** per WhatsApp inbox, in
+  Conversations settings. A newly approved template starts switched off.
+- They are offered only once the 24 hours have passed. Before that staff type freely.
+- The list comes from Chatwoot, which copies it from Meta or Twilio. Templates are written
+  and approved there, not in the ERP.
+- A template whose header is a photo, video or document can't be sent from the ERP:
+  Chatwoot needs a public link to the file, and the ERP's files are private. Settings says
+  to send those from Chatwoot. The same goes for carousels, forms and sign-in codes.
+- Staff fill in the blanks and see the finished message first. Each blank shows WhatsApp's
+  example, or the words around it. New lines, straight quotes and angle brackets don't
+  survive WhatsApp and Chatwoot, so they are tidied before the preview.
+- Sending one takes the chat over, as any reply does. Typing stays closed until the
+  customer answers.
+- A template Meta pauses or removes stops being offered at the next check, and keeps its
+  switch in case it comes back.
+- An "API" inbox in Chatwoot has no template list and no 24-hour lock in the ERP.
 
 **Notifications (19b).**
 - A new customer message in a chat assigned to you rings in the ERP (with sound and a
@@ -134,8 +154,6 @@ giving up Chatwoot.
 
 ## Not decided yet (asked before the phase that needs it)
 
-- Whether staff may start a new WhatsApp chat with a customer who never wrote, using a
-  template (19c).
 - How a contact is matched to an ERP customer: by phone number only, or also by email
   (19d).
 - How long the copy is kept. For now there is no limit, and a chat deleted in Chatwoot

@@ -1,6 +1,6 @@
-"""Customer conversations web routes (ADR 0042, 19a and 19b): the conversations list with
-a chat, its reply box and its customer card, a chat's files through the ERP, and the
-settings. Routes translate forms and render; the services do the work."""
+"""Customer conversations web routes (ADR 0042, 19a to 19c): the conversations list with
+a chat, its reply box (with WhatsApp's templates) and its customer card, a chat's files
+through the ERP, and the settings. Routes translate forms and render; the services do the work."""
 
 import contextlib
 import logging
@@ -95,6 +95,7 @@ def conversations_page(
 def _chat_context(db: Session, actor: Actor, chat_id: uuid.UUID, **extra: Any) -> dict[str, Any]:
     """What the header, the messages and the reply box need."""
     chat = chats.chat(db, actor, chat_id)
+    has_reply_box = extra.get("main", "reply") == "reply"
     return {
         "chat": chat,
         "version": chats.version(chat),
@@ -108,6 +109,9 @@ def _chat_context(db: Session, actor: Actor, chat_id: uuid.UUID, **extra: Any) -
         "warning": "",
         "had_file": False,
         "sent": False,
+        "templates": replies.templates(db, actor, chat_id) if has_reply_box else [],
+        "chosen": "",
+        "given": {},
         "oob": False,
         **extra,
     }
@@ -240,6 +244,35 @@ def reply(
     return _after(request, db, actor, found, "reply", mode=mode, warning=warning or "", sent=True)
 
 
+@router.post("/conversations/{chat_id}/template", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def send_template(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields
+) -> Response:
+    found, chosen = _uuid(chat_id), fields.get("template", "")
+    try:
+        with db.begin_nested():
+            warning = replies.send_template(db, actor, found, _uuid(chosen), fields)
+    except (ValidationFailed, Conflict) as exc:
+        errors = getattr(exc, "field_errors", None) or {}
+        # A blank's problem shows under it; the rest at the top.
+        text = errors.get("form") or ("" if errors else exc.message)
+        return _after(
+            request,
+            db,
+            actor,
+            found,
+            "reply",
+            problem=exc,
+            chosen=chosen,
+            given=fields,
+            errors=errors,
+            send_error=text,
+        )
+    return _after(request, db, actor, found, "reply", warning=warning or "")
+
+
 @router.post("/conversations/{chat_id}/assign", response_class=HTMLResponse)
 @requires("conversations.chat.reply")
 @screen("conversations.list")
@@ -324,12 +357,21 @@ def _settings_context(request: Request, db: Session, actor: Actor, **extra: Any)
         "branches": setup.branch_choices(db),
         "webhook_url": setup.webhook_url(db, actor, str(request.base_url)),
         "editing": None,
+        "inbox_templates": [],
         "values": {"copy_days": str(v.copy_days)},
         "errors": {},
         "notice": None,
     }
     context.update(extra)
     return context
+
+
+def _edit(db: Session, actor: Actor, context: dict[str, Any], row_id: str) -> None:
+    """Open the side panel for one inbox."""
+    row = next((i for i in context["v"].inboxes if str(i.id) == row_id), None)
+    context["editing"] = row
+    if row is not None and row.has_templates:
+        context["inbox_templates"] = setup.templates(db, actor, row.id)
 
 
 @router.get("/conversations/settings", response_class=HTMLResponse)
@@ -340,7 +382,7 @@ def settings_page(
 ) -> HTMLResponse:
     context = _settings_context(request, db, actor, notice=NOTICES.get(notice))
     if edit:
-        context["editing"] = next((i for i in context["v"].inboxes if str(i.id) == edit), None)
+        _edit(db, actor, context, edit)
     return _render(request, "conversations/settings.html", context)
 
 
@@ -359,15 +401,19 @@ def save_inbox(
     request: Request, db: Db, actor: CurrentActor, row_id: str, fields: Fields
 ) -> Response:
     picked = [k.removeprefix("branch_") for k, v in fields.items() if k.startswith("branch_") and v]
+    prefix = "template_"
+    chosen = [k.removeprefix(prefix) for k, v in fields.items() if k.startswith(prefix) and v]
     try:
         with db.begin_nested():
             setup.save_inbox(
                 db, actor, _uuid(row_id), shown=fields.get("shown") == "on", branch_ids=picked
             )
+            if fields.get("templates"):  # the panel listed them
+                setup.save_templates(db, actor, _uuid(row_id), chosen)
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
         errors = getattr(exc, "field_errors", None) or {"form": exc.message}
         context = _settings_context(request, db, actor, errors=errors)
-        context["editing"] = next((i for i in context["v"].inboxes if str(i.id) == row_id), None)
+        _edit(db, actor, context, row_id)
         return _render(request, "conversations/settings.html", context, status=422)
     return _see_other("/conversations/settings?notice=inbox")
 

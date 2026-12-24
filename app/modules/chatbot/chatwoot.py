@@ -112,6 +112,17 @@ class Client:
             files=[("attachments[]", file)],
         )
 
+    def send_template(self, conversation_id: int, content: str, params: dict[str, Any]) -> Any:
+        """A WhatsApp template (ADR 0042, 19c). `content` is the finished text, for the
+        chat; `params` names the template and fills its blanks."""
+        body = {
+            "content": content,
+            "message_type": "outgoing",
+            "private": False,
+            "template_params": params,
+        }
+        return self._request("POST", f"{self._conversation(conversation_id)}/messages", body)
+
     def toggle_status(self, conversation_id: int, status: str) -> Any:
         if status not in STATUSES:
             raise ValueError("unknown status")

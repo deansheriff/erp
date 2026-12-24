@@ -16,11 +16,12 @@ from app.core.errors import NotFound, ValidationFailed
 from app.core.secrets import DecryptionFailed, decrypt, encrypt
 from app.identity.schemas import Actor
 from app.modules.chatbot import service as bot
-from app.modules.conversations import common, sync
+from app.modules.conversations import common, sync, whatsapp
 from app.modules.conversations.models import (
     SUPPORTED_CHANNELS,
     ConversationInbox,
     ConversationInboxBranch,
+    ConversationTemplate,
 )
 from app.modules.hr import service as hr
 
@@ -41,6 +42,10 @@ class InboxRow:
     in_chatwoot: bool
     bot: bool  # the chat bot answers it; its branches are set in Chat bot settings
     branches: list[tuple[uuid.UUID, str]]
+
+    @property
+    def has_templates(self) -> bool:
+        return self.channel == "whatsapp"
 
 
 @dataclass(frozen=True, slots=True)
@@ -154,6 +159,48 @@ def save_inbox(
         inbox_id=row.inbox_id,
         shown=shown,
         branches=None if answered_by_bot else [str(b) for b in chosen],
+    )
+
+
+def templates(db: Session, actor: Actor, row_id: uuid.UUID) -> list[whatsapp.Template]:
+    """A WhatsApp inbox's approved templates, on or off, for the settings (19c)."""
+    common.require(db, actor, common.SETTINGS)
+    return whatsapp.listed(db, _inbox(db, row_id).id)
+
+
+def save_templates(db: Session, actor: Actor, row_id: uuid.UUID, chosen: list[str]) -> None:
+    """Which of a WhatsApp inbox's templates staff may send (19c)."""
+    common.require(db, actor, common.SETTINGS)
+    row = _inbox(db, row_id)
+    if row.channel != "whatsapp":
+        raise NotFound()
+    picked = set(chosen)
+    on: list[str] = []
+    off: list[str] = []
+    # Only what the page listed can change: approved, and sendable from the ERP.
+    for template in db.scalars(
+        select(ConversationTemplate).where(
+            ConversationTemplate.conversation_inbox_id == row.id,
+            ConversationTemplate.approved,
+            ConversationTemplate.problem.is_(None),
+        )
+    ):
+        allowed = str(template.id) in picked
+        if template.allowed != allowed:
+            template.allowed = allowed
+            (on if allowed else off).append(f"{template.name} ({template.language})")
+    if not on and not off:
+        return
+    db.flush()
+    common.audit(
+        db,
+        actor,
+        "inbox.templates",
+        "conversation_inbox",
+        row.id,
+        inbox_id=row.inbox_id,
+        switched_on=on,
+        switched_off=off,
     )
 
 

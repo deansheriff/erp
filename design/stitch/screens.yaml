@@ -4056,10 +4056,13 @@ screens:
   - id: conversations.list
     phase: 19
     module: conversations
-    title: Conversations (the list by status, branch, channel and assignee; a chat with its reply box, private notes, assigning and status; the customer card)
+    title: Conversations (the list by status, branch, channel and assignee; a chat with its reply box, WhatsApp templates, private notes, assigning and status; the customer card)
     # 19b approved with fixes (2026-12-23): the customer's name has its own row above the
     # buttons; Enter makes a new line and only Send sends; phones keep the ERP's own
     # bottom menu.
+    # 19c approved with fixes (2026-12-23): a template's name has its own row; each blank
+    # shows WhatsApp's example or the words around it; the preview looks like the message
+    # in the chat, with its buttons; the header and phone menu stay the ERP's own.
     route: GET /conversations
     template: app/modules/conversations/templates/conversations/list.html
     stitch_screens:
@@ -4067,40 +4070,49 @@ screens:
       reply_desktop: c03176b3618947d1b074dcce3509bb85
       reply_states: bc82c28ad1a74988b8fef3cd5dd672a7
       reply_mobile: 4cbab8023db149d28641e154ae503100
+      template_desktop: 9a0be77fc3404f3baea2d25abd997d7f
+      template_mobile: 8d05c72ee9f14e71b06e1676d21279c1
     exports:
       - design/stitch/exports/conversations.list.desktop.html
       - design/stitch/exports/conversations.reply.desktop.html
       - design/stitch/exports/conversations.reply.states.html
       - design/stitch/exports/conversations.reply.mobile.html
+      - design/stitch/exports/conversations.template.desktop.html
+      - design/stitch/exports/conversations.template.mobile.html
     permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
     actions:
       open_file: conversations.chat.read on that chat (photos and files come through the ERP)
       reply: conversations.chat.reply on that chat, with the person's own Chatwoot token (or a private note)
+      send_template: conversations.chat.reply on that chat, once WhatsApp's 24 hours have passed (only templates switched on in settings)
       assign: conversations.chat.reply on that chat, to someone who may reply and sees it
       set_status: conversations.chat.reply on that chat (resolve, reopen, pending)
       save_token: conversations.chat.reply (the person's own token, encrypted and never shown)
     field_classes: [personal]
-    approved_by: Dean Sheriff (2026-12-20; replying 2026-12-23)
+    approved_by: Dean Sheriff (2026-12-20; replying and WhatsApp templates 2026-12-23)
 
   - id: conversations.settings
     phase: 19
     module: conversations
-    title: Conversations settings (which inboxes show, their branches, the reading token, the webhook address, copy and sync)
+    title: Conversations settings (which inboxes show, their branches, the WhatsApp templates staff may send, the reading token, the webhook address, copy and sync)
     # Approved with fixes (2026-12-20): the table shows each inbox's branch chips; the
     # drawer opens on Edit and says "Staff at these branches see its chats"; the bot's
     # inboxes keep their branches from Chat bot settings. The reading token and webhook
     # address join the Copy and sync card (ADR 0042).
+    # 19c approved with fixes (2026-12-23): the templates join the same side panel; the
+    # ones the ERP can't send stay readable, with the reason.
     route: GET /conversations/settings
     template: app/modules/conversations/templates/conversations/settings.html
     stitch_screens:
       desktop: f9f2f2c21f074886b569847846f29a23
+      templates: 1a32e6218d8f493d92b45be9bbec3053
     exports:
       - design/stitch/exports/conversations.settings.desktop.html
+      - design/stitch/exports/conversations.settings.templates.html
     permission: conversations.settings.manage
     actions:
-      save_inbox: conversations.settings.manage (shown or not, and its branches)
+      save_inbox: conversations.settings.manage (shown or not, its branches, and the WhatsApp templates staff may send)
       save_sync: conversations.settings.manage (days to copy, the reading token, encrypted and never shown)
       new_webhook_address: conversations.settings.manage
       check_now: conversations.settings.manage
     field_classes: [sensitive]
-    approved_by: Dean Sheriff (2026-12-20)
+    approved_by: Dean Sheriff (2026-12-20; WhatsApp templates 2026-12-23)

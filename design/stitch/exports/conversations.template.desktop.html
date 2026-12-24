@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conversations – WhatsApp template picker</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-high": "#e8e8ec",
+            "inverse-surface": "#2e3034",
+            "surface-container": "#ededf1",
+            "secondary-container": "#c4ef49",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed": "#140067",
+            "warning-text": "#8A4B00",
+            "ink": "#16162A",
+            "surface-bright": "#f9f9fd",
+            "on-primary-container": "#e0dbff",
+            "tertiary-fixed-dim": "#ffb68b",
+            "primary-fixed-dim": "#c5c0ff",
+            "tertiary-container": "#9f4a00",
+            "ink-3": "#626280",
+            "info-text": "#1D55B8",
+            "on-tertiary-fixed": "#321300",
+            "on-primary": "#ffffff",
+            "background": "#f9f9fd",
+            "on-background": "#1a1c1f",
+            "secondary-fixed": "#c7f24c",
+            "on-tertiary-fixed-variant": "#743400",
+            "line-strong": "#8B8BA6",
+            "lime": "#C5F04A",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "success-bg": "#DDF7E8",
+            "iris-hover": "#4A3CC4",
+            "on-secondary-fixed": "#161f00",
+            "warning-bg": "#FFF1D6",
+            "surface-container-highest": "#e2e2e6",
+            "ink-2": "#4B4B66",
+            "on-tertiary": "#ffffff",
+            "surface-sunken": "#EFEFF6",
+            "tertiary": "#7a3700",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#acd530",
+            "danger-text": "#B4232F",
+            "success-text": "#0F6B3E",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "destructive": "#C42836",
+            "danger-bg": "#FFE4E6",
+            "line": "#E4E4EE",
+            "tertiary-fixed": "#ffdbc8",
+            "iris": "#5A4BDB",
+            "secondary": "#4f6600",
+            "primary-fixed": "#e4dfff",
+            "primary": "#412ec2",
+            "on-surface": "#1a1c1f",
+            "lime-ink": "#4D7A0A",
+            "on-secondary-container": "#536b00",
+            "outline-variant": "#c8c4d7",
+            "info-bg": "#DFEBFF",
+            "surface-variant": "#e2e2e6",
+            "primary-container": "#5a4bdb",
+            "on-iris": "#FFFFFF",
+            "on-primary-fixed-variant": "#3d28be",
+            "error-container": "#ffdad6",
+            "surface": "#FFFFFF",
+            "outline": "#787586",
+            "surface-tint": "#5646d7",
+            "surface-dim": "#d9dade",
+            "canvas": "#F6F6FA",
+            "on-error": "#ffffff",
+            "surface-raised": "#FFFFFF",
+            "iris-tint": "#EEECFD",
+            "inverse-on-surface": "#f0f0f4",
+            "inverse-primary": "#c5c0ff",
+            "on-surface-variant": "#474554",
+            "surface-container-low": "#f3f3f7",
+            "on-tertiary-container": "#ffd7c1"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-3xl": "4rem",
+            "space-xl": "2rem",
+            "space-2xl": "3rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "stat": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "label": ["Inter"],
+            "body-sm": ["Inter"],
+            "h2": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "display": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .card-shadow {
+      box-shadow: 0 1px 2px rgb(22 22 42 / 0.04);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-screen flex items-center justify-center p-8">
+<main class="w-full max-w-[1200px] mx-auto flex flex-col lg:flex-row items-start justify-center gap-12">
+<!-- Card A: Choose -->
+<section class="w-[560px] max-w-full flex flex-col">
+<span class="font-label text-label text-ink-3 mb-2">Choose</span>
+<div class="w-full bg-surface border border-line rounded-xl card-shadow overflow-hidden flex flex-col">
+<!-- Header -->
+<div class="px-6 pt-5 pb-4 border-b border-line">
+<div class="flex items-center gap-2.5">
+<h2 class="font-h2 text-h2 text-ink">Tunde Bakare</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">WhatsApp</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-info-bg text-info-text">Open</span>
+</div>
+<div class="mt-3 flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">person</span>
+<span>Fatima Bello</span>
+<span class="material-symbols-outlined text-[18px] text-ink-3">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">check_circle</span>
+<span>Resolve</span>
+</button>
+<button aria-label="More options" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink-2 transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Message Thread -->
+<div class="px-6 py-5 bg-surface-container-low/50 border-b border-line">
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm px-4 py-3 card-shadow">
+<p class="font-body-sm text-body-sm text-ink">Please is the 2-burner cooker back in stock?</p>
+</div>
+<span class="font-overline text-overline text-ink-3 mt-1.5 ml-1">Yesterday, 14:22</span>
+</div>
+</div>
+<!-- Tabs -->
+<div class="px-6 border-b border-line flex items-center gap-6">
+<button class="py-3 font-label text-label text-iris border-b-2 border-iris -mb-px" type="button">Reply</button>
+<button class="py-3 font-label text-label text-ink-3 hover:text-ink transition-colors" type="button">Private note</button>
+</div>
+<!-- Reply Box Content -->
+<div class="p-6 flex flex-col gap-4">
+<!-- Amber Notice Banner -->
+<div class="flex items-start gap-2.5 p-3 rounded-lg bg-warning-bg text-warning-text">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">schedule</span>
+<p class="font-body-sm text-body-sm">Tunde Bakare last wrote more than 24 hours ago. Choose a WhatsApp template to write to them again.</p>
+</div>
+<!-- Search Field -->
+<div class="relative">
+<span class="material-symbols-outlined text-[20px] text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-sunken border border-line-strong font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" placeholder="Search templates" type="text"/>
+</div>
+<!-- Template List -->
+<div class="border border-line rounded-lg divide-y divide-line overflow-hidden">
+<button class="w-full text-left px-4 py-3.5 hover:bg-surface-container-low transition-colors flex items-start justify-between gap-3" type="button">
+<div class="min-w-0 flex-1">
+<div class="font-label text-label text-ink">Item back in stock</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5">Hello {{1}}, the {{2}} you asked about is back in stock.</p>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-surface-sunken text-ink-2 shrink-0 mt-0.5">Utility</span>
+</button>
+<button class="w-full text-left px-4 py-3.5 hover:bg-surface-container-low transition-colors flex items-start justify-between gap-3" type="button">
+<div class="min-w-0 flex-1">
+<div class="font-label text-label text-ink">Order ready for pickup</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5">Hello {{1}}, order {{2}} is ready. Bring this message when you come.</p>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-surface-sunken text-ink-2 shrink-0 mt-0.5">Utility</span>
+</button>
+<button class="w-full text-left px-4 py-3.5 hover:bg-surface-container-low transition-colors flex items-start justify-between gap-3" type="button">
+<div class="min-w-0 flex-1">
+<div class="font-label text-label text-ink">December offer</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5">Hello {{1}}, our December offers are here.</p>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-iris-tint text-iris shrink-0 mt-0.5">Marketing</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Card B: Fill in -->
+<section class="w-[560px] max-w-full flex flex-col">
+<span class="font-label text-label text-ink-3 mb-2">Fill in</span>
+<div class="w-full bg-surface border border-line rounded-xl card-shadow overflow-hidden flex flex-col">
+<!-- Header -->
+<div class="px-6 pt-5 pb-4 border-b border-line">
+<div class="flex items-center gap-2.5">
+<h2 class="font-h2 text-h2 text-ink">Tunde Bakare</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">WhatsApp</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full font-overline text-overline bg-info-bg text-info-text">Open</span>
+</div>
+<div class="mt-3 flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">person</span>
+<span>Fatima Bello</span>
+<span class="material-symbols-outlined text-[18px] text-ink-3">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink font-label text-label transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-3">check_circle</span>
+<span>Resolve</span>
+</button>
+<button aria-label="More options" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-surface hover:bg-surface-container-low text-ink-2 transition-colors ml-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Message Thread -->
+<div class="px-6 py-5 bg-surface-container-low/50 border-b border-line">
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm px-4 py-3 card-shadow">
+<p class="font-body-sm text-body-sm text-ink">Please is the 2-burner cooker back in stock?</p>
+</div>
+<span class="font-overline text-overline text-ink-3 mt-1.5 ml-1">Yesterday, 14:22</span>
+</div>
+</div>
+<!-- Tabs -->
+<div class="px-6 border-b border-line flex items-center gap-6">
+<button class="py-3 font-label text-label text-iris border-b-2 border-iris -mb-px" type="button">Reply</button>
+<button class="py-3 font-label text-label text-ink-3 hover:text-ink transition-colors" type="button">Private note</button>
+</div>
+<!-- Reply Box Content -->
+<div class="p-6 flex flex-col gap-4">
+<!-- Amber Notice Banner -->
+<div class="flex items-start gap-2.5 p-3 rounded-lg bg-warning-bg text-warning-text">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">schedule</span>
+<p class="font-body-sm text-body-sm">Tunde Bakare last wrote more than 24 hours ago. Choose a WhatsApp template to write to them again.</p>
+</div>
+<!-- Back & Template Title -->
+<div class="flex items-center justify-between pt-1">
+<button class="inline-flex items-center gap-1.5 font-label text-label text-ink-2 hover:text-ink transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>All templates</span>
+</button>
+<span class="font-h3 text-h3 text-ink">Item back in stock</span>
+</div>
+<!-- Form Fields -->
+<div class="grid grid-cols-2 gap-3">
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink" for="blank-1">Blank 1</label>
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="blank-1" type="text" value="Tunde"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label text-label text-ink" for="blank-2">Blank 2</label>
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="blank-2" type="text" value="2-burner cooker"/>
+</div>
+</div>
+<!-- Preview -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label text-label text-ink-2">Preview</span>
+<div class="p-4 rounded-xl bg-surface-sunken border border-line">
+<p class="font-body-sm text-body-sm text-ink">Hello Tunde, the 2-burner cooker you asked about is back in stock.</p>
+</div>
+</div>
+<!-- Footer -->
+<div class="pt-2 flex items-center justify-between gap-4">
+<span class="font-body-sm text-body-sm text-ink-3">Sent as Fatima Bello on WhatsApp</span>
+<button class="h-11 px-5 rounded-lg bg-iris hover:bg-iris-hover text-on-iris font-label text-label transition-colors shrink-0" type="button">Send template</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

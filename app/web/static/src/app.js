@@ -1807,6 +1807,18 @@
     });
 
     // Who a chat may be given to: a menu with a filter over names already on the page.
+    // Hides the items whose data-name doesn't hold what was typed. Returns how many show.
+    function filterNamed(field, list) {
+      var q = field.value.trim().toLowerCase();
+      var shown = 0;
+      list.querySelectorAll("[data-name]").forEach(function (el) {
+        var match = q === "" || el.getAttribute("data-name").indexOf(q) !== -1;
+        el.classList.toggle("hidden", !match);
+        if (match) shown += 1;
+      });
+      return shown;
+    }
+
     Alpine.data("colleagues", function () {
       return {
         open: false,
@@ -1816,10 +1828,62 @@
           if (this.open) this.$nextTick(function () { if (self.$refs.find) self.$refs.find.focus(); });
         },
         close: function () { this.open = false; },
-        filter: function () {
-          var q = this.$refs.find.value.trim().toLowerCase();
-          this.$refs.people.querySelectorAll("[data-name]").forEach(function (el) {
-            el.classList.toggle("hidden", q !== "" && el.getAttribute("data-name").indexOf(q) === -1);
+        filter: function () { filterNamed(this.$refs.find, this.$refs.people); },
+      };
+    });
+
+    // Conversations settings: which WhatsApp templates staff may send (19c).
+    Alpine.data("templateSwitches", function () {
+      return {
+        nothing: false,
+        filter: function () { this.nothing = filterNamed(this.$refs.find, this.$refs.list) === 0; },
+        recount: function () {
+          if (this.$refs.count) this.$refs.count.textContent = this.$refs.list.querySelectorAll("input:checked").length;
+        },
+      };
+    });
+
+    // WhatsApp's templates after 24 hours: choose one, fill in its blanks with a live
+    // preview, send (19c). Each template has its own form, shown when chosen.
+    Alpine.data("templatePicker", function () {
+      // As the server tidies a blank, so the preview is what the customer gets.
+      function tidy(value) {
+        return value.replace(/\s+/g, " ").replace(/(^|[\s(])"/g, "$1\u201C").replace(/"/g, "\u201D")
+          .replace(/'/g, "\u2019").replace(/[<>]/g, "").trim();
+      }
+      return {
+        chosen: "",
+        nothing: false,
+        init: function () {
+          var id = this.$root.dataset.chosen;
+          if (id) this.open(id, true);
+        },
+        get choosing() { return this.chosen === ""; },
+        filter: function () { this.nothing = filterNamed(this.$refs.find, this.$refs.list) === 0; },
+        choose: function (e) { this.open(e.currentTarget.dataset.id, false); },
+        open: function (id, failed) {
+          this.chosen = id;
+          this.$root.querySelectorAll("form[data-template]").forEach(function (form) {
+            form.classList.toggle("hidden", form.dataset.template !== id);
+          });
+          var form = this.$root.querySelector('form[data-template="' + id + '"]');
+          if (!form) { this.chosen = ""; return; }
+          this.show(form);
+          var first = (failed && form.querySelector("[aria-invalid]")) || form.querySelector("input[type=text]") || form.querySelector("h3");
+          this.$nextTick(function () { first.focus(); });
+        },
+        back: function () {
+          var id = this.chosen;
+          this.chosen = "";
+          this.$root.querySelectorAll("form[data-template]").forEach(function (form) { form.classList.add("hidden"); });
+          var from = this.$root.querySelector('button[data-id="' + id + '"]');
+          this.$nextTick(function () { if (from) from.focus(); });
+        },
+        preview: function (e) { this.show(e.currentTarget); },
+        show: function (form) {
+          form.querySelectorAll("[data-blank]").forEach(function (el) {
+            var field = form.elements[el.dataset.blank];
+            el.textContent = (field && tidy(field.value)) || el.dataset.empty;
           });
         },
       };
@@ -1852,6 +1916,7 @@
         get isReply() { return this.mode === "reply"; },
         get isNote() { return this.mode === "note"; },
         get blocked() { return this.closed && this.mode === "reply"; },
+        get typing() { return !this.blocked; },
         get hasFile() { return this.fileLabel !== ""; },
         get replyTab() { return this.mode === "reply" ? on : off; },
         get noteTab() { return this.mode === "note" ? on : off; },
@@ -1863,11 +1928,10 @@
         },
         get placeholder() {
           if (this.mode === "note") return "Write a note only staff can see…";
-          return this.closed ? "Replies are closed after 24 hours" : "Write a reply to " + this.$root.dataset.name + "…";
+          return "Write a reply to " + this.$root.dataset.name + "…";
         },
         get hint() {
           if (this.mode === "note") return "Customers never see notes";
-          if (this.closed) return "Use a private note for staff";
           return "Sent as " + this.$root.dataset.sender + " on " + this.$root.dataset.channel;
         },
         toReply: function () { this.mode = "reply"; this.focus(); },

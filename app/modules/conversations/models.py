@@ -99,6 +99,35 @@ class ConversationInboxBranch(IdMixin, Base):
     branch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("branches.id", ondelete="CASCADE"))
 
 
+class ConversationTemplate(IdMixin, Base):
+    """A WhatsApp template of an inbox, as last read from Chatwoot, and whether staff may
+    send it (19c). whatsapp.py reads and fills them."""
+
+    __tablename__ = "conversation_templates"
+    __table_args__ = (
+        UniqueConstraint("conversation_inbox_id", "name", "language"),
+        CheckConstraint("source IN ('meta', 'twilio')", name="source"),
+    )
+
+    conversation_inbox_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversation_inboxes.id", ondelete="CASCADE")
+    )
+    name: Mapped[str] = mapped_column(String(512))
+    language: Mapped[str] = mapped_column(String(20))
+    category: Mapped[str] = mapped_column(String(30))
+    source: Mapped[str] = mapped_column(String(10))
+    header: Mapped[str] = mapped_column(Text, server_default="")
+    body: Mapped[str] = mapped_column(Text, server_default="")
+    footer: Mapped[str] = mapped_column(Text, server_default="")
+    buttons: Mapped[list[dict[str, str]]] = mapped_column(JSONB, server_default="[]")
+    blanks: Mapped[list[dict[str, str]]] = mapped_column(JSONB, server_default="[]")
+    problem: Mapped[str | None] = mapped_column(String(200))  # why the ERP can't send it
+    approved: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    allowed: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
 class ConversationChat(IdMixin, Base):
     """A copied Chatwoot conversation. `chatwoot_id` is the number Chatwoot shows (its
     display id). `branch_id` is set when the chat has one branch: its inbox has one, or

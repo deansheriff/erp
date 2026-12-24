@@ -5,6 +5,17 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 19c: WhatsApp templates (ADR 0042)
+- **Write to a WhatsApp customer again after 24 hours:** where typing is locked, the reply
+  box now lists WhatsApp's approved templates. Choose one, fill in its blanks, check the
+  preview and send. It goes out under your own name and takes the chat over, like a reply.
+- **A manager chooses the templates:** Conversations settings → Edit a WhatsApp inbox →
+  WhatsApp templates. All of them start switched off, new ones too. The list comes from
+  Chatwoot (Meta or Twilio) with every check.
+- Templates with a photo, video or document are listed with a note to send them from
+  Chatwoot.
+- Migration 0053. No new permission: sending needs `conversations.chat.reply`.
+
 ### Added — Phase 19b: replying to customers from the ERP (ADR 0042)
 - **Reply box** in Conversations: replies go out under your own Chatwoot name, with photos
   and files (15 MB, or 5 MB for a WhatsApp photo; to confirm), and private notes only staff

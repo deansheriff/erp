@@ -4,7 +4,9 @@ token, so it is under their name and Chatwoot's own access rules apply; the copy
 brought up to date from Chatwoot's answer.
 
 A reply (not a note) takes the chat over: it opens the chat, which keeps the bot out of
-it, and assigns it to the sender when nobody has it (agreed 2026-12-23)."""
+it, and assigns it to the sender when nobody has it (agreed 2026-12-23).
+
+Once WhatsApp's 24 hours have passed, the reply is a template a manager switched on (19c)."""
 
 import logging
 import uuid
@@ -22,7 +24,7 @@ from app.files.service import sanitise_filename
 from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.chatbot import service as bot
-from app.modules.conversations import alerts, chats, common, sync
+from app.modules.conversations import alerts, chats, common, sync, whatsapp
 from app.modules.conversations.models import ConversationChat, ConversationInbox
 
 log = logging.getLogger(__name__)
@@ -212,6 +214,47 @@ def send(
         chat.id,
         length=len(text),
         file=file is not None,
+    )
+    return warning
+
+
+def templates(db: Session, actor: Actor, chat_id: uuid.UUID) -> list[whatsapp.Template]:
+    """What this person could send in this chat once WhatsApp's 24 hours have passed."""
+    chat = chats.visible_chat(db, actor, chat_id)
+    if not common.can(db, actor.user_id, common.REPLY) or _channel(db, chat) != "whatsapp":
+        return []
+    return whatsapp.offered(db, chat.inbox_id)
+
+
+def send_template(
+    db: Session, actor: Actor, chat_id: uuid.UUID, template_id: uuid.UUID, given: dict[str, str]
+) -> str | None:
+    """Write again to a customer after WhatsApp's 24 hours, with a template. Returns a
+    warning like `send`."""
+    chat = _chat(db, actor, chat_id)
+    if not window_closed(db, chat):
+        raise Conflict("You can type freely now: it's less than 24 hours since they wrote.")
+    template = whatsapp.find(db, chat.inbox_id, template_id)
+    if template is None:
+        raise Conflict("That template isn't available any more. Choose another one.")
+    filled = whatsapp.fill(template, given)
+    with bot.agent_client(db, actor) as client:
+        try:
+            sent = client.send_template(chat.chatwoot_id, filled.text, filled.params)
+        except bot.ChatwootError as exc:
+            raise _refused(exc) from exc
+        # The message is on its way: nothing below may fail the request.
+        warning = _take_over(db, actor, chat, client)
+    sync.save_sent(db, chat, sent)
+    chat.waiting_told_at = None
+    common.audit(
+        db,
+        actor,
+        "template",
+        "conversation_chat",
+        chat.id,
+        template=template.name,
+        language=template.language,
     )
     return warning
 

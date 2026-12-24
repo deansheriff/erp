@@ -2,7 +2,8 @@
    and their branches (Edit opens the drawer); copy and sync, with the reading token and
    the webhook address.
    Design: design/stitch/exports/conversations.settings.desktop.html, approved with fixes
-   (2026-12-20): the table keeps its branch chips; the drawer opens on Edit. #}
+   (2026-12-20): the table keeps its branch chips; the drawer opens on Edit. A WhatsApp
+   inbox's drawer also lists its templates (19c, conversations.settings.templates). #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -165,6 +166,47 @@
           {% endif %}
           {{ ui.field_error(errors, "branches") }}
         </fieldset>
+        {% if editing.has_templates %}
+        <div class="h-px bg-line"></div>
+        <fieldset x-data="templateSwitches" x-on:change="recount" aria-describedby="templates-about">
+          <legend class="sr-only">WhatsApp templates</legend>
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-h3 text-h3" aria-hidden="true">WhatsApp templates</h3>
+            {% if inbox_templates %}<span class="tnum shrink-0 text-body-sm text-ink-3"><span x-ref="count">{{ inbox_templates|selectattr("allowed")|rejectattr("problem")|list|length }}</span> of {{ inbox_templates|length }} on</span>{% endif %}
+          </div>
+          <p id="templates-about" class="mt-1 text-body-sm text-ink-2">Staff can send these when a customer last wrote more than 24 hours ago. New templates start switched off.</p>
+          {% if inbox_templates %}
+          <input type="hidden" name="templates" value="1">
+          <label class="relative mt-4 block">
+            <span class="sr-only">Search templates</span>
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">{{ ui.icon("search", "sm") }}</span>
+            <input type="search" class="kx-input pl-9" placeholder="Search templates" autocomplete="off" x-ref="find" x-on:input="filter" x-on:keydown.enter.prevent="filter">
+          </label>
+          <ul x-ref="list" role="list" class="mt-3 space-y-3">
+            {% for t in inbox_templates %}
+            <li data-name="{{ (t.title ~ ' ' ~ t.name ~ ' ' ~ t.body)|lower }}">
+              <label class="flex items-start gap-3 rounded-xl border border-line p-3.5 {{ 'bg-surface-sunken/60' if t.problem else 'cursor-pointer hover:bg-surface-sunken' }}">
+                <input type="checkbox" class="kx-check mt-0.5 shrink-0" name="template_{{ t.id }}" {% if t.problem %}disabled{% elif t.allowed %}checked{% endif %}>
+                <span class="min-w-0 flex-1">
+                  <span class="flex flex-wrap items-center gap-1.5">
+                    <span class="break-words text-body-sm font-semibold text-ink">{{ t.title }}</span>
+                    <span class="inline-flex items-center rounded bg-surface-sunken px-2 py-0.5 text-overline normal-case tracking-normal text-ink-2">{{ t.category }}</span>
+                    <span class="inline-flex items-center rounded bg-surface-sunken px-2 py-0.5 text-overline normal-case tracking-normal text-ink-2">{{ t.language }}</span>
+                  </span>
+                  {% if t.problem %}<span class="mt-1.5 flex items-start gap-1.5 text-body-sm text-ink-2">{{ ui.icon("info", "sm", "mt-0.5 shrink-0") }} {{ t.problem }}</span>
+                  {% else %}<span class="mt-1.5 line-clamp-2 break-words text-body-sm text-ink-2">{{ t.body }}</span>{% endif %}
+                </span>
+              </label>
+            </li>
+            {% endfor %}
+          </ul>
+          <p x-show="nothing" x-cloak role="status" class="mt-3 text-body-sm text-ink-3">No template matches.</p>
+          <p class="mt-3 text-body-sm text-ink-3">Templates are written and approved in WhatsApp Manager. Chatwoot copies them from there.</p>
+          {% else %}
+          <p class="mt-4 rounded-xl border border-line bg-surface-sunken/60 p-4 text-body-sm text-ink-2">No approved templates. Create them in WhatsApp Manager, then press Sync templates in Chatwoot.</p>
+          {% endif %}
+        </fieldset>
+        {% endif %}
       </div>
       <div class="flex items-center justify-end gap-3 border-t border-line bg-surface-sunken/50 p-6">
         <a href="/conversations/settings" class="kx-btn-secondary">Cancel</a>

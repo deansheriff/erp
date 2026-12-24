@@ -7,6 +7,7 @@ Instagram and email."""
 import json
 import uuid
 from collections.abc import Iterator
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -40,8 +41,47 @@ PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
     "1f15c4890000000d49444154789c6360000002000100e221bc330000000049454e44ae426082"
 )
+# WhatsApp's templates as Chatwoot keeps them (19c).
+TEMPLATES = [
+    {
+        "name": "item_back_in_stock",
+        "status": "APPROVED",
+        "category": "UTILITY",
+        "language": "en",
+        "components": [
+            {
+                "type": "BODY",
+                "text": "Hello {{1}}, the {{2}} you asked about is back.",
+                "example": {"body_text": [["Tunde", "2-burner cooker"]]},
+            },
+            {"type": "FOOTER", "text": "Sherpackage"},
+            {"type": "BUTTONS", "buttons": [{"type": "QUICK_REPLY", "text": "Keep one"}]},
+        ],
+    },
+    {
+        "name": "december_offer",
+        "status": "APPROVED",
+        "category": "MARKETING",
+        "language": "en_US",
+        "components": [
+            {"type": "HEADER", "format": "IMAGE"},
+            {"type": "BODY", "text": "Our December offer is here."},
+        ],
+    },
+    {
+        "name": "order_ready",
+        "status": "PENDING",
+        "category": "UTILITY",
+        "language": "en",
+        "components": [{"type": "BODY", "text": "Your order is ready."}],
+    },
+]
 INBOXES = [
-    {"id": 4, "name": "Sherpackage WhatsApp", "channel_type": "Channel::Whatsapp"},
+    {
+        "id": 4,
+        "name": "Sherpackage WhatsApp",
+        "channel_type": "Channel::Whatsapp",
+    },
     {"id": 5, "name": "Facebook Sherpackage", "channel_type": "Channel::FacebookPage"},
     {"id": 6, "name": "Instagram @sherpackage", "channel_type": "Channel::Instagram"},
     {"id": 7, "name": "orders@ email", "channel_type": "Channel::Email"},
@@ -61,6 +101,7 @@ class Account:
     requests: list[httpx.Request] = field(default_factory=list)
     next_message: int = 1000
     down: bool = False  # refuse what staff send
+    templates: list[dict[str, Any]] = field(default_factory=lambda: deepcopy(TEMPLATES))
 
     def chat(
         self,
@@ -166,7 +207,9 @@ class Account:
         if token != ADMIN_TOKEN:
             return httpx.Response(401, json={"error": "unauthorised"})
         if path == "/api/v1/accounts/3/inboxes":
-            return httpx.Response(200, json={"payload": INBOXES})
+            whatsapp, *others = INBOXES
+            first = {**whatsapp, "message_templates": self.templates}
+            return httpx.Response(200, json={"payload": [first, *others]})
         if path == "/api/v1/accounts/3/conversations":
             inbox, page = int(query["inbox_id"][0]), int(query["page"][0])
             found = sorted(

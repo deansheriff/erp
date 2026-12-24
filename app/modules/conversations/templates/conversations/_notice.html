@@ -3,7 +3,7 @@
 {% import "components/ui.html" as ui with context %}
 <div id="reply-notice" data-closed="{{ 1 if box.window_closed else 0 }}" {% if oob %}hx-swap-oob="outerHTML"{% endif %}>
   {% if box.window_closed %}
-  <p class="flex items-start gap-2.5 border-b border-line bg-warning-bg px-4 py-2.5 text-body-sm text-warning-text">{{ ui.icon("clock", "sm", "mt-0.5 shrink-0") }} <span>{{ chat.name }} last wrote more than 24 hours ago. WhatsApp only allows approved templates now.</span></p>
+  <p class="flex items-start gap-2.5 border-b border-line bg-warning-bg px-4 py-2.5 text-body-sm text-warning-text">{{ ui.icon("clock", "sm", "mt-0.5 shrink-0") }} <span>{{ chat.name }} last wrote more than 24 hours ago. Choose a WhatsApp template to write to them again.</span></p>
   {% elif chat.status == "resolved" %}
   <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-sunken px-4 py-2 text-body-sm text-ink-2">
     <span class="flex items-center gap-2.5">{{ ui.icon("circle-check", "sm", "shrink-0") }} This chat is resolved. Your reply opens it again.</span>

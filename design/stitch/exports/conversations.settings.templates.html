@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conversations settings — Kxmeleon ERP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#474554",
+            "on-surface": "#1a1c1f",
+            "on-primary": "#ffffff",
+            "line-strong": "#8B8BA6",
+            "background": "#f9f9fd",
+            "primary-container": "#5a4bdb",
+            "iris-hover": "#4A3CC4",
+            "surface-container-highest": "#e2e2e6",
+            "surface": "#FFFFFF",
+            "on-tertiary-fixed-variant": "#743400",
+            "inverse-primary": "#c5c0ff",
+            "on-secondary-container": "#536b00",
+            "tertiary": "#7a3700",
+            "iris": "#5A4BDB",
+            "outline-variant": "#c8c4d7",
+            "success-bg": "#DDF7E8",
+            "error": "#ba1a1a",
+            "destructive": "#C42836",
+            "primary": "#412ec2",
+            "line": "#E4E4EE",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#4f6600",
+            "surface-container": "#ededf1",
+            "lime": "#C5F04A",
+            "danger-bg": "#FFE4E6",
+            "inverse-surface": "#2e3034",
+            "tertiary-container": "#9f4a00",
+            "secondary-fixed": "#c7f24c",
+            "danger-text": "#B4232F",
+            "surface-variant": "#e2e2e6",
+            "ink": "#16162A",
+            "on-primary-fixed-variant": "#3d28be",
+            "warning-bg": "#FFF1D6",
+            "on-background": "#1a1c1f",
+            "on-secondary-fixed": "#161f00",
+            "surface-dim": "#d9dade",
+            "info-bg": "#DFEBFF",
+            "canvas": "#F6F6FA",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed-dim": "#acd530",
+            "surface-raised": "#FFFFFF",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "on-tertiary-container": "#ffd7c1",
+            "ink-2": "#4B4B66",
+            "primary-fixed-dim": "#c5c0ff",
+            "on-primary-container": "#e0dbff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#ffb68b",
+            "on-secondary": "#ffffff",
+            "on-iris": "#FFFFFF",
+            "info-text": "#1D55B8",
+            "surface-tint": "#5646d7",
+            "surface-container-low": "#f3f3f7",
+            "success-text": "#0F6B3E",
+            "on-error": "#ffffff",
+            "surface-container-high": "#e8e8ec",
+            "on-tertiary-fixed": "#321300",
+            "surface-bright": "#f9f9fd",
+            "tertiary-fixed": "#ffdbc8",
+            "primary-fixed": "#e4dfff",
+            "warning-text": "#8A4B00",
+            "outline": "#787586",
+            "ink-3": "#626280",
+            "secondary-container": "#c4ef49",
+            "iris-tint": "#EEECFD",
+            "lime-ink": "#4D7A0A",
+            "inverse-on-surface": "#f0f0f4",
+            "on-primary-fixed": "#140067",
+            "surface-sunken": "#EFEFF6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-3xl": "4rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "stat": ["Plus Jakarta Sans", "sans-serif"],
+            "display": ["Plus Jakarta Sans", "sans-serif"],
+            "h3": ["Plus Jakarta Sans", "sans-serif"],
+            "h2": ["Plus Jakarta Sans", "sans-serif"],
+            "h1": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "overline": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"]
+          },
+          "fontSize": {
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgb(22 22 42 / 0.04);
+    }
+    .drawer-shadow {
+      box-shadow: -8px 0 32px -4px rgb(22 22 42 / 0.12);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body text-body antialiased min-h-screen flex">
+<!-- Persistent Left Sidebar (SideNavBar) -->
+<aside class="fixed left-0 top-0 h-screen w-64 z-50 flex flex-col justify-between p-4 bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-3 py-3 mb-6">
+<div class="w-9 h-9 rounded-lg bg-iris flex items-center justify-center text-on-iris shrink-0">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<div class="min-w-0">
+<div class="font-h2 text-h2 text-ink dark:text-inverse-on-surface font-bold tracking-tight truncate">Kxmeleon ERP</div>
+<div class="font-overline text-overline text-ink-3 truncate">Enterprise Resource Planning</div>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav aria-label="Main navigation" class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label text-ink-2 dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label text-ink-2 dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>HR</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label text-ink-2 dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">forum</span>
+<span>Conversations</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label text-ink-2 dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Finance</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label text-ink-2 dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings_suggest</span>
+<span>Operations</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg font-label text-label bg-iris-tint text-iris dark:text-inverse-primary font-semibold hover:bg-surface-container dark:hover:bg-surface-container-high active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="px-3 py-3 rounded-xl bg-surface-sunken">
+<div class="font-overline text-overline text-ink-3">WORKSPACE</div>
+<div class="font-body-sm text-body-sm text-ink font-medium mt-0.5">Sherpackage Ltd.</div>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 pl-64 flex flex-col min-h-screen">
+<!-- Sticky Top Bar (TopNavBar) -->
+<header class="sticky top-0 z-40 flex justify-between items-center w-full px-8 h-16 bg-surface/80 dark:bg-inverse-surface/80 backdrop-blur-md shadow-sm dark:shadow-none">
+<!-- Left: Breadcrumbs -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body-sm text-body-sm">
+<a class="text-ink-2 hover:text-ink transition-colors" href="#">Conversations</a>
+<span class="material-symbols-outlined text-[16px] text-ink-3">chevron_right</span>
+<span class="text-iris dark:text-inverse-primary font-semibold">Settings</span>
+</nav>
+<!-- Right: Search bar, Icon actions, User Profile -->
+<div class="flex items-center gap-4">
+<div class="relative hidden md:block">
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="h-10 w-64 pl-9 pr-4 rounded-lg bg-surface-sunken border border-line text-ink placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" placeholder="Search settings, inboxes..." type="search"/>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Inbox" class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-ink active:scale-[0.98] transition-all duration-150" title="Inbox" type="button">
+<span class="material-symbols-outlined text-[20px]">inbox</span>
+</button>
+<button aria-label="Notifications" class="relative w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-ink active:scale-[0.98] transition-all duration-150" title="Notifications" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-iris"></span>
+</button>
+<button aria-label="Toggle dark mode" class="w-11 h-11 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-ink active:scale-[0.98] transition-all duration-150" title="Toggle dark mode" type="button">
+<span class="material-symbols-outlined text-[20px]">dark_mode</span>
+</button>
+</div>
+<div class="h-6 w-px bg-line"></div>
+<button class="flex items-center gap-2.5 rounded-full p-1 pr-2 hover:bg-surface-container transition-colors" type="button">
+<img class="w-8 h-8 rounded-full object-cover border border-line" data-alt="A clean, modern corporate portrait of a friendly operations manager in a bright, minimalist office with soft natural daylight, neutral tones, and subtle iris-violet accents matching a contemporary enterprise ERP workspace." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2bCSB_xu_ogoe6ezV9ACPrBNFv045JSryFwJRcaR8uUTfu3hSlsyNMgNuqcoOCD3kfzBgkNXWuOfvG0V7ILNgmmuuWMSq54E5WS_Db4nADVL2KuVAKU6K7e9d4O9QR6T1TzXL-9SziPdpURVf0HiC5aZa5LDsB-izQZ_89oqJQXj-Nmk6R7fjXxGQXhPE0-z5qaQCR7dS70162BCXYpaad2m3FdPXZo_j7PTB3RGJsm-MCEA-1gUfkkupd7ZCig"/>
+<span class="material-symbols-outlined text-[18px] text-ink-2">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-8 py-8 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="font-h1 text-h1 text-ink">Conversations settings</h1>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">Choose which Chatwoot inboxes staff see in the ERP, and their branches.</p>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-success-bg text-success-text font-label text-label shrink-0 self-start sm:self-auto">
+<span class="w-2 h-2 rounded-full bg-success-text"></span>
+<span>Chatwoot connected</span>
+</div>
+</div>
+<!-- Card 1: Inboxes -->
+<section class="bg-surface rounded-2xl border border-line card-shadow overflow-hidden">
+<div class="px-6 py-5 border-b border-line flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-ink">Inboxes</h2>
+<span class="font-body-sm text-body-sm text-ink-3">5 configured inboxes</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken border-b border-line">
+<th class="py-3 px-6 font-overline text-overline text-ink-3 uppercase tracking-wider" scope="col">Inbox</th>
+<th class="py-3 px-6 font-overline text-overline text-ink-3 uppercase tracking-wider" scope="col">Channel</th>
+<th class="py-3 px-6 font-overline text-overline text-ink-3 uppercase tracking-wider" scope="col">Show in the ERP</th>
+<th class="py-3 px-6 font-overline text-overline text-ink-3 uppercase tracking-wider" scope="col">Branches</th>
+<th class="py-3 px-6 font-overline text-overline text-ink-3 uppercase tracking-wider text-right" scope="col">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line font-body-sm text-body-sm">
+<!-- Row 1: Sherpackage WhatsApp -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 font-medium text-ink">Sherpackage WhatsApp</td>
+<td class="py-4 px-6 text-ink-2">WhatsApp</td>
+<td class="py-4 px-6">
+<button aria-checked="true" aria-label="Toggle Sherpackage WhatsApp in ERP" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-iris transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-iris focus:ring-offset-2" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm transition duration-150 translate-x-5"></span>
+</button>
+</td>
+<td class="py-4 px-6">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-surface-container text-ink font-label text-label">Lagos Lekki</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-surface-container text-ink font-label text-label">Abuja Wuse</span>
+</div>
+<p class="text-ink-3 font-body-sm text-body-sm mt-1">Also answered by the chat bot</p>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="font-label text-label text-iris hover:text-iris-hover font-medium transition-colors" onclick="openDrawer('Sherpackage WhatsApp')" type="button">Edit</button>
+</td>
+</tr>
+<!-- Row 2: Instagram @sherpackage -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 font-medium text-ink">Instagram @sherpackage</td>
+<td class="py-4 px-6 text-ink-2">Instagram</td>
+<td class="py-4 px-6">
+<button aria-checked="true" aria-label="Toggle Instagram @sherpackage in ERP" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-iris transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-iris focus:ring-offset-2" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm transition duration-150 translate-x-5"></span>
+</button>
+</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-warning-bg text-warning-text font-label text-label">All-branch staff only</span>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="font-label text-label text-iris hover:text-iris-hover font-medium transition-colors" onclick="openDrawer('Instagram @sherpackage')" type="button">Edit</button>
+</td>
+</tr>
+<!-- Row 3: Facebook Sherpackage (Active in drawer) -->
+<tr class="bg-iris-tint/40 hover:bg-iris-tint/60 transition-colors">
+<td class="py-4 px-6 font-medium text-ink">Facebook Sherpackage</td>
+<td class="py-4 px-6 text-ink-2">Facebook</td>
+<td class="py-4 px-6">
+<button aria-checked="true" aria-label="Toggle Facebook Sherpackage in ERP" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-iris transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-iris focus:ring-offset-2" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm transition duration-150 translate-x-5"></span>
+</button>
+</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-surface-container text-ink font-label text-label">Lagos Lekki</span>
+</td>
+<td class="py-4 px-6 text-right">
+<button class="font-label text-label text-iris hover:text-iris-hover font-semibold transition-colors" onclick="openDrawer('Facebook Sherpackage')" type="button">Edit</button>
+</td>
+</tr>
+<!-- Row 4: Website chat -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 font-medium text-ink">Website chat</td>
+<td class="py-4 px-6 text-ink-2">Website chat</td>
+<td class="py-4 px-6">
+<button aria-checked="false" aria-label="Toggle Website chat in ERP" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-iris focus:ring-offset-2" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm transition duration-150 translate-x-0"></span>
+</button>
+</td>
+<td class="py-4 px-6 text-ink-3">—</td>
+<td class="py-4 px-6 text-right">
+<button class="font-label text-label text-iris hover:text-iris-hover font-medium transition-colors" onclick="openDrawer('Website chat')" type="button">Edit</button>
+</td>
+</tr>
+<!-- Row 5: orders@ email -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 font-medium text-ink-2">orders@ email</td>
+<td class="py-4 px-6 text-ink-2">Email</td>
+<td class="py-4 px-6">
+<button aria-checked="false" aria-label="orders@ email disabled" class="relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed rounded-full border-2 border-transparent bg-surface-container opacity-60" disabled="" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm translate-x-0"></span>
+</button>
+</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-surface-container text-ink-3 font-label text-label">Not supported yet</span>
+</td>
+<td class="py-4 px-6 text-right text-ink-3">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Card 2: Copy and sync -->
+<section class="bg-surface rounded-2xl border border-line card-shadow p-6">
+<h2 class="font-h2 text-h2 text-ink mb-5">Copy and sync</h2>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="space-y-4 max-w-md w-full">
+<div>
+<label class="block font-label text-label text-ink mb-1.5" for="sync-days">Copy the last 30 days (to confirm)</label>
+<input class="h-11 w-36 px-3.5 rounded-lg bg-surface border border-line-strong text-ink font-body-sm text-body-sm tabular-nums focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="sync-days" max="365" min="1" type="number" value="30"/>
+</div>
+<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+<span class="font-body-sm text-body-sm text-ink-2" id="last-checked-text">Last checked: 2 minutes ago</span>
+<div class="inline-flex items-center gap-2 font-body-sm text-body-sm text-ink font-medium">
+<span class="w-2 h-2 rounded-full bg-success-text"></span>
+<span>Webhook: receiving</span>
+</div>
+</div>
+</div>
+<div>
+<button class="h-11 px-5 rounded-lg border border-line-strong bg-surface text-ink font-label text-label hover:bg-surface-container active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-2" id="check-now-btn" onclick="checkNow()" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span>Check now</span>
+</button>
+</div>
+</div>
+</section>
+<section class="bg-surface rounded-2xl border border-line card-shadow p-6 max-w-md">
+<h2 class="font-h2 text-h2 text-ink mb-1.5">No templates yet</h2>
+<p class="font-body-sm text-body-sm text-ink-2">No approved templates. Create them in WhatsApp Manager, then press Sync templates in Chatwoot.</p>
+</section></main>
+</div>
+<!-- Right-hand Slide-Over Drawer (Open) -->
+<div aria-labelledby="drawer-title" aria-modal="true" class="fixed inset-y-0 right-0 z-50 w-full bg-surface border-l border-line drawer-shadow flex flex-col justify-between transition-transform duration-200 translate-x-0 w-[520px]" id="edit-drawer" role="dialog"><div class="px-6 py-5 border-b border-line flex items-start justify-between shrink-0">
+<div class="min-w-0 pr-4">
+<h2 class="font-h2 text-h2 text-ink truncate" id="drawer-title">Sherpackage WhatsApp</h2>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">WhatsApp</p>
+</div>
+<button aria-label="Close drawer" class="w-10 h-10 rounded-lg flex items-center justify-center text-ink-2 hover:bg-surface-container hover:text-ink transition-colors shrink-0" onclick="closeDrawer()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<div class="flex items-center justify-between py-1">
+<div class="font-label text-label text-ink">Show in the ERP</div>
+<button aria-checked="true" aria-label="Show in the ERP" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-iris transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-iris focus:ring-offset-2" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-sm transition duration-150 translate-x-5"></span>
+</button>
+</div>
+<div class="h-px bg-line"></div>
+<div>
+<h3 class="font-h3 text-h3 text-ink mb-3">Branches</h3>
+<div class="flex flex-wrap items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-surface-container text-ink font-label text-label">Lagos Lekki</span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-surface-container text-ink font-label text-label">Abuja Wuse</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-2">Set in Chat bot settings</p>
+</div>
+<div class="h-px bg-line"></div>
+<div class="space-y-4">
+<div>
+<div class="flex items-center justify-between gap-2">
+<h3 class="font-h3 text-h3 text-ink">WhatsApp templates</h3>
+<span class="font-body-sm text-body-sm text-ink-3">2 of 4 on</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">Staff can send these when a customer last wrote more than 24 hours ago. New templates start switched off.</p>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="h-10 w-full pl-9 pr-4 rounded-lg bg-surface-sunken border border-line text-ink placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" placeholder="Search templates" type="search"/>
+</div>
+<div class="space-y-3">
+<label class="flex items-start gap-3 p-3.5 rounded-xl border border-line hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 h-4 w-4 rounded border-line-strong text-iris focus:ring-iris/30 shrink-0" type="checkbox"/>
+<div class="min-w-0 flex-1">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-body-sm text-body-sm text-ink font-semibold">Item back in stock</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">Utility</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">English</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1.5 line-clamp-2">Hello {{1}}, the {{2}} you asked about is back in stock at our {{3}} branch.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl border border-line hover:bg-surface-container-low cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 h-4 w-4 rounded border-line-strong text-iris focus:ring-iris/30 shrink-0" type="checkbox"/>
+<div class="min-w-0 flex-1">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-body-sm text-body-sm text-ink font-semibold">Order ready for pickup</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">Utility</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">English</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1.5 line-clamp-2">Hello {{1}}, order {{2}} is ready. Bring this message when you come.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl border border-line hover:bg-surface-container-low cursor-pointer transition-colors">
+<input class="mt-0.5 h-4 w-4 rounded border-line-strong text-iris focus:ring-iris/30 shrink-0" type="checkbox"/>
+<div class="min-w-0 flex-1">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-body-sm text-body-sm text-ink font-semibold">December offer</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">Marketing</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">English (US)</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1.5 line-clamp-2">Hello {{1}}, our December offers are here.</p>
+</div>
+</label>
+<label class="flex items-start gap-3 p-3.5 rounded-xl border border-line bg-surface-sunken/50 opacity-60 cursor-not-allowed">
+<input class="mt-0.5 h-4 w-4 rounded border-line-strong text-iris shrink-0 cursor-not-allowed" disabled="" type="checkbox"/>
+<div class="min-w-0 flex-1">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-body-sm text-body-sm text-ink font-semibold">New arrivals</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">Marketing</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-ink-2 font-body-sm text-xs">English</span>
+</div>
+<div class="flex items-center gap-1.5 text-ink-3 font-body-sm text-body-sm mt-1.5">
+<span class="material-symbols-outlined text-[16px] shrink-0">info</span>
+<span>It starts with a photo. Send it from Chatwoot.</span>
+</div>
+</div>
+</label>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Templates are written and approved in WhatsApp Manager. Chatwoot copies them from there.</p>
+</div>
+</div>
+<div class="px-6 py-4 border-t border-line bg-surface-sunken/50 flex items-center justify-end gap-3 shrink-0">
+<button class="h-11 px-5 rounded-lg border border-line-strong bg-surface text-ink font-label text-label hover:bg-surface-container active:scale-[0.98] transition-all duration-150" onclick="closeDrawer()" type="button">Cancel</button>
+<button class="h-11 px-5 rounded-lg bg-iris text-on-iris font-label text-label hover:bg-iris-hover active:scale-[0.98] transition-all duration-150" onclick="closeDrawer()" type="button">Save</button>
+</div></div>
+<script>
+    function toggleSwitch(btn) {
+      if (btn.disabled) return;
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      btn.setAttribute('aria-checked', String(nextState));
+      const knob = btn.querySelector('span');
+      if (nextState) {
+        btn.classList.remove('bg-surface-container-highest');
+        btn.classList.add('bg-iris');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.remove('bg-iris');
+        btn.classList.add('bg-surface-container-highest');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
+      }
+    }
+
+    function openDrawer(inboxName) {
+      const drawer = document.getElementById('edit-drawer');
+      const title = document.getElementById('drawer-title');
+      title.textContent = 'Edit inbox - ' + inboxName;
+      drawer.classList.remove('translate-x-full');
+      drawer.classList.add('translate-x-0');
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('edit-drawer');
+      drawer.classList.remove('translate-x-0');
+      drawer.classList.add('translate-x-full');
+    }
+
+    function checkNow() {
+      const text = document.getElementById('last-checked-text');
+      text.textContent = 'Last checked: just now';
+    }
+  </script>
+</body></html>

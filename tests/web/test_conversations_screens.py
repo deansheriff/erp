@@ -1,8 +1,9 @@
-"""Customer conversations screens, 19a and 19b (ADR 0042): settings save the reading token without
+"""Customer conversations screens, 19a to 19c (ADR 0042): settings save the reading token without
 showing it, list Chatwoot's inboxes and open the drawer on Edit; the conversations page
 lists a copied chat, opens it with Open in Chatwoot, and passes its photo through; the
 webhook address needs its secret key; the reply box asks for a token, sends, keeps what
-didn't send, and follows changes."""
+didn't send, and follows changes; after WhatsApp's 24 hours it offers the templates a
+manager switched on."""
 
 import html
 import json
@@ -21,7 +22,11 @@ from app.core.db import session_scope
 from app.modules.chatbot import chatwoot
 from app.modules.chatbot import common as bot_common
 from app.modules.conversations import routes_webhook, sync
-from app.modules.conversations.models import ConversationChat, ConversationInbox
+from app.modules.conversations.models import (
+    ConversationChat,
+    ConversationInbox,
+    ConversationTemplate,
+)
 from tests.conftest import csrf_token
 from tests.conversations.conftest import ADMIN_TOKEN, PNG, Account
 from tests.web.test_finance_screens import admin  # noqa: F401  (fixture)
@@ -217,3 +222,79 @@ def test_replying(admin: TestClient, fake: Account) -> None:  # noqa: F811, PLR0
     with session_scope() as db:
         sync.refresh_chat(db, 601)
     assert "Not delivered" in admin.get(f"/conversations?c={chat_id}").text
+
+
+def _late_whatsapp(client: TestClient, fake: Account) -> tuple[Any, Any, dict[str, Any]]:
+    """A chat nobody wrote in for 30 hours. Returns it, its inbox, and the templates."""
+    fake.chat(701, 4, "Tunde Bakare", ago=timedelta(hours=30))
+    _post(client, "/conversations/settings/sync", {"copy_days": "30", "reader_token": ADMIN_TOKEN})
+    with session_scope() as db:
+        sync.sync_all(db)
+        inbox = db.scalars(select(ConversationInbox).where(ConversationInbox.inbox_id == 4)).one()
+        inbox.shown = True
+        inbox_id = inbox.id
+    with session_scope() as db:
+        sync.sync_all(db)
+        chat = select(ConversationChat.id).where(ConversationChat.chatwoot_id == 701)
+        named = select(ConversationTemplate.name, ConversationTemplate.id)
+        return (
+            db.scalars(chat).one(),
+            inbox_id,
+            {t.name: t.id for t in db.execute(named)},
+        )
+
+
+def test_whatsapp_templates(admin: TestClient, fake: Account) -> None:  # noqa: F811
+    chat_id, inbox_id, templates = _late_whatsapp(admin, fake)
+    stock, offer = templates["item_back_in_stock"], templates["december_offer"]
+    at = f"/conversations/{chat_id}"
+    page = _post(admin, f"{at}/token", {"token": "dayo-token-11112222"}).text
+    assert "Choose a WhatsApp template to write to them again." in page
+    assert "No templates are switched on for this inbox." in page
+
+    # The WhatsApp inbox's panel lists them; one with a photo can't be ticked.
+    panel = f"/conversations/settings?edit={inbox_id}"
+    text = _text(admin.get(panel).text)
+    assert "0 of 2 on" in text and "It starts with a photo. Send it from Chatwoot." in text
+    box = re.search(rf'<input[^>]+name="template_{offer}"[^>]*>', admin.get(panel).text)
+    assert box is not None and "disabled" in box.group(0)
+    save = f"/conversations/settings/inboxes/{inbox_id}"
+    ticked = {"shown": "on", "templates": "1", f"template_{stock}": "on"}
+    assert "Inbox saved." in _post(admin, save, ticked).text
+    assert "1 of 2 on" in _text(admin.get(panel).text)
+    # Saved from somewhere that didn't list them, they stay as they are.
+    _post(admin, save, {"shown": "on"})
+    assert "1 of 2 on" in _text(admin.get(panel).text)
+
+    # The picker: the switched-on one only, its examples, and its preview.
+    page = admin.get(f"/conversations?c={chat_id}").text
+    text = _text(page)
+    assert "Item back in stock" in text and "December offer" not in text
+    assert "For example: 2-burner cooker" in text and "Keep one" in text
+    assert 'data-blank="body_2" data-empty="[Blank 2]"' in page
+
+    def send(**fields: str) -> Any:
+        data = {"template": str(stock), "csrf_token": csrf_token(admin), **fields}
+        return admin.post(f"{at}/template", data=data, headers=HX)
+
+    # A blank left out: its problem shows under it, with what was filled in kept.
+    r = send(body_1="Tunde <b>")
+    assert r.status_code == 422 and "<html" not in r.text and "Not sent." not in r.text
+    assert "Fill this in." in r.text and 'value="Tunde &lt;b&gt;"' in r.text
+    assert f'data-chosen="{stock}"' in r.text
+    fake.down = True
+    r = send(body_1="Tunde", body_2="cooker")
+    assert r.status_code == 422 and "Not sent." in r.text and 'value="cooker"' in r.text
+    fake.down = False
+    r = send(body_1="Tunde", body_2="2-burner cooker")
+    assert r.status_code == 200 and 'data-chosen=""' in r.text
+    assert "Hello Tunde, the 2-burner cooker you asked about is back." in r.text
+    assert fake.conversations[701]["meta"]["assignee"]["id"] == 41
+    assert send(template="nonsense").status_code == 404
+    # They answered: typing is open again and templates are refused.
+    fake.say(701, "Yes please")
+    with session_scope() as db:
+        sync.refresh_chat(db, 701)
+    r = send(body_1="Tunde", body_2="cooker")
+    assert r.status_code == 422 and "You can type freely now" in html.unescape(r.text)
+    assert 'id="reply-notice" data-closed="0"' in r.text

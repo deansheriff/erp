@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.modules.chatbot import service as bot
-from app.modules.conversations import alerts, common
+from app.modules.conversations import alerts, common, whatsapp
 from app.modules.conversations.models import (
     ConversationChat,
     ConversationInbox,
@@ -164,9 +164,13 @@ def refresh_inboxes(db: Session, client: bot.ChatwootClient) -> int:
         name = _text(item.get("name"), 255) or f"Inbox {inbox_id}"
         row = existing.get(inbox_id)
         if row is None:
-            db.add(ConversationInbox(inbox_id=inbox_id, name=name, channel=channel_of(item)))
+            row = ConversationInbox(inbox_id=inbox_id, name=name, channel=channel_of(item))
+            db.add(row)
+            db.flush()
         else:
             row.name, row.channel, row.in_chatwoot = name, channel_of(item), True
+        if row.channel == "whatsapp":
+            whatsapp.copy(db, row, item)
     for inbox_id, row in existing.items():
         if inbox_id not in seen:
             row.in_chatwoot = False

@@ -1,4 +1,4 @@
-{# The reply box (ADR 0042, 19b). Design: conversations.reply.desktop, .states, .mobile.
+{# The reply box (ADR 0042, 19b and 19c). Design: conversations.reply.desktop, .states, .mobile.
    Enter makes a new line: only Send sends (approved 2026-12-23). #}
 {% import "components/ui.html" as ui with context %}
 <div id="reply-box" class="border-t border-line bg-surface">
@@ -23,11 +23,7 @@
   </form>
   {% else %}
   {% set note = mode == "note" %}
-  <form method="post" action="/conversations/{{ chat.id }}/reply" enctype="multipart/form-data"
-        hx-post="/conversations/{{ chat.id }}/reply" hx-encoding="multipart/form-data" hx-target="#reply-box" hx-swap="outerHTML transition:false" hx-push-url="false" hx-disabled-elt="find button[type=submit]"
-        x-data="replyBox" data-mode="{{ 'note' if note else 'reply' }}" data-sender="{{ box.sender }}" data-channel="{{ chat.channel_label }}" data-name="{{ chat.name }}" data-retry="{{ 1 if send_error else 0 }}" x-bind:class="tone" novalidate>
-    {{ ui.csrf_field() }}
-    <input type="hidden" name="mode" value="{{ 'note' if note else 'reply' }}" x-bind:value="mode">
+  <div x-data="replyBox" data-mode="{{ 'note' if note else 'reply' }}" data-sender="{{ box.sender }}" data-channel="{{ chat.channel_label }}" data-name="{{ chat.name }}" data-retry="{{ 1 if send_error else 0 }}" x-bind:class="tone">
     <div class="flex items-center gap-5 border-b border-line bg-surface px-4">
       <button type="button" x-on:click="toReply" x-bind:class="replyTab" x-bind:aria-pressed="isReply" class="-mb-px inline-flex h-11 items-center border-b-2 text-label">Reply</button>
       <button type="button" x-on:click="toNote" x-bind:class="noteTab" x-bind:aria-pressed="isNote" class="-mb-px inline-flex h-11 items-center gap-1.5 border-b-2 text-label">{{ ui.icon("lock", "", "h-3.5 w-3.5") }} Private note</button>
@@ -35,7 +31,13 @@
     {% if send_error %}<p role="alert" class="flex items-start gap-2.5 border-b border-line bg-danger-bg px-4 py-2.5 text-body-sm text-danger-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} <span>Not sent. {{ send_error }}{% if content %} Your message is kept here.{% endif %}{% if had_file %} Choose the file again.{% endif %}</span></p>{% endif %}
     {% if warning %}<p role="status" class="flex items-start gap-2.5 border-b border-line bg-warning-bg px-4 py-2.5 text-body-sm text-warning-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} <span>{{ warning }}</span></p>{% endif %}
     <div x-show="isReply">{% with oob = false %}{% include "conversations/_notice.html" %}{% endwith %}</div>
-    <div class="flex flex-col gap-3 p-4">
+    {% set locked = box.window_closed and not note %}
+    {% if chat.channel == "whatsapp" %}<div x-show="blocked" {% if not locked %}x-cloak{% endif %}>{% include "conversations/_templates.html" %}</div>{% endif %}
+    <form method="post" action="/conversations/{{ chat.id }}/reply" enctype="multipart/form-data"
+          hx-post="/conversations/{{ chat.id }}/reply" hx-encoding="multipart/form-data" hx-target="#reply-box" hx-swap="outerHTML transition:false" hx-push-url="false" hx-disabled-elt="find button[type=submit]"
+          x-show="typing" {% if locked %}x-cloak{% endif %} class="flex flex-col gap-3 p-4" novalidate>
+      {{ ui.csrf_field() }}
+      <input type="hidden" name="mode" value="{{ 'note' if note else 'reply' }}" x-bind:value="mode">
       <div x-show="hasFile" x-cloak class="flex">
         <span class="inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface-sunken py-1 pl-3 pr-1 text-body-sm text-ink">{{ ui.icon("paperclip", "sm", "shrink-0 text-ink-3") }}<span class="truncate" x-text="fileLabel"></span>
           <button type="button" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 hover:text-ink" x-on:click="removeFile" aria-label="Remove the file">{{ ui.icon("x", "sm") }}</button></span>
@@ -49,7 +51,7 @@
         <span class="col-span-3 row-start-2 text-body-sm text-ink-3 lg:col-span-1 lg:col-start-2" x-text="hint">Sent as {{ box.sender }} on {{ chat.channel_label }}</span>
         <button type="submit" class="kx-btn-primary col-start-3 row-start-1 h-11 w-11 rounded-full px-0 lg:row-start-2 lg:w-auto lg:rounded-xl lg:px-5" x-bind:disabled="blocked"><span class="sr-only lg:not-sr-only" x-text="action">Send</span> {{ ui.icon("send", "sm") }}</button>
       </div>
-    </div>
-  </form>
+    </form>
+  </div>
   {% endif %}
 </div>
