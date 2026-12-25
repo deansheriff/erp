@@ -2,6 +2,7 @@
    Design: design/stitch/exports/finance.journal.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 {% from "finance/_lines.html" import line_editor with context %}
 
 {% block content %}
@@ -19,6 +20,7 @@
 {% else %}
 {% call ui.page_header("New journal", "Draft it here; someone else posts it.") %}{% endcall %}
 {% endif %}
+{{ check_notices(warnings) }}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 {% if j and j.post_blocked and j.post_blocked != j.hold_reason %}<div class="mt-5" id="post-blocked">{{ ui.alert("info", j.post_blocked) }}</div>{% endif %}

@@ -1,0 +1,17 @@
+{# Warnings from Checks at the top of a record's page (ADR 0043, 20a). They never block
+   anything. `notices` comes from app.modules.checks.service.
+   Design: design/stitch/exports/checks.record_notice.html, approved with fixes
+   (2026-12-25): the heading on its own line. #}
+{% macro check_notices(notices) -%}
+{% import "components/ui.html" as ui with context %}
+{% for n in notices or [] %}
+{% set tone = "danger" if n.high else "warning" %}
+<div class="mt-5 flex flex-col gap-2 rounded-xl border border-{{ tone }}-text/20 bg-{{ tone }}-bg px-4 py-3 text-body-sm text-{{ tone }}-text sm:flex-row sm:items-center sm:justify-between sm:gap-4" role="status">
+  <div class="flex items-start gap-3">
+    {{ ui.icon("triangle-alert", "sm", "mt-0.5 shrink-0") }}
+    <div><p class="font-semibold">{{ n.title }}</p><p>{{ n.text }}</p></div>
+  </div>
+  {% if n.link %}<a href="{{ n.link }}" class="shrink-0 font-medium underline underline-offset-2">See warning</a>{% endif %}
+</div>
+{% endfor %}
+{%- endmacro %}

@@ -2,6 +2,7 @@
    afterwards. Design: design/stitch/exports/expenses.document.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 
 {% macro line_form(line=None) -%}
 {% set key = line.id|string if line else "new" %}
@@ -66,6 +67,7 @@
   <form method="post" action="/expenses/{{ doc.id }}/cancel">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-ghost text-danger-text">Cancel {{ "advance" if doc.is_advance else "claim" }}</button></form>
   {% endif %}
 {% endcall %}
+{{ check_notices(warnings) }}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 {% for s in doc.steps if s.status in ("returned", "rejected") and s.note %}

@@ -76,6 +76,13 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `chatbot.report.read` | Read chat bot reports | Organisation |  | The overview and analytics: chats, handoffs, unanswered questions, orders and AI spend, with CSV. They include what customers asked. |
 | `chatbot.settings.manage` | Manage the chat bot's settings | Organisation | yes | The Chatwoot connection and its secrets, which inbox answers for which branch and its transfer account, handoff rules, limits, the daily AI spend cap and the messages. |
 
+### checks
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `checks.money.review` | Review money warnings | Organisation |  | See and clear warnings about bills, suppliers' bank details, expenses and journals, and get the morning message. Nobody clears a warning about their own entry. |
+| `checks.settings.manage` | Manage checks | Organisation | yes | Turn checks on or off, and change the numbers they use. |
+
 ### conversations
 
 | Key | Permission | Scopes | Sensitive | Description |
@@ -357,6 +364,8 @@ Everything, including technical settings. Can't be edited or removed.
 | `chatbot.playground.use` | O |
 | `chatbot.report.read` | O |
 | `chatbot.settings.manage` | O |
+| `checks.money.review` | O |
+| `checks.settings.manage` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
 | `conversations.chat.reply` | O |
@@ -550,6 +559,8 @@ Everything except technical settings such as mail, branding and security.
 | `chatbot.playground.use` | O |
 | `chatbot.report.read` | O |
 | `chatbot.settings.manage` | O |
+| `checks.money.review` | O |
+| `checks.settings.manage` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
 | `conversations.chat.reply` | O |
@@ -984,6 +995,8 @@ Approves and posts finance documents.
 | Permission | Scope |
 |---|---|
 | `announcements.announcement.post` | O |
+| `checks.money.review` | O |
+| `checks.settings.manage` | O |
 | `expenses.claim.approve_any` | O |
 | `expenses.claim.approve_finance` | O |
 | `expenses.claim.read` | O |

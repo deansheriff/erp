@@ -338,6 +338,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "fleet.cost.read": ORG,
             "announcements.announcement.post": ORG,
             "pos.report.read": ORG,
+            "checks.money.review": ORG,
+            "checks.settings.manage": ORG,
         },
     ),
     RoleTemplate(

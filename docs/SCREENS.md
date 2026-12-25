@@ -349,3 +349,11 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 | **A customer's chat in the app (messages, reply or private note, photos and files, who has it, resolve)** (`app.customer_chat`) | `app /customers/{id}` | conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat) | personal | Dean Sheriff (2026-12-25) |
 | **Send a WhatsApp template from the app (choose one, fill in its blanks, check it, send)** (`app.customer_template`) | `app /customers/template/{id}` | conversations.chat.reply on that chat | personal | Dean Sheriff (2026-12-25) |
 | **The customer of a chat in the app (orders, invoices, what the bot remembers; link, change or add a customer)** (`app.customer_details`) | `app /customers/details/{id}` | conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat) | personal | Dean Sheriff (2026-12-25) |
+
+## Phase 20
+
+| Screen | Route | Permission | Field classes | Approved by |
+|---|---|---|---|---|
+| **Checks (the warnings by what was decided, with a check filter and search)** (`checks.list`) | `GET /checks` | checks.money.review | — | Dean Sheriff (2026-12-25) |
+| **One warning (what was found, its records, Explain, the decision), and the notice shown on those records' own pages** (`checks.warning`) | `GET /checks/{warning_id}` | checks.money.review | — | Dean Sheriff (2026-12-25) |
+| **Check settings (on or off, the five checks and their figures, the morning message)** (`checks.settings`) | `GET /checks/settings` | checks.settings.manage | — | Dean Sheriff (2026-12-25) |

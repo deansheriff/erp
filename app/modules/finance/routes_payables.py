@@ -18,6 +18,7 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
+from app.modules.checks import service as checks
 from app.modules.finance import (
     bills,
     payables,
@@ -210,6 +211,7 @@ def save_supplier(
             errors=_errors(exc),
         )
         return _render(request, "finance/suppliers.html", context, 422)
+    checks.request_look()
     return _see_other(f"/finance/suppliers/{saved}?notice=saved")
 
 
@@ -236,6 +238,7 @@ def supplier_page(
         "can_manage": _can(db, actor, suppliers.MANAGE),
         "can_buy": _can(db, actor, purchasing.CREATE),
         "can_pay": _can(db, actor, payments.CREATE),
+        "warnings": checks.notices(db, actor, "supplier", supplier.id),
         "notice": "Saved." if notice == "saved" else None,
         "page_title": supplier.name,
     }
@@ -618,6 +621,7 @@ def _bill_context(
         "tones": bills.STATUS_TONES,
         "kind_labels": bills.KIND_LABELS,
         "tolerance": periods.settings(db).price_tolerance,
+        "warnings": checks.notices(db, actor, "bill", view.id) if view else [],
         "today": today,
         "values": {},
         "errors": {},
@@ -798,6 +802,11 @@ def _payment_context(
         "allocations": allocations,
         "status_labels": payments.STATUS_LABELS,
         "tones": payments.STATUS_TONES,
+        "warnings": checks.payment_notices(
+            db, actor, view.id, view.supplier_id, draft=view.status == "draft"
+        )
+        if view
+        else [],
         "today": today,
         "values": {},
         "errors": {},
@@ -876,6 +885,7 @@ def save_payment(
             errors=_errors(exc),
         )
         return _render(request, "finance/payment.html", context, 422)
+    checks.request_look()
     return _see_other(f"/finance/payments/{saved}?notice=saved")
 
 

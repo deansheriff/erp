@@ -193,7 +193,15 @@ def save(
             payment_terms_days=terms,
         )
         db.add(row)
-    keys = ("name", "kind", "payment_terms_days", "bank_code", "account_number", "is_active")
+    keys = (
+        "name",
+        "kind",
+        "payment_terms_days",
+        "bank_name",
+        "bank_code",
+        "account_number",
+        "is_active",
+    )
     before = {k: getattr(row, k, None) for k in keys}
     row.name, row.kind = data.name.strip(), data.kind
     row.email = data.email.strip().lower() or None

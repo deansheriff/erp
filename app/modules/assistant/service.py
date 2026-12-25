@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict
+from app.identity.schemas import Actor
 from app.modules.assistant import common
 from app.modules.assistant.providers import (
     Message,
@@ -32,6 +33,8 @@ __all__ = [
     "customer_chats_problem",
     "customer_chats_provider",
     "document_text",
+    "explain_problem",
+    "explain_warning",
     "kind_labels",
 ]
 
@@ -83,6 +86,24 @@ def agents_provider(db: Session) -> tuple[BotProvider, frozenset[str]]:
     return BotProvider(provider_for(db), row.provider, row.model), frozenset(
         row.accepted_kinds or []
     )
+
+
+def explain_problem(db: Session) -> str | None:
+    """None when a warning from Checks may be explained; otherwise why not (ADR 0043)."""
+    return common.available(db, "check")
+
+
+def explain_warning(db: Session, actor: Actor, *, title: str, facts: list[str], link: str) -> str:
+    """Plain words on why a warning is worth a look, kept in the person's history. Raises
+    Conflict when it can't be had."""
+    from app.modules.assistant import features, history  # noqa: PLC0415  (features read modules)
+
+    row = history.get(
+        db, actor, features.explain_warning(db, actor, title=title, facts=facts, link=link)
+    )
+    if row.status == "refused":
+        raise Conflict(str(row.reply.get("message") or "The provider declined to answer."))
+    return str(row.reply["explanation"])
 
 
 def kind_labels() -> dict[str, str]:

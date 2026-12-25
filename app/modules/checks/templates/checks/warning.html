@@ -1,0 +1,86 @@
+{# Checks → one warning (ADR 0043, 20a): what was found, the records, Explain, and the
+   decision.
+   Design: design/stitch/exports/checks.warning.html, approved with fixes (2026-12-25):
+   Explain starts as a button; a note replaces the decision for the person whose entry it
+   is; a decided warning shows who, when and why, with Reopen. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+<div class="mx-auto max-w-[760px]">
+  <a href="/checks" class="inline-flex items-center gap-1.5 text-body-sm text-ink-3 hover:text-ink">{{ ui.icon("arrow-left", "sm") }} Checks</a>
+  <header class="mt-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="font-h1 text-h1">{{ v.label }}</h1>
+      {% if w.severity == "high" %}{{ ui.badge("danger", "High") }}{% endif %}
+      {{ ui.badge(status_tone, status_label) }}
+    </div>
+    <p class="mt-1 text-body-sm text-ink-3">Found: {{ v.found }}</p>
+  </header>
+  {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+  {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+  <div class="mt-6 space-y-6">
+    <section class="kx-card p-6" aria-labelledby="found-h">
+      <h2 id="found-h" class="font-h2 text-h2">What was found</h2>
+      <p class="mt-3 text-body-sm text-ink-2"><span class="font-medium text-ink">{{ w.subject }}</span>{% if w.amount is not none %} · <span class="tnum">{{ w.amount | money }}</span>{% endif %}</p>
+      <p class="mt-1 text-body-sm text-ink-2">{{ w.reason }}</p>
+      {% if w.facts %}
+      <dl class="mt-4 grid gap-4 rounded-xl bg-surface-sunken p-4 text-body-sm sm:grid-cols-2">
+        {% for label, value in w.facts %}<div><dt class="text-ink-3">{{ label }}</dt><dd class="mt-0.5 font-medium">{{ value }}</dd></div>{% endfor %}
+      </dl>
+      {% endif %}
+    </section>
+
+    <section class="kx-card p-6" aria-labelledby="records-h">
+      <h2 id="records-h" class="font-h2 text-h2">Records</h2>
+      <ul class="mt-2 divide-y divide-line">
+        {% for r in v.records %}
+        <li><a href="{{ r.href }}" class="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 text-body-sm font-medium hover:bg-surface-sunken"><span class="min-w-0">{{ r.label }}</span>{{ ui.icon("chevron-right", "sm", "shrink-0 text-ink-3") }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if w.explanation or errors.get("explain") or (not explain_off and w.status != "gone") %}
+    <section id="explain" class="kx-card p-6" aria-labelledby="explain-h">
+      <h2 id="explain-h" class="font-h2 text-h2">Explain</h2>
+      {% if errors.get("explain") %}<div class="mt-3">{{ ui.alert("danger", errors["explain"]) }}</div>{% endif %}
+      {% if w.explanation %}
+      <p class="mt-3 whitespace-pre-line text-body-sm text-ink-2">{{ w.explanation }}</p>
+      <p class="mt-3 text-body-sm text-ink-3">Written by AI from this warning's facts. Check it yourself.</p>
+      {% elif not explain_off %}
+      <p class="mt-2 text-body-sm text-ink-3">Ask AI why this is worth a look and what to check first. It gets the check, dates, amounts, record numbers and supplier, never people's names, bank details or receipts. It uses one of your monthly assistant requests.</p>
+      <form method="post" action="/checks/{{ w.id }}/explain" class="mt-4">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">{{ ui.icon("sparkles", "sm") }} Explain</button></form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="kx-card p-6" aria-labelledby="decision-h">
+      <h2 id="decision-h" class="font-h2 text-h2">{{ "Your decision" if v.can_decide else "Decision" }}</h2>
+      {% if v.can_decide %}
+      <form method="post" action="/checks/{{ w.id }}/decide" class="mt-4 space-y-4" novalidate>
+        {{ ui.csrf_field() }}
+        <div>
+          <label class="kx-label" for="note">Reason or note</label>
+          <textarea id="note" name="note" rows="3" maxlength="2000" class="kx-input h-auto" {% if errors.get("note") %}aria-invalid="true" aria-describedby="note-error"{% endif %}>{{ values.get("note", "") }}</textarea>
+          {{ ui.field_error(errors, "note") }}
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" name="decision" value="fine" class="kx-btn-primary">Mark as fine</button>
+          <button type="submit" name="decision" value="problem" class="kx-btn-secondary">It's a real problem</button>
+        </div>
+        <p class="text-body-sm text-ink-3">This doesn't change or block any record.</p>
+      </form>
+      {% elif w.status == "open" %}
+      <p class="mt-3 text-body-sm text-ink-2">{{ own_entry }}</p>
+      {% elif w.status == "gone" %}
+      <p class="mt-3 text-body-sm text-ink-2">Closed by the system{% if decided %} · {{ decided }}{% endif %}. What it was about has changed, so it no longer applies.</p>
+      {% else %}
+      <p class="mt-3 text-body-sm"><span class="font-medium">{{ status_label }}</span> <span class="text-ink-3">· {{ v.decided_by or "Someone" }} · {{ decided }}</span></p>
+      <p class="mt-2 whitespace-pre-line text-body-sm text-ink-2">{{ w.note }}</p>
+      {% if v.can_reopen %}<form method="post" action="/checks/{{ w.id }}/reopen" class="mt-4">{{ ui.csrf_field() }}<button type="submit" class="kx-btn-secondary">{{ ui.icon("rotate-ccw", "sm") }} Reopen</button></form>{% endif %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

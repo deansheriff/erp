@@ -22,6 +22,7 @@ from app.core.numbering import next_number
 from app.files import service as files
 from app.identity.models import User
 from app.identity.schemas import Actor
+from app.modules.expenses import checks_link
 from app.modules.expenses import settings as config
 from app.modules.expenses.files import EXPENSE_RECEIPT
 from app.modules.expenses.models import (
@@ -46,6 +47,7 @@ APPROVE_ANY = "expenses.claim.approve_any"
 APPROVE_FINANCE = "expenses.claim.approve_finance"
 REIMBURSE = "expenses.claim.reimburse"
 OVERRIDE = "expenses.claim.reimburse_override"
+checks = checks_link  # what the checks read (ADR 0043)
 EDITABLE = ("draft", "returned")
 MIN_NOTE = 5
 ZERO = Decimal("0.00")

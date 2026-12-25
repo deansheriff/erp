@@ -1,0 +1,76 @@
+{# Checks → the warnings (ADR 0043, 20a): tabs by what was decided, a check filter, search,
+   and the table.
+   Design: design/stitch/exports/checks.list.html, approved with fixes (2026-12-25):
+   record numbers in the normal font. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Checks", "Things in your records that are worth a second look. A warning never blocks anything.") %}
+  {% if can_set %}<a href="/checks/settings" class="kx-btn-secondary">{{ ui.icon("settings", "sm") }} Settings</a>{% endif %}
+{% endcall %}
+{% if not enabled %}<div class="mt-5">{{ ui.alert("info", "Checks are off, so nothing new is being looked at." ~ (" Turn them on in Settings." if can_set else "")) }}</div>{% endif %}
+
+<div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
+  <nav class="kx-scroll-x -mb-px flex gap-6" aria-label="Warnings by decision">
+    {% for key, label, count, href in tabs %}
+    <a href="{{ href }}" class="whitespace-nowrap border-b-2 pb-3 pt-2 text-body-sm {{ 'border-ink font-semibold text-ink' if tab == key else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }} <span class="ml-1 font-normal text-ink-3">{{ count }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/checks" class="flex w-full flex-wrap items-center gap-2 pb-3 sm:w-auto" x-data="autoSubmit">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label for="f-check" class="sr-only">Check</label>
+    <select id="f-check" name="check" class="kx-input h-10 w-full sm:w-60" x-on:change="send"><option value="">All checks</option>{% for key, label in checks %}<option value="{{ key }}" {% if check == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label for="f-q" class="sr-only">Search warnings</label>
+    <input id="f-q" name="q" type="search" maxlength="100" value="{{ q }}" placeholder="Search warnings" class="kx-input h-10 w-full sm:w-56">
+  </form>
+</div>
+
+<section class="kx-card mt-5 overflow-hidden" aria-label="Warnings">
+  {% if found.rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full text-left text-body-sm">
+      <thead class="hidden border-b border-line bg-surface-sunken lg:table-header-group"><tr>
+        <th scope="col" class="px-6 py-3 font-overline text-overline uppercase text-ink-3">Warning</th>
+        <th scope="col" class="px-4 py-3 font-overline text-overline uppercase text-ink-3">Record</th>
+        <th scope="col" class="px-4 py-3 text-right font-overline text-overline uppercase text-ink-3">Amount</th>
+        <th scope="col" class="px-4 py-3 font-overline text-overline uppercase text-ink-3">Found</th>
+        <th scope="col" class="w-10 py-3 pr-6"><span class="sr-only">Open</span></th>
+      </tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in found.rows %}
+        <tr class="relative transition-colors duration-base hover:bg-surface-sunken/60">
+          <td class="px-4 py-4 align-top sm:px-6">
+            <span class="flex flex-wrap items-center gap-2"><a href="/checks/{{ r.id }}" class="font-semibold after:absolute after:inset-0 after:content-['']">{{ r.label }}</a>{% if r.high %}{{ ui.badge("danger", "High") }}{% endif %}</span>
+            <span class="mt-0.5 block text-ink-2">{{ r.reason }}</span>
+            {# On a narrow screen the other columns sit under the reason. #}
+            <span class="mt-1.5 block text-ink-3 lg:hidden">{{ r.subject }}{% if r.amount is not none %} · <span class="tnum">{{ r.amount | money }}</span>{% endif %} · {{ r.found }}</span>
+          </td>
+          <td class="hidden px-4 py-4 align-top lg:table-cell">{{ r.subject }}</td>
+          <td class="hidden whitespace-nowrap px-4 py-4 text-right align-top tnum lg:table-cell">{{ r.amount | money if r.amount is not none else "—" }}</td>
+          <td class="hidden whitespace-nowrap px-4 py-4 align-top text-ink-2 lg:table-cell">{{ r.found }}</td>
+          <td class="w-10 py-4 pr-4 text-right text-ink-3">{{ ui.icon("chevron-right", "sm") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif q or check %}
+  {% call ui.empty_state("search", "Nothing matches", "Try another check or other words.") %}{% endcall %}
+  {% elif tab == "open" %}
+  {% call ui.empty_state("shield-check", "Nothing to check", "Warnings appear here when something in your records is worth a second look.") %}{% endcall %}
+  {% else %}
+  {% call ui.empty_state("shield-check", "Nothing here", "Warnings move here once someone decides them, or when their cause is gone.") %}{% endcall %}
+  {% endif %}
+</section>
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-body-sm text-ink-3">
+  <p>{{ found.total }} warning{{ "s" if found.total != 1 }}</p>
+  {% if found.pages > 1 %}
+  <nav class="flex items-center gap-3" aria-label="Pages">
+    {% if found.page > 1 %}<a href="{{ pager }}{{ found.page - 1 }}" class="kx-btn-secondary h-10">Newer</a>{% endif %}
+    <span>Page {{ found.page }} of {{ found.pages }}</span>
+    {% if found.page < found.pages %}<a href="{{ pager }}{{ found.page + 1 }}" class="kx-btn-secondary h-10">Older</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -357,6 +357,25 @@ def with_sha256(db: Session, sha256: str) -> list[uuid.UUID]:
     )
 
 
+def ids_with_hashes(db: Session, hashes: set[str]) -> list[uuid.UUID]:
+    """Every file with one of these contents (ADR 0043: a receipt on two claims)."""
+    if not hashes:
+        return []
+    return list(db.scalars(select(StoredFile.id).where(StoredFile.sha256.in_(hashes))))
+
+
+def hashes_of(db: Session, file_ids: set[uuid.UUID | None]) -> dict[uuid.UUID, str]:
+    ids = {i for i in file_ids if i is not None}
+    if not ids:
+        return {}
+    rows = db.execute(
+        select(StoredFile.id, StoredFile.sha256).where(
+            StoredFile.id.in_(ids), StoredFile.sha256.is_not(None)
+        )
+    )
+    return {file_id: sha for file_id, sha in rows if sha}
+
+
 def sha256_of(db: Session, file_id: uuid.UUID) -> str | None:
     row = db.get(StoredFile, file_id)
     return row.sha256 if row is not None else None

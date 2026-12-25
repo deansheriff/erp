@@ -103,6 +103,22 @@ def actors(db: Session) -> list[tuple[uuid.UUID, str]]:
     return [(actor_id, label or "—") for actor_id, label in rows if actor_id is not None]
 
 
+def by_action(
+    db: Session,
+    action: str,
+    *,
+    since: datetime | None = None,
+    entity_ids: list[str] | None = None,
+) -> list[AuditLog]:
+    """Every successful event of one kind, oldest first (ADR 0043: what the checks read)."""
+    query = select(AuditLog).where(AuditLog.action == action, AuditLog.outcome == "success")
+    if since is not None:
+        query = query.where(AuditLog.occurred_at >= since)
+    if entity_ids is not None:
+        query = query.where(AuditLog.entity_id.in_(entity_ids))
+    return list(db.scalars(query.order_by(AuditLog.occurred_at, AuditLog.id)))
+
+
 def for_entity(db: Session, entity_type: str, entity_id: str, limit: int = 20) -> list[AuditLog]:
     """The newest events about one record, for activity timelines."""
     return list(

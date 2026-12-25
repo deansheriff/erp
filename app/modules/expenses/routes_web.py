@@ -18,6 +18,7 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.files import service as files
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
+from app.modules.checks import service as checks
 from app.modules.expenses import service, settings
 from app.modules.expenses.files import EXPENSE_RECEIPT
 from app.modules.finance import service as finance
@@ -203,6 +204,7 @@ def _document_context(
         "advances": service.open_advances(db, doc.employee_id) if doc.can_edit else [],
         "config": settings.get_settings(db),
         "route": route,
+        "warnings": checks.notices(db, actor, "claim", doc.id),
         "can_view_receipts": bool(engine.check(db, actor.user_id, "expenses.claim.read")),
         "today": clock.today(),
         "values": {},

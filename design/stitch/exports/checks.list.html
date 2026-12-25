@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checks – warnings list</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#321300",
+            "surface": "#FFFFFF",
+            "surface-raised": "#FFFFFF",
+            "canvas": "#F6F6FA",
+            "danger-text": "#B4232F",
+            "iris-hover": "#4A3CC4",
+            "inverse-primary": "#c5c0ff",
+            "surface-variant": "#e2e2e6",
+            "info-bg": "#DFEBFF",
+            "surface-container-highest": "#e2e2e6",
+            "secondary-fixed": "#c7f24c",
+            "secondary": "#4f6600",
+            "inverse-surface": "#2e3034",
+            "secondary-fixed-dim": "#acd530",
+            "line-strong": "#8B8BA6",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#e4dfff",
+            "lime-ink": "#4D7A0A",
+            "success-text": "#0F6B3E",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary-container": "#9f4a00",
+            "destructive": "#C42836",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f3f3f7",
+            "on-secondary-container": "#536b00",
+            "iris-tint": "#EEECFD",
+            "inverse-on-surface": "#f0f0f4",
+            "primary-fixed-dim": "#c5c0ff",
+            "surface-bright": "#f9f9fd",
+            "surface-tint": "#5646d7",
+            "ink": "#16162A",
+            "background": "#f9f9fd",
+            "surface-container-high": "#e8e8ec",
+            "surface-sunken": "#EFEFF6",
+            "warning-bg": "#FFF1D6",
+            "on-tertiary": "#ffffff",
+            "lime": "#C5F04A",
+            "on-secondary": "#ffffff",
+            "success-bg": "#DDF7E8",
+            "on-background": "#1a1c1f",
+            "error-container": "#ffdad6",
+            "warning-text": "#8A4B00",
+            "on-tertiary-container": "#ffd7c1",
+            "primary": "#412ec2",
+            "on-primary-fixed": "#140067",
+            "surface-dim": "#d9dade",
+            "on-surface": "#1a1c1f",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "line": "#E4E4EE",
+            "surface-container": "#ededf1",
+            "on-error": "#ffffff",
+            "on-iris": "#FFFFFF",
+            "tertiary-fixed-dim": "#ffb68b",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#474554",
+            "error": "#ba1a1a",
+            "ink-2": "#4B4B66",
+            "outline-variant": "#c8c4d7",
+            "danger-bg": "#FFE4E6",
+            "outline": "#787586",
+            "ink-3": "#626280",
+            "on-secondary-fixed": "#161f00",
+            "primary-container": "#5a4bdb",
+            "on-tertiary-fixed-variant": "#743400",
+            "info-text": "#1D55B8",
+            "tertiary": "#7a3700",
+            "on-primary-fixed-variant": "#3d28be",
+            "iris": "#5A4BDB",
+            "on-primary-container": "#e0dbff",
+            "secondary-container": "#c4ef49"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-2xl": "3rem",
+            "space-3xl": "4rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label": ["Inter"],
+            "body": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "stat": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "display": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-screen">
+<main class="max-w-5xl mx-auto py-8 px-6">
+<!-- 1. Page Header -->
+<header class="flex items-start justify-between gap-4 mb-8">
+<div>
+<h1 class="font-h1 text-h1 text-ink">Checks</h1>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">Things in your records that are worth a second look. A warning never blocks anything.</p>
+</div>
+<button class="inline-flex items-center justify-center h-11 px-4 rounded-lg bg-surface border border-line text-ink font-label text-label hover:bg-surface-container-low transition-colors shrink-0" type="button">
+        Settings
+      </button>
+</header>
+<!-- 2. Filter & Tabs Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-3 mb-4">
+<div aria-label="Warning status tabs" class="flex items-center gap-6" role="tablist">
+<button aria-selected="true" class="tab-btn relative pb-3 -mb-3.5 font-label text-label font-semibold text-ink border-b-2 border-ink transition-colors" role="tab" type="button">
+          Open <span class="ml-1 text-ink-3 font-normal">5</span>
+</button>
+<button aria-selected="false" class="tab-btn relative pb-3 -mb-3.5 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors" role="tab" type="button">
+          Fine <span class="ml-1 text-ink-3 font-normal">12</span>
+</button>
+<button aria-selected="false" class="tab-btn relative pb-3 -mb-3.5 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors" role="tab" type="button">
+          Real problem <span class="ml-1 text-ink-3 font-normal">1</span>
+</button>
+<button aria-selected="false" class="tab-btn relative pb-3 -mb-3.5 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors" role="tab" type="button">
+          No longer applies <span class="ml-1 text-ink-3 font-normal">3</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<select aria-label="Filter by check type" class="h-10 pl-3 pr-8 rounded-lg bg-surface border border-line text-ink font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-0">
+<option value="all">All checks</option>
+<option value="bank">Bank details</option>
+<option value="duplicate">Duplicates</option>
+<option value="round">Round-sum</option>
+<option value="journal">Odd-hour journal</option>
+</select>
+<div class="relative">
+<span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-[18px] pointer-events-none">search</span>
+<input aria-label="Search warnings" class="h-10 w-56 pl-9 pr-3 rounded-lg bg-surface border border-line text-ink placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-0" id="searchInput" placeholder="Search warnings" type="search"/>
+</div>
+</div>
+</div>
+<!-- 3. White Card with Clean Table -->
+<div class="bg-surface rounded-2xl border border-line shadow-[0_1px_2px_rgb(22_22_42_/_0.04)] overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken border-b border-line">
+<th class="py-3 pl-6 pr-4 font-overline text-overline uppercase text-ink-3" scope="col">Warning</th>
+<th class="py-3 px-4 font-overline text-overline uppercase text-ink-3" scope="col">Record</th>
+<th class="py-3 px-4 font-overline text-overline uppercase text-ink-3 text-right" scope="col">Amount</th>
+<th class="py-3 px-4 font-overline text-overline uppercase text-ink-3" scope="col">Found</th>
+<th class="py-3 pl-2 pr-6 w-10" scope="col"><span class="sr-only">Open details</span></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line" id="warningsTableBody">
+<tr class="warning-row group hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 pl-6 pr-4 align-top">
+<div class="flex items-center gap-2">
+<span class="font-label text-label font-semibold text-ink">Supplier bank details changed</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-danger-bg text-danger-text font-overline text-overline">High</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Changed 2 days before PAY-00041 was prepared. New account ends 4417.</p>
+</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink whitespace-nowrap">Bello Foods Ltd</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink text-right tabular-nums whitespace-nowrap">₦1,250,000.00</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink-2 whitespace-nowrap">Today, 09:12</td>
+<td class="py-4 pl-2 pr-6 align-middle text-right">
+<span aria-hidden="true" class="material-symbols-outlined text-ink-3 group-hover:text-ink text-[20px] transition-colors">chevron_right</span>
+</td>
+</tr>
+<tr class="warning-row group hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 pl-6 pr-4 align-top">
+<div class="font-label text-label font-semibold text-ink">Likely duplicate bill</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Same supplier and total as BILL-00118, 6 days apart.</p>
+</td>
+<td class="py-4 px-4 align-top font-mono text-body-sm text-ink whitespace-nowrap">BILL-00123</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink text-right tabular-nums whitespace-nowrap">₦430,000.00</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink-2 whitespace-nowrap">Today, 02:00</td>
+<td class="py-4 pl-2 pr-6 align-middle text-right">
+<span aria-hidden="true" class="material-symbols-outlined text-ink-3 group-hover:text-ink text-[20px] transition-colors">chevron_right</span>
+</td>
+</tr>
+<tr class="warning-row group hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 pl-6 pr-4 align-top">
+<div class="font-label text-label font-semibold text-ink">Same expense twice</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">The same receipt is also on EXP-00087.</p>
+</td>
+<td class="py-4 px-4 align-top font-mono text-body-sm text-ink whitespace-nowrap">EXP-00092</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink text-right tabular-nums whitespace-nowrap">₦18,500.00</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink-2 whitespace-nowrap">Yesterday</td>
+<td class="py-4 pl-2 pr-6 align-middle text-right">
+<span aria-hidden="true" class="material-symbols-outlined text-ink-3 group-hover:text-ink text-[20px] transition-colors">chevron_right</span>
+</td>
+</tr>
+<tr class="warning-row group hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 pl-6 pr-4 align-top">
+<div class="font-label text-label font-semibold text-ink">Round-sum expense</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Exactly ₦50,000.00 for Transport.</p>
+</td>
+<td class="py-4 px-4 align-top font-mono text-body-sm text-ink whitespace-nowrap">EXP-00090</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink text-right tabular-nums whitespace-nowrap">₦50,000.00</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink-2 whitespace-nowrap">Yesterday</td>
+<td class="py-4 pl-2 pr-6 align-middle text-right">
+<span aria-hidden="true" class="material-symbols-outlined text-ink-3 group-hover:text-ink text-[20px] transition-colors">chevron_right</span>
+</td>
+</tr>
+<tr class="warning-row group hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-4 pl-6 pr-4 align-top">
+<div class="font-label text-label font-semibold text-ink">Journal at an odd hour</div>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">Posted by hand at 23:48.</p>
+</td>
+<td class="py-4 px-4 align-top font-mono text-body-sm text-ink whitespace-nowrap">JNL-00311</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink text-right tabular-nums whitespace-nowrap">₦96,000.00</td>
+<td class="py-4 px-4 align-top font-body-sm text-body-sm text-ink-2 whitespace-nowrap">23 Dec</td>
+<td class="py-4 pl-2 pr-6 align-middle text-right">
+<span aria-hidden="true" class="material-symbols-outlined text-ink-3 group-hover:text-ink text-[20px] transition-colors">chevron_right</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- 4. Footer Text -->
+<p class="font-body-sm text-body-sm text-ink-3 mt-4" id="footerCount">5 open warnings</p>
+</main>
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const rows = Array.from(document.querySelectorAll('.warning-row'));
+    const footerCount = document.getElementById('footerCount');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const match = row.textContent.toLowerCase().includes(query);
+        row.style.display = match ? '' : 'none';
+        if (match) visible += 1;
+      });
+      footerCount.textContent = `${visible} open ${visible === 1 ? 'warning' : 'warnings'}`;
+    });
+  </script>
+</body></html>

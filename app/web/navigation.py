@@ -318,6 +318,16 @@ MODULES: tuple[NavModule, ...] = (
         ),
     ),
     NavModule(
+        "checks",
+        "Checks",
+        "scan-search",
+        "/checks",
+        (
+            NavSection("Warnings", "/checks", permission="checks.money.review"),
+            NavSection("Settings", "/checks/settings", permission="checks.settings.manage"),
+        ),
+    ),
+    NavModule(
         "announcements",
         "Announcements",
         "megaphone",

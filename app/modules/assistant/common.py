@@ -23,6 +23,7 @@ MANAGE_POLICIES = "assistant.policy.manage"
 HIRING = "assistant.hiring.draft"
 EVIDENCE = "assistant.evidence.summarise"
 TICKETS = "assistant.ticket.suggest"
+CHECKS = "checks.money.review"  # explaining a warning (ADR 0043)
 SETTINGS = "system.ai.manage"
 
 PROVIDER_LABELS = {"anthropic": "Anthropic (Claude)", "openai": "OpenAI", "gemini": "Google Gemini"}
@@ -61,7 +62,8 @@ KIND_HINTS = {
     ),
     "business_records": (
         "For agents: customers and suppliers with their balances, stock levels, positions, "
-        "and jobs with their applicant counts."
+        "and jobs with their applicant counts. For Checks, when someone asks to have a "
+        "warning explained: its supplier, dates, amounts and record numbers."
     ),
     "attached_documents": (
         "For agents: the files people attach to a task (PDF, Word, Excel, CSV, photos), as "
@@ -73,6 +75,7 @@ FEATURE_LABELS = {
     "hiring": "Job description",
     "evidence": "Appraisal evidence",
     "ticket": "Ticket suggestion",
+    "check": "Warning explained",
 }
 # What each feature sends, so it stays off until those kinds are accepted.
 NEEDS = {
@@ -80,8 +83,15 @@ NEEDS = {
     "hiring": ("directory",),
     "evidence": ("directory", "work_records"),
     "ticket": ("support_tickets",),
+    "check": ("business_records",),
 }
-FEATURE_PERMISSIONS = {"policy": ASK, "hiring": HIRING, "evidence": EVIDENCE, "ticket": TICKETS}
+FEATURE_PERMISSIONS = {
+    "policy": ASK,
+    "hiring": HIRING,
+    "evidence": EVIDENCE,
+    "ticket": TICKETS,
+    "check": CHECKS,
+}
 
 
 def can(db: Session, user_id: uuid.UUID, permission: str) -> bool:

@@ -3,6 +3,7 @@
    Design: design/stitch/exports/finance.bill.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 
 {% block content %}
 {% set b = bill %}
@@ -23,6 +24,7 @@
 {% else %}
 {% call ui.page_header("New bill", "Record a supplier's invoice. Prices exclude VAT. Someone other than you approves it.") %}{% endcall %}
 {% endif %}
+{{ check_notices(warnings) }}
 {% if notice %}<div class="mt-5">{{ ui.alert("warning" if b and b.status == "held" else "success", notice) }}</div>{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 {% if b and b.approve_blocked %}<div class="mt-5" id="approve-blocked">{{ ui.alert("info", b.approve_blocked) }}</div>{% endif %}

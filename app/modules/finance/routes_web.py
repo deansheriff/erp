@@ -18,6 +18,7 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
+from app.modules.checks import service as checks
 from app.modules.finance import (
     accounts,
     journals,
@@ -277,6 +278,7 @@ def _journal_context(
         "journal": view,
         "rows": _form_rows(lines),
         "tones": STATUS_TONES,
+        "warnings": checks.notices(db, actor, "journal", view.id) if view else [],
         "today": clock.today(),
         "values": {},
         "errors": {},

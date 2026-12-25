@@ -311,6 +311,8 @@ def history_item(db: Db, actor: CurrentActor, request_id: uuid.UUID) -> Response
     }
     if row.feature == "ticket":
         return _see_other(f"/support/{row.inputs.get('ticket_id', '')}")
+    if row.feature == "check":
+        return _see_other(str(row.inputs.get("link") or "/checks"))
     return _see_other(f"{pages[row.feature]}?r={row.id}")
 
 

@@ -184,7 +184,8 @@ def clean_db(migrated_db: None) -> Iterator[None]:
                 "chatbot_knowledge_files, "
                 "chatbot_messages, chatbot_webhook_events, chatbot_usage, chatbot_contacts, "
                 "chatbot_notices, chatbot_panel_links, recruitment_settings, "
-                "recruitment_requisitions, recruitment_jobs, recruitment_attempts "
+                "recruitment_requisitions, recruitment_jobs, recruitment_attempts, "
+                "check_settings, check_warnings "
                 "CASCADE"
             )
         )
@@ -212,6 +213,7 @@ def clean_db(migrated_db: None) -> Iterator[None]:
         _migration("0044_agents.py").seed_defaults(conn)
         _migration("0045_agent_drafts.py").seed_defaults(conn)
         _migration("0046_agent_attachments.py").seed_defaults(conn)
+        _migration("0055_checks.py").seed_defaults(conn)
         conn.execute(
             text(
                 "UPDATE installation SET installed_at = NULL, setup_token_hash = NULL, "

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checks – one warning</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f9f9fd",
+            "line-strong": "#8B8BA6",
+            "on-secondary": "#ffffff",
+            "info-bg": "#DFEBFF",
+            "ink-2": "#4B4B66",
+            "secondary-fixed": "#c7f24c",
+            "inverse-surface": "#2e3034",
+            "on-primary-fixed": "#140067",
+            "canvas": "#F6F6FA",
+            "surface-raised": "#FFFFFF",
+            "lime-ink": "#4D7A0A",
+            "surface-dim": "#d9dade",
+            "outline": "#787586",
+            "ink-3": "#626280",
+            "on-secondary-container": "#536b00",
+            "warning-bg": "#FFF1D6",
+            "on-tertiary-fixed": "#321300",
+            "surface-variant": "#e2e2e6",
+            "surface-sunken": "#EFEFF6",
+            "surface-container-high": "#e8e8ec",
+            "line": "#E4E4EE",
+            "surface-container-highest": "#e2e2e6",
+            "on-primary-fixed-variant": "#3d28be",
+            "on-surface": "#1a1c1f",
+            "lime": "#C5F04A",
+            "success-text": "#0F6B3E",
+            "on-surface-variant": "#474554",
+            "primary-container": "#5a4bdb",
+            "ink": "#16162A",
+            "secondary-container": "#c4ef49",
+            "info-text": "#1D55B8",
+            "tertiary-fixed": "#ffdbc8",
+            "iris-tint": "#EEECFD",
+            "secondary": "#4f6600",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "iris": "#5A4BDB",
+            "surface-container": "#ededf1",
+            "danger-bg": "#FFE4E6",
+            "surface": "#FFFFFF",
+            "inverse-primary": "#c5c0ff",
+            "inverse-on-surface": "#f0f0f4",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb68b",
+            "on-primary-container": "#e0dbff",
+            "danger-text": "#B4232F",
+            "outline-variant": "#c8c4d7",
+            "primary-fixed-dim": "#c5c0ff",
+            "success-bg": "#DDF7E8",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed": "#161f00",
+            "warning-text": "#8A4B00",
+            "surface-bright": "#f9f9fd",
+            "destructive": "#C42836",
+            "on-tertiary-fixed-variant": "#743400",
+            "primary-fixed": "#e4dfff",
+            "tertiary-container": "#9f4a00",
+            "tertiary": "#7a3700",
+            "on-primary": "#ffffff",
+            "on-iris": "#FFFFFF",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "secondary-fixed-dim": "#acd530",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#5646d7",
+            "on-background": "#1a1c1f",
+            "iris-hover": "#4A3CC4",
+            "on-tertiary-container": "#ffd7c1",
+            "surface-container-low": "#f3f3f7",
+            "primary": "#412ec2",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-3xl": "4rem",
+            "margin": "2rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-2xl": "3rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "display": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "h3": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "overline": ["Inter"],
+            "body": ["Inter"]
+          },
+          "fontSize": {
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-screen">
+<main class="max-w-[760px] mx-auto px-6 py-10">
+<!-- 1. Back link -->
+<div class="mb-6">
+<a class="inline-flex items-center gap-1.5 font-label text-label text-ink-3 hover:text-ink transition-colors duration-150" href="#">
+<span aria-hidden="true">←</span>
+<span>Checks</span>
+</a>
+</div>
+<!-- 2. Header -->
+<header class="mb-8">
+<div class="flex flex-wrap items-center gap-3 mb-2">
+<h1 class="font-h1 text-h1 text-ink">Supplier bank details changed</h1>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label bg-danger-bg text-danger-text">
+            High
+          </span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label bg-surface-sunken text-ink-2">
+            Open
+          </span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Found today at 09:12</p>
+</header>
+<div class="space-y-6">
+<!-- 3. Card 1 — What was found -->
+<section class="bg-surface border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<h2 class="font-h2 text-h2 text-ink mb-3">What was found</h2>
+<p class="font-body-sm text-body-sm text-ink-2 mb-4 leading-relaxed">
+          Bello Foods Ltd's bank details were changed on 23 Dec 2026, 2 days before payment PAY-00041 was prepared.
+        </p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface-sunken rounded-xl p-4 mb-4">
+<div>
+<div class="font-label text-label text-ink-3 mb-1">Before</div>
+<div class="font-body-sm text-body-sm text-ink font-medium">Zenith Bank, account ending 9023</div>
+</div>
+<div>
+<div class="font-label text-label text-ink-3 mb-1">Now</div>
+<div class="font-body-sm text-body-sm text-ink font-medium">Opay, account ending 4417</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">
+          Changed by: <span class="text-ink-2 font-medium">Tunde Ade, 23 Dec, 16:40</span>
+</p>
+</section>
+<!-- 4. Card 2 — Records -->
+<section class="bg-surface border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<h2 class="font-h2 text-h2 text-ink mb-3">Records</h2>
+<div class="divide-y divide-line">
+<a class="flex items-center justify-between py-3 -mx-2 px-2 rounded-lg hover:bg-surface-sunken transition-colors duration-150 group" href="#">
+<span class="font-body-sm text-body-sm text-ink font-medium">Bello Foods Ltd – Supplier</span>
+<span aria-hidden="true" class="text-ink-3 group-hover:text-ink transition-colors duration-150 text-lg leading-none">›</span>
+</a>
+<a class="flex items-center justify-between py-3 -mx-2 px-2 rounded-lg hover:bg-surface-sunken transition-colors duration-150 group" href="#">
+<span class="font-body-sm text-body-sm text-ink font-medium tabular-nums">PAY-00041 – Payment, draft, ₦1,250,000.00</span>
+<span aria-hidden="true" class="text-ink-3 group-hover:text-ink transition-colors duration-150 text-lg leading-none">›</span>
+</a>
+</div>
+</section>
+<!-- 5. Card 3 — Explain -->
+<section class="bg-surface border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<h2 class="font-h2 text-h2 text-ink mb-3">Explain</h2>
+<p class="font-body-sm text-body-sm text-ink-2 leading-relaxed mb-3">
+          A payment soon after a bank change is a common sign of fraud, but suppliers do change banks. Call the supplier on a number you already have, not one from a recent email, and confirm the new account before paying.
+        </p>
+<p class="font-body-sm text-body-sm text-ink-3">
+          Written by AI from this warning's facts. Check it yourself.
+        </p>
+</section>
+<!-- 6. Card 4 — Your decision -->
+<section class="bg-surface border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<h2 class="font-h2 text-h2 text-ink mb-4">Your decision</h2>
+<form class="space-y-4" onsubmit="return false;">
+<div>
+<label class="block font-label text-label text-ink mb-2" for="decision-note">
+              Reason or note
+            </label>
+<textarea class="w-full rounded-lg bg-surface border border-line-strong px-3.5 py-2.5 font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors duration-150" id="decision-note" rows="3"></textarea>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<button class="h-11 px-5 rounded-[10px] bg-ink text-on-primary font-label text-label hover:bg-ink-2 active:scale-[0.99] transition-all duration-150" type="button">
+              Mark as fine
+            </button>
+<button class="h-11 px-5 rounded-[10px] bg-surface border border-line-strong text-ink font-label text-label hover:bg-surface-sunken active:scale-[0.99] transition-all duration-150" type="button">
+              It's a real problem
+            </button>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">
+            This doesn't change or block the payment.
+          </p>
+</form>
+</section>
+</div>
+</main>
+</body></html>

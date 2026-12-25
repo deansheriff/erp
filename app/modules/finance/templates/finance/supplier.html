@@ -3,6 +3,7 @@
    Design: design/stitch/exports/finance.supplier.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 
 {% block content %}
 {% set s = supplier %}
@@ -14,6 +15,7 @@
   {% endif %}
   {% if can_pay and open_bills %}<a href="/finance/payments/new?supplier={{ s.id }}" class="kx-btn-primary">{{ ui.icon("banknote", "sm") }} Prepare payment</a>{% endif %}
 {% endcall %}
+{{ check_notices(warnings) }}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 
 <div class="mt-6 grid gap-4 sm:grid-cols-3">

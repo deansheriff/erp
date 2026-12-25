@@ -37,7 +37,7 @@ KINDS = (
     "business_records",
     "attached_documents",
 )
-FEATURES = ("policy", "hiring", "evidence", "ticket")
+FEATURES = ("policy", "hiring", "evidence", "ticket", "check")
 
 
 class AssistantSettings(Base):
@@ -115,7 +115,9 @@ class AssistantRequest(IdMixin, Base):
 
     __tablename__ = "assistant_requests"
     __table_args__ = (
-        CheckConstraint("feature IN ('policy', 'hiring', 'evidence', 'ticket')", name="feature"),
+        CheckConstraint(
+            "feature IN ('policy', 'hiring', 'evidence', 'ticket', 'check')", name="feature"
+        ),
         CheckConstraint("status IN ('ok', 'unverified', 'refused', 'failed')", name="status"),
         Index("ix_assistant_requests_user_id_created_at", "user_id", "created_at"),
     )

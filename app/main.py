@@ -32,6 +32,7 @@ from app.modules.chat import routes_web as chat_web
 from app.modules.chatbot import routes_panel as chatbot_panel
 from app.modules.chatbot import routes_web as chatbot_web
 from app.modules.chatbot import routes_webhook as chatbot_webhook
+from app.modules.checks import routes_web as checks_web
 from app.modules.conversations import routes_api as conversations_api
 from app.modules.conversations import routes_web as conversations_web
 from app.modules.conversations import routes_webhook as conversations_webhook
@@ -181,6 +182,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         pos_reports.router,
         chatbot_web.router,
         recruitment_web.router,
+        checks_web.router,
         agents_web.router,
         agents_api.api,
         recruitment_staff.router,

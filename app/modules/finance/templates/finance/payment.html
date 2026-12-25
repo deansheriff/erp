@@ -3,6 +3,7 @@
    Design: design/stitch/exports/finance.payment.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 
 {% block content %}
 {% set p = payment %}
@@ -20,6 +21,7 @@
 {% else %}
 {% call ui.page_header("Prepare payment", "Pay a supplier's bills. WHT is withheld here, and someone other than you approves it.") %}{% endcall %}
 {% endif %}
+{{ check_notices(warnings) }}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
 {% if p and p.approve_blocked %}<div class="mt-5" id="approve-blocked">{{ ui.alert("info", p.approve_blocked) }}</div>{% endif %}

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.identity.schemas import Actor
 from app.modules.finance import agents_link as agents
+from app.modules.finance import checks_link as checks
 from app.modules.finance import periods
 from app.modules.finance.accounts import all_accounts, postable
 from app.modules.finance.customers import CustomerMatch
@@ -90,6 +91,7 @@ __all__ = [
     "all_suppliers",
     "check_project",
     "check_vehicle",
+    "checks",
     "customer_choices",
     "customer_email",
     "customer_invoices",

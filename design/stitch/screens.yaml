@@ -4201,3 +4201,61 @@ screens:
       link_customer: conversations.chat.reply on that chat (link, change, remove, or add a customer)
     field_classes: [personal]
     approved_by: Dean Sheriff (2026-12-25)
+
+  # ------------------------------------------------------------------ 20 Checks (ADR 0043)
+
+  - id: checks.list
+    phase: 20
+    module: checks
+    title: Checks (the warnings by what was decided, with a check filter and search)
+    route: GET /checks
+    template: app/modules/checks/templates/checks/list.html
+    # Approved with fixes: record numbers in the normal font.
+    stitch_screens:
+      desktop: 507b355e715e4f7fba02653a0777addc
+    exports:
+      - design/stitch/exports/checks.list.html
+    permission: checks.money.review
+    actions:
+      open_settings: checks.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: checks.warning
+    phase: 20
+    module: checks
+    title: One warning (what was found, its records, Explain, the decision), and the notice shown on those records' own pages
+    route: GET /checks/{warning_id}
+    template: app/modules/checks/templates/checks/warning.html
+    # Approved with fixes: Explain starts as a button; a note replaces the decision for the
+    # person whose entry it is; a decided warning shows who, when and why, with Reopen;
+    # drafts are named, not numbered; the notice's heading has its own line.
+    stitch_screens:
+      desktop: 74613b4612a2440cadc3252a9094cfc6
+      record_notice: b623ff28dfd94bb7a03dd15468601fff  # components/check_notices.html
+    exports:
+      - design/stitch/exports/checks.warning.html
+      - design/stitch/exports/checks.record_notice.html
+    permission: checks.money.review
+    actions:
+      decide: checks.money.review (never about your own entry)
+      reopen: checks.money.review (never about your own entry)
+      explain: checks.money.review, when the assistant is on with Business records accepted
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: checks.settings
+    phase: 20
+    module: checks
+    title: Check settings (on or off, the five checks and their figures, the morning message)
+    route: GET /checks/settings
+    template: app/modules/checks/templates/checks/settings.html
+    stitch_screens:
+      desktop: b781843f33524f6190134c1ab24a5208
+    exports:
+      - design/stitch/exports/checks.settings.html
+    permission: checks.settings.manage
+    actions:
+      save: checks.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)

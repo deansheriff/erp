@@ -24,7 +24,7 @@ In **Assistant → Settings** (Super Administrators only):
    | Customer chats | what customers write in Chatwoot, what the chat bot remembers about them (never the phone), knowledge passages, and the menu, hours, zones and order results | the restaurant chat bot (ADR 0038, `docs/CHATBOT.md`) |
    | Personal details | contact details such as work emails, as an agent's task needs them | agents (ADR 0041, `docs/AGENTS.md`) |
    | HR records | the person's own leave balances and requests, and expense claims | agents |
-   | Business records | customers and suppliers with balances, stock levels, positions, jobs with applicant counts | agents |
+   | Business records | customers and suppliers with balances, stock levels, positions, jobs with applicant counts; for a warning someone asks to have explained, its supplier, dates, amounts and record numbers | agents, Explain in Checks (ADR 0043, `docs/CHECKS.md`) |
    | Attached documents | files people attach to an agent's task, as text or images | agents |
 
    Personal, pay, bank, statutory and sensitive fields are never sent.
@@ -43,6 +43,7 @@ In **Assistant → Settings** (Super Administrators only):
 | Job description and interview questions | Assistant → Job descriptions | HR Managers and HR Officers |
 | Appraisal evidence | Assistant → Appraisal evidence | line managers for their team; HR Managers for everyone |
 | Ticket category and reply | the Assistant panel on a support ticket | support agents on the ticket's team |
+| Explain a warning | the Explain button on a warning in Checks | people who review checks |
 
 - **Policy questions** are answered only from the policy library. When no passage
   matches, nothing is sent.
