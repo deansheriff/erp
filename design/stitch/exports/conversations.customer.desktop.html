@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conversations – customer panel</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#140067",
+            "on-background": "#1a1c1f",
+            "inverse-surface": "#2e3034",
+            "outline": "#787586",
+            "surface-variant": "#e2e2e6",
+            "danger-bg": "#FFE4E6",
+            "iris": "#5A4BDB",
+            "primary-container": "#5a4bdb",
+            "on-tertiary-container": "#ffd7c1",
+            "surface-container-lowest": "#ffffff",
+            "line-strong": "#8B8BA6",
+            "tertiary-fixed": "#ffdbc8",
+            "surface-sunken": "#EFEFF6",
+            "inverse-on-surface": "#f0f0f4",
+            "iris-tint": "#EEECFD",
+            "lime-ink": "#4D7A0A",
+            "danger-text": "#B4232F",
+            "surface-container-highest": "#e2e2e6",
+            "on-tertiary": "#ffffff",
+            "iris-hover": "#4A3CC4",
+            "error-container": "#ffdad6",
+            "info-bg": "#DFEBFF",
+            "on-error": "#ffffff",
+            "destructive": "#C42836",
+            "ink": "#16162A",
+            "ink-2": "#4B4B66",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "surface-container-high": "#e8e8ec",
+            "secondary-container": "#c4ef49",
+            "secondary": "#4f6600",
+            "on-tertiary-fixed": "#321300",
+            "canvas": "#F6F6FA",
+            "on-tertiary-fixed-variant": "#743400",
+            "surface-raised": "#FFFFFF",
+            "line": "#E4E4EE",
+            "on-secondary-fixed": "#161f00",
+            "success-text": "#0F6B3E",
+            "surface-bright": "#f9f9fd",
+            "primary-fixed-dim": "#c5c0ff",
+            "error": "#ba1a1a",
+            "primary": "#412ec2",
+            "tertiary-container": "#9f4a00",
+            "surface-container": "#ededf1",
+            "inverse-primary": "#c5c0ff",
+            "info-text": "#1D55B8",
+            "on-surface-variant": "#474554",
+            "on-primary-fixed-variant": "#3d28be",
+            "primary-fixed": "#e4dfff",
+            "on-primary-container": "#e0dbff",
+            "secondary-fixed": "#c7f24c",
+            "secondary-fixed-dim": "#acd530",
+            "outline-variant": "#c8c4d7",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb68b",
+            "lime": "#C5F04A",
+            "tertiary": "#7a3700",
+            "warning-text": "#8A4B00",
+            "surface-container-low": "#f3f3f7",
+            "surface-tint": "#5646d7",
+            "surface-dim": "#d9dade",
+            "on-surface": "#1a1c1f",
+            "on-error-container": "#93000a",
+            "background": "#f9f9fd",
+            "surface": "#FFFFFF",
+            "ink-3": "#626280",
+            "success-bg": "#DDF7E8",
+            "warning-bg": "#FFF1D6",
+            "on-primary": "#ffffff",
+            "on-iris": "#FFFFFF",
+            "on-secondary-container": "#536b00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-3xl": "4rem",
+            "space-2xl": "3rem"
+          },
+          "fontFamily": {
+            "body": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "h2": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "body-sm": ["Inter"],
+            "stat": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-screen p-8 md:p-12">
+<div class="max-w-[1200px] mx-auto">
+<div class="flex flex-wrap items-start justify-center gap-8">
+<!-- Card 1: Linked customer -->
+<div class="flex flex-col gap-2.5">
+<span class="font-label text-label text-ink-3 px-1">Linked customer</span>
+<section class="w-[340px] bg-surface border border-line rounded-xl shadow-[0_1px_2px_rgb(22_22_42_/_0.04)] p-5 flex flex-col gap-5">
+<!-- Header -->
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-ink">Customer</h2>
+<button aria-label="Customer options" class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+<!-- Identity block -->
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-iris-tint text-iris font-h3 text-h3 flex items-center justify-center shrink-0">
+              TB
+            </div>
+<div class="min-w-0">
+<div class="font-h3 text-h3 text-ink truncate">Tunde Bakare</div>
+<div class="font-body-sm text-body-sm text-ink-2 tabular-nums">+234 803 ••• 2222</div>
+<div class="text-[12px] leading-4 text-ink-3 mt-1 tabular-nums">CUS-0042 · Linked by WhatsApp number</div>
+</div>
+</div>
+<!-- Metadata rows -->
+<div class="border-t border-line pt-4 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-3">Channel</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] leading-4 font-medium bg-success-bg text-success-text">WhatsApp</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-3">First contact</span>
+<span class="font-body-sm text-body-sm text-ink font-medium tabular-nums">14 Nov 2026</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-3">Last branch</span>
+<span class="font-body-sm text-body-sm text-ink font-medium">Lagos Lekki</span>
+</div>
+</div>
+<!-- Section: Orders -->
+<div class="border-t border-line pt-4 flex flex-col gap-3">
+<h3 class="font-label text-label text-ink font-semibold">Orders</h3>
+<div class="flex flex-col gap-2.5">
+<!-- Order 1 -->
+<div class="flex flex-col gap-1 pb-2.5 border-b border-line last:border-b-0 last:pb-0">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-medium text-ink tabular-nums">S-01042</span>
+<span class="font-body-sm text-body-sm font-semibold text-ink tabular-nums">₦48,500</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] leading-4 text-ink-3 tabular-nums">20 Dec · Lagos Lekki</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] leading-4 font-medium bg-success-bg text-success-text">Paid</span>
+</div>
+</div>
+<!-- Order 2 -->
+<div class="flex flex-col gap-1 pb-2.5 border-b border-line last:border-b-0 last:pb-0">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-medium text-ink tabular-nums">S-00987</span>
+<span class="font-body-sm text-body-sm font-semibold text-ink tabular-nums">₦12,000</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] leading-4 text-ink-3 tabular-nums">2 Dec · Abuja Wuse</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] leading-4 font-medium bg-success-bg text-success-text">Paid</span>
+</div>
+</div>
+<!-- Order 3 -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-medium text-ink tabular-nums">S-00911</span>
+<span class="font-body-sm text-body-sm font-semibold text-ink tabular-nums">₦7,250</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] leading-4 text-ink-3 tabular-nums">18 Nov · Lagos Lekki</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] leading-4 font-medium bg-surface-sunken text-ink-2">Refunded</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: Invoices -->
+<div class="border-t border-line pt-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h3 class="font-label text-label text-ink font-semibold">Invoices</h3>
+<span class="font-body-sm text-body-sm font-semibold text-warning-text tabular-nums">Owes ₦120,000</span>
+</div>
+<div class="flex flex-col gap-2.5">
+<!-- Invoice 1 -->
+<div class="flex flex-col gap-1 pb-2.5 border-b border-line">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-medium text-ink tabular-nums">INV-0311</span>
+<span class="font-body-sm text-body-sm font-semibold text-ink tabular-nums">₦120,000</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] leading-4 text-ink-3 tabular-nums">Due 10 Dec</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] leading-4 font-medium bg-danger-bg text-danger-text">Overdue</span>
+</div>
+</div>
+<!-- Invoice 2 -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-medium text-ink tabular-nums">INV-0274</span>
+<span class="font-body-sm text-body-sm font-semibold text-ink tabular-nums">₦65,000</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[12px] leading-4 text-ink-3 tabular-nums">Paid 28 Nov</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] leading-4 font-medium bg-success-bg text-success-text">Paid</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section: What the bot remembers -->
+<div class="border-t border-line pt-4 flex flex-col gap-2">
+<h3 class="font-label text-label text-ink font-semibold">What the bot remembers</h3>
+<ul class="flex flex-col gap-1 font-body-sm text-body-sm text-ink-2">
+<li>Speaks English</li>
+<li>Prefers delivery after 6pm</li>
+</ul>
+<p class="text-[12px] leading-4 text-ink-3 mt-0.5 tabular-nums">12 Dec: asked about the 2-burner cooker.</p>
+</div>
+</section>
+</div>
+<!-- Card 2: Suggested match -->
+<div class="flex flex-col gap-2.5">
+<span class="font-label text-label text-ink-3 px-1">Suggested match</span>
+<section class="w-[340px] bg-surface border border-line rounded-xl shadow-[0_1px_2px_rgb(22_22_42_/_0.04)] p-5 flex flex-col gap-5">
+<!-- Header -->
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-ink">Customer</h2>
+<button aria-label="Customer options" class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+<!-- Identity block -->
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-info-bg text-info-text font-h3 text-h3 flex items-center justify-center shrink-0">
+              NE
+            </div>
+<div class="min-w-0">
+<div class="font-h3 text-h3 text-ink truncate">Ngozi Eze</div>
+<div class="font-body-sm text-body-sm text-ink-2 truncate">ngozi@example.com</div>
+</div>
+</div>
+<!-- Metadata row -->
+<div class="border-t border-line pt-4 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-3">Channel</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] leading-4 font-medium bg-info-bg text-info-text">Website chat</span>
+</div>
+<!-- Info box -->
+<div class="bg-surface-sunken border border-line rounded-lg p-3.5 flex flex-col gap-1">
+<div class="font-body-sm text-body-sm font-semibold text-ink">Is this the same person?</div>
+<p class="text-[12px] leading-4 text-ink-2">Website visitors type their own details. Check before linking.</p>
+</div>
+<!-- Selectable customer rows -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between gap-2 p-3 rounded-lg border border-line hover:border-line-strong transition-colors">
+<div class="min-w-0">
+<div class="font-body-sm text-body-sm font-medium text-ink truncate tabular-nums">Ngozi Eze · CUS-0107</div>
+<div class="text-[12px] leading-4 text-ink-3">Same email</div>
+</div>
+<button class="px-3 h-8 rounded-lg border border-line-strong bg-surface hover:bg-surface-sunken font-label text-label text-ink shrink-0 transition-colors" type="button">
+                Link
+              </button>
+</div>
+<div class="flex items-center justify-between gap-2 p-3 rounded-lg border border-line hover:border-line-strong transition-colors">
+<div class="min-w-0">
+<div class="font-body-sm text-body-sm font-medium text-ink truncate tabular-nums">N. Eze Stores · CUS-0088</div>
+<div class="text-[12px] leading-4 text-ink-3">Same phone number</div>
+</div>
+<button class="px-3 h-8 rounded-lg border border-line-strong bg-surface hover:bg-surface-sunken font-label text-label text-ink shrink-0 transition-colors" type="button">
+                Link
+              </button>
+</div>
+</div>
+<!-- Bottom text button -->
+<div class="pt-1 flex justify-center">
+<button class="font-label text-label text-iris hover:text-iris-hover transition-colors py-1" type="button">
+              Search all customers
+            </button>
+</div>
+</section>
+</div>
+<!-- Card 3: No match -->
+<div class="flex flex-col gap-2.5">
+<span class="font-label text-label text-ink-3 px-1">No match</span>
+<section class="w-[340px] bg-surface border border-line rounded-xl shadow-[0_1px_2px_rgb(22_22_42_/_0.04)] p-5 flex flex-col gap-5">
+<!-- Header -->
+<div class="flex items-center justify-between">
+<h2 class="font-h2 text-h2 text-ink">Customer</h2>
+<button aria-label="Customer options" class="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:bg-surface-sunken hover:text-ink transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">more_horiz</span>
+</button>
+</div>
+<!-- Identity block -->
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-sunken text-ink-2 font-h3 text-h3 flex items-center justify-center shrink-0">
+              AO
+            </div>
+<div class="min-w-0">
+<div class="font-h3 text-h3 text-ink truncate">Amaka Obi</div>
+</div>
+</div>
+<!-- Metadata row -->
+<div class="border-t border-line pt-4 flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-ink-3">Channel</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[12px] leading-4 font-medium bg-info-bg text-info-text">Facebook</span>
+</div>
+<!-- Muted status -->
+<p class="font-body-sm text-body-sm text-ink-3">Not linked to a customer yet.</p>
+<!-- Search input -->
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-sunken border border-line-strong font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" placeholder="Search customers by name, phone or email" type="text"/>
+</div>
+<!-- Divider with centered "or" -->
+<div class="relative flex items-center justify-center">
+<div class="border-t border-line w-full"></div>
+<span class="bg-surface px-3 text-[12px] leading-4 text-ink-3 shrink-0">or</span>
+<div class="border-t border-line w-full"></div>
+</div>
+<!-- Small form -->
+<form class="flex flex-col gap-3.5" onsubmit="return false;">
+<h3 class="font-label text-label text-ink font-semibold">Add as a new customer</h3>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink-2" for="cust-name">Name</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="cust-name" type="text" value="Amaka Obi"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink-2" for="cust-phone">Phone</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="cust-phone" type="tel"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label text-ink-2" for="cust-email">Email</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink focus:outline-none focus:border-iris focus:ring-2 focus:ring-iris/20 transition-all" id="cust-email" type="email"/>
+</div>
+<button class="mt-1 w-full h-11 rounded-[10px] bg-iris hover:bg-iris-hover text-on-iris font-label text-label font-medium transition-colors" type="submit">
+              Add and link
+            </button>
+</form>
+</section>
+</div>
+</div>
+</div>
+</body></html>

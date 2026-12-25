@@ -7,7 +7,8 @@ READ = Permission(
     "conversations.chat.read",
     "Read customer conversations",
     "Read the customer chats of the branch you work at, with their messages, photos and "
-    "files. Chats of an inbox with no branch need every branch's conversations.",
+    "files, the customer's POS orders at every branch, and what the chat bot remembers about "
+    "them. Chats of an inbox with no branch need every branch's conversations.",
     sensitive=True,
     scopes=ORG_ONLY,
 )

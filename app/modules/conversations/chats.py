@@ -1,5 +1,5 @@
 """Reading the copied chats (ADR 0042, 19a): the list with its tabs and filters, one chat
-with its messages, the customer card, and a message's files. Every query is limited to
+with its messages, who it is with, and a message's files. Every query is limited to
 the chats the person may see (`common.visible`); a chat they can't see is not found."""
 
 import hashlib
@@ -71,6 +71,16 @@ def mask_phone(phone: str | None) -> str | None:
     if digits.startswith("234") and len(digits) >= 10:
         return f"+234 {digits[3:6]} ••• {digits[-4:]}"
     return f"{'+' if phone.strip().startswith('+') else ''}{digits[:3]} ••• {digits[-4:]}"
+
+
+def mask_email(email: str | None) -> str | None:
+    if not email or "@" not in email:
+        return None
+    return f"{email[:2]}•••@{email.split('@', 1)[1]}"
+
+
+def local_day(value: datetime) -> date:
+    return value.astimezone(_zone()).date()
 
 
 def initials(name: str) -> str:
@@ -264,8 +274,9 @@ class Customer:
     initials: str
     phone: str | None
     email: str | None
+    channel: str
     channel_label: str
-    first_contact: datetime | None
+    first_contact: date | None
     last_branch: str | None
 
 
@@ -283,7 +294,6 @@ class Chat:
     chatwoot_url: str | None
     bubbles: list[Bubble]
     earlier: bool  # older messages exist in the copy but aren't shown
-    customer: Customer
 
 
 def visible_chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> ConversationChat:
@@ -322,7 +332,10 @@ def _bubbles(messages: list[ConversationMessage]) -> list[Bubble]:
     return out
 
 
-def _customer(db: Session, chat: ConversationChat, label: str, branch: str | None) -> Customer:
+def card(db: Session, chat: ConversationChat) -> Customer:
+    """Who the chat is with, as Chatwoot knows them. The caller checked the chat."""
+    channel = _channels(db).get(chat.inbox_id, "other")
+    branch = branch_label(chat, common.inbox_branches(db), common.branch_names(db))
     first = (
         db.scalar(
             select(func.min(ConversationChat.started_at)).where(
@@ -332,20 +345,20 @@ def _customer(db: Session, chat: ConversationChat, label: str, branch: str | Non
         if chat.contact_id
         else chat.started_at
     )
+    started = first or chat.started_at
     last_branch = branch if branch and branch != NOT_CHOSEN else None
     if chat.contact_id:
         remembered = bot.remembered_branch(db, chat.contact_id)
         if remembered:
             last_branch = common.branch_names(db).get(remembered, last_branch)
-    email = chat.contact_email
-    masked_email = f"{email[:2]}•••@{email.split('@', 1)[1]}" if email and "@" in email else None
     return Customer(
         chat.contact_name,
         initials(chat.contact_name),
         mask_phone(chat.contact_phone),
-        masked_email,
-        label,
-        first or chat.started_at,
+        mask_email(chat.contact_email),
+        channel,
+        common.CHANNEL_LABELS.get(channel, "Chat"),
+        local_day(started) if started else None,
         last_branch,
     )
 
@@ -384,7 +397,6 @@ def chat(db: Session, actor: Actor, chat_id: uuid.UUID) -> Chat:
         common.open_in_chatwoot(db, found.chatwoot_id),
         _bubbles(messages),
         total > len(messages),
-        _customer(db, found, label, branch),
     )
 
 

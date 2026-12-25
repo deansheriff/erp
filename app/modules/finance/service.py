@@ -20,8 +20,11 @@ from app.modules.finance.customers import CustomerMatch
 from app.modules.finance.customers import choices as customer_choices
 from app.modules.finance.customers import find as find_customer
 from app.modules.finance.customers import find_by_phone as find_customer_by_phone
+from app.modules.finance.customers import lookup as lookup_customer
 from app.modules.finance.customers import quick_add as quick_add_customer
 from app.modules.finance.customers import search as search_customers
+from app.modules.finance.customers import with_email as customers_with_email
+from app.modules.finance.customers import with_phone as customers_with_phone
 from app.modules.finance.journals import (
     SystemLine,
     post_document_journal,
@@ -54,7 +57,7 @@ from app.modules.finance.project_link import (
 from app.modules.finance.project_link import check as check_project
 from app.modules.finance.project_link import link as project_link
 from app.modules.finance.project_link import set_link as set_project_link
-from app.modules.finance.sales import VAT_LABELS, organisation_name
+from app.modules.finance.sales import VAT_LABELS, InvoiceBrief, customer_invoices, organisation_name
 from app.modules.finance.stock_link import Source as StockSource
 from app.modules.finance.stock_link import StockItem, StockLine, link, set_link
 from app.modules.finance.tax import vat_amount, vat_rate_on
@@ -68,6 +71,7 @@ __all__ = [
     "VAT_LABELS",
     "Account",
     "CustomerMatch",
+    "InvoiceBrief",
     "OrderFacts",
     "OrderLineDraft",
     "ProjectLink",
@@ -88,11 +92,15 @@ __all__ = [
     "check_vehicle",
     "customer_choices",
     "customer_email",
+    "customer_invoices",
     "customer_names",
+    "customers_with_email",
+    "customers_with_phone",
     "draft_order",
     "find_customer",
     "find_customer_by_phone",
     "link",
+    "lookup_customer",
     "order_status",
     "orders_by_supplier",
     "organisation_name",

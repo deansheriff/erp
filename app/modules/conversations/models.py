@@ -1,8 +1,8 @@
 """Customer conversations (ADR 0042): the ERP's copy of Chatwoot's chats, so staff read
 them by branch inside the ERP. Chatwoot stays the source of truth; the copy is refreshed
-by its webhook and a regular check for missed changes. Stages 19a and 19b: the settings (which
-inboxes show and their branches, the reading token, the webhook address), the chats and
-their messages."""
+by its webhook and a regular check for missed changes. The settings (which inboxes
+show and their branches, the reading token, the webhook address), WhatsApp's templates,
+the chats and their messages, and the ERP customer a chat's contact is linked to."""
 
 import uuid
 from datetime import datetime
@@ -166,6 +166,19 @@ class ConversationChat(IdMixin, Base):
     # takes the chat, so each wait is told once (19b).
     waiting_told_at: Mapped[datetime | None]
     copied_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+
+class ConversationContactLink(IdMixin, Base):
+    """The ERP customer a person linked a Chatwoot contact to (19d), for all the contact's
+    chats. No customer means a person removed the link, so it isn't made again by itself.
+    A WhatsApp number that links by itself has no row (customer.py)."""
+
+    __tablename__ = "conversation_contact_links"
+
+    contact_id: Mapped[int] = mapped_column(Integer, unique=True)
+    customer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("customers.id"), index=True)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    set_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class ConversationMessage(IdMixin, Base):

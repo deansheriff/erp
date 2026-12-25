@@ -225,6 +225,57 @@ def find_by_phone(db: Session, digits: str) -> CustomerMatch | None:
     return _match(row) if row is not None else None
 
 
+def phone_key(phone: str) -> str:
+    """A whole number written one way (2348031112222), however it was typed. Unlike the
+    last ten digits, a foreign number never equals a Nigerian one. Empty if too short."""
+    digits = re.sub(r"\D", "", phone).removeprefix("00")
+    if digits.startswith("2340"):
+        digits = "234" + digits[4:]
+    elif len(digits) == 11 and digits.startswith("0"):
+        digits = "234" + digits[1:]
+    elif len(digits) == 10 and digits[0] in "789":
+        digits = "234" + digits
+    return digits if len(digits) >= 10 else ""
+
+
+def with_phone(db: Session, phone: str) -> list[CustomerMatch]:
+    """Every active customer with exactly this phone number (ADR 0042: matching a chat).
+    A customer may have several numbers in the field, like 0803… / 0805…"""
+    key = phone_key(phone)
+    if not key:
+        return []
+    cleaned = func.regexp_replace(func.coalesce(Customer.phone, ""), "[^0-9]", "", "g")
+    rows = db.scalars(
+        select(Customer)
+        .where(Customer.is_active, cleaned.like(f"%{key[-10:]}%"))
+        .order_by(Customer.name)
+    )
+    return [
+        _match(c) for c in rows if key in {phone_key(p) for p in re.split(r"[/,;&]", c.phone or "")}
+    ]
+
+
+def with_email(db: Session, email: str) -> list[CustomerMatch]:
+    """Every active customer with this email address."""
+    address = email.strip().lower()
+    if not address:
+        return []
+    return [
+        _match(c)
+        for c in db.scalars(
+            select(Customer)
+            .where(Customer.is_active, func.lower(Customer.email) == address)
+            .order_by(Customer.name)
+        )
+    ]
+
+
+def lookup(db: Session, customer_id: uuid.UUID) -> CustomerMatch | None:
+    """A customer already linked elsewhere, active or not."""
+    row = db.get(Customer, customer_id)
+    return _match(row) if row is not None else None
+
+
 def find(db: Session, customer_id: uuid.UUID) -> CustomerMatch | None:
     """An active customer, for the till."""
     row = db.get(Customer, customer_id)

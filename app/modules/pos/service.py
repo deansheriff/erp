@@ -7,6 +7,7 @@ when a cashier accepts or rejects one."""
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
@@ -19,17 +20,19 @@ from app.identity import service as identity
 from app.identity.schemas import Actor
 from app.modules.pos import bot, common, delivery
 from app.modules.pos.files import TRANSFER_RECEIPT
-from app.modules.pos.models import BotOrder, BranchSettings
+from app.modules.pos.models import BotOrder, BranchSettings, Sale
 from app.org.models import Branch
 
 __all__ = [
     "BotOrderDecision",
+    "CustomerSale",
     "PlacedOrder",
     "RestaurantBranch",
     "attach_receipt",
     "bot_actor",
     "bot_orders_between",
     "branch_hours",
+    "customer_sales",
     "menu",
     "on_bot_order_decided",
     "orders_for_phone",
@@ -102,6 +105,30 @@ def orders_for_phone(db: Session, actor: Actor, phone: str, limit: int = 3) -> l
     )
     found = [r for r in rows if delivery.digits(r.phone) == wanted][:limit]
     return [{**bot.describe(db, r), "received": r.received_at.isoformat()} for r in found]
+
+
+@dataclass(frozen=True, slots=True)
+class CustomerSale:
+    number: str
+    sold_at: datetime
+    branch: str
+    total: Decimal
+    status: str  # completed, part_refunded or refunded
+
+
+def customer_sales(db: Session, customer_id: uuid.UUID, *, limit: int = 5) -> list[CustomerSale]:
+    """A finance customer's latest sales at every branch, newest first (ADR 0042: the
+    customer panel). Callers check their own permission."""
+    return [
+        CustomerSale(s.number, s.sold_at, name, s.total, s.status)
+        for s, name in db.execute(
+            select(Sale, Branch.name)
+            .join(Branch, Branch.id == Sale.branch_id)
+            .where(Sale.customer_id == customer_id)
+            .order_by(Sale.sold_at.desc(), Sale.number.desc())
+            .limit(limit)
+        ).all()
+    ]
 
 
 # ------------------------------------------------------------------ orders (ADR 0038, 16c)

@@ -1,17 +1,18 @@
 """What other packages may use from the chat bot (ADR 0038): the listener the POS calls
 when a cashier accepts or rejects one of its orders (wired in app/wiring.py); and, for
 Customer conversations (ADR 0042), the Chatwoot connection and client, the bot's inboxes
-and their branches, the branch a customer chose, and each person's Chatwoot user and
-their own access token."""
+and their branches, the branch a customer chose, what the bot remembers about them, and
+each person's Chatwoot user and their own access token."""
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.identity.schemas import Actor
-from app.modules.chatbot import chatwoot, panel
+from app.modules.chatbot import chatwoot, copilot, customers, panel
 from app.modules.chatbot.common import settings
 from app.modules.chatbot.models import (
     ChatbotAgentToken,
@@ -31,6 +32,7 @@ __all__ = [
     "ChatwootAccount",
     "ChatwootClient",
     "ChatwootError",
+    "Memory",
     "agent_client",
     "agent_token",
     "bot_inbox_branches",
@@ -39,6 +41,7 @@ __all__ = [
     "chatwoot_user_ids",
     "chosen_branch",
     "fetch_chatwoot_file",
+    "memory_of",
     "order_decided",
     "remembered_branch",
     "save_agent_token",
@@ -90,6 +93,30 @@ def remembered_branch(db: Session, contact_id: int) -> uuid.UUID | None:
     return db.scalar(
         select(ChatbotContact.last_branch_id).where(ChatbotContact.contact_id == contact_id)
     )
+
+
+@dataclass(frozen=True, slots=True)
+class Memory:
+    """What the bot remembers about a customer, to read."""
+
+    language: str  # "English", or "" when unknown
+    preferences: str
+    notes: str
+    chats: list[tuple[date | None, str]]  # summaries of past chats, newest first
+
+
+def memory_of(db: Session, contact_id: int) -> Memory | None:
+    """None when it remembers nothing. Callers check their own permission."""
+    row = db.scalars(select(ChatbotContact).where(ChatbotContact.contact_id == contact_id)).first()
+    if row is None:
+        return None
+    found = Memory(
+        copilot.LANGUAGES.get(row.preferred_language, ""),
+        row.preferences.strip(),
+        row.notes.strip(),
+        customers.past_chats(row.summaries),
+    )
+    return found if found.language or found.preferences or found.notes or found.chats else None
 
 
 def chatwoot_user_id(db: Session, user_id: uuid.UUID) -> int | None:

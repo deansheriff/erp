@@ -1,5 +1,5 @@
-"""Customer conversations web routes (ADR 0042, 19a to 19c): the conversations list with
-a chat, its reply box (with WhatsApp's templates) and its customer card, a chat's files
+"""Customer conversations web routes (ADR 0042, 19a to 19d): the conversations list with
+a chat, its reply box (with WhatsApp's templates) and its customer panel, a chat's files
 through the ERP, and the settings. Routes translate forms and render; the services do the work."""
 
 import contextlib
@@ -17,7 +17,7 @@ from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFail
 from app.files.web import ReceivedUpload, upload_body
 from app.identity.schemas import Actor
 from app.modules.chatbot import service as bot
-from app.modules.conversations import chats, common, replies, setup
+from app.modules.conversations import chats, common, customer, replies, setup
 from app.web.access import require_actor
 from app.web.forms import all_fields
 from app.web.shell import build_shell
@@ -117,6 +117,24 @@ def _chat_context(db: Session, actor: Actor, chat_id: uuid.UUID, **extra: Any) -
     }
 
 
+def _customer_context(
+    db: Session, actor: Actor, chat_id: uuid.UUID, *, find: bool = False, q: str = "", **extra: Any
+) -> dict[str, Any]:
+    """What the customer panel needs. `find` shows the search and the new customer form."""
+    panel = customer.panel(db, actor, chat_id)
+    find = panel.may_link and (find or not (panel.linked or panel.suggestions))
+    return {
+        "panel": panel,
+        "find": find,
+        "find_q": q,
+        "found": customer.search(db, actor, chat_id, q) if find and q.strip() else [],
+        "customer_error": "",
+        "customer_errors": {},
+        "customer_given": {},
+        **extra,
+    }
+
+
 def _page(
     request: Request,
     db: Session,
@@ -124,6 +142,7 @@ def _page(
     f: chats.Filters,
     c: str = "",
     status: int = 200,
+    customer_panel: dict[str, Any] | None = None,
     **extra: Any,
 ) -> HTMLResponse:
     listing = chats.listing(db, actor, f)
@@ -131,6 +150,7 @@ def _page(
     if c:
         with contextlib.suppress(NotFound):
             chosen = _chat_context(db, actor, _uuid(c), **extra)
+            chosen.update(customer_panel or _customer_context(db, actor, _uuid(c)))
     params = {
         k: v
         for k, v in {
@@ -317,6 +337,103 @@ def save_token(
         errors = {"token": _message(exc)}
         return _after(request, db, actor, found, "reply", problem=exc, errors=errors)
     return _see_other(f"/conversations?c={found}")
+
+
+# ------------------------------------------------------------------ the customer (19d)
+
+
+def _customer_panel(
+    request: Request,
+    db: Session,
+    actor: Actor,
+    chat_id: uuid.UUID,
+    status: int = 200,
+    **extra: Any,
+) -> Response:
+    """The panel as it is now: on its own for htmx, or in the whole page."""
+    context = _customer_context(db, actor, chat_id, **extra)
+    if _fragment(request):
+        return _render(request, "conversations/_customer.html", context, status)
+    f = chats.clean("open", "")
+    return _page(request, db, actor, f, str(chat_id), status, customer_panel=context)
+
+
+def _customer_done(request: Request, db: Session, actor: Actor, chat_id: uuid.UUID) -> Response:
+    if _fragment(request):
+        return _customer_panel(request, db, actor, chat_id)
+    return _see_other(f"/conversations?c={chat_id}")
+
+
+@router.get("/conversations/{chat_id}/customer", response_class=HTMLResponse)
+@requires_login
+@screen("conversations.list")
+def customer_panel(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, find: str = "", q: str = ""
+) -> Response:
+    return _customer_panel(request, db, actor, _uuid(chat_id), find=find == "1", q=q[:80])
+
+
+@router.post("/conversations/{chat_id}/customer/link", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def link_customer(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields
+) -> Response:
+    found = _uuid(chat_id)
+    try:
+        with db.begin_nested():
+            customer.link(db, actor, found, _uuid(fields.get("customer", "")))
+    except (ValidationFailed, Conflict) as exc:
+        text = _message(exc)
+        return _customer_panel(request, db, actor, found, 422, customer_error=text)
+    return _customer_done(request, db, actor, found)
+
+
+@router.post("/conversations/{chat_id}/customer/unlink", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def unlink_customer(request: Request, db: Db, actor: CurrentActor, chat_id: str) -> Response:
+    found = _uuid(chat_id)
+    try:
+        with db.begin_nested():
+            customer.remove_link(db, actor, found)
+    except (ValidationFailed, Conflict) as exc:
+        text = _message(exc)
+        return _customer_panel(request, db, actor, found, 422, customer_error=text)
+    return _customer_done(request, db, actor, found)
+
+
+@router.post("/conversations/{chat_id}/customer/add", response_class=HTMLResponse)
+@requires("conversations.chat.reply")
+@screen("conversations.list")
+def add_customer(
+    request: Request, db: Db, actor: CurrentActor, chat_id: str, fields: Fields
+) -> Response:
+    found = _uuid(chat_id)
+    try:
+        with db.begin_nested():
+            customer.add(
+                db,
+                actor,
+                found,
+                name=fields.get("customer_name", ""),
+                phone=fields.get("customer_phone", ""),
+                email=fields.get("customer_email", ""),
+            )
+    except (ValidationFailed, Conflict) as exc:
+        errors = getattr(exc, "field_errors", None) or {}
+        return _customer_panel(
+            request,
+            db,
+            actor,
+            found,
+            422,
+            find=True,
+            customer_errors=errors,
+            customer_error="" if errors else exc.message,
+            customer_given=fields,
+        )
+    return _customer_done(request, db, actor, found)
 
 
 @router.get("/conversations/{chat_id}/files/{message_id}/{n}")

@@ -125,7 +125,7 @@ class Detail:
     last_branch: str = ""  # ADR 0039: suggested next time in a shared inbox
 
 
-def _past(summaries: list[Any] | None) -> list[tuple[date | None, str]]:
+def past_chats(summaries: list[Any] | None) -> list[tuple[date | None, str]]:
     out: list[tuple[date | None, str]] = []
     for entry in reversed(summaries or []):
         try:
@@ -176,7 +176,7 @@ def detail(db: Session, actor: Actor, row_id: uuid.UUID) -> Detail:
         mask(person.phone),
         chats,
         _orders(db, person.phone, limit=10),
-        _past(person.summaries),
+        past_chats(person.summaries),
         names.get(person.last_branch_id, "A former branch") if person.last_branch_id else "",
     )
 

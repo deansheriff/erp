@@ -1,0 +1,155 @@
+{# The customer panel beside a chat (19d): who it is with, the ERP customer linked to
+   them, their orders and invoices, and what the bot remembers. Swapped on its own.
+   Design: design/stitch/exports/conversations.customer.*.html #}
+{% import "components/ui.html" as ui with context %}
+{% import "conversations/_macros.html" as cm with context %}
+{% set cu, base = panel.card, "/conversations/" ~ panel.chat_id ~ "/customer" %}
+{% set swap = 'hx-target="#customer-panel" hx-swap="outerHTML transition:false" hx-push-url="false"'|safe %}
+
+{% macro lines(rows) %}
+<ul class="divide-y divide-line" role="list">
+  {% for r in rows %}
+  <li class="py-2.5 first:pt-0 last:pb-0">
+    <div class="flex items-center justify-between gap-2 text-body-sm">
+      {% if r.url %}<a href="{{ r.url }}" class="tnum truncate font-medium text-iris hover:text-iris-hover">{{ r.number }}</a>{% else %}<span class="tnum truncate font-medium text-ink">{{ r.number }}</span>{% endif %}
+      <span class="tnum shrink-0 font-semibold text-ink">{{ r.total|money }}</span>
+    </div>
+    <div class="mt-1 flex items-start justify-between gap-2">
+      <span class="tnum min-w-0 pt-0.5 text-xs text-ink-3">{{ r.detail }}</span>
+      <span class="shrink-0">{{ ui.badge(r.tone, r.status) }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro choices(rows) %}
+<form method="post" action="{{ base }}/link" hx-post="{{ base }}/link" {{ swap }}>
+  {{ ui.csrf_field() }}
+  <ul class="flex flex-col gap-2.5" role="list">
+    {% for c in rows %}
+    <li class="flex items-center justify-between gap-2 rounded-lg border border-line p-3">
+      <div class="min-w-0">
+        <p class="break-words text-label text-ink">{{ c.name }}</p>
+        <p class="tnum flex flex-wrap gap-x-1.5 text-xs text-ink-3"><span class="whitespace-nowrap">{{ c.code }}</span><span>{{ c.why|replace(" ••• ", "\u00a0•••\u00a0") }}</span></p>
+      </div>
+      <button type="submit" name="customer" value="{{ c.id }}" aria-label="Link {{ c.name }}, {{ c.code }}" class="inline-flex h-11 shrink-0 items-center rounded-lg border border-line-strong bg-surface px-3 text-label text-ink hover:bg-surface-sunken lg:h-8">Link</button>
+    </li>
+    {% endfor %}
+  </ul>
+</form>
+{% endmacro %}
+
+<div id="customer-panel" class="flex flex-col gap-5">
+  <div class="flex min-h-8 items-center justify-between gap-2">
+    <h2 class="font-h2 text-h2">Customer</h2>
+    {% if panel.linked and panel.may_link and not find %}
+    <div class="relative" x-data="menu" x-on:keydown.escape="close" x-on:click.outside="close">
+      <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-sunken hover:text-ink lg:h-8 lg:w-8" x-on:click="toggle" aria-haspopup="menu" x-bind:aria-expanded="open" aria-label="Customer options">{{ ui.icon("ellipsis", "sm") }}</button>
+      <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="absolute right-0 top-full z-30 mt-1.5 w-52 rounded-2xl border border-line bg-surface-raised p-1.5 shadow-raised">
+        <a href="{{ base }}?find=1" hx-get="{{ base }}?find=1" {{ swap }} class="flex h-11 items-center gap-2.5 rounded-lg px-3 text-body-sm text-ink-2 hover:bg-surface-sunken hover:text-ink">{{ ui.icon("search", "sm") }} Change customer</a>
+        <form method="post" action="{{ base }}/unlink" hx-post="{{ base }}/unlink" {{ swap }}>
+          {{ ui.csrf_field() }}
+          <button type="submit" class="flex h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-body-sm text-danger-text hover:bg-danger-bg/50">{{ ui.icon("x", "sm") }} Remove link</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="flex items-start gap-3">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-iris-tint font-h3 text-h3 text-iris">{{ cu.initials }}</span>
+    <div class="min-w-0">
+      <p class="truncate font-h3 text-h3">{{ cu.name }}</p>
+      {% if cu.phone %}<p class="tnum whitespace-nowrap text-body-sm text-ink-2">{{ cu.phone }}</p>{% endif %}
+      {% if cu.email %}<p class="truncate text-body-sm text-ink-2">{{ cu.email }}</p>{% endif %}
+      {% if panel.linked %}
+      <p class="tnum mt-1 text-xs text-ink-3">{% if panel.linked.name|lower != cu.name|lower %}<span class="font-medium text-ink-2">{{ panel.linked.name }}</span> · {% endif %}{{ panel.linked.code }} · {{ panel.linked.how }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <dl class="flex flex-col gap-2.5 border-t border-line pt-4 text-body-sm">
+    <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Channel</dt><dd>{{ cm.channel_badge(cu.channel, cu.channel_label, small=false) }}</dd></div>
+    <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">First contact</dt><dd class="tnum font-medium">{{ cu.first_contact|date if cu.first_contact else "—" }}</dd></div>
+    <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Last branch</dt><dd class="text-right font-medium">{{ cu.last_branch or "—" }}</dd></div>
+  </dl>
+
+  {% if customer_error %}<p role="alert" class="flex items-start gap-2 rounded-lg bg-danger-bg px-3 py-2 text-body-sm text-danger-text">{{ ui.icon("circle-alert", "sm", "mt-0.5 shrink-0") }} {{ customer_error }}</p>{% endif %}
+
+  {% if find %}
+  {# ------------------------------------------------ search, or a new customer #}
+  <div class="flex flex-col gap-4 {{ 'border-t border-line pt-4' if panel.linked or panel.suggestions }}">
+    {% if panel.linked or panel.suggestions %}
+    <a href="/conversations?c={{ panel.chat_id }}" hx-get="{{ base }}" {{ swap }} class="inline-flex min-h-11 items-center gap-1 text-label text-iris hover:text-iris-hover lg:min-h-0">{{ ui.icon("chevron-left", "sm") }} Back</a>
+    {% else %}
+    <p class="text-body-sm text-ink-3">Not linked to a customer yet.</p>
+    {% endif %}
+    <form method="get" action="{{ base }}" hx-get="{{ base }}" hx-target="#customer-found" hx-select="#customer-found" hx-swap="outerHTML transition:false" hx-push-url="false" role="search">
+      <input type="hidden" name="find" value="1">
+      <label class="relative block">
+        <span class="sr-only">Search customers by name, phone or email</span>
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3">{{ ui.icon("search", "sm") }}</span>
+        <input type="search" name="q" value="{{ find_q }}" placeholder="Name, phone or email" class="kx-input h-11 pl-9 pr-1 text-body-sm lg:h-10 lg:placeholder:text-xs" autocomplete="off" maxlength="80" hx-get="{{ base }}" hx-trigger="input changed delay:300ms" hx-include="closest form">
+      </label>
+    </form>
+    <div id="customer-found" aria-live="polite">
+      {% if found %}{{ choices(found) }}{% elif find_q|trim|length > 1 %}<p class="text-body-sm text-ink-3">No customer matches.</p>{% endif %}
+    </div>
+    <div class="flex items-center gap-3 text-xs text-ink-3"><span class="h-px flex-1 bg-line"></span>or<span class="h-px flex-1 bg-line"></span></div>
+    <form method="post" action="{{ base }}/add" hx-post="{{ base }}/add" {{ swap }} class="flex flex-col gap-3.5" novalidate>
+      {{ ui.csrf_field() }}
+      <h3 class="text-label font-semibold text-ink">Add as a new customer</h3>
+      {% for name, label, type, own in (("customer_name", "Name", "text", None), ("customer_phone", "Phone", "tel", cu.phone), ("customer_email", "Email", "email", cu.email)) %}
+      <div class="flex flex-col gap-1">
+        <label for="{{ name }}" class="text-label text-ink-2">{{ label }}</label>
+        <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ customer_given.get(name, cu.name if name == 'customer_name' else '') }}" {% if own %}placeholder="{{ own }}"{% endif %} class="kx-input h-11 text-body-sm lg:h-10" autocomplete="off" {% if customer_errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+        {{ ui.field_error(customer_errors, name) }}
+      </div>
+      {% endfor %}
+      <p class="text-xs text-ink-3">{% if cu.phone or cu.email %}Leave these empty to use the chat’s own {{ "phone and email" if cu.phone and cu.email else ("phone" if cu.phone else "email") }}.{% else %}Enter a phone number or an email.{% endif %}</p>
+      <button type="submit" class="kx-btn-primary w-full">Add and link</button>
+    </form>
+  </div>
+
+  {% elif panel.linked %}
+  {# ------------------------------------------------ orders and invoices #}
+  <section aria-label="Orders" class="border-t border-line pt-4">
+    <h3 class="mb-3 text-label font-semibold text-ink">Orders</h3>
+    {% if panel.orders %}{{ lines(panel.orders) }}{% else %}<p class="text-body-sm text-ink-3">No orders yet.</p>{% endif %}
+  </section>
+  {% if panel.invoices is not none %}
+  <section aria-label="Invoices" class="border-t border-line pt-4">
+    <div class="mb-3 flex items-center justify-between gap-2">
+      <h3 class="text-label font-semibold text-ink">Invoices</h3>
+      {% if panel.owes > 0 %}<span class="tnum text-body-sm font-semibold text-warning-text">Owes {{ panel.owes|money }}</span>{% endif %}
+    </div>
+    {% if panel.invoices %}{{ lines(panel.invoices) }}{% else %}<p class="text-body-sm text-ink-3">No invoices yet.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% elif panel.suggestions %}
+  {# ------------------------------------------------ is it one of these? #}
+  <div class="flex flex-col gap-1 rounded-lg border border-line bg-surface-sunken p-3.5">
+    <p class="text-body-sm font-semibold text-ink">Is this the same person?</p>
+    <p class="text-xs text-ink-2">{{ panel.caution }}</p>
+  </div>
+  {{ choices(panel.suggestions) }}
+  <a href="{{ base }}?find=1" hx-get="{{ base }}?find=1" {{ swap }} class="inline-flex min-h-11 items-center justify-center text-label text-iris hover:text-iris-hover lg:min-h-8">Search all customers</a>
+
+  {% else %}
+  <p class="text-body-sm text-ink-3">Not linked to a customer yet.</p>
+  {% endif %}
+
+  {% if panel.memory and not find %}
+  <section aria-label="What the bot remembers" class="border-t border-line pt-4">
+    <h3 class="mb-2 text-label font-semibold text-ink">What the bot remembers</h3>
+    {% if panel.memory.facts %}
+    <ul class="flex flex-col gap-1 text-body-sm text-ink-2" role="list">
+      {% for fact in panel.memory.facts %}<li class="break-words">{{ fact }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% for past in panel.memory.chats %}<p class="mt-2 break-words text-xs text-ink-3">{{ past }}</p>{% endfor %}
+  </section>
+  {% endif %}
+</div>

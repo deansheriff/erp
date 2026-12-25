@@ -5,6 +5,19 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 19d: the customer panel (ADR 0042)
+- **Beside each chat:** the ERP customer it is with, their latest 5 orders from every
+  branch, their latest 5 invoices and what they owe, and what the chat bot remembers about
+  them.
+- **Matching:** a WhatsApp number that belongs to one customer links by itself. On other
+  channels, or when several customers match, staff choose from the suggestions, because
+  website visitors type their own details.
+- **Link, change, remove or add a customer** from the chat. A link holds for all of that
+  contact's chats, and one you remove isn't made again by itself. All are audited.
+- **Permissions:** no new ones. Everyone who can read the chat sees the orders and what
+  the bot remembers; invoices need `finance.sales.read`; linking needs
+  `conversations.chat.reply`. Migration 0054.
+
 ### Added — Phase 19c: WhatsApp templates (ADR 0042)
 - **Write to a WhatsApp customer again after 24 hours:** where typing is locked, the reply
   box now lists WhatsApp's approved templates. Choose one, fill in its blanks, check the

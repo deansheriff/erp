@@ -1,5 +1,5 @@
 {# Conversations (ADR 0042, 19a): the chats this person may see, by status, with search
-   and filters; the chosen chat with its reply box (19b); and the customer card. On a
+   and filters; the chosen chat with its reply box (19b); and the customer panel (19d). On a
    phone the list and the chat take turns.
    Design: design/stitch/exports/conversations.list.desktop.html and
    conversations.reply.*.html #}
@@ -115,26 +115,9 @@
   </section>
 
   {# ---------------------------------------------------------------- the customer #}
-  <aside aria-label="Customer" class="kx-card flex flex-col justify-between overflow-y-auto p-6 lg:col-span-3 {{ 'hidden lg:flex' if not chat }}">
+  <aside aria-label="Customer" class="kx-card flex flex-col overflow-y-auto p-5 lg:col-span-3 lg:p-4 2xl:p-5 {{ 'hidden lg:flex' if not chat }}">
     {% if chat %}
-    {% set cu = chat.customer %}
-    <div>
-      <h2 class="mb-5 font-h2 text-h2">Customer</h2>
-      <div class="mb-6 flex items-center gap-3.5">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-iris font-h3 text-h3 text-on-iris">{{ cu.initials }}</span>
-        <div class="min-w-0">
-          <p class="truncate font-h3 text-h3">{{ cu.name }}</p>
-          {% if cu.phone %}<p class="mt-0.5 tnum text-body-sm text-ink-3">{{ cu.phone }}</p>{% endif %}
-          {% if cu.email %}<p class="mt-0.5 truncate text-body-sm text-ink-3">{{ cu.email }}</p>{% endif %}
-        </div>
-      </div>
-      <dl class="flex flex-col gap-4 border-t border-line pt-5 text-body-sm">
-        <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Channel</dt><dd>{{ cm.channel_badge(chat.channel, cu.channel_label, small=false) }}</dd></div>
-        <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">First contact</dt><dd class="tnum font-medium">{{ cu.first_contact|datetime if cu.first_contact else "—" }}</dd></div>
-        <div class="flex items-center justify-between gap-2"><dt class="text-ink-3">Last branch</dt><dd class="font-medium">{{ cu.last_branch or "—" }}</dd></div>
-      </dl>
-    </div>
-    <p class="mt-6 border-t border-line pt-4 text-body-sm text-ink-3">Orders and invoices appear here later.</p>
+    {% include "conversations/_customer.html" %}
     {% endif %}
   </aside>
 </div>

@@ -343,5 +343,5 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 
 | Screen | Route | Permission | Field classes | Approved by |
 |---|---|---|---|---|
-| **Conversations (the list by status, branch, channel and assignee; a chat with its reply box, WhatsApp templates, private notes, assigning and status; the customer card)** (`conversations.list`) | `GET /conversations` | conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat) | personal | Dean Sheriff (2026-12-20; replying and WhatsApp templates 2026-12-23) |
+| **Conversations (the list by status, branch, channel and assignee; a chat with its reply box, WhatsApp templates, private notes, assigning and status; the customer panel with their orders, invoices and the bot's memory)** (`conversations.list`) | `GET /conversations` | conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat) | personal | Dean Sheriff (2026-12-20; replying and WhatsApp templates 2026-12-23; customer panel 2026-12-25) |
 | **Conversations settings (which inboxes show, their branches, the WhatsApp templates staff may send, the reading token, the webhook address, copy and sync)** (`conversations.settings`) | `GET /conversations/settings` | conversations.settings.manage | sensitive | Dean Sheriff (2026-12-20; WhatsApp templates 2026-12-23) |

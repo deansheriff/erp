@@ -136,6 +136,35 @@ giving up Chatwoot.
   switch in case it comes back.
 - An "API" inbox in Chatwoot has no template list and no 24-hour lock in the ERP.
 
+**The customer side panel (19d, decided with the owner 2026-12-24).**
+- **Matching:** on WhatsApp, a number that belongs to exactly one active customer links by
+  itself, because WhatsApp proves the number. On every other channel, or when several
+  customers match, the panel only suggests matches (by phone or email) and staff confirm:
+  website visitors type their own details and could give someone else's.
+- **POS orders:** everyone who can read the chat sees the customer's recent orders, from
+  every branch, each marked with its branch.
+- **Invoices and what they owe:** only people who can already read sales in Finance
+  (`finance.sales.read`).
+- **Linking, unlinking and adding a customer** (a name with a phone or email, as at the
+  till) need `conversations.chat.reply` on that chat. All are audited.
+
+Agreed when the designs were approved (2026-12-25):
+- A link a person makes belongs to the Chatwoot contact, so it holds for all their chats.
+- A link a person removed isn't made again by itself.
+- Everyone who can read the chat sees what the bot remembers, to read only. Editing it
+  stays in the Chatwoot panel, and deleting it in the bot's Customer data page.
+
+How it's built:
+- `conversation_contact_links` keeps only what a person decided: a customer, or no
+  customer when they removed the link. The WhatsApp match is worked out each time, on
+  WhatsApp chats only, so it stops by itself if a second customer gets the number.
+- Numbers are compared whole, in one form (`0803…`, `+234803…`), so a foreign number
+  never matches a Nigerian one with the same last ten digits.
+- Orders are the POS sales with that customer on them. A sale where the cashier picked no
+  customer isn't shown.
+- The panel shows the latest 5 orders and 5 invoices (unpaid first), and the bot's last 2
+  chat summaries.
+
 **Notifications (19b).**
 - A new customer message in a chat assigned to you rings in the ERP (with sound and a
   pop-up, as other notifications do) and on the phone. So does being given a chat.
@@ -154,8 +183,6 @@ giving up Chatwoot.
 
 ## Not decided yet (asked before the phase that needs it)
 
-- How a contact is matched to an ERP customer: by phone number only, or also by email
-  (19d).
 - How long the copy is kept. For now there is no limit, and a chat deleted in Chatwoot
   stays in the copy. "Copy the last days" only sets how far back the first copy
   reaches.

@@ -81,7 +81,7 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
 | `conversations.all_branches.read` | Read every branch's conversations | Organisation | yes | Read every customer chat the ERP shows, whatever the branch, including inboxes with no branch. |
-| `conversations.chat.read` | Read customer conversations | Organisation | yes | Read the customer chats of the branch you work at, with their messages, photos and files. Chats of an inbox with no branch need every branch's conversations. |
+| `conversations.chat.read` | Read customer conversations | Organisation | yes | Read the customer chats of the branch you work at, with their messages, photos and files, the customer's POS orders at every branch, and what the chat bot remembers about them. Chats of an inbox with no branch need every branch's conversations. |
 | `conversations.chat.reply` | Reply to customers | Organisation | yes | In the chats you can read: reply under your own Chatwoot name, add private notes, send photos and files, assign a chat, and resolve or reopen it. Also told when a customer is waiting at your branch. |
 | `conversations.settings.manage` | Manage Conversations settings | Organisation | yes | Which Chatwoot inboxes show in the ERP and their branches, the reading token, the webhook address and how far back chats are copied. |
 

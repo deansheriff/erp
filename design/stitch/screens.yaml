@@ -4056,13 +4056,16 @@ screens:
   - id: conversations.list
     phase: 19
     module: conversations
-    title: Conversations (the list by status, branch, channel and assignee; a chat with its reply box, WhatsApp templates, private notes, assigning and status; the customer card)
+    title: Conversations (the list by status, branch, channel and assignee; a chat with its reply box, WhatsApp templates, private notes, assigning and status; the customer panel with their orders, invoices and the bot's memory)
     # 19b approved with fixes (2026-12-23): the customer's name has its own row above the
     # buttons; Enter makes a new line and only Send sends; phones keep the ERP's own
     # bottom menu.
     # 19c approved with fixes (2026-12-23): a template's name has its own row; each blank
     # shows WhatsApp's example or the words around it; the preview looks like the message
     # in the chat, with its buttons; the header and phone menu stay the ERP's own.
+    # 19d approved with fixes (2026-12-25): the search hint is "Name, phone or email"; the
+    # email stays partly hidden; the menu shows only on a linked customer, with Change
+    # customer and Remove link; invoices show only to people who read sales in Finance.
     route: GET /conversations
     template: app/modules/conversations/templates/conversations/list.html
     stitch_screens:
@@ -4072,6 +4075,8 @@ screens:
       reply_mobile: 4cbab8023db149d28641e154ae503100
       template_desktop: 9a0be77fc3404f3baea2d25abd997d7f
       template_mobile: 8d05c72ee9f14e71b06e1676d21279c1
+      customer_desktop: 9f5225042652499c846a46c4ef1da4f0
+      customer_mobile: 18a8b6665eb441658a557f6b3e57dc81
     exports:
       - design/stitch/exports/conversations.list.desktop.html
       - design/stitch/exports/conversations.reply.desktop.html
@@ -4079,6 +4084,8 @@ screens:
       - design/stitch/exports/conversations.reply.mobile.html
       - design/stitch/exports/conversations.template.desktop.html
       - design/stitch/exports/conversations.template.mobile.html
+      - design/stitch/exports/conversations.customer.desktop.html
+      - design/stitch/exports/conversations.customer.mobile.html
     permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
     actions:
       open_file: conversations.chat.read on that chat (photos and files come through the ERP)
@@ -4087,8 +4094,10 @@ screens:
       assign: conversations.chat.reply on that chat, to someone who may reply and sees it
       set_status: conversations.chat.reply on that chat (resolve, reopen, pending)
       save_token: conversations.chat.reply (the person's own token, encrypted and never shown)
+      see_invoices: finance.sales.read (in the customer panel)
+      link_customer: conversations.chat.reply on that chat (link, change, remove, or add a customer)
     field_classes: [personal]
-    approved_by: Dean Sheriff (2026-12-20; replying and WhatsApp templates 2026-12-23)
+    approved_by: Dean Sheriff (2026-12-20; replying and WhatsApp templates 2026-12-23; customer panel 2026-12-25)
 
   - id: conversations.settings
     phase: 19

@@ -1175,6 +1175,56 @@ def issued_invoices_for(db: Session, customer_id: uuid.UUID) -> list[tuple[uuid.
     ]
 
 
+@dataclass(frozen=True, slots=True)
+class InvoiceBrief:
+    id: uuid.UUID
+    number: str
+    total: Decimal
+    status: str  # paid, overdue, part_paid or issued
+    day: date  # when it was paid, or when it is due
+
+
+def customer_invoices(
+    db: Session, actor: Actor, customer_id: uuid.UUID, *, today: date, limit: int = 5
+) -> tuple[Decimal, list[InvoiceBrief]]:
+    """What a customer owes, and their invoices in brief: unpaid ones first (oldest due
+    first), then the latest paid. For other modules' customer views (ADR 0042)."""
+    _require(db, actor, READ)
+    docs = list(
+        db.scalars(
+            select(SalesDocument).where(
+                SalesDocument.customer_id == customer_id,
+                SalesDocument.kind == "invoice",
+                SalesDocument.status == "issued",
+            )
+        )
+    )
+    ids = [d.id for d in docs]
+    paid = receivables.paid_amounts(db, ids)
+    last = dict(
+        db.execute(
+            select(Allocation.invoice_id, func.max(Allocation.allocated_on))
+            .where(Allocation.invoice_id.in_(ids))
+            .group_by(Allocation.invoice_id)
+        ).all()
+    )
+    unpaid: list[InvoiceBrief] = []
+    settled: list[InvoiceBrief] = []
+    for d in docs:
+        amount = paid.get(d.id, ZERO)
+        status = display_status(
+            d.kind, d.status, total=d.total, paid=amount, due=d.due_date, today=today
+        )
+        due = d.due_date or d.doc_date
+        day = last.get(d.id, d.doc_date) if status == "paid" else due
+        brief = InvoiceBrief(d.id, d.number or "", d.total, status, day)
+        (settled if status == "paid" else unpaid).append(brief)
+    unpaid.sort(key=lambda b: (b.day, b.number))
+    settled.sort(key=lambda b: (b.day, b.number), reverse=True)
+    owes = receivables.balances(db, [customer_id], today=today)[customer_id][0]
+    return owes, [*unpaid, *settled][:limit]
+
+
 def seller(db: Session) -> pdf.Party:
     found = org.get_organization(db)
     if found is None:

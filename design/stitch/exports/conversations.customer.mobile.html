@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conversations – Customer Panel | Kxmeleon ERP</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "success-text": "#0F6B3E",
+            "danger-bg": "#FFE4E6",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#3d28be",
+            "destructive": "#C42836",
+            "secondary-fixed-dim": "#acd530",
+            "surface-variant": "#e2e2e6",
+            "surface-sunken": "#EFEFF6",
+            "iris": "#5A4BDB",
+            "on-secondary": "#ffffff",
+            "background": "#f9f9fd",
+            "tertiary-fixed": "#ffdbc8",
+            "iris-hover": "#4A3CC4",
+            "on-iris": "#FFFFFF",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "line": "#E4E4EE",
+            "canvas": "#F6F6FA",
+            "primary-fixed": "#e4dfff",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#1a1c1f",
+            "inverse-on-surface": "#f0f0f4",
+            "surface-container": "#ededf1",
+            "outline": "#787586",
+            "warning-bg": "#FFF1D6",
+            "surface-container-high": "#e8e8ec",
+            "on-tertiary-fixed-variant": "#743400",
+            "info-text": "#1D55B8",
+            "tertiary-fixed-dim": "#ffb68b",
+            "on-surface-variant": "#474554",
+            "primary-fixed-dim": "#c5c0ff",
+            "primary-container": "#5a4bdb",
+            "error": "#ba1a1a",
+            "on-primary-container": "#e0dbff",
+            "inverse-primary": "#c5c0ff",
+            "on-primary": "#ffffff",
+            "secondary": "#4f6600",
+            "surface-bright": "#f9f9fd",
+            "inverse-surface": "#2e3034",
+            "danger-text": "#B4232F",
+            "tertiary-container": "#9f4a00",
+            "on-secondary-container": "#536b00",
+            "on-error-container": "#93000a",
+            "ink-2": "#4B4B66",
+            "warning-text": "#8A4B00",
+            "tertiary": "#7a3700",
+            "surface-tint": "#5646d7",
+            "lime": "#C5F04A",
+            "success-bg": "#DDF7E8",
+            "surface-container-highest": "#e2e2e6",
+            "surface-raised": "#FFFFFF",
+            "on-background": "#1a1c1f",
+            "surface-dim": "#d9dade",
+            "iris-tint": "#EEECFD",
+            "line-strong": "#8B8BA6",
+            "on-secondary-fixed": "#161f00",
+            "on-tertiary-container": "#ffd7c1",
+            "surface": "#FFFFFF",
+            "ink": "#16162A",
+            "surface-container-low": "#f3f3f7",
+            "on-error": "#ffffff",
+            "outline-variant": "#c8c4d7",
+            "secondary-container": "#c4ef49",
+            "error-container": "#ffdad6",
+            "info-bg": "#DFEBFF",
+            "secondary-fixed": "#c7f24c",
+            "on-tertiary-fixed": "#321300",
+            "on-primary-fixed": "#140067",
+            "lime-ink": "#4D7A0A",
+            "primary": "#412ec2",
+            "ink-3": "#626280"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-2xl": "3rem",
+            "space-xs": "0.25rem",
+            "space-3xl": "4rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "body": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "label": ["Inter"],
+            "h3": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink font-body text-body antialiased min-h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-4 max-w-md mx-auto h-14">
+<div class="flex items-center gap-3">
+<span class="font-h2 text-h2 font-bold tracking-tight text-ink dark:text-inverse-on-surface">Conversations</span>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Notifications" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-ink-3 dark:text-surface-variant hover:bg-surface-sunken dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="User profile FB" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+<span class="w-8 h-8 rounded-full bg-iris-tint text-iris font-label text-label font-semibold flex items-center justify-center">FB</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-24">
+<section class="w-full bg-surface rounded-2xl border border-line p-4 shadow-sm">
+<!-- 1. Heading & Menu -->
+<div class="flex items-center justify-between mb-3">
+<h1 class="font-h2 text-h2 text-ink">Customer</h1>
+<button aria-label="Customer options" class="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-xl text-ink-3 hover:bg-surface-sunken hover:text-ink active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+<!-- 2. Customer Header -->
+<div class="flex items-start gap-3 pb-4 border-b border-line">
+<div class="w-12 h-12 rounded-full bg-iris-tint text-iris flex items-center justify-center font-h3 text-h3 shrink-0">
+          TB
+        </div>
+<div class="min-w-0 flex-1">
+<p class="font-h2 text-h2 text-ink font-bold leading-snug">Tunde Bakare</p>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">+234 803 ••• 2222</p>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1">CUS-0042 · Linked by WhatsApp number</p>
+</div>
+</div>
+<!-- 3. Key-value detail rows -->
+<div class="divide-y divide-line">
+<div class="py-3 flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-ink-3">Channel</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-label text-label">WhatsApp</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-ink-3">First contact</span>
+<span class="font-body-sm text-body-sm text-ink font-medium">14 Nov 2026</span>
+</div>
+<div class="py-3 flex items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-ink-3">Last branch</span>
+<span class="font-body-sm text-body-sm text-ink font-medium">Lagos Lekki</span>
+</div>
+</div>
+<!-- 4. Section: Orders -->
+<div class="pt-4 mt-1 border-t border-line">
+<h2 class="font-h3 text-h3 text-ink mb-3">Orders</h2>
+<div class="divide-y divide-line">
+<div class="py-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono font-body-sm text-body-sm text-ink font-medium">S-01042</span>
+<span class="font-body-sm text-body-sm text-ink font-semibold tabular-nums">₦48,500</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-ink-3">20 Dec · Lagos Lekki</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-label">Paid</span>
+</div>
+</div>
+<div class="py-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono font-body-sm text-body-sm text-ink font-medium">S-00987</span>
+<span class="font-body-sm text-body-sm text-ink font-semibold tabular-nums">₦12,000</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-ink-3">2 Dec · Abuja Wuse</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-label">Paid</span>
+</div>
+</div>
+<div class="py-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono font-body-sm text-body-sm text-ink font-medium">S-00911</span>
+<span class="font-body-sm text-body-sm text-ink font-semibold tabular-nums">₦7,250</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-ink-3">18 Nov · Lagos Lekki</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-sunken text-ink-2 font-label text-label">Refunded</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Section: Invoices -->
+<div class="pt-4 mt-2 border-t border-line">
+<div class="flex items-center justify-between gap-2 mb-3">
+<h2 class="font-h3 text-h3 text-ink">Invoices</h2>
+<span class="font-label text-label text-warning-text font-semibold tabular-nums">Owes ₦120,000</span>
+</div>
+<div class="divide-y divide-line">
+<div class="py-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono font-body-sm text-body-sm text-ink font-medium">INV-0311</span>
+<span class="font-body-sm text-body-sm text-ink font-semibold tabular-nums">₦120,000</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-ink-3">Due 10 Dec</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-danger-bg text-danger-text font-label text-label">Overdue</span>
+</div>
+</div>
+<div class="py-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-mono font-body-sm text-body-sm text-ink font-medium">INV-0274</span>
+<span class="font-body-sm text-body-sm text-ink font-semibold tabular-nums">₦65,000</span>
+</div>
+<div class="flex items-center justify-between gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-ink-3">Paid 28 Nov</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-bg text-success-text font-label text-label">Paid</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 6. Section: What the bot remembers -->
+<div class="pt-4 mt-2 border-t border-line">
+<h2 class="font-h3 text-h3 text-ink mb-2.5">What the bot remembers</h2>
+<ul class="space-y-1.5 font-body-sm text-body-sm text-ink">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-iris mt-2 shrink-0"></span>
+<span>Speaks English</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-iris mt-2 shrink-0"></span>
+<span>Prefers delivery after 6pm</span>
+</li>
+</ul>
+<p class="font-body-sm text-body-sm text-ink-3 mt-2.5">12 Dec: asked about the 2-burner cooker.</p>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav aria-label="Primary Navigation" class="fixed bottom-0 left-0 w-full z-50 bg-surface dark:bg-inverse-surface shadow-lg dark:shadow-none">
+<div class="flex justify-around items-center px-2 py-1.5 max-w-md mx-auto">
+<a class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center text-ink-3 dark:text-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label text-label mt-0.5">Home</span>
+</a>
+<a class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center text-ink-3 dark:text-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="task_alt">task_alt</span>
+<span class="font-label text-label mt-0.5">Approvals</span>
+</a>
+<a class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center text-ink-3 dark:text-surface-variant px-2 py-1 rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="w-11 h-11 -mt-5 rounded-full bg-iris hover:bg-iris-hover text-on-iris shadow-md flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</span>
+<span class="font-label text-label mt-0.5">New</span>
+</a>
+<a aria-current="page" class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center bg-iris-tint dark:bg-primary-container text-iris dark:text-on-primary-container rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat" data-weight="fill" style="font-variation-settings: 'FILL' 1;">chat</span>
+<span class="font-label text-label mt-0.5">Chat</span>
+</a>
+<a class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center text-ink-3 dark:text-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken dark:hover:bg-surface-container-high hover:text-ink dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="font-label text-label mt-0.5">Menu</span>
+</a>
+</div>
+</nav>
+</body></html>

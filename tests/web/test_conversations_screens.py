@@ -298,3 +298,50 @@ def test_whatsapp_templates(admin: TestClient, fake: Account) -> None:  # noqa: 
     r = send(body_1="Tunde", body_2="cooker")
     assert r.status_code == 422 and "You can type freely now" in html.unescape(r.text)
     assert 'id="reply-notice" data-closed="0"' in r.text
+
+
+def test_the_customer_panel(admin: TestClient, fake: Account) -> None:  # noqa: F811
+    fake.chat(901, 5, "Ifeoma Panel", ago=timedelta(0), phone="+2347011112222")
+    _post(admin, "/conversations/settings/sync", {"copy_days": "30", "reader_token": ADMIN_TOKEN})
+    with session_scope() as db:
+        sync.sync_all(db)
+        inbox = db.scalars(select(ConversationInbox).where(ConversationInbox.inbox_id == 5)).one()
+        inbox.shown = True
+    with session_scope() as db:
+        sync.sync_all(db)
+        chat_id = db.scalars(
+            select(ConversationChat.id).where(ConversationChat.chatwoot_id == 901)
+        ).one()
+    at = f"/conversations/{chat_id}/customer"
+
+    def send(action: str, **fields: str) -> Any:
+        data = {"csrf_token": csrf_token(admin), **fields}
+        return admin.post(f"{at}/{action}", data=data, headers=HX)
+
+    text = _text(admin.get(f"/conversations?c={chat_id}").text)
+    assert "Not linked to a customer yet." in text and "Add as a new customer" in text
+    # What's wrong shows under its field, and what was typed is kept.
+    r = send("add", customer_name=" ", customer_email="ifeoma <x>")
+    assert r.status_code == 422 and "<html" not in r.text
+    assert "Enter the customer's name." in html.unescape(r.text)
+    assert 'value="ifeoma &lt;x&gt;"' in r.text
+    r = send("add", customer_name="Ifeoma Panel")
+    assert r.status_code == 200 and "Linked by" in r.text and "+2347011112222" not in r.text
+    text = _text(r.text)
+    assert "No orders yet." in text and "No invoices yet." in text  # the admin reads sales
+    assert "Change customer" in text and "Remove link" in text
+    # Removed, the same customer is suggested; linking them again is one press.
+    r = send("unlink")
+    assert "Is this the same person?" in r.text and "Same phone number" in r.text
+    chosen = re.search(r'name="customer" value="([^"]+)"', r.text)
+    assert chosen is not None
+    r = admin.get(f"{at}?find=1&q=ifeoma+pan", headers=HX)
+    assert 'id="customer-found"' in r.text and chosen.group(1) in r.text
+    assert "No customer matches." in admin.get(f"{at}?find=1&q=nobody-here", headers=HX).text
+    assert send("link", customer="nonsense").status_code == 404
+    assert send("link", customer=str(chat_id)).status_code == 422
+    # Without htmx, it's an ordinary form and a whole page.
+    page = _post(admin, f"{at}/link", {"customer": chosen.group(1)}).text
+    assert "<html" in page and "Linked by" in page
+    page = admin.get(f"{at}?find=1").text
+    assert "<html" in page and "Add as a new customer" in page and "Back" in page

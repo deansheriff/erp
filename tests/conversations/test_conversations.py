@@ -120,7 +120,11 @@ def test_people_see_the_chats_of_their_branch(desk: Desk) -> None:
     with pytest.raises(NotFound):
         chats.chat(desk.db, desk.actor("Dayo"), wuse_chat)
     seen = chats.chat(desk.db, desk.actor("Efe"), wuse_chat)
-    assert seen.branch == "Abuja Wuse" and seen.customer.phone == "+234 803 ••• 2222"
+    assert (
+        seen.branch == "Abuja Wuse"
+        and chats.card(desk.db, chats.visible_chat(desk.db, desk.actor("Chi"), seen.id)).phone
+        == "+234 803 ••• 2222"
+    )
     # Filters: by branch and by search.
     lekki_only = chats.clean("open", "", branch=str(desk.lekki))
     assert {r.name for r in chats.listing(desk.db, desk.actor("Chi"), lekki_only).rows} == {
