@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Send a template</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-sunken": "#EFEFF6",
+            "on-background": "#1a1c1f",
+            "surface-container": "#ededf1",
+            "on-primary-fixed-variant": "#3d28be",
+            "ink": "#16162A",
+            "destructive": "#C42836",
+            "info-bg": "#DFEBFF",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f3f3f7",
+            "inverse-on-surface": "#f0f0f4",
+            "surface-variant": "#e2e2e6",
+            "lime": "#C5F04A",
+            "inverse-surface": "#2e3034",
+            "on-tertiary-container": "#ffd7c1",
+            "canvas": "#F6F6FA",
+            "success-bg": "#DDF7E8",
+            "iris-hover": "#4A3CC4",
+            "secondary-container": "#c4ef49",
+            "secondary-fixed-dim": "#acd530",
+            "tertiary-fixed": "#ffdbc8",
+            "danger-text": "#B4232F",
+            "surface-tint": "#5646d7",
+            "surface": "#FFFFFF",
+            "surface-container-high": "#e8e8ec",
+            "primary-fixed-dim": "#c5c0ff",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "background": "#f9f9fd",
+            "primary": "#412ec2",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#743400",
+            "on-surface-variant": "#474554",
+            "ink-3": "#626280",
+            "danger-bg": "#FFE4E6",
+            "ink-2": "#4B4B66",
+            "lime-ink": "#4D7A0A",
+            "tertiary": "#7a3700",
+            "error": "#ba1a1a",
+            "primary-container": "#5a4bdb",
+            "iris-tint": "#EEECFD",
+            "on-primary-fixed": "#140067",
+            "on-secondary-fixed": "#161f00",
+            "on-primary-container": "#e0dbff",
+            "on-surface": "#1a1c1f",
+            "surface-dim": "#d9dade",
+            "outline": "#787586",
+            "on-secondary-container": "#536b00",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "surface-container-highest": "#e2e2e6",
+            "inverse-primary": "#c5c0ff",
+            "outline-variant": "#c8c4d7",
+            "tertiary-fixed-dim": "#ffb68b",
+            "on-tertiary-fixed": "#321300",
+            "primary-fixed": "#e4dfff",
+            "iris": "#5A4BDB",
+            "line": "#E4E4EE",
+            "info-text": "#1D55B8",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#c7f24c",
+            "success-text": "#0F6B3E",
+            "warning-bg": "#FFF1D6",
+            "on-error-container": "#93000a",
+            "secondary": "#4f6600",
+            "on-iris": "#FFFFFF",
+            "surface-bright": "#f9f9fd",
+            "surface-raised": "#FFFFFF",
+            "warning-text": "#8A4B00",
+            "line-strong": "#8B8BA6",
+            "on-secondary": "#ffffff",
+            "tertiary-container": "#9f4a00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-2xl": "3rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem",
+            "space-3xl": "4rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "label": ["Inter"],
+            "display": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "body": ["Inter"],
+            "stat": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink antialiased">
+<div class="max-w-[390px] mx-auto min-h-screen bg-canvas flex flex-col">
+<header class="sticky top-0 z-50 flex items-center justify-between w-full px-4 py-3 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-ink hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div>
+<h1 class="text-h2 font-h2 text-ink leading-tight">Send a template</h1>
+<p class="text-body-sm font-body-sm text-ink-3">Tunde Bakare · WhatsApp</p>
+</div>
+</div>
+</header>
+<main class="flex-1 px-4 py-5 space-y-5">
+<div class="bg-warning-bg text-warning-text rounded-xl p-3.5 flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" data-icon="schedule">schedule</span>
+<p class="text-body-sm font-body-sm">
+          Tunde last wrote more than 24 hours ago. Send an approved template to write to them again.
+        </p>
+</div>
+<section class="bg-surface border border-line rounded-xl p-4 flex items-center justify-between shadow-sm">
+<div>
+<h2 class="text-h3 font-h3 text-ink">Delivery update</h2>
+<span class="inline-block mt-1 px-2 py-0.5 rounded-lg bg-surface-sunken text-ink-2 text-overline font-overline">Utility</span>
+</div>
+<button class="h-11 px-3 -mr-2 rounded-lg text-label font-label text-ink hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+          Change
+        </button>
+</section>
+<section class="space-y-4">
+<div>
+<label class="block text-label font-label text-ink mb-1.5" for="blank-1">Blank 1</label>
+<input class="w-full h-11 px-3.5 bg-surface border border-line-strong rounded-xl text-body font-body text-ink focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="blank-1" type="text" value="Tunde"/>
+<p class="text-body-sm font-body-sm text-ink-3 mt-1.5">Example: Amaka</p>
+</div>
+<div>
+<label class="block text-label font-label text-ink mb-1.5" for="blank-2">Blank 2</label>
+<input class="w-full h-11 px-3.5 bg-surface border border-line-strong rounded-xl text-body font-body text-ink focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="blank-2" type="text" value="Friday 2pm"/>
+<p class="text-body-sm font-body-sm text-ink-3 mt-1.5">Example: Monday 10am</p>
+</div>
+</section>
+<section>
+<h3 class="text-label font-label text-ink-2 mb-2">What the customer sees</h3>
+<div class="bg-surface-sunken border border-line rounded-xl rounded-tl-none p-4">
+<p class="text-body-sm font-body-sm text-ink" id="preview-text">
+            Hello <span class="font-medium" id="preview-blank-1">Tunde</span>, your order leaves <span class="font-medium" id="preview-blank-2">Friday 2pm</span>. Reply here if you need to change it.
+          </p>
+</div>
+</section>
+</main>
+<footer class="sticky bottom-0 bg-canvas/90 backdrop-blur-md px-4 pt-3 pb-6 mt-auto">
+<button class="w-full h-11 bg-ink text-on-primary rounded-xl text-label font-label flex items-center justify-center active:scale-[0.98] transition-all duration-150" type="button">
+        Send template
+      </button>
+<p class="text-body-sm font-body-sm text-ink-3 text-center mt-2.5">
+        Sent as Dayo Akin on WhatsApp
+      </p>
+</footer>
+</div>
+<script>
+    const blank1Input = document.getElementById('blank-1');
+    const blank2Input = document.getElementById('blank-2');
+    const previewBlank1 = document.getElementById('preview-blank-1');
+    const previewBlank2 = document.getElementById('preview-blank-2');
+
+    blank1Input.addEventListener('input', (e) => {
+      previewBlank1.textContent = e.target.value || '___';
+    });
+
+    blank2Input.addEventListener('input', (e) => {
+      previewBlank2.textContent = e.target.value || '___';
+    });
+  </script>
+</body></html>

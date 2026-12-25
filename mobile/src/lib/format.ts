@@ -33,6 +33,13 @@ export function shortDay(date: string): string {
   return `${DAYS[day.getDay()]} ${d} ${MONTHS[m - 1]}`;
 }
 
+/** A date ("2026-10-12") as "12 Oct 2026". */
+export function fullDate(date: string | null | undefined): string {
+  if (!date) return '—';
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 export function longToday(now = new Date()): string {
   return `${LONG_DAYS[now.getDay()]}, ${now.getDate()} ${LONG_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
 }

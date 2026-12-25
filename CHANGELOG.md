@@ -5,6 +5,19 @@ All notable changes are recorded here. The project follows
 
 ## [Unreleased]
 
+### Added — Phase 19e: customer chats in the phone app (ADR 0042)
+- **Chat tab → Customers**, for staff who may read customer chats: open, pending and
+  resolved chats, searched and filtered by branch, channel and who has them. The number on
+  the tab adds the customers waiting for you, or for nobody yet, to your unread team chats.
+- **Everything the web does except the settings:** reply under your own Chatwoot name,
+  private notes, photos and files, WhatsApp templates after 24 hours, assign, resolve,
+  reopen, and the customer with their orders, invoices and link.
+- **Notifications open the chat they are about.** If the phone loses signal while sending,
+  it says the message may have gone, so nobody sends it twice.
+- **API:** `/api/v1/conversations`, with the same permissions as the web. No new
+  permission and no migration.
+- **A new app build is needed** on each phone, for choosing documents.
+
 ### Added — Phase 19d: the customer panel (ADR 0042)
 - **Beside each chat:** the ERP customer it is with, their latest 5 orders from every
   branch, their latest 5 invoices and what they owe, and what the chat bot remembers about

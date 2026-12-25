@@ -165,6 +165,21 @@ How it's built:
 - The panel shows the latest 5 orders and 5 invoices (unpaid first), and the bot's last 2
   chat summaries.
 
+**The phone app (19e, decided with the owner 2026-12-25).**
+- **Where:** in the Chat tab, which gets a Team / Customers switch for people who may read
+  customer chats. The bottom bar keeps its five tabs, and the tab's number counts both.
+- **What:** everything the web does except the settings: reply, private notes, photos and
+  files, templates, assign, resolve and reopen, and the customer panel with linking and
+  adding a customer.
+- The number counts open chats still waiting for staff to answer that are the person's own
+  or nobody's.
+- `/api/v1/conversations` calls the same services as the web, so the same rules hold.
+- The phone never talks to Chatwoot. Photos and files come through the ERP with the
+  phone's sign-in.
+- Tapping a notification about a chat opens that chat.
+- If the phone gets no answer after sending, it says the message may have gone and to check
+  the chat, so nobody sends it twice.
+
 **Notifications (19b).**
 - A new customer message in a chat assigned to you rings in the ERP (with sound and a
   pop-up, as other notifications do) and on the phone. So does being given a chat.

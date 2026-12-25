@@ -44,6 +44,7 @@ export async function request<T>(
   method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: Body,
+  timeoutMs = TIMEOUT_MS,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (client.token) headers.Authorization = `Bearer ${client.token}`;
@@ -55,7 +56,7 @@ export async function request<T>(
     payload = body.form as unknown as BodyInit;
   }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
     response = await fetch(`${client.server}/api/v1${path}`, {

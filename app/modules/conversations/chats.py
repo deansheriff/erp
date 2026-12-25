@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import ColumnElement, and_, false, func, or_, select
+from sqlalchemy import ColumnElement, and_, exists, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -142,6 +142,7 @@ class Row:
     unread: bool
     branch: str | None
     assignee: str | None
+    mine: bool
     status: str
 
 
@@ -225,7 +226,7 @@ def listing(db: Session, actor: Actor, f: Filters) -> Listing:
         )
     )
     branches, names, channels = common.inbox_branches(db), common.branch_names(db), _channels(db)
-    now = clock.now()
+    now, me = clock.now(), _my_chatwoot_id(db, actor)
     rows = [
         Row(
             c.id,
@@ -238,6 +239,7 @@ def listing(db: Session, actor: Actor, f: Filters) -> Listing:
             c.unread > 0,
             branch_label(c, branches, names),
             c.assignee_name,
+            me is not None and c.assignee_id == me,
             c.status,
         )
         for c in chats[:PAGE]
@@ -250,6 +252,37 @@ def listing(db: Session, actor: Actor, f: Filters) -> Listing:
         len(chats) > PAGE,
         common.visible_branches(db, actor.user_id),
         [(c, common.CHANNEL_LABELS.get(c, c)) for c in used_channels],
+    )
+
+
+def waiting(db: Session, actor: Actor) -> int:
+    """Open chats whose customer has no answer from staff yet, that are this person's or
+    nobody's: the number on the phone's Chat tab."""
+    common.require_reader(db, actor)
+    answered = exists().where(
+        ConversationMessage.chat_id == ConversationChat.id,
+        ConversationMessage.kind == "outgoing",
+        ConversationMessage.private.is_(False),
+        ConversationMessage.sender_kind == "user",
+        ConversationMessage.sent_at >= ConversationChat.last_incoming_at,
+    )
+    mine = _my_chatwoot_id(db, actor)
+    return int(
+        db.scalar(
+            select(func.count())
+            .select_from(ConversationChat)
+            .where(
+                common.visible(db, actor.user_id),
+                ConversationChat.status == "open",
+                ConversationChat.last_incoming_at.is_not(None),
+                or_(
+                    ConversationChat.assignee_id.is_(None),
+                    ConversationChat.assignee_id == mine if mine else false(),
+                ),
+                ~answered,
+            )
+        )
+        or 0
     )
 
 

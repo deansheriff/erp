@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chats - ADEYEMI HOLDINGS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "line-strong": "#8B8BA6",
+            "background": "#f9f9fd",
+            "error": "#ba1a1a",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#5646d7",
+            "iris-hover": "#4A3CC4",
+            "on-tertiary-fixed-variant": "#743400",
+            "danger-bg": "#FFE4E6",
+            "inverse-surface": "#2e3034",
+            "info-bg": "#DFEBFF",
+            "ink-3": "#626280",
+            "inverse-on-surface": "#f0f0f4",
+            "inverse-primary": "#c5c0ff",
+            "on-tertiary-fixed": "#321300",
+            "info-text": "#1D55B8",
+            "on-primary-container": "#e0dbff",
+            "iris": "#5A4BDB",
+            "on-surface": "#1a1c1f",
+            "outline": "#787586",
+            "ink": "#16162A",
+            "on-error": "#ffffff",
+            "success-bg": "#DDF7E8",
+            "lime-ink": "#4D7A0A",
+            "surface": "#FFFFFF",
+            "ink-2": "#4B4B66",
+            "tertiary-container": "#9f4a00",
+            "surface-container": "#ededf1",
+            "danger-text": "#B4232F",
+            "tertiary-fixed-dim": "#ffb68b",
+            "on-surface-variant": "#474554",
+            "warning-bg": "#FFF1D6",
+            "on-secondary-container": "#536b00",
+            "primary-fixed-dim": "#c5c0ff",
+            "warning-text": "#8A4B00",
+            "surface-bright": "#f9f9fd",
+            "secondary-fixed": "#c7f24c",
+            "surface-variant": "#e2e2e6",
+            "line": "#E4E4EE",
+            "on-secondary-fixed": "#161f00",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "success-text": "#0F6B3E",
+            "secondary-container": "#c4ef49",
+            "canvas": "#F6F6FA",
+            "surface-raised": "#FFFFFF",
+            "iris-tint": "#EEECFD",
+            "outline-variant": "#c8c4d7",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#140067",
+            "surface-container-lowest": "#ffffff",
+            "secondary-fixed-dim": "#acd530",
+            "surface-sunken": "#EFEFF6",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "primary-container": "#5a4bdb",
+            "primary-fixed": "#e4dfff",
+            "surface-container-low": "#f3f3f7",
+            "on-background": "#1a1c1f",
+            "secondary": "#4f6600",
+            "tertiary": "#7a3700",
+            "on-tertiary-container": "#ffd7c1",
+            "lime": "#C5F04A",
+            "tertiary-fixed": "#ffdbc8",
+            "on-primary-fixed-variant": "#3d28be",
+            "on-iris": "#FFFFFF",
+            "surface-dim": "#d9dade",
+            "primary": "#412ec2",
+            "surface-container-highest": "#e2e2e6",
+            "surface-container-high": "#e8e8ec",
+            "destructive": "#C42836"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-2xl": "3rem",
+            "space-xl": "2rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-3xl": "4rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "label": ["Inter"],
+            "display": ["Plus Jakarta Sans"],
+            "h1": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "h2": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "h3": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink font-body antialiased flex justify-center min-h-screen">
+<div class="w-full max-w-[390px] bg-canvas min-h-screen relative flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface/80 backdrop-blur-md shadow-sm w-full">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-md mx-auto">
+<div class="flex items-center gap-3">
+<button aria-label="Menu" class="w-11 h-11 flex items-center justify-center rounded-xl text-ink hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div>
+<p class="font-overline text-overline text-ink-3 tracking-wider">ADEYEMI HOLDINGS</p>
+<h1 class="font-h1 text-h1 text-ink font-extrabold tracking-tight">Chats</h1>
+</div>
+</div>
+<button aria-label="Search" class="w-11 h-11 flex items-center justify-center rounded-xl text-ink hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 pt-4 space-y-4">
+<!-- Two-part Segmented Switch -->
+<div class="bg-surface-sunken p-1 rounded-xl flex items-center gap-1 border border-line">
+<button class="flex-1 h-10 rounded-lg flex items-center justify-center gap-2 font-label text-label text-ink-2 hover:text-ink transition-all duration-150" type="button">
+<span>Team</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface text-ink-2 font-overline text-overline">3</span>
+</button>
+<button class="flex-1 h-10 rounded-lg flex items-center justify-center gap-2 font-label text-label bg-ink text-surface shadow-sm transition-all duration-150" type="button">
+<span>Customers</span>
+<span class="px-1.5 py-0.5 rounded-full bg-surface/20 text-surface font-overline text-overline">4</span>
+</button>
+</div>
+<!-- Search Field & Filter Button -->
+<div class="flex items-center gap-2">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-ink-3 text-[20px]" data-icon="search">search</span>
+<input class="w-full h-11 pl-10 pr-4 bg-surface border border-line rounded-xl font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-all" placeholder="Search name or number" type="text"/>
+</div>
+<button aria-label="Filter chats" class="w-11 h-11 shrink-0 bg-surface border border-line rounded-xl flex items-center justify-center text-ink hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+</button>
+</div>
+<!-- Three Segments: Open 12, Pending 3, Resolved -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+<button class="px-3.5 py-2 rounded-full bg-ink text-surface font-label text-label flex items-center gap-1.5 shrink-0" type="button">
+<span>Open</span>
+<span class="opacity-80">12</span>
+</button>
+<button class="px-3.5 py-2 rounded-full bg-surface border border-line text-ink-2 hover:text-ink font-label text-label flex items-center gap-1.5 shrink-0 transition-colors" type="button">
+<span>Pending</span>
+<span class="text-ink-3">3</span>
+</button>
+<button class="px-3.5 py-2 rounded-full bg-surface border border-line text-ink-2 hover:text-ink font-label text-label shrink-0 transition-colors" type="button">
+<span>Resolved</span>
+</button>
+</div>
+<!-- Customer Chat Rows -->
+<div class="space-y-2.5">
+<!-- Row 1: Tunde Bakare (Unread) -->
+<a class="block bg-surface border border-line rounded-xl p-3.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)] hover:bg-surface-sunken/50 active:scale-[0.99] transition-all duration-150" href="#">
+<div class="flex items-start gap-3">
+<!-- Avatar with corner channel icon -->
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full bg-surface-sunken border border-line flex items-center justify-center font-h3 text-h3 text-ink">
+                TB
+              </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-surface border border-line flex items-center justify-center text-ink" title="WhatsApp">
+<span class="material-symbols-outlined text-[13px]" data-icon="chat">chat</span>
+</span>
+</div>
+<!-- Content -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span aria-label="Unread" class="w-2 h-2 rounded-full bg-ink shrink-0"></span>
+<h2 class="font-h3 text-h3 font-bold text-ink truncate">Tunde Bakare</h2>
+</div>
+<span class="font-body-sm text-body-sm font-semibold text-ink shrink-0">2m</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-ink truncate mt-0.5">Is the 2-burner cooker still available?</p>
+<div class="flex items-center justify-between gap-2 mt-1.5">
+<span class="font-overline text-overline text-ink-3 truncate">Lagos Lekki</span>
+<span class="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-overline text-overline shrink-0">Unassigned</span>
+</div>
+</div>
+</div>
+</a>
+<!-- Row 2: Amaka Obi -->
+<a class="block bg-surface border border-line rounded-xl p-3.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)] hover:bg-surface-sunken/50 active:scale-[0.99] transition-all duration-150" href="#">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full bg-surface-sunken border border-line flex items-center justify-center font-h3 text-h3 text-ink">
+                AO
+              </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-surface border border-line flex items-center justify-center text-ink" title="Instagram">
+<span class="material-symbols-outlined text-[13px]" data-icon="photo_camera">photo_camera</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 font-semibold text-ink truncate">Amaka Obi</h2>
+<span class="font-body-sm text-body-sm text-ink-3 shrink-0">14:05</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5">Thank you, I will come tomorrow</p>
+<div class="flex items-center justify-between gap-2 mt-1.5">
+<span class="font-overline text-overline text-ink-3 truncate">Abuja Wuse</span>
+<span class="font-overline text-overline text-ink-2 shrink-0">You</span>
+</div>
+</div>
+</div>
+</a>
+<!-- Row 3: Chidi Nwosu -->
+<a class="block bg-surface border border-line rounded-xl p-3.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)] hover:bg-surface-sunken/50 active:scale-[0.99] transition-all duration-150" href="#">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full bg-surface-sunken border border-line flex items-center justify-center font-h3 text-h3 text-ink">
+                CN
+              </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-surface border border-line flex items-center justify-center text-ink" title="Website">
+<span class="material-symbols-outlined text-[13px]" data-icon="language">language</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 font-semibold text-ink truncate">Chidi Nwosu</h2>
+<span class="font-body-sm text-body-sm text-ink-3 shrink-0">Yesterday</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-ink-3" data-icon="image">image</span>
+<span>Photo</span>
+</p>
+<div class="flex items-center justify-between gap-2 mt-1.5">
+<span class="font-overline text-overline text-ink-3 truncate">Lagos Lekki</span>
+<span class="font-overline text-overline text-ink-2 shrink-0">Dayo Akin</span>
+</div>
+</div>
+</div>
+</a>
+<!-- Row 4: Ngozi Eze -->
+<a class="block bg-surface border border-line rounded-xl p-3.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)] hover:bg-surface-sunken/50 active:scale-[0.99] transition-all duration-150" href="#">
+<div class="flex items-start gap-3">
+<div class="relative shrink-0">
+<div class="w-11 h-11 rounded-full bg-surface-sunken border border-line flex items-center justify-center font-h3 text-h3 text-ink">
+                NE
+              </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-surface border border-line flex items-center justify-center text-ink" title="Facebook">
+<span class="material-symbols-outlined text-[13px]" data-icon="public">public</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-h3 text-h3 font-semibold text-ink truncate">Ngozi Eze</h2>
+<span class="font-body-sm text-body-sm text-ink-3 shrink-0">21 Dec</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-2 truncate mt-0.5">How much is delivery to Ikeja?</p>
+<div class="flex items-center justify-between gap-2 mt-1.5">
+<span class="font-overline text-overline text-ink-3 truncate">Branch not chosen yet</span>
+<span class="px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-overline text-overline shrink-0">Unassigned</span>
+</div>
+</div>
+</div>
+</a>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-50 bg-surface/80 backdrop-blur-md shadow-lg flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="today">today</span>
+<span class="font-label text-label mt-0.5">Today</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="font-label text-label mt-0.5">Attendance</span>
+</a>
+<a class="relative flex flex-col items-center justify-center bg-iris-tint text-iris rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<div class="relative">
+<span class="material-symbols-outlined" data-icon="chat_bubble" data-weight="fill" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+<span class="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ink text-surface font-overline text-overline flex items-center justify-center leading-none">7</span>
+</div>
+<span class="font-label text-label mt-0.5">Chat</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="inbox">inbox</span>
+<span class="font-label text-label mt-0.5">Inbox</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-sunken hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="font-label text-label mt-0.5">More</span>
+</a>
+</nav>
+</div>
+</body></html>

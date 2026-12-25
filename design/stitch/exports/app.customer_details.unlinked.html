@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed": "#140067",
+            "outline-variant": "#c8c4d7",
+            "on-error-container": "#93000a",
+            "secondary-container": "#c4ef49",
+            "warning-bg": "#FFF1D6",
+            "outline": "#787586",
+            "surface-container-high": "#e8e8ec",
+            "on-iris": "#FFFFFF",
+            "on-primary": "#ffffff",
+            "on-surface": "#1a1c1f",
+            "success-bg": "#DDF7E8",
+            "on-tertiary-fixed-variant": "#743400",
+            "background": "#f9f9fd",
+            "primary-fixed-dim": "#c5c0ff",
+            "tertiary-fixed": "#ffdbc8",
+            "on-tertiary": "#ffffff",
+            "ink-3": "#626280",
+            "info-bg": "#DFEBFF",
+            "surface-bright": "#f9f9fd",
+            "info-text": "#1D55B8",
+            "iris": "#5A4BDB",
+            "inverse-surface": "#2e3034",
+            "primary-fixed": "#e4dfff",
+            "ink-2": "#4B4B66",
+            "on-tertiary-container": "#ffd7c1",
+            "secondary-fixed": "#c7f24c",
+            "tertiary-container": "#9f4a00",
+            "on-primary-container": "#e0dbff",
+            "canvas": "#F6F6FA",
+            "surface-variant": "#e2e2e6",
+            "on-surface-variant": "#474554",
+            "on-background": "#1a1c1f",
+            "secondary-fixed-dim": "#acd530",
+            "error": "#ba1a1a",
+            "surface-raised": "#FFFFFF",
+            "danger-text": "#B4232F",
+            "on-primary-fixed-variant": "#3d28be",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f3f7",
+            "inverse-primary": "#c5c0ff",
+            "secondary": "#4f6600",
+            "surface-container": "#ededf1",
+            "lime-ink": "#4D7A0A",
+            "on-secondary-container": "#536b00",
+            "iris-tint": "#EEECFD",
+            "primary": "#412ec2",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "inverse-on-surface": "#f0f0f4",
+            "destructive": "#C42836",
+            "surface-tint": "#5646d7",
+            "line": "#E4E4EE",
+            "line-strong": "#8B8BA6",
+            "error-container": "#ffdad6",
+            "tertiary": "#7a3700",
+            "surface-sunken": "#EFEFF6",
+            "success-text": "#0F6B3E",
+            "lime": "#C5F04A",
+            "iris-hover": "#4A3CC4",
+            "on-secondary-fixed": "#161f00",
+            "tertiary-fixed-dim": "#ffb68b",
+            "warning-text": "#8A4B00",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#321300",
+            "on-secondary": "#ffffff",
+            "ink": "#16162A",
+            "surface-container-highest": "#e2e2e6",
+            "danger-bg": "#FFE4E6",
+            "primary-container": "#5a4bdb",
+            "surface-dim": "#d9dade",
+            "surface": "#FFFFFF"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-2xl": "3rem",
+            "space-3xl": "4rem",
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "label": ["Inter"],
+            "body": ["Inter"],
+            "h3": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "overline": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-canvas text-ink font-body text-body antialiased min-h-screen">
+<div class="max-w-[390px] mx-auto min-h-screen bg-canvas flex flex-col">
+<header class="sticky top-0 z-30 docked full-width bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full px-4 h-14 max-w-[390px] mx-auto">
+<div class="flex items-center gap-2">
+<button aria-label="Go back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full text-ink hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-h2 text-h2 text-ink font-bold tracking-tight">Customer</h1>
+</div>
+<div class="w-11"></div>
+</div>
+</header>
+<main class="flex-1 px-4 py-4 space-y-4 pb-8">
+<section class="bg-surface rounded-2xl border border-line p-4 shadow-sm">
+<div class="flex items-center gap-3.5">
+<div class="w-12 h-12 rounded-full bg-surface-sunken border border-line flex items-center justify-center shrink-0">
+<span class="font-h3 text-h3 text-ink">AO</span>
+</div>
+<div class="min-w-0">
+<h2 class="font-h2 text-h2 text-ink truncate">Amaka Obi</h2>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">am•••@example.com</p>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-line space-y-2.5">
+<div class="flex items-center justify-between gap-4">
+<span class="font-body-sm text-body-sm text-ink-2">Channel</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-info-bg text-info-text font-overline text-overline">Website</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="font-body-sm text-body-sm text-ink-2">First contact</span>
+<span class="font-body-sm text-body-sm text-ink font-medium tabular-nums">25 Dec 2026</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="font-body-sm text-body-sm text-ink-2">Last branch</span>
+<span class="font-body-sm text-body-sm text-ink-3">—</span>
+</div>
+</div>
+</section>
+<section class="bg-surface rounded-2xl border border-line p-4 shadow-sm space-y-3">
+<div class="bg-surface-sunken rounded-xl p-3.5">
+<h3 class="font-h3 text-h3 text-ink">Is this the same person?</h3>
+<p class="font-body-sm text-body-sm text-ink-2 mt-0.5">These details may not be their own. Check before linking.</p>
+</div>
+<div class="divide-y divide-line">
+<div class="py-3 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="font-label text-label text-ink truncate">Amaka Obi Stores</p>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">CUS-0088 · Same email</p>
+</div>
+<button class="shrink-0 h-9 px-3.5 rounded-xl border border-line-strong bg-surface text-ink font-label text-label hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+              Link
+            </button>
+</div>
+<div class="pt-3 pb-1 flex items-center justify-between gap-3">
+<div class="min-w-0">
+<p class="font-label text-label text-ink truncate">A. Obi</p>
+<p class="font-body-sm text-body-sm text-ink-3 truncate">CUS-0113 · Same phone number</p>
+</div>
+<button class="shrink-0 h-9 px-3.5 rounded-xl border border-line-strong bg-surface text-ink font-label text-label hover:bg-surface-sunken active:scale-95 transition-all duration-150" type="button">
+              Link
+            </button>
+</div>
+</div>
+</section>
+<section class="bg-surface rounded-2xl border border-line p-4 shadow-sm space-y-3">
+<h3 class="font-h3 text-h3 text-ink">Find another customer</h3>
+<div class="relative">
+<span class="material-symbols-outlined text-[20px] text-ink-3 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-11 pl-10 pr-3.5 rounded-xl bg-surface-sunken border border-line-strong text-ink placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" placeholder="Name, phone or email" type="search"/>
+</div>
+</section>
+<section class="bg-surface rounded-2xl border border-line p-4 shadow-sm space-y-4">
+<h3 class="font-h3 text-h3 text-ink">Add as a new customer</h3>
+<form class="space-y-3.5" onsubmit="return false;">
+<div>
+<label class="block font-label text-label text-ink mb-1.5" for="customer-name">Name</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface border border-line-strong text-ink font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="customer-name" type="text" value="Amaka Obi"/>
+</div>
+<div>
+<label class="block font-label text-label text-ink mb-1.5" for="customer-phone">Phone</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface border border-line-strong text-ink font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="customer-phone" type="tel"/>
+</div>
+<div>
+<label class="block font-label text-label text-ink mb-1.5" for="customer-email">Email</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface border border-line-strong text-ink font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="customer-email" type="email"/>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3">Enter a phone number or an email</p>
+<button class="w-full h-11 rounded-xl bg-ink text-surface font-label text-label hover:bg-ink-2 active:scale-[0.99] transition-all duration-150" type="submit">
+            Add and link
+          </button>
+</form>
+</section>
+</main>
+</div>
+</body></html>

@@ -17,6 +17,9 @@ describe('appPathFor', () => {
     expect(appPathFor('/chat/0f8fad5b-d9cb-469f-a165-70867728950e')).toBe('/chat/0f8fad5b-d9cb-469f-a165-70867728950e');
     expect(appPathFor('/chat')).toBe('/chat');
     expect(appPathFor('/agents/tasks/0f8fad5b-d9cb-469f-a165-70867728950e')).toBe('/tasks/0f8fad5b-d9cb-469f-a165-70867728950e');
+    expect(appPathFor('/conversations?c=0f8fad5b-d9cb-469f-a165-70867728950e')).toBe('/customers/0f8fad5b-d9cb-469f-a165-70867728950e');
+    expect(appPathFor('/conversations')).toBe('/chat');
+    expect(appPathFor('/conversations/settings')).toBe('/inbox');
     expect(appPathFor('/agents/tasks')).toBe('/tasks');
     expect(appPathFor('/hr/people')).toBe('/inbox');
     expect(appPathFor(null)).toBeNull();

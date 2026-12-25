@@ -27,6 +27,10 @@ shows a count when something is waiting. Everything else opens from Today or Mor
 | `app.chat_conversation` | Conversation | Messages, mentions, reactions, attachments, read receipts, composer |
 | `app.chat_new` | New chat | Direct message or new group |
 | `app.chat_details` | Chat details | Members, pinned messages, files, leave group |
+| `app.customer_chats` | Customer chats (Phase 19e) | The Customers side of the Chat tab: open, pending and resolved, search and filters |
+| `app.customer_chat` | A customer's chat | Messages and photos, reply or private note, files, who has it, resolve |
+| `app.customer_template` | Send a template | WhatsApp's approved templates, once 24 hours have passed |
+| `app.customer_details` | Customer | Their orders, invoices and what the bot remembers; link or add a customer |
 | `app.announcements` | Announcements | The feed; "Acknowledge" badge on those that need it |
 | `app.announcement` | Announcement | Full text, attachments, the Acknowledge button |
 | `app.announcement_new` | Post an announcement | Title, text, attachments, audience (everyone or chosen departments/branches within the poster's scope), "require acknowledgement" switch |
@@ -226,6 +230,24 @@ is in [mobile/README.md](../mobile/README.md).
   app, other links on the web. A notification about a task opens the task.
 - **API for the app:** `/api/v1/agents` (`summary`, `tasks`, `tasks/{id}` and its
   actions, `drafts/{id}/confirm` and `discard`).
+
+### 19e: customer chats
+
+- **Chat tab:** staff who may read customer chats get a Team / Customers switch. Everyone
+  else sees the tab as before. Its number is unread team chats plus open customer chats
+  still waiting for an answer that are the person's own or nobody's.
+- **A chat** asks the ERP for changes every 5 seconds while it's open, the list every 20.
+  Photos and files come through the ERP with the phone's sign-in, never from Chatwoot.
+- **Replying** needs the person's own Chatwoot access token, asked for once. After
+  WhatsApp's 24 hours the reply box offers the approved templates instead.
+- **Files:** photos from the camera or library, or a document up to 15 MB. Choosing
+  documents uses `expo-document-picker`, so phones need a build made after 19e.
+- **No answer after sending** (the wait is 2 minutes) says the message may have gone and to
+  check the chat first.
+- **Notifications** about a customer chat open that chat.
+- **API for the app:** `/api/v1/conversations` (`summary`, the list, `/{id}`, and its
+  `reply`, `templates`, `template`, `assign`, `status`, `token` and `customer` actions).
+  Rules and decisions: `docs/adr/0042-customer-conversations.md`.
 
 ### Phone app: logo, Android push, test builds
 

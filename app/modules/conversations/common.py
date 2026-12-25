@@ -60,8 +60,12 @@ def require(db: Session, actor: Actor, permission: str) -> None:
         raise PermissionDenied()
 
 
+def can_read(db: Session, user_id: uuid.UUID) -> bool:
+    return can(db, user_id, READ) or can(db, user_id, ALL_BRANCHES)
+
+
 def require_reader(db: Session, actor: Actor) -> None:
-    if not (can(db, actor.user_id, READ) or can(db, actor.user_id, ALL_BRANCHES)):
+    if not can_read(db, actor.user_id):
         raise PermissionDenied()
 
 

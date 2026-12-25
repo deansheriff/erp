@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ago, distance, firstName, initials, minutes, orgInitials, shortDay } from './format';
+import { ago, distance, firstName, fullDate, initials, minutes, orgInitials, shortDay } from './format';
 
 describe('format', () => {
   it('writes durations as the web does', () => {
@@ -12,6 +12,8 @@ describe('format', () => {
 
   it('writes days and distances', () => {
     expect(shortDay('2026-12-01')).toBe('Tue 1 Dec');
+    expect(fullDate('2026-10-12')).toBe('12 Oct 2026');
+    expect(fullDate(null)).toBe('—');
     expect(distance(22)).toBe('22 m');
     expect(distance(1500)).toBe('1.5 km');
     expect(distance(null)).toBeNull();

@@ -29,7 +29,7 @@ type Session = {
   me: Me | null;
   locked: boolean;
   biometric: boolean;
-  api: <T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Body) => Promise<T>;
+  api: <T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Body, timeoutMs?: number) => Promise<T>;
   chooseServer: (address: string) => Promise<string | null>;
   forgetServer: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
@@ -72,9 +72,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const api = useCallback(
-    <T,>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Body) => {
+    <T,>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Body, timeoutMs?: number) => {
       if (!server) return Promise.reject(new OfflineError());
-      return request<T>({ server, token, onUnauthorised: () => void clear() }, method, path, body);
+      return request<T>({ server, token, onUnauthorised: () => void clear() }, method, path, body, timeoutMs);
     },
     [server, token, clear],
   );

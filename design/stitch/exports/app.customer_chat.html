@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tunde Bakare — Customer Chat</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "surface-variant": "#e2e2e6",
+            "on-tertiary-fixed": "#321300",
+            "error-container": "#ffdad6",
+            "secondary-container": "#c4ef49",
+            "error": "#ba1a1a",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#c8c4d7",
+            "background": "#f9f9fd",
+            "primary-fixed": "#e4dfff",
+            "on-primary": "#ffffff",
+            "surface-sunken": "#EFEFF6",
+            "iris-tint": "#EEECFD",
+            "surface": "#FFFFFF",
+            "on-error-container": "#93000a",
+            "on-primary-fixed-variant": "#3d28be",
+            "lime-ink": "#4D7A0A",
+            "canvas": "#F6F6FA",
+            "line-strong": "#8B8BA6",
+            "on-tertiary-container": "#ffd7c1",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f3f3f7",
+            "success-bg": "#DDF7E8",
+            "surface-container": "#ededf1",
+            "primary-container": "#5a4bdb",
+            "on-background": "#1a1c1f",
+            "on-tertiary-fixed-variant": "#743400",
+            "secondary-fixed": "#c7f24c",
+            "on-primary-fixed": "#140067",
+            "danger-bg": "#FFE4E6",
+            "on-surface": "#1a1c1f",
+            "ink": "#16162A",
+            "surface-bright": "#f9f9fd",
+            "warning-bg": "#FFF1D6",
+            "on-secondary": "#ffffff",
+            "info-text": "#1D55B8",
+            "inverse-on-surface": "#f0f0f4",
+            "on-secondary-container": "#536b00",
+            "on-iris": "#FFFFFF",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "outline": "#787586",
+            "on-primary-container": "#e0dbff",
+            "on-surface-variant": "#474554",
+            "on-secondary-fixed": "#161f00",
+            "inverse-primary": "#c5c0ff",
+            "tertiary-fixed": "#ffdbc8",
+            "success-text": "#0F6B3E",
+            "tertiary-fixed-dim": "#ffb68b",
+            "surface-tint": "#5646d7",
+            "iris": "#5A4BDB",
+            "warning-text": "#8A4B00",
+            "destructive": "#C42836",
+            "primary-fixed-dim": "#c5c0ff",
+            "tertiary-container": "#9f4a00",
+            "primary": "#412ec2",
+            "line": "#E4E4EE",
+            "surface-container-highest": "#e2e2e6",
+            "inverse-surface": "#2e3034",
+            "iris-hover": "#4A3CC4",
+            "ink-3": "#626280",
+            "info-bg": "#DFEBFF",
+            "secondary-fixed-dim": "#acd530",
+            "ink-2": "#4B4B66",
+            "lime": "#C5F04A",
+            "secondary": "#4f6600",
+            "surface-container-high": "#e8e8ec",
+            "tertiary": "#7a3700",
+            "surface-raised": "#FFFFFF",
+            "danger-text": "#B4232F",
+            "surface-dim": "#d9dade"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-3xl": "4rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "h1": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "h3": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "h2": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "display": ["Plus Jakarta Sans"],
+            "overline": ["Inter"]
+          },
+          "fontSize": {
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-low text-on-surface font-body text-body antialiased flex justify-center min-h-screen">
+<!-- 390px Mobile App Shell -->
+<div class="w-full max-w-[390px] bg-canvas min-h-screen flex flex-col relative shadow-sm">
+<!-- TopAppBar (from Shared Components JSON, no bottom border) -->
+<header class="sticky top-0 z-30 w-full bg-surface dark:bg-inverse-surface shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-2 py-2 max-w-md mx-auto">
+<div class="flex items-center gap-1 min-w-0">
+<button aria-label="Back" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex flex-col min-w-0">
+<h1 class="font-h2 text-h2 font-bold tracking-tight text-on-surface dark:text-inverse-on-surface truncate">Tunde Bakare</h1>
+<p class="font-overline text-overline text-ink-3 truncate">WhatsApp · Lagos Lekki</p>
+</div>
+</div>
+<div class="flex items-center shrink-0">
+<button aria-label="Customer details" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">person</span>
+</button>
+<button aria-label="More options" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Slim Action & Status Row -->
+<div class="flex items-center justify-between px-3 py-1 bg-surface-container-low/70 backdrop-blur-sm">
+<div class="flex items-center gap-2">
+<button class="min-h-[44px] px-2.5 flex items-center gap-1 rounded-lg font-label text-label text-ink hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span>Assigned to: You</span>
+<span class="material-symbols-outlined text-[18px] text-ink-3">keyboard_arrow_down</span>
+</button>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-overline text-overline bg-success-bg text-success-text">Open</span>
+</div>
+<button class="min-h-[44px] px-3 flex items-center gap-1.5 rounded-lg font-label text-label text-ink bg-surface border border-line hover:bg-surface-container active:scale-95 transition-all duration-150" id="resolve-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span>Resolve</span>
+</button>
+</div>
+</header>
+<!-- Chat Message Thread -->
+<main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-44 flex flex-col gap-3.5" id="chat-thread">
+<!-- Today Separator -->
+<div class="flex items-center justify-center my-1">
+<span class="px-3 py-1 rounded-full bg-surface-container text-ink-3 font-overline text-overline">Today</span>
+</div>
+<!-- Customer Bubble (Left) -->
+<div class="flex flex-col items-start max-w-[82%]">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm px-3.5 py-2.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="font-body-sm text-body-sm text-ink">Good afternoon. Is the 2-burner cooker still available?</p>
+<div class="flex justify-end mt-1">
+<span class="font-overline text-overline text-ink-3">14:02</span>
+</div>
+</div>
+</div>
+<!-- Staff Bubble (Right) -->
+<div class="flex flex-col items-end self-end max-w-[82%]">
+<span class="font-overline text-overline text-ink-3 mb-1 mr-1">Dayo Akin</span>
+<div class="bg-ink text-on-primary rounded-xl rounded-tr-sm px-3.5 py-2.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<p class="font-body-sm text-body-sm">Yes, we have it at our Lekki branch.</p>
+<div class="flex justify-end mt-1">
+<span class="font-overline text-overline text-surface-variant">14:04</span>
+</div>
+</div>
+</div>
+<!-- Private Note Bubble (Right, Pale Amber) -->
+<div class="flex flex-col items-end self-end max-w-[82%]">
+<div class="bg-warning-bg text-warning-text rounded-xl rounded-tr-sm px-3.5 py-2.5 border border-warning-text/15">
+<div class="flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span class="font-overline text-overline">Private note</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink">He asked for a discount last week.</p>
+<div class="flex justify-end mt-1">
+<span class="font-overline text-overline text-warning-text">14:05</span>
+</div>
+</div>
+</div>
+<!-- Customer Bubble with Photo (Left) -->
+<div class="flex flex-col items-start max-w-[82%]">
+<div class="bg-surface border border-line rounded-xl rounded-tl-sm p-2 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<img class="w-56 h-40 object-cover rounded-lg" data-alt="A clean, modern 2-burner stainless steel gas cooker resting on a light neutral kitchen countertop. Soft natural daylight illuminates the metallic surface and black cast-iron grates, creating a crisp, minimalist product photograph. The composition is centered and sharp, matching a bright, contemporary light-mode corporate aesthetic with subtle shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs29IQxJxmOMgImxPtZb1SCU6dQhQTiV_Pjs4EnnDdxIVpmCC_Yq2FecfiEu4wKGETl6KJvCsSBNFhRR5j52GpQsDuEOt8x6y_xmNXdEGodpL3mytaDoc6lM0yYGRA7S0FuhOE4r0aTuLo1n7t5RyBRlcmy32-3LQBcfn8rMF7UabwJgjc4Quk6ScDgcITfA2o-Uk3DxJzYmZazfYcWnNl5KKh3e5BZ74_gx0etEgfJLIGtpy5l7Zm24pw_REtlw"/>
+<div class="flex justify-end mt-1.5 px-1">
+<span class="font-overline text-overline text-ink-3">14:06</span>
+</div>
+</div>
+</div>
+<!-- Activity Log -->
+<div class="flex items-center justify-center my-1">
+<p class="font-overline text-overline text-ink-3 text-center">Dayo Akin took this chat</p>
+</div>
+</main>
+<!-- Fixed Bottom Reply Box (No Bottom Tab Bar) -->
+<footer class="fixed bottom-0 w-full max-w-[390px] bg-surface shadow-[0_-4px_16px_rgb(22_22_42/0.06)] z-30 px-3 pt-1 pb-3">
+<!-- Mode Tabs -->
+<div class="flex items-center gap-4 px-1 mb-2">
+<button class="min-h-[44px] px-1 flex items-center font-label text-label text-ink border-b-2 border-ink transition-colors" id="tab-reply" type="button">
+          Reply
+        </button>
+<button class="min-h-[44px] px-1 flex items-center gap-1 font-label text-label text-ink-3 border-b-2 border-transparent hover:text-ink transition-colors" id="tab-note" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Private note</span>
+</button>
+</div>
+<!-- Input Row -->
+<form class="flex items-center gap-2" id="reply-form">
+<button aria-label="Attach file" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-ink-2 hover:bg-surface-container active:scale-95 transition-all duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input class="flex-1 min-h-[44px] px-4 rounded-full bg-surface-sunken border border-line text-ink placeholder:text-ink-3 font-body-sm text-body-sm focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink transition-colors" id="reply-input" placeholder="Write a reply" type="text"/>
+<button aria-label="Send message" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-ink text-on-primary hover:opacity-90 active:scale-95 transition-all duration-150 shrink-0" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</form>
+<!-- Sender Context -->
+<p class="font-overline text-overline text-ink-3 text-center mt-2" id="sender-context">
+        Sent as Dayo Akin on WhatsApp
+      </p>
+</footer>
+</div>
+<script>
+    const tabReply = document.getElementById('tab-reply');
+    const tabNote = document.getElementById('tab-note');
+    const replyInput = document.getElementById('reply-input');
+    const senderContext = document.getElementById('sender-context');
+    const replyForm = document.getElementById('reply-form');
+    const chatThread = document.getElementById('chat-thread');
+
+    let isPrivateNote = false;
+
+    function setMode(noteMode) {
+      isPrivateNote = noteMode;
+      if (isPrivateNote) {
+        tabNote.classList.add('text-ink', 'border-ink');
+        tabNote.classList.remove('text-ink-3', 'border-transparent');
+        tabReply.classList.remove('text-ink', 'border-ink');
+        tabReply.classList.add('text-ink-3', 'border-transparent');
+        replyInput.placeholder = 'Write a private note';
+        replyInput.classList.remove('bg-surface-sunken');
+        replyInput.classList.add('bg-warning-bg');
+        senderContext.textContent = 'Only visible to internal staff';
+      } else {
+        tabReply.classList.add('text-ink', 'border-ink');
+        tabReply.classList.remove('text-ink-3', 'border-transparent');
+        tabNote.classList.remove('text-ink', 'border-ink');
+        tabNote.classList.add('text-ink-3', 'border-transparent');
+        replyInput.placeholder = 'Write a reply';
+        replyInput.classList.add('bg-surface-sunken');
+        replyInput.classList.remove('bg-warning-bg');
+        senderContext.textContent = 'Sent as Dayo Akin on WhatsApp';
+      }
+    }
+
+    tabReply.addEventListener('click', () => setMode(false));
+    tabNote.addEventListener('click', () => setMode(true));
+
+    replyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = replyInput.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-end self-end max-w-[82%]';
+
+      if (isPrivateNote) {
+        wrapper.innerHTML = `
+          <div class="bg-warning-bg text-warning-text rounded-xl rounded-tr-sm px-3.5 py-2.5 border border-warning-text/15">
+            <div class="flex items-center gap-1 mb-1">
+              <span class="material-symbols-outlined text-[14px]">lock</span>
+              <span class="font-overline text-overline">Private note</span>
+            </div>
+            <p class="font-body-sm text-body-sm text-ink"></p>
+            <div class="flex justify-end mt-1">
+              <span class="font-overline text-overline text-warning-text">${time}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <span class="font-overline text-overline text-ink-3 mb-1 mr-1">Dayo Akin</span>
+          <div class="bg-ink text-on-primary rounded-xl rounded-tr-sm px-3.5 py-2.5 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+            <p class="font-body-sm text-body-sm"></p>
+            <div class="flex justify-end mt-1">
+              <span class="font-overline text-overline text-surface-variant">${time}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      wrapper.querySelector('p').textContent = text;
+      chatThread.appendChild(wrapper);
+      replyInput.value = '';
+      chatThread.scrollTop = chatThread.scrollHeight;
+    });
+  </script>
+</body></html>

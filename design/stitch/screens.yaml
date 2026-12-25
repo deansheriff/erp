@@ -4125,3 +4125,79 @@ screens:
       check_now: conversations.settings.manage
     field_classes: [sensitive]
     approved_by: Dean Sheriff (2026-12-20; WhatsApp templates 2026-12-23)
+
+  # The phone app's customer chats (19e). Approved with fixes (2026-12-25): no menu or
+  # search icon at the top of the list (the Team side keeps its new-chat pencil), the
+  # selected tab black, each channel's own mark, no monospace for order and invoice
+  # numbers, who wrote a private note, and no Invoices card without finance.sales.read. The
+  # filter list, choosing who has a chat, the menus, the token box and the template list
+  # weren't drawn: they use the app's own styles.
+  - id: app.customer_chats
+    phase: 19
+    module: app
+    title: Customer chats in the app (the Customers side of the Chat tab, by status, searched and filtered)
+    route: "app /chat"
+    template: "mobile/src/components/CustomerChats.tsx"
+    stitch_screens:
+      mobile: f9902d8b1c6f4954b4d7be887c9d5791
+    exports:
+      - design/stitch/exports/app.customer_chats.html
+    permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
+    actions: {}
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: app.customer_chat
+    phase: 19
+    module: app
+    title: A customer's chat in the app (messages, reply or private note, photos and files, who has it, resolve)
+    route: "app /customers/{id}"
+    template: "mobile/src/app/customers/[id].tsx"
+    stitch_screens:
+      mobile: 3d9867ac2f104aa3b45055c45a80d510
+    exports:
+      - design/stitch/exports/app.customer_chat.html
+    permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
+    actions:
+      open_file: conversations.chat.read on that chat (photos and files come through the ERP)
+      reply: conversations.chat.reply on that chat, with the person's own Chatwoot token (or a private note)
+      assign: conversations.chat.reply on that chat, to someone who may reply and sees it
+      set_status: conversations.chat.reply on that chat (resolve, reopen, pending)
+      save_token: conversations.chat.reply (the person's own token, encrypted and never shown)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: app.customer_template
+    phase: 19
+    module: app
+    title: Send a WhatsApp template from the app (choose one, fill in its blanks, check it, send)
+    route: "app /customers/template/{id}"
+    template: "mobile/src/app/customers/template/[id].tsx"
+    stitch_screens:
+      mobile: 44477ae72a9e452f94a68e648008ddcf
+    exports:
+      - design/stitch/exports/app.customer_template.html
+    permission: conversations.chat.reply on that chat
+    actions:
+      send_template: conversations.chat.reply on that chat, once WhatsApp's 24 hours have passed (only templates switched on in settings)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: app.customer_details
+    phase: 19
+    module: app
+    title: The customer of a chat in the app (orders, invoices, what the bot remembers; link, change or add a customer)
+    route: "app /customers/details/{id}"
+    template: "mobile/src/app/customers/details/[id].tsx"
+    stitch_screens:
+      mobile: a2504c5834594ee59224e5fc74215416
+      unlinked: 02cc6d2b541a4fe7be36aa2a437e5fba
+    exports:
+      - design/stitch/exports/app.customer_details.html
+      - design/stitch/exports/app.customer_details.unlinked.html
+    permission: conversations.chat.read (chats of your branch), conversations.all_branches.read (every chat)
+    actions:
+      see_invoices: finance.sales.read
+      link_customer: conversations.chat.reply on that chat (link, change, remove, or add a customer)
+    field_classes: [personal]
+    approved_by: Dean Sheriff (2026-12-25)

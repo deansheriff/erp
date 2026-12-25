@@ -32,6 +32,7 @@ from app.modules.chat import routes_web as chat_web
 from app.modules.chatbot import routes_panel as chatbot_panel
 from app.modules.chatbot import routes_web as chatbot_web
 from app.modules.chatbot import routes_webhook as chatbot_webhook
+from app.modules.conversations import routes_api as conversations_api
 from app.modules.conversations import routes_web as conversations_web
 from app.modules.conversations import routes_webhook as conversations_webhook
 from app.modules.expenses import routes_api as expenses_api
@@ -188,6 +189,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         chatbot_webhook.router,
         chatbot_panel.router,
         conversations_web.router,
+        conversations_api.api,
         conversations_webhook.router,
         chat_web.router,
         chat_socket.router,
