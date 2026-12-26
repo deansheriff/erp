@@ -185,7 +185,8 @@ def clean_db(migrated_db: None) -> Iterator[None]:
                 "chatbot_messages, chatbot_webhook_events, chatbot_usage, chatbot_contacts, "
                 "chatbot_notices, chatbot_panel_links, recruitment_settings, "
                 "recruitment_requisitions, recruitment_jobs, recruitment_attempts, "
-                "check_settings, check_warnings, forecast_settings "
+                "check_settings, check_warnings, forecast_settings, conversation_settings, "
+                "conversation_inboxes, conversation_contact_links "
                 "CASCADE"
             )
         )
