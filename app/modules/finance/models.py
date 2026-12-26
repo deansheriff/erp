@@ -260,7 +260,10 @@ RETURN_STATUSES = ("filed", "paid")  # a return not yet filed has no row
 
 class Customer(IdMixin, Base):
     __tablename__ = "customers"
-    __table_args__ = (CheckConstraint("payment_terms_days BETWEEN 0 AND 365", name="terms"),)
+    __table_args__ = (
+        CheckConstraint("payment_terms_days BETWEEN 0 AND 365", name="terms"),
+        CheckConstraint("credit_limit IS NULL OR credit_limit >= 0", name="credit_limit"),
+    )
 
     code: Mapped[str] = mapped_column(String(20), unique=True)
     name: Mapped[str] = mapped_column(String(200), index=True)
@@ -272,6 +275,8 @@ class Customer(IdMixin, Base):
     reminders: Mapped[bool] = mapped_column(Boolean, server_default="true")
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true")
     last_reminder_on: Mapped[date | None]  # the last reminder sent from the customer page
+    # Going over it warns and never blocks (ADR 0043). None: no limit.
+    credit_limit: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

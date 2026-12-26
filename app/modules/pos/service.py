@@ -19,6 +19,7 @@ from app.files import service as files
 from app.identity import service as identity
 from app.identity.schemas import Actor
 from app.modules.pos import bot, common, delivery
+from app.modules.pos import forecast_link as forecasts
 from app.modules.pos.files import TRANSFER_RECEIPT
 from app.modules.pos.models import BotOrder, BranchSettings, Sale
 from app.org.models import Branch
@@ -33,6 +34,7 @@ __all__ = [
     "bot_orders_between",
     "branch_hours",
     "customer_sales",
+    "forecasts",
     "menu",
     "on_bot_order_decided",
     "orders_for_phone",

@@ -360,9 +360,9 @@ def _form(**changes: str) -> dict[str, str]:
 def test_settings_are_checked_and_start_from_today(finance: Finance) -> None:
     db, a = finance.db, finance.hr.actor
     row = common.settings(db)
-    assert not row.enabled and setup.as_form(row) == {
-        k: v for k, v in _form().items() if k != "enabled"
-    }
+    shown = setup.as_form(db, row)
+    assert not row.enabled and "enabled" not in shown
+    assert {k: v for k, v in _form().items() if k != "enabled"}.items() <= shown.items()
     with pytest.raises(PermissionDenied):
         setup.save(db, a("Chi"), _form())
     bad = _form(bill_days="0", round_step="0", hours_to="22:00", message_at="soon")

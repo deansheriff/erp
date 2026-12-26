@@ -161,6 +161,8 @@ MODULES: tuple[NavModule, ...] = (
             NavSection("Customers", "/finance/customers", permission="finance.customer.read"),
             NavSection("Sales", "/finance/sales", permission="finance.sales.read"),
             NavSection("Aging", "/finance/aging", permission="finance.customer.read"),
+            NavSection("Customer credit", "/finance/credit", permission="finance.credit.manage"),
+            NavSection("Cash forecast", "/finance/cash-forecast", permission="forecasts.cash.read"),
             NavSection("Suppliers", "/finance/suppliers", permission="finance.supplier.read"),
             NavSection("Purchases", "/finance/purchases", permission="finance.purchase.read"),
             NavSection(
@@ -185,6 +187,7 @@ MODULES: tuple[NavModule, ...] = (
         "/inventory/items",
         (
             NavSection("Items", "/inventory/items", permission="inventory.item.read"),
+            NavSection("Reorder", "/inventory/reorder", permission="forecasts.stock.read"),
             NavSection("Movements", "/inventory/movements", permission="inventory.item.read"),
             NavSection("Counts", "/inventory/counts", permission="inventory.item.read"),
             NavSection(
@@ -323,7 +326,16 @@ MODULES: tuple[NavModule, ...] = (
         "scan-search",
         "/checks",
         (
-            NavSection("Warnings", "/checks", permission="checks.money.review"),
+            # Project managers see warnings about the projects they manage.
+            NavSection(
+                "Warnings",
+                "/checks",
+                permission=(
+                    "checks.money.review",
+                    "checks.stock.review",
+                    "projects.project.create",
+                ),
+            ),
             NavSection("Settings", "/checks/settings", permission="checks.settings.manage"),
         ),
     ),

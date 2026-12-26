@@ -45,6 +45,7 @@ from app.modules.finance import routes_sales as finance_sales
 from app.modules.finance import routes_tax as finance_tax
 from app.modules.finance import routes_web as finance_web
 from app.modules.fleet import routes_web as fleet_web
+from app.modules.forecasts import routes_web as forecasts_web
 from app.modules.hr import routes_api as hr_api
 from app.modules.hr import routes_people as hr_people_web
 from app.modules.hr import routes_process as hr_process_web
@@ -183,6 +184,7 @@ def routers(settings: Settings) -> list[APIRouter]:
         chatbot_web.router,
         recruitment_web.router,
         checks_web.router,
+        forecasts_web.router,
         agents_web.router,
         agents_api.api,
         recruitment_staff.router,

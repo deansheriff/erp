@@ -4,7 +4,7 @@ requests. Routes translate forms and render; the services do the work."""
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -519,12 +519,27 @@ def _document_context(
 @requires("inventory.stock.move")
 @screen("inventory.movement")
 def new_movement(
-    request: Request, db: Db, actor: CurrentActor, kind: str = "issue"
+    request: Request,
+    db: Db,
+    actor: CurrentActor,
+    kind: str = "issue",
+    source: Annotated[str, Query(alias="from")] = "",
+    to: str = "",
+    item: str = "",
+    quantity: str = "",
 ) -> HTMLResponse:
+    """`from`, `to`, `item` and `quantity` fill in a transfer the reorder page suggests."""
     kind = kind if kind in documents.KIND_LABELS else "issue"
-    return _render(
-        request, "inventory/movement.html", _document_context(db, actor, None, kind=kind)
-    )
+    extra: dict[str, Any] = {}
+    if item:
+        extra["rows"] = [{"item_id": item, "quantity": quantity[:20]}]
+        extra["header"] = {
+            "doc_date": clock.today().isoformat(),
+            "warehouse_id": source,
+            "to_warehouse_id": to,
+        }
+    context = _document_context(db, actor, None, kind=kind, **extra)
+    return _render(request, "inventory/movement.html", context)
 
 
 @router.get("/inventory/movements/{document_id:uuid}", response_class=HTMLResponse)

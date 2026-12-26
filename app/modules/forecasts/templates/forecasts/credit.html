@@ -1,0 +1,84 @@
+{# Finance → Customer credit (ADR 0043, 20b): how each customer usually pays, what they owe,
+   their limit and a suggested one.
+   Design: design/stitch/exports/forecasts.credit.html, approved with fixes (2026-12-25):
+   "Use suggestion" stays on one line, a row being changed shows only Save and Cancel, and
+   the note says terms are in months. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% macro keep() %}{{ ui.csrf_field() }}<input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="page" value="{{ page }}">{% endmacro %}
+
+{% block content %}
+{% call ui.page_header("Customer credit", "How each customer usually pays, and how much credit to give them. Going over a limit shows a warning and never blocks an invoice.") %}{% endcall %}
+{% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
+  <nav class="kx-scroll-x -mb-px flex gap-6" aria-label="Customers by credit">
+    {% for key, label, count, href in tabs %}
+    <a href="{{ href }}" class="whitespace-nowrap border-b-2 pb-3 pt-2 text-body-sm {{ 'border-ink font-semibold text-ink' if tab == key else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }} <span class="ml-1 font-normal text-ink-3">{{ count }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/finance/credit" class="w-full pb-3 sm:w-auto"><input type="hidden" name="tab" value="{{ tab }}"><label for="f-q" class="sr-only">Search customers</label><input id="f-q" name="q" type="search" maxlength="100" value="{{ q }}" placeholder="Search customers" class="kx-input h-10 w-full sm:w-64"></form>
+</div>
+
+<section class="kx-card mt-5 overflow-hidden" aria-label="Customers">
+  {% if rows %}
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[960px] text-left text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-ink-2"><tr>
+        <th scope="col" class="px-6 py-3 font-semibold">Customer</th>
+        <th scope="col" class="px-4 py-3 font-semibold">Usually pays</th>
+        <th scope="col" class="px-4 py-3 text-right font-semibold">Owes now</th>
+        <th scope="col" class="px-4 py-3 text-right font-semibold">Limit</th>
+        <th scope="col" class="px-4 py-3 text-right font-semibold">Suggested</th>
+        <th scope="col" class="px-6 py-3"><span class="sr-only">Change</span></th>
+      </tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        {% set editing = edit == r.id %}
+        <tr id="c-{{ r.id }}">
+          <td class="px-6 py-4">
+            <span class="flex flex-wrap items-center gap-2">{% if may_open %}<a href="/finance/customers/{{ r.id }}" class="font-semibold hover:underline">{{ r.name }}</a>{% else %}<span class="font-semibold">{{ r.name }}</span>{% endif %}{% if r.over is not none %}{{ ui.badge("danger", "Over the limit") }}{% endif %}{% if r.late %}{{ ui.badge("warning", "Later than usual") }}{% endif %}</span>
+            {% if r.late %}<span class="mt-0.5 block text-ink-3">{{ r.late.number }} is {{ r.late.days_late }} day{{ "s" if r.late.days_late != 1 }} late</span>{% endif %}
+          </td>
+          <td class="px-4 py-4 text-ink-2">{{ r.usual.label }}{% if r.usual.known and not r.usual.own %}<span class="block text-ink-3">average of all customers</span>{% endif %}</td>
+          <td class="whitespace-nowrap px-4 py-4 text-right tnum">{{ r.balance | money }}</td>
+          {% if editing %}
+          <td colspan="3" class="px-6 py-3">
+            <form method="post" action="/finance/credit/{{ r.id }}" class="flex items-start justify-end gap-2" novalidate>
+              {{ keep() }}
+              <div><span class="flex items-center gap-2"><span class="text-ink-3" aria-hidden="true">₦</span><input name="limit" inputmode="decimal" autofocus aria-label="Credit limit for {{ r.name }}" value="{{ typed if typed is not none else ('{:,.2f}'.format(r.limit) | replace('.00', '') if r.limit is not none else '') }}" class="kx-input h-10 w-40 text-right tnum" {% if errors.get("limit") %}aria-invalid="true" aria-describedby="limit-error"{% endif %}></span>{{ ui.field_error(errors, "limit") }}<span class="mt-1 block max-w-[180px] text-right text-xs text-ink-3">{% if r.suggested %}Suggested: {{ r.suggested | money }}. {% endif %}Leave blank for no limit.</span></div>
+              <button type="submit" class="kx-btn-primary h-10 shrink-0">Save</button>
+              <a href="{{ here }}" class="kx-btn-secondary h-10 shrink-0">Cancel</a>
+            </form>
+          </td>
+          {% else %}
+          <td class="whitespace-nowrap px-4 py-4 text-right tnum">{% if r.limit is not none %}{{ r.limit | money }}{% else %}<span class="text-ink-3">No limit</span>{% endif %}</td>
+          <td class="whitespace-nowrap px-4 py-4 text-right tnum">{% if r.suggested %}{{ r.suggested | money }}{% else %}<span class="text-ink-3">{{ "None" if r.usual.own else "Not enough history" }}</span>{% endif %}</td>
+          <td class="px-6 py-3">
+            <div class="flex items-center justify-end gap-2">
+              {% if r.suggested and r.suggested != r.limit %}<form method="post" action="/finance/credit/{{ r.id }}">{{ keep() }}<input type="hidden" name="limit" value="{{ r.suggested }}"><button type="submit" class="kx-btn-secondary h-10 whitespace-nowrap" aria-label="Use the suggested limit for {{ r.name }}">Use suggestion</button></form>{% endif %}
+              <a href="{{ here }}&amp;edit={{ r.id }}#c-{{ r.id }}" class="kx-btn-ghost h-10" aria-label="Change the limit for {{ r.name }}">{{ ui.icon("pencil", "sm") }}</a>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif q %}{% call ui.empty_state("search", "Nothing matches", "Try other words.") %}{% endcall %}
+  {% else %}{% call ui.empty_state("users", "Nobody here", "Customers appear here when this applies to them.") %}{% endcall %}{% endif %}
+</section>
+<div class="mt-4 flex flex-wrap items-start justify-between gap-3 text-body-sm text-ink-3">
+  <p class="max-w-[720px]">A suggestion is a customer's average monthly invoicing over 6 months, times their payment terms in months, times {{ s.limit_times | plain }}. It's halved for those usually more than {{ s.halve_after }} days late, and needs 3 paid invoices.</p>
+  {% if pages > 1 %}
+  <nav class="flex items-center gap-3" aria-label="Pages">
+    {% if page > 1 %}<a href="{{ pager }}{{ page - 1 }}" class="kx-btn-secondary h-10">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ pager }}{{ page + 1 }}" class="kx-btn-secondary h-10">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{# Finance → Cash forecast (ADR 0043, 20b): 13 weeks as a line and a list; opening a week
+   shows what's behind its figures.
+   Design: design/stitch/exports/forecasts.cash.html, approved with fixes (2026-12-25): the
+   notice is red when cash falls below zero, amber when only below the balance to keep. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% call ui.page_header("Cash forecast", "The next 13 weeks, from what you're owed, what you owe and what usually happens.") %}
+<form method="get" action="/finance/cash-forecast" x-data="autoSubmit" class="flex items-center gap-3">
+  <label for="tills" class="text-body-sm font-semibold">Include till sales</label>
+  {# An unticked box sends nothing, so the hidden field says "off" first. #}
+  <input type="hidden" name="tills" value="{{ 'off' if f.tills else 'on' }}">
+  <input type="checkbox" role="switch" id="tills" class="kx-switch" {% if f.tills %}checked{% endif %} x-on:change="send">
+  <noscript><button type="submit" class="kx-btn-secondary h-10">{{ "Leave out" if f.tills else "Include" }}</button></noscript>
+</form>
+{% endcall %}
+
+{% set low = f.low %}
+{% if low %}
+{% set tone = "danger" if f.negative else "warning" %}
+<section class="mt-6 flex items-start gap-3 rounded-xl border border-{{ tone }}-text/20 bg-{{ tone }}-bg px-5 py-4 text-{{ tone }}-text" role="status">
+  {{ ui.icon("triangle-alert", "sm", "mt-1 shrink-0") }}
+  <div>
+    <h2 class="font-semibold">Cash is forecast to fall below {% if low.closing < 0 %}zero{% else %}what you want to keep{% endif %} in the week of {{ low.start | date }}</h2>
+    <p class="mt-0.5 text-body-sm">It reaches <span class="tnum">{{ low.closing | money }}</span>{% if low.biggest_out %} after {{ low.biggest_out.split(",")[0] | lower }}{% endif %}.{% if f.floor is not none %} You asked to keep at least <span class="tnum">{{ f.floor | money }}</span>.{% endif %}</p>
+  </div>
+</section>
+{% endif %}
+
+<dl class="mt-6 grid gap-4 sm:grid-cols-3">
+  <div class="kx-card p-6"><dt class="text-body-sm font-medium text-ink-2">Cash today</dt><dd class="mt-2 font-h2 text-h2 tnum">{{ f.today | money }}</dd></div>
+  <div class="kx-card p-6"><dt class="text-body-sm font-medium text-ink-2">Lowest point</dt><dd class="mt-2"><span class="font-h2 text-h2 tnum {{ 'text-danger-text' if f.negative }}">{{ f.lowest.closing | money }}</span><span class="mt-1 block text-body-sm text-ink-3">week of {{ f.lowest.start | date }}</span></dd></div>
+  <div class="kx-card p-6"><dt class="text-body-sm font-medium text-ink-2">In 13 weeks</dt><dd class="mt-2 font-h2 text-h2 tnum {{ 'text-danger-text' if f.weeks[-1].closing < 0 }}">{{ f.weeks[-1].closing | money }}</dd></div>
+</dl>
+
+<section class="kx-card mt-6 p-6" aria-labelledby="line-h">
+  <div class="flex items-center justify-between gap-4"><h2 id="line-h" class="font-h2 text-h2">Cash at the end of each week</h2><span class="shrink-0 text-body-sm text-ink-3">{{ chart.unit }}</span></div>
+  <div class="kx-scroll-x mt-5">
+    <svg viewBox="0 0 1000 290" class="block h-auto w-full min-w-[640px]" role="img" aria-label="Cash at the end of each of the next 13 weeks. The same figures are in the list below.">
+      {% for y, label, zero in chart.ticks %}
+      <line x1="70" x2="975" y1="{{ y }}" y2="{{ y }}" class="{{ 'stroke-ink-3' if zero else 'stroke-line' }}" stroke-width="{{ 1.5 if zero else 1 }}"></line>
+      <text x="60" y="{{ y + 4 }}" text-anchor="end" font-size="12" class="fill-ink-3 tnum">{{ label }}</text>
+      {% endfor %}
+      {% if chart.floor is not none %}
+      <line x1="70" x2="975" y1="{{ chart.floor }}" y2="{{ chart.floor }}" class="stroke-ink-3" stroke-width="1.5" stroke-dasharray="5 4"></line>
+      <text x="{{ 75 if chart.floor_at_start else 975 }}" y="{{ chart.floor - 7 }}" text-anchor="{{ 'start' if chart.floor_at_start else 'end' }}" font-size="12" class="fill-ink-2">Lowest you want to keep</text>
+      {% endif %}
+      <polyline points="{{ chart.line }}" fill="none" class="stroke-ink" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      {% for p in chart.points %}
+      <g><title>{{ p.label }}: {{ p.amount | money }}</title>
+        <circle cx="{{ p.x }}" cy="{{ p.y }}" r="{{ 5.5 if p.low else 4 }}" class="stroke-surface {{ 'fill-danger-text' if p.low else 'fill-ink' }}" stroke-width="2"></circle>
+        <text x="{{ p.x }}" y="272" text-anchor="middle" font-size="12" class="{{ 'fill-danger-text font-semibold' if p.low else 'fill-ink-3' }}">{{ p.label }}</text></g>
+      {% endfor %}
+    </svg>
+  </div>
+</section>
+
+{% macro lines(title, items) %}
+<div>
+  <h3 class="font-semibold text-ink-2">{{ title }}</h3>
+  <dl class="mt-3 space-y-2">
+    {% for label, amount in items | dictsort(by="value", reverse=true) %}<div class="flex items-baseline justify-between gap-4"><dt class="text-ink-2">{{ label }}</dt><dd class="tnum">{{ amount | money }}</dd></div>{% else %}<p class="text-ink-3">Nothing expected.</p>{% endfor %}
+  </dl>
+</div>
+{% endmacro %}
+{% set grid = "grid grid-cols-[minmax(0,1fr)_20px] items-center gap-x-4 gap-y-1 px-6 sm:grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,1fr))_20px]" %}
+<section class="kx-card mt-6 overflow-hidden" aria-labelledby="weeks-h">
+  <h2 id="weeks-h" class="border-b border-line px-6 py-5 font-h2 text-h2">Week by week</h2>
+  <div class="{{ grid }} hidden border-b border-line bg-surface-sunken py-3 text-body-sm font-semibold text-ink-2 sm:grid" aria-hidden="true"><span>Week of</span><span class="text-right">Money in</span><span class="text-right">Money out</span><span class="text-right">Cash at the end</span><span></span></div>
+  <div class="divide-y divide-line text-body-sm">
+    {% for w in f.weeks %}
+    <details class="group" {% if low and w.start == low.start %}open{% endif %}>
+      <summary class="{{ grid }} cursor-pointer list-none py-3.5 hover:bg-surface-sunken/60 [&::-webkit-details-marker]:hidden">
+        <span class="font-semibold">{{ w.start | date }}</span>
+        <span class="col-start-1 flex justify-between tnum sm:col-start-auto sm:block sm:text-right"><span class="text-ink-3 sm:sr-only">Money in </span>{{ w.total_in | money }}</span>
+        <span class="col-start-1 flex justify-between tnum sm:col-start-auto sm:block sm:text-right"><span class="text-ink-3 sm:sr-only">Money out </span>{{ w.total_out | money }}</span>
+        <span class="col-start-1 flex justify-between font-semibold tnum sm:col-start-auto sm:block sm:text-right {{ 'text-danger-text' if w.closing < 0 }}"><span class="font-normal text-ink-3 sm:sr-only">Cash at the end </span>{{ w.closing | money }}</span>
+        <span class="col-start-2 row-start-1 text-ink-3 transition-transform duration-fast group-open:rotate-90 sm:col-start-auto sm:row-start-auto">{{ ui.icon("chevron-right", "sm") }}</span>
+      </summary>
+      <div class="grid gap-x-12 gap-y-6 bg-surface-sunken px-6 py-5 sm:grid-cols-2">{{ lines("Money in", w.money_in) }}{{ lines("Money out", w.money_out) }}</div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="mt-4 space-y-1 text-body-sm text-ink-3">
+  {% if f.not_counted_invoices %}<p>Not counted: <span class="tnum">{{ f.not_counted | money }}</span> from {{ f.not_counted_invoices }} invoice{{ "s" if f.not_counted_invoices != 1 }} more than {{ f.skip_days }} days late.</p>{% endif %}
+  {% if f.till_weeks %}<p>Till sales are the weekly average of the last {{ f.till_weeks }} full week{{ "s" if f.till_weeks != 1 }}. Restocking is the cost of replacing what they sell, beyond stock already on order.</p>{% elif not f.tills %}<p>Till sales and restocking are left out here. The warning still counts them.</p>{% endif %}
+  <p>An estimate to plan with. It doesn't change any record.</p>
+</div>
+{% endblock %}

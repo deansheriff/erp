@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.identity.schemas import Actor
 from app.modules.projects import evidence, timesheets
+from app.modules.projects import forecast_link as forecasts
 from app.modules.projects.projects import Link
 
 LINK = Link()
@@ -34,4 +35,4 @@ def decide_timesheet(
     timesheets.decide(db, actor, sheet_id, approve=approve, note=note)
 
 
-__all__ = ["LINK", "decide_timesheet", "evidence_facts", "timesheets_waiting"]
+__all__ = ["LINK", "decide_timesheet", "evidence_facts", "forecasts", "timesheets_waiting"]

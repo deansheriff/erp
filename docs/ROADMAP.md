@@ -6,7 +6,7 @@ screens when it's scheduled.
 - **Built (Phase 18, ADR 0041):** the AI workforce; bills, receipts and CVs into drafts;
   email replies; job posts.
 - **Scheduled (Phase 20, ADR 0043):** everything else below, in stages 20a to 20g,
-  starting with the checks.
+  starting with the checks. **Built:** 20a (money checks) and 20b (forecasts).
 
 ## AI features (agreed 2026-11-26)
 
@@ -59,7 +59,7 @@ These rules apply to every AI feature:
 
 - **Unusual entries (built, `docs/CHECKS.md`):** duplicate bills, round-sum expenses, changes to supplier bank
   details just before a payment, journals posted at odd hours.
-- **Stock:** forecasts of when items run out, and suggested reorder quantities.
+- **Stock (built, `docs/FORECASTS.md`, with the three below):** forecasts of when items run out, and suggested reorder quantities.
 - **Cash:** a cash flow forecast from receivables, payables, payroll and recurring
   journals.
 - **Projects:** warnings when a project is heading over budget or late.

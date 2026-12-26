@@ -10,7 +10,7 @@ from app.core import clock
 from app.core.errors import Conflict
 from app.identity.schemas import Actor
 from app.modules.assistant import service as assistant
-from app.modules.checks import review
+from app.modules.checks import common, review
 
 
 def problem(db: Session) -> str | None:
@@ -24,8 +24,11 @@ def explain(db: Session, actor: Actor, warning_id: uuid.UUID) -> None:
     if row.status == "gone":
         raise Conflict("This warning no longer applies.")
     facts = [f"The check: {view.label}.", *row.brief]
+    # A customer can be a person, so their name isn't sent.
+    named = row.check not in (common.LATE, common.LIMIT)
+    title = f"{view.label}: {row.subject}" if named else view.label
     row.explanation = assistant.explain_warning(
-        db, actor, title=f"{view.label}: {row.subject}", facts=facts, link=f"/checks/{row.id}"
+        db, actor, title=title, facts=facts, link=f"/checks/{row.id}"
     )
     row.explained_at = clock.now()
     db.flush()

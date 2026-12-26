@@ -80,8 +80,9 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 
 | Key | Permission | Scopes | Sensitive | Description |
 |---|---|---|---|---|
-| `checks.money.review` | Review money warnings | Organisation |  | See and clear warnings about bills, suppliers' bank details, expenses and journals, and get the morning message. Nobody clears a warning about their own entry. |
+| `checks.money.review` | Review money warnings | Organisation |  | See and clear warnings about bills, suppliers' bank details, expenses, journals, cash and customers, and get the morning message. Nobody clears a warning about their own entry. |
 | `checks.settings.manage` | Manage checks | Organisation | yes | Turn checks on or off, and change the numbers they use. |
+| `checks.stock.review` | Review stock warnings | Organisation |  | See and clear warnings about stock that will run out before more can arrive, and get the morning message. |
 
 ### conversations
 
@@ -125,6 +126,7 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `finance.bank.read` | View banking | Organisation |  | See bank accounts, imported statements, matching, reconciliations and transfers. |
 | `finance.bank.reconcile` | Reconcile bank accounts | Organisation |  | Import statements, match and give entries to lines, prepare reconciliations, and record transfers between accounts. |
 | `finance.bill.override` | Post held bills | Organisation |  | Post a bill that failed the three-way match, with a reason. |
+| `finance.credit.manage` | Set credit limits | Organisation |  | See how each customer usually pays, and set how much credit to give them. Going over a limit shows a warning and never blocks an invoice. |
 | `finance.credit_note.issue` | Issue credit notes | Organisation |  | Issue a credit note someone else drafted. |
 | `finance.customer.manage` | Manage customers | Organisation |  | Add and change customers, and email them payment reminders. |
 | `finance.customer.read` | View customers | Organisation |  | See customers, their balances, aging and statements. |
@@ -155,6 +157,13 @@ Keys are `module.resource[.sub].action`. A grant has a scope: **Self** (records 
 | `fleet.vehicle.manage` | Manage the fleet | Organisation |  | Add and change vehicles, documents, drivers and service plans; record services; approve bookings; review and close incidents; change the fleet settings. |
 | `fleet.vehicle.read` | View the fleet | Organisation |  | See every vehicle with its documents, services, fuel, incidents and bookings. |
 | `fleet.vehicle.use` | Use fleet vehicles | Self, Team, Department, Organisation |  | Log fuel on the vehicles you drive, report incidents and request pool vehicles. |
+
+### forecasts
+
+| Key | Permission | Scopes | Sensitive | Description |
+|---|---|---|---|---|
+| `forecasts.cash.read` | See the cash forecast | Organisation | yes | See the next 13 weeks of money in and out, which includes payroll totals. |
+| `forecasts.stock.read` | See the reorder page | Organisation |  | See which items will run out before more can arrive, and how many to order. Starting a requisition from it also needs the permission to raise purchase requisitions. |
 
 ### hr
 
@@ -366,6 +375,7 @@ Everything, including technical settings. Can't be edited or removed.
 | `chatbot.settings.manage` | O |
 | `checks.money.review` | O |
 | `checks.settings.manage` | O |
+| `checks.stock.review` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
 | `conversations.chat.reply` | O |
@@ -389,6 +399,7 @@ Everything, including technical settings. Can't be edited or removed.
 | `finance.bank.read` | O |
 | `finance.bank.reconcile` | O |
 | `finance.bill.override` | O |
+| `finance.credit.manage` | O |
 | `finance.credit_note.issue` | O |
 | `finance.customer.manage` | O |
 | `finance.customer.read` | O |
@@ -414,6 +425,8 @@ Everything, including technical settings. Can't be edited or removed.
 | `fleet.vehicle.manage` | O |
 | `fleet.vehicle.read` | O |
 | `fleet.vehicle.use` | O |
+| `forecasts.cash.read` | O |
+| `forecasts.stock.read` | O |
 | `hr.checklist.it` | O |
 | `hr.checklist.manage` | O |
 | `hr.employee.banking.read` | O |
@@ -561,6 +574,7 @@ Everything except technical settings such as mail, branding and security.
 | `chatbot.settings.manage` | O |
 | `checks.money.review` | O |
 | `checks.settings.manage` | O |
+| `checks.stock.review` | O |
 | `conversations.all_branches.read` | O |
 | `conversations.chat.read` | O |
 | `conversations.chat.reply` | O |
@@ -584,6 +598,7 @@ Everything except technical settings such as mail, branding and security.
 | `finance.bank.read` | O |
 | `finance.bank.reconcile` | O |
 | `finance.bill.override` | O |
+| `finance.credit.manage` | O |
 | `finance.credit_note.issue` | O |
 | `finance.customer.manage` | O |
 | `finance.customer.read` | O |
@@ -609,6 +624,8 @@ Everything except technical settings such as mail, branding and security.
 | `fleet.vehicle.manage` | O |
 | `fleet.vehicle.read` | O |
 | `fleet.vehicle.use` | O |
+| `forecasts.cash.read` | O |
+| `forecasts.stock.read` | O |
 | `hr.checklist.it` | O |
 | `hr.checklist.manage` | O |
 | `hr.employee.banking.read` | O |
@@ -738,6 +755,8 @@ Reads everything, including the audit log. Changes nothing.
 | `finance.tax.read` | O |
 | `fleet.cost.read` | O |
 | `fleet.vehicle.read` | O |
+| `forecasts.cash.read` | O |
+| `forecasts.stock.read` | O |
 | `hr.employee.banking.read` | O |
 | `hr.employee.compensation.read` | O |
 | `hr.employee.personal.read` | O |
@@ -1011,6 +1030,7 @@ Approves and posts finance documents.
 | `finance.bank.read` | O |
 | `finance.bank.reconcile` | O |
 | `finance.bill.override` | O |
+| `finance.credit.manage` | O |
 | `finance.credit_note.issue` | O |
 | `finance.customer.manage` | O |
 | `finance.customer.read` | O |
@@ -1033,6 +1053,7 @@ Approves and posts finance documents.
 | `finance.tax.manage` | O |
 | `finance.tax.read` | O |
 | `fleet.cost.read` | O |
+| `forecasts.cash.read` | O |
 | `inventory.item.read` | O |
 | `payroll.certificate.read` | O |
 | `payroll.loan.approve` | O |
@@ -1086,6 +1107,8 @@ Keeps items and warehouses, and approves stock adjustments and counts.
 
 | Permission | Scope |
 |---|---|
+| `checks.stock.review` | O |
+| `forecasts.stock.read` | O |
 | `inventory.item.manage` | O |
 | `inventory.item.read` | O |
 | `inventory.request.approve_any` | O |
@@ -1103,6 +1126,7 @@ Requisitions, RFQs and purchase orders.
 | `finance.purchase.create` | O |
 | `finance.purchase.read` | O |
 | `finance.supplier.read` | O |
+| `forecasts.stock.read` | O |
 | `inventory.item.read` | O |
 | `procurement.requisition.read` | O |
 | `procurement.rfq.manage` | O |

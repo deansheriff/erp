@@ -19,8 +19,12 @@ from tests.leave.conftest import staff  # noqa: F401
 from tests.org.conftest import Org, org  # noqa: F401
 
 
-def turn_on(db: Any, days_ago: int = 1) -> None:
+def turn_on(db: Any, days_ago: int = 1, *, forecasts: bool = False) -> None:
+    """The money checks, and the ones on the forecasts when asked for: these staff have no
+    cash, so any bill would warn that it's running out."""
     row = common.settings(db)
+    for check in (common.STOCK, common.CASH, common.LATE, common.LIMIT, common.OVER, common.FINISH):
+        setattr(row, f"{check}_on", forecasts)
     row.enabled, row.since = True, clock.now() - timedelta(days=days_ago)
     row.message_on = None
     db.flush()

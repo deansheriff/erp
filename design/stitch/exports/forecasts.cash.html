@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+
+<html lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cash forecast – 13 weeks</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e2e2e6",
+            "surface-sunken": "#EFEFF6",
+            "warning-text": "#8A4B00",
+            "on-tertiary": "#ffffff",
+            "line": "#E4E4EE",
+            "inverse-on-surface": "#f0f0f4",
+            "primary-container": "#5a4bdb",
+            "danger-bg": "#FFE4E6",
+            "lime-ink": "#4D7A0A",
+            "error-container": "#ffdad6",
+            "ink": "#16162A",
+            "secondary-fixed-dim": "#acd530",
+            "destructive": "#C42836",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "canvas": "#F6F6FA",
+            "primary": "#412ec2",
+            "surface-container": "#ededf1",
+            "on-tertiary-fixed-variant": "#743400",
+            "iris-hover": "#4A3CC4",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#ffb68b",
+            "surface-raised": "#FFFFFF",
+            "secondary-fixed": "#c7f24c",
+            "on-secondary-fixed": "#161f00",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "outline": "#787586",
+            "on-secondary-container": "#536b00",
+            "surface": "#FFFFFF",
+            "surface-bright": "#f9f9fd",
+            "surface-dim": "#d9dade",
+            "on-error-container": "#93000a",
+            "info-bg": "#DFEBFF",
+            "primary-fixed": "#e4dfff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#321300",
+            "line-strong": "#8B8BA6",
+            "surface-container-highest": "#e2e2e6",
+            "on-background": "#1a1c1f",
+            "secondary-container": "#c4ef49",
+            "on-primary-container": "#e0dbff",
+            "on-tertiary-container": "#ffd7c1",
+            "inverse-primary": "#c5c0ff",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary-container": "#9f4a00",
+            "on-primary-fixed-variant": "#3d28be",
+            "ink-2": "#4B4B66",
+            "on-surface": "#1a1c1f",
+            "on-surface-variant": "#474554",
+            "surface-tint": "#5646d7",
+            "surface-container-high": "#e8e8ec",
+            "on-error": "#ffffff",
+            "danger-text": "#B4232F",
+            "surface-container-low": "#f3f3f7",
+            "warning-bg": "#FFF1D6",
+            "success-text": "#0F6B3E",
+            "info-text": "#1D55B8",
+            "success-bg": "#DDF7E8",
+            "secondary": "#4f6600",
+            "on-iris": "#FFFFFF",
+            "iris-tint": "#EEECFD",
+            "on-primary-fixed": "#140067",
+            "ink-3": "#626280",
+            "primary-fixed-dim": "#c5c0ff",
+            "iris": "#5A4BDB",
+            "outline-variant": "#c8c4d7",
+            "background": "#f9f9fd",
+            "lime": "#C5F04A",
+            "tertiary": "#7a3700",
+            "inverse-surface": "#2e3034"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-2xl": "3rem",
+            "space-3xl": "4rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-xs": "0.25rem",
+            "gutter": "1.5rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "h3": [
+              "Plus Jakarta Sans"
+            ],
+            "label": [
+              "Inter"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "overline": [
+              "Inter"
+            ],
+            "h2": [
+              "Plus Jakarta Sans"
+            ],
+            "h1": [
+              "Plus Jakarta Sans"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "stat": [
+              "Plus Jakarta Sans"
+            ]
+          },
+          "fontSize": {
+            "h3": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "label": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "500"
+              }
+            ],
+            "display": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "700"
+              }
+            ],
+            "body": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "overline": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.06em",
+                "fontWeight": "600"
+              }
+            ],
+            "h2": [
+              "18px",
+              {
+                "lineHeight": "28px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "h1": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-sm": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "stat": [
+              "30px",
+              {
+                "lineHeight": "36px",
+                "fontWeight": "700"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgb(22 22 42 / 0.04);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink min-h-screen py-10 px-8">
+<main class="max-w-[1120px] mx-auto space-y-6">
+<!-- 1. Page header -->
+<header class="flex items-start justify-between gap-6">
+<div>
+<h1 class="font-h1 text-h1 text-ink">Cash forecast</h1>
+<p class="font-body text-body text-ink-2 mt-1">
+          The next 13 weeks, from what you're owed, what you owe and what usually happens.
+        </p>
+</div>
+<div class="flex items-center gap-3 pt-1 shrink-0">
+<span class="font-label text-label text-ink" id="till-sales-label">Include till sales</span>
+<button aria-checked="true" aria-labelledby="till-sales-label" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="till-sales-toggle" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-surface shadow-sm transition duration-150 ease-in-out" id="till-sales-thumb"></span>
+</button>
+</div>
+</header>
+<!-- 2. Amber notice banner -->
+<section class="bg-warning-bg border border-warning-text/20 rounded-xl px-5 py-4 flex items-start gap-3.5" role="alert">
+<span class="material-symbols-outlined text-warning-text mt-0.5 shrink-0" style="font-size: 20px;">warning</span>
+<div>
+<h2 class="font-h3 text-h3 text-warning-text">Cash is forecast to fall below zero in the week of 25 Jan</h2>
+<p class="font-body-sm text-body-sm text-warning-text/90 mt-0.5 tabular-nums">
+          It reaches (₦400,000.00) after payroll. You asked to keep at least ₦1,000,000.00.
+        </p>
+</div>
+</section>
+<!-- 3. Three stat tiles -->
+<section class="grid grid-cols-3 gap-6">
+<div class="bg-surface border border-line rounded-xl p-6 card-shadow">
+<p class="font-label text-label text-ink-2">Cash today</p>
+<p class="font-stat text-stat text-ink tabular-nums mt-2">₦8,400,000.00</p>
+</div>
+<div class="bg-surface border border-line rounded-xl p-6 card-shadow">
+<p class="font-label text-label text-ink-2">Lowest point</p>
+<p class="font-stat text-stat text-danger-text tabular-nums mt-2">(₦400,000.00)</p>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1">week of 25 Jan</p>
+</div>
+<div class="bg-surface border border-line rounded-xl p-6 card-shadow">
+<p class="font-label text-label text-ink-2">In 13 weeks</p>
+<p class="font-stat text-stat text-ink tabular-nums mt-2">₦4,100,000.00</p>
+</div>
+</section>
+<!-- 4. White card "Cash at the end of each week" -->
+<section class="bg-surface border border-line rounded-xl p-6 card-shadow">
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-h2 text-h2 text-ink">Cash at the end of each week</h2>
+<span class="font-body-sm text-body-sm text-ink-3">₦ millions</span>
+</div>
+<div class="w-full overflow-x-auto">
+<svg aria-label="13-week cash forecast line chart" class="w-full h-auto block" viewbox="0 0 1000 280">
+<!-- Y-axis gridlines & labels (Domain: -2 to 9, Range: y=230 to y=20) -->
+<!-- y(v) = 230 - ((v - (-2)) / 11) * 210 -->
+<!-- 8m -> 39.09, 6m -> 77.27, 4m -> 115.45, 2m -> 153.64, 1m -> 172.73, 0m -> 191.82, -2m -> 230 -->
+<g class="text-ink-3" fill="#626280" font-family="Inter, sans-serif" font-size="11">
+<line stroke="#E4E4EE" stroke-width="1" x1="48" x2="975" y1="39.1" y2="39.1"></line>
+<text class="tabular-nums" text-anchor="end" x="40" y="43">8m</text>
+<line stroke="#E4E4EE" stroke-width="1" x1="48" x2="975" y1="77.3" y2="77.3"></line>
+<text class="tabular-nums" text-anchor="end" x="40" y="81">6m</text>
+<line stroke="#E4E4EE" stroke-width="1" x1="48" x2="975" y1="115.5" y2="115.5"></line>
+<text class="tabular-nums" text-anchor="end" x="40" y="119">4m</text>
+<line stroke="#E4E4EE" stroke-width="1" x1="48" x2="975" y1="153.6" y2="153.6"></line>
+<text class="tabular-nums" text-anchor="end" x="40" y="157">2m</text>
+<!-- Dashed horizontal line at 1.0m -->
+<line stroke="#8B8BA6" stroke-dasharray="5 4" stroke-width="1.5" x1="48" x2="975" y1="172.7" y2="172.7"></line>
+<text fill="#4B4B66" font-weight="500" text-anchor="end" x="975" y="166">Lowest you want to keep</text>
+<!-- Solid horizontal zero line -->
+<line stroke="#4B4B66" stroke-width="1.5" x1="48" x2="975" y1="191.8" y2="191.8"></line>
+<text class="tabular-nums" text-anchor="end" x="40" y="196">0</text>
+</g>
+<!-- Line path -->
+<!-- x positions: 65 + i * 74.583 (for i = 0..12) -->
+<!-- 0: 65.0, 7.85 -> 42.0 -->
+<!-- 1: 139.6, 4.35 -> 108.8 -->
+<!-- 2: 214.2, 4.75 -> 101.1 -->
+<!-- 3: 288.8, 3.80 -> 119.3 -->
+<!-- 4: 363.3, 2.90 -> 136.5 -->
+<!-- 5: 437.9, -0.40 -> 199.5 -->
+<!-- 6: 512.5, 2.10 -> 151.7 -->
+<!-- 7: 587.1, 2.70 -> 140.3 -->
+<!-- 8: 661.7, 2.90 -> 136.5 -->
+<!-- 9: 736.3, 1.60 -> 161.3 -->
+<!-- 10: 810.8, 3.30 -> 128.8 -->
+<!-- 11: 885.4, 3.80 -> 119.3 -->
+<!-- 12: 960.0, 4.10 -> 113.5 -->
+<polyline fill="none" points="65,42 139.6,108.8 214.2,101.1 288.8,119.3 363.3,136.5 437.9,199.5 512.5,151.7 587.1,140.3 661.7,136.5 736.3,161.3 810.8,128.8 885.4,119.3 960,113.5" stroke="#16162A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"></polyline>
+<!-- Data points -->
+<g fill="#16162A" stroke="#FFFFFF" stroke-width="2">
+<circle cx="65" cy="42" r="4"></circle>
+<circle cx="139.6" cy="108.8" r="4"></circle>
+<circle cx="214.2" cy="101.1" r="4"></circle>
+<circle cx="288.8" cy="119.3" r="4"></circle>
+<circle cx="363.3" cy="136.5" r="4"></circle>
+<!-- 25 Jan negative point in red -->
+<circle cx="437.9" cy="199.5" fill="#B4232F" r="5.5" stroke="#FFFFFF" stroke-width="2"></circle>
+<circle cx="512.5" cy="151.7" r="4"></circle>
+<circle cx="587.1" cy="140.3" r="4"></circle>
+<circle cx="661.7" cy="136.5" r="4"></circle>
+<circle cx="736.3" cy="161.3" r="4"></circle>
+<circle cx="810.8" cy="128.8" r="4"></circle>
+<circle cx="885.4" cy="119.3" r="4"></circle>
+<circle cx="960" cy="113.5" r="4"></circle>
+</g>
+<!-- X-axis labels -->
+<g fill="#626280" font-family="Inter, sans-serif" font-size="11.5" text-anchor="middle">
+<text x="65" y="258">21 Dec</text>
+<text x="139.6" y="258">28 Dec</text>
+<text x="214.2" y="258">4 Jan</text>
+<text x="288.8" y="258">11 Jan</text>
+<text x="363.3" y="258">18 Jan</text>
+<text fill="#B4232F" font-weight="600" x="437.9" y="258">25 Jan</text>
+<text x="512.5" y="258">1 Feb</text>
+<text x="587.1" y="258">8 Feb</text>
+<text x="661.7" y="258">15 Feb</text>
+<text x="736.3" y="258">22 Feb</text>
+<text x="810.8" y="258">1 Mar</text>
+<text x="885.4" y="258">8 Mar</text>
+<text x="960" y="258">15 Mar</text>
+</g>
+</svg>
+</div>
+</section>
+<!-- 5. White card "Week by week" -->
+<section class="bg-surface border border-line rounded-xl card-shadow overflow-hidden">
+<div class="px-6 py-5 border-b border-line">
+<h2 class="font-h2 text-h2 text-ink">Week by week</h2>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken border-b border-line">
+<th class="py-3 px-6 font-label text-label text-ink-2">Week of</th>
+<th class="py-3 px-6 font-label text-label text-ink-2 text-right">Money in</th>
+<th class="py-3 px-6 font-label text-label text-ink-2 text-right">Money out</th>
+<th class="py-3 px-6 font-label text-label text-ink-2 text-right">Cash at the end</th>
+<th class="py-3 pr-6 pl-2 w-10"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line font-body-sm text-body-sm">
+<!-- 21 Dec -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">21 Dec</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦1,850,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,400,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦7,850,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+<!-- 28 Dec -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">28 Dec</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,100,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦5,600,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦4,350,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+<!-- 4 Jan -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">4 Jan</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,300,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦1,900,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦4,750,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+<!-- 11 Jan -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">11 Jan</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦1,700,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,650,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦3,800,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+<!-- 18 Jan -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">18 Jan</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦1,600,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,500,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦2,900,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+<!-- 25 Jan (Expanded) -->
+<tr class="bg-surface-container-low/40 cursor-pointer" id="row-25-jan">
+<td class="py-3.5 px-6 text-ink font-semibold">25 Jan</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦2,000,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦5,300,000.00</td>
+<td class="py-3.5 px-6 text-danger-text text-right tabular-nums font-semibold">(₦400,000.00)</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink">
+<span class="material-symbols-outlined align-middle" id="chevron-25-jan" style="font-size: 20px;">keyboard_arrow_down</span>
+</td>
+</tr>
+<!-- Expanded breakdown for 25 Jan -->
+<tr class="bg-surface-sunken" id="breakdown-25-jan">
+<td class="px-6 py-5" colspan="5">
+<div class="grid grid-cols-2 gap-12 max-w-4xl">
+<!-- Left column: Money in -->
+<div>
+<h3 class="font-label text-label text-ink-2 mb-3">Money in</h3>
+<div class="space-y-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Customers</span>
+<span class="text-ink tabular-nums">₦1,150,000.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Till sales, estimate</span>
+<span class="text-ink tabular-nums">₦850,000.00</span>
+</div>
+</div>
+</div>
+<!-- Right column: Money out -->
+<div>
+<h3 class="font-label text-label text-ink-2 mb-3">Money out</h3>
+<div class="space-y-2">
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Payroll</span>
+<span class="text-ink tabular-nums">₦3,600,000.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Suppliers</span>
+<span class="text-ink tabular-nums">₦620,000.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Restocking the tills, estimate</span>
+<span class="text-ink tabular-nums">₦450,000.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Orders not billed yet</span>
+<span class="text-ink tabular-nums">₦380,000.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm">
+<span class="text-ink-2">Recurring journals</span>
+<span class="text-ink tabular-nums">₦250,000.00</span>
+</div>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<!-- 1 Feb -->
+<tr class="hover:bg-surface-container-low/60 transition-colors cursor-pointer">
+<td class="py-3.5 px-6 text-ink font-medium">1 Feb</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦4,200,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums">₦1,700,000.00</td>
+<td class="py-3.5 px-6 text-ink text-right tabular-nums font-medium">₦2,100,000.00</td>
+<td class="py-3.5 pr-6 pl-2 text-right text-ink-3">
+<span class="material-symbols-outlined align-middle" style="font-size: 20px;">chevron_right</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-4 border-t border-line bg-surface">
+<button class="font-label text-label text-ink hover:text-ink-2 transition-colors py-1" type="button">
+          Show all 13 weeks
+        </button>
+</div>
+</section>
+<!-- 6. Small grey text at the bottom -->
+<p class="font-body-sm text-body-sm text-ink-3 tabular-nums">
+      Not counted: ₦640,000.00 from 3 invoices more than 90 days late.
+    </p>
+</main>
+<script>
+    const toggleBtn = document.getElementById('till-sales-toggle');
+    const toggleThumb = document.getElementById('till-sales-thumb');
+
+    toggleBtn.addEventListener('click', () => {
+      const isChecked = toggleBtn.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      toggleBtn.setAttribute('aria-checked', String(nextState));
+      if (nextState) {
+        toggleBtn.classList.remove('bg-line-strong');
+        toggleBtn.classList.add('bg-ink');
+        toggleThumb.classList.remove('translate-x-0');
+        toggleThumb.classList.add('translate-x-5');
+      } else {
+        toggleBtn.classList.remove('bg-ink');
+        toggleBtn.classList.add('bg-line-strong');
+        toggleThumb.classList.remove('translate-x-5');
+        toggleThumb.classList.add('translate-x-0');
+      }
+    });
+
+    const row25Jan = document.getElementById('row-25-jan');
+    const breakdown25Jan = document.getElementById('breakdown-25-jan');
+    const chevron25Jan = document.getElementById('chevron-25-jan');
+
+    row25Jan.addEventListener('click', () => {
+      const isHidden = breakdown25Jan.classList.contains('hidden');
+      if (isHidden) {
+        breakdown25Jan.classList.remove('hidden');
+        chevron25Jan.textContent = 'keyboard_arrow_down';
+      } else {
+        breakdown25Jan.classList.add('hidden');
+        chevron25Jan.textContent = 'chevron_right';
+      }
+    });
+  </script>
+</body></html>

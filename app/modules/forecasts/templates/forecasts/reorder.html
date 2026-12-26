@@ -1,0 +1,85 @@
+{# Inventory → Reorder (ADR 0043, 20b): what will run out before more can arrive, how many to
+   order, and one button that makes a draft purchase requisition of the ticked rows.
+   Design: design/stitch/exports/forecasts.reorder.html, approved with fixes (2026-12-25):
+   what's already on order is shown, because the quantity takes it off. #}
+{% extends "layout/app.html" %}
+{% import "components/ui.html" as ui with context %}
+
+{% block content %}
+{% set ns = namespace(chosen=0, total=0) %}
+{% for r in rows if r.key in picks %}{% set ns.chosen = ns.chosen + 1 %}{% set ns.total = ns.total + r.cost %}{% endfor %}
+{% call ui.page_header("Reorder", "Items that will run out before more can arrive, worked out from how fast you use them.") %}{% endcall %}
+{% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+
+<form method="get" action="/inventory/reorder" class="mt-6 flex flex-wrap items-center gap-3 sm:justify-end" x-data="autoSubmit">
+  <label for="f-warehouse" class="sr-only">Warehouse</label>
+  <select id="f-warehouse" name="warehouse" class="kx-input h-10 w-full sm:w-56" x-on:change="send"><option value="">All warehouses</option>{% for id, name in warehouses.items() %}<option value="{{ id }}" {% if warehouse == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <label for="f-q" class="sr-only">Search items</label>
+  <input id="f-q" name="q" type="search" maxlength="100" value="{{ q }}" placeholder="Search items" class="kx-input h-10 w-full sm:w-64">
+</form>
+
+{% if rows %}
+<form method="post" action="/inventory/reorder" class="kx-card mt-5 overflow-hidden" x-data="reorderTotals" novalidate>
+  {{ ui.csrf_field() }}
+  <input type="hidden" name="warehouse" value="{{ warehouse }}"><input type="hidden" name="q" value="{{ q }}">
+  <div class="kx-scroll-x">
+    <table class="w-full min-w-[920px] text-left text-body-sm">
+      <thead class="border-b border-line bg-surface-sunken text-ink-2"><tr>
+        <th scope="col" class="w-12 py-3 pl-6 pr-2">{% if may_start %}<input type="checkbox" class="kx-check" aria-label="Choose every item" x-ref="all" x-on:change="chooseAll">{% endif %}</th>
+        <th scope="col" class="px-3 py-3 font-semibold">Item</th>
+        <th scope="col" class="px-3 py-3 font-semibold">In stock</th>
+        <th scope="col" class="px-3 py-3 font-semibold">Used a day</th>
+        <th scope="col" class="px-3 py-3 font-semibold">Runs out</th>
+        <th scope="col" class="px-3 py-3 font-semibold">Delivery takes</th>
+        <th scope="col" class="px-3 py-3 text-right font-semibold">Order</th>
+        <th scope="col" class="py-3 pl-3 pr-6 text-right font-semibold">Estimated cost</th>
+      </tr></thead>
+      <tbody class="divide-y divide-line">
+        {% for r in rows %}
+        <tr class="align-top">
+          <td class="py-4 pl-6 pr-2">{% if may_start and not r.from_warehouse_id %}<input type="checkbox" name="pick-{{ r.key }}" class="kx-check" aria-label="Order {{ r.name }} for {{ r.warehouse }}" {% if r.key in picks %}checked{% endif %} x-on:change="count">{% endif %}</td>
+          <td class="px-3 py-4">
+            <span class="flex flex-wrap items-center gap-2">{% if may_open %}<a href="/inventory/items/{{ r.item_id }}" class="font-semibold hover:underline">{{ r.name }}</a>{% else %}<span class="font-semibold">{{ r.name }}</span>{% endif %}{% if r.high %}{{ ui.badge("danger", "High") }}{% endif %}</span>
+            <span class="mt-0.5 block text-ink-3">{{ r.warehouse }}</span>
+          </td>
+          <td class="px-3 py-4 tnum">{{ r.on_hand | plain }} {{ r.unit }}{% if r.on_order %}<span class="mt-0.5 block text-ink-3">{{ r.on_order | plain }} on order</span>{% endif %}</td>
+          <td class="px-3 py-4 tnum">{% if r.use is none %}<span class="text-ink-3">Not known yet</span>{% elif r.use and r.use < 0.1 %}under 0.1{% else %}{{ r.use | round(1) | plain }}{% endif %}</td>
+          <td class="px-3 py-4">{% if r.runs_out %}{% if r.days_left == 0 %}Today{% else %}{{ r.runs_out | date }}<span class="mt-0.5 block text-ink-3">in {{ r.days_left }} day{{ "s" if r.days_left != 1 }}</span>{% endif %}{% else %}—<span class="mt-0.5 block text-ink-3">At its reorder level</span>{% endif %}</td>
+          <td class="px-3 py-4 tnum">{% if r.from_warehouse_id %}<span class="text-ink-3">—</span>{% else %}{{ r.delivery }} day{{ "s" if r.delivery != 1 }}{% if not r.delivery_known %}<span class="mt-0.5 block text-ink-3">not known, assumed</span>{% endif %}{% endif %}</td>
+          {% if r.from_warehouse_id %}
+          <td colspan="2" class="py-4 pl-3 pr-6 text-right">
+            {% set words = "Transfer " ~ (r.quantity | plain ~ " " if r.quantity else "") ~ "from " ~ r.from_warehouse %}
+            {% if may_move %}<a href="/inventory/movements/new?kind=transfer&amp;from={{ r.from_warehouse_id }}&amp;to={{ r.warehouse_id }}&amp;item={{ r.item_id }}&amp;quantity={{ r.quantity | plain | replace(',', '') if r.quantity else '' }}" class="font-semibold underline underline-offset-2">{{ words }}</a>{% else %}<span class="font-semibold">{{ words }}</span>{% endif %}
+            <span class="mt-0.5 block text-ink-3">Restocked by transfer</span>
+          </td>
+          {% elif may_start %}
+          <td class="px-3 py-2.5 text-right">
+            <input name="quantity-{{ r.key }}" inputmode="decimal" value="{{ quantities.get(r.key, (r.quantity | plain | replace(',', '')) if r.quantity else '') }}" aria-label="How many {{ r.name }} for {{ r.warehouse }}" class="kx-input ml-auto h-10 w-24 text-right tnum" data-price="{{ r.price }}" x-on:input="count" {% if errors.get(r.key) %}aria-invalid="true" aria-describedby="{{ r.key }}-error"{% endif %}>
+            {{ ui.field_error(errors, r.key) }}
+            {% if r.requested %}<span class="mt-1 block text-ink-3">{{ r.requested | plain }} already asked for</span>{% endif %}
+          </td>
+          <td class="py-4 pl-3 pr-6 text-right tnum" data-cost>{{ r.cost | money }}</td>
+          {% else %}
+          <td class="px-3 py-4 text-right tnum">{{ r.quantity | plain if r.quantity else "—" }}{% if r.requested %}<span class="mt-0.5 block text-ink-3">{{ r.requested | plain }} already asked for</span>{% endif %}</td>
+          <td class="py-4 pl-3 pr-6 text-right tnum">{{ r.cost | money }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="border-t border-line px-6 py-3.5 text-body-sm text-ink-3">The quantity covers the delivery time, {{ s.spare_days }} spare days and {{ s.cover_days }} more days, less what's in stock and on order. The date it runs out counts what's on order.</p>
+  {% if may_start %}
+  <div class="flex flex-col gap-3 border-t border-line px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-body-sm font-semibold tnum" x-ref="summary" aria-live="polite">{{ ns.chosen }} item{{ "s" if ns.chosen != 1 }} chosen{% if ns.chosen %}, about {{ ns.total | money }}{% endif %}</p>
+    <div class="flex flex-wrap items-center gap-3"><span class="text-body-sm text-ink-3">Makes a draft for you to check and submit.</span><button type="submit" class="kx-btn-primary">Start a requisition</button></div>
+  </div>
+  {% endif %}
+</form>
+{% else %}
+<section class="kx-card mt-5">
+  {% if q or warehouse %}{% call ui.empty_state("search", "Nothing matches", "Try another warehouse or other words.") %}{% endcall %}
+  {% else %}{% call ui.empty_state("package-check", "Nothing to reorder", "Items appear here when they won't last until more can arrive, or when they reach their reorder level.") %}{% endcall %}{% endif %}
+</section>
+{% endif %}
+{% endblock %}

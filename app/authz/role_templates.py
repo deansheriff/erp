@@ -340,6 +340,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "pos.report.read": ORG,
             "checks.money.review": ORG,
             "checks.settings.manage": ORG,
+            "finance.credit.manage": ORG,
+            "forecasts.cash.read": ORG,
         },
     ),
     RoleTemplate(
@@ -376,6 +378,8 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "inventory.request.read": ORG,
             "inventory.request.approve_any": ORG,
             "pos.shortfall.resolve": ORG,
+            "checks.stock.review": ORG,
+            "forecasts.stock.read": ORG,
         },
     ),
     RoleTemplate(
@@ -391,6 +395,7 @@ TEMPLATES: tuple[RoleTemplate, ...] = (
             "finance.purchase.read": ORG,
             "finance.purchase.create": ORG,  # drafts; someone else approves (ADR 0030)
             "inventory.item.read": ORG,
+            "forecasts.stock.read": ORG,
         },
     ),
     RoleTemplate(

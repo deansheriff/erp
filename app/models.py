@@ -95,6 +95,7 @@ from app.modules.chatbot.models import (
     KnowledgePassage,
     KnowledgeVersion,
 )
+from app.modules.checks.models import CheckSettings, Warning, WarningRecord
 from app.modules.conversations.models import (
     ConversationChat,
     ConversationInbox,
@@ -165,6 +166,7 @@ from app.modules.fleet.models import (
     Vehicle,
     VehicleDocument,
 )
+from app.modules.forecasts.models import ForecastSettings
 from app.modules.hr.models import (
     ChangeRequest,
     Checklist,
@@ -453,6 +455,7 @@ __all__ = [
     "ChatbotTurn",
     "ChatbotUsage",
     "ChatbotWebhookEvent",
+    "CheckSettings",
     "Checklist",
     "ChecklistTask",
     "ChecklistTemplate",
@@ -494,6 +497,7 @@ __all__ = [
     "FiscalYear",
     "FixedAsset",
     "FleetSettings",
+    "ForecastSettings",
     "FuelLog",
     "GoodsReceipt",
     "GoodsReceiptLine",
@@ -660,5 +664,7 @@ __all__ = [
     "Vehicle",
     "VehicleDocument",
     "Warehouse",
+    "Warning",
+    "WarningRecord",
     "WhtType",
 ]

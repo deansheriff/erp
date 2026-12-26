@@ -16,6 +16,7 @@ from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
+from app.modules.forecasts import service as forecasts
 from app.modules.projects import common, figures, projects, timesheets
 from app.modules.projects.models import CATEGORIES
 from app.modules.projects.projects import ProjectInput, TaskInput
@@ -179,6 +180,8 @@ def _project_context(
     return {
         "shell": _shell(db, actor, "Projects"),
         "view": view,
+        # For those who see its figures, while it's active.
+        "forecast": forecasts.projects.one(db, project_id) if view.figures else None,
         "labels": common.STATUS_LABELS,
         "tones": common.STATUS_TONES,
         "task_labels": projects.TASK_LABELS,

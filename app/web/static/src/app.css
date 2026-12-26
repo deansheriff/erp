@@ -166,6 +166,13 @@
     @apply form-checkbox h-5 w-5 cursor-pointer rounded border-line-strong bg-surface text-iris
       focus:ring-4 focus:ring-iris/20 focus:ring-offset-0;
   }
+  /* A ticked box is white in dark mode, so its tick is dark there. */
+  [data-theme="dark"] .kx-check:checked { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='%2318181b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E"); }
+  [data-theme="dark"] .kx-check:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='%2318181b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E"); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .kx-check:checked { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='%2318181b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E"); }
+    :root:not([data-theme="light"]) .kx-check:indeterminate { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3E%3Cpath stroke='%2318181b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3E%3C/svg%3E"); }
+  }
   /* Switch: a checkbox drawn as a toggle (ink when on; white in dark mode). The 24px
      track sits in a label row, which gives it a 44px target. */
   .kx-switch {
@@ -268,6 +275,8 @@
   .kx-meter::-webkit-progress-bar { @apply rounded-full bg-surface-sunken; }
   .kx-meter::-webkit-progress-value { @apply rounded-full bg-iris transition-[width] duration-slow ease-standard; }
   .kx-meter::-moz-progress-bar { @apply rounded-full bg-iris; }
+  .kx-meter-danger::-webkit-progress-value { @apply bg-danger-text; }
+  .kx-meter-danger::-moz-progress-bar { @apply bg-danger-text; }
 
   /* Org chart: nested lists drawn top-down with connector lines (no script). */
   .kx-orgchart ul {

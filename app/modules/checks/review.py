@@ -57,11 +57,14 @@ def listing(
     counts.update(
         db.execute(
             select(Warning.status, func.count())
-            .where(Warning.check.in_(checks))
+            .where(common.visible(db, actor, checks))
             .group_by(Warning.status)
         ).all()
     )
-    where = [Warning.check.in_([check] if check in checks else checks), Warning.status == status]
+    where = [
+        common.visible(db, actor, [check] if check in checks else checks),
+        Warning.status == status,
+    ]
     text = " ".join(q.split())
     if text:
         like = "%" + text.replace("\\", "\\\\").replace("%", r"\%").replace("_", r"\_") + "%"
@@ -132,7 +135,7 @@ def get(db: Session, actor: Actor, warning_id: uuid.UUID) -> View:
         row,
         common.LABELS[row.check],
         common.when(row.found_at),
-        [Link(r.label, f"{common.LINKS[r.entity_type]}{r.entity_id}") for r in records],
+        [Link(r.label, common.href(r.entity_type, r.entity_id)) for r in records],
         decider.full_name if decider else None,
         str(actor.user_id) in row.involved,
     )
@@ -140,7 +143,7 @@ def get(db: Session, actor: Actor, warning_id: uuid.UUID) -> View:
 
 def _one(db: Session, actor: Actor, warning_id: uuid.UUID, *, lock: bool = False) -> Warning:
     checks = _seen(db, actor)
-    query = select(Warning).where(Warning.id == warning_id, Warning.check.in_(checks))
+    query = select(Warning).where(Warning.id == warning_id, common.visible(db, actor, checks))
     row = db.scalars(query.with_for_update() if lock else query).first()
     if row is None:
         raise NotFound()

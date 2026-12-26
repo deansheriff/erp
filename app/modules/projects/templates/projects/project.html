@@ -3,6 +3,7 @@
    latest ledger lines. Design: design/stitch/exports/projects.project.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% import "components/forecast_cards.html" as forecast_cards with context %}
 
 {% block content %}
 {% set p = view.project %}
@@ -49,6 +50,7 @@
   </div>
 </section>
 {% endif %}
+{% if forecast %}{{ forecast_cards.project_forecast(forecast) }}{% endif %}
 
 <div id="plan" class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
   <section class="kx-card overflow-hidden" aria-labelledby="plan-title">

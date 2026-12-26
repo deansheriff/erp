@@ -11,9 +11,11 @@ from sqlalchemy.orm import Session
 from app.core.errors import ValidationFailed
 from app.identity.schemas import Actor
 from app.modules.finance import service as finance
+from app.modules.inventory import forecast_link as forecasts
 from app.modules.inventory import items, stock
 from app.modules.inventory.models import Bin, Item, ItemCategory, StockMove, Unit, Warehouse
 
+__all__ = ["LINK", "InventoryLink", "forecasts", "stock_rows"]
 ZERO = Decimal(0)
 
 

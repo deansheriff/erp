@@ -1,8 +1,9 @@
 # Checks
 
-Phase 20a (ADR 0043). Permissions are in `docs/PERMISSIONS.md`.
+Phases 20a and 20b (ADR 0043). Permissions are in `docs/PERMISSIONS.md`.
 
-Checks look for things in the money records that are worth a second look. The ERP's own
+Checks look for things in the money records, and in the forecasts (`docs/FORECASTS.md`),
+that are worth a second look. The ERP's own
 fixed rules find them, so the same records always give the same result. A warning never
 blocks an approval or a payment.
 
@@ -11,7 +12,11 @@ blocks an approval or a payment.
 Checks start **off**. In **Checks → Settings** (Finance Managers and Organisation
 Administrators), switch *Checks* on and save. Only records made from that day are checked,
 so old records don't arrive as a flood of warnings. They're still compared with older ones.
-Turning checks off and on again starts from the new day.
+Turning checks off and on again starts from the new day. The forecasts look at how things
+stand now, whatever that day is.
+
+Each area has its own tab, saved on its own. The main switch and the morning message are
+above them all.
 
 ## What's checked
 
@@ -27,12 +32,28 @@ Not checked: draft, returned, rejected and cancelled claims, debit notes, bills 
 cancelled by debit notes, reversed payments, reversing journals, and journals the system
 posts itself.
 
+### On the forecasts
+
+| Check | Warns when | Told each morning |
+|---|---|---|
+| Stock about to run out | an item is on the reorder page. **High** when it runs out before an order placed today would arrive | Inventory Managers |
+| Cash running low | the next 13 weeks fall below the lowest balance to keep. **High** below zero | people who review money |
+| Paying later than usual | an invoice is 7 or more days later than the customer usually pays | people who review money |
+| Over the credit limit | a customer owes more than their limit | people who review money |
+| Heading over budget | a project is heading for more than 10% over its budget | the project's own manager |
+| Heading late | a project is heading to end 7 or more days late, or a milestone is past its date | the project's own manager |
+
+A project's warnings are seen and decided by its own manager, and by people who can manage
+every project.
+
 ## When they run
 
 - **Every five minutes** for the last two days' records. Saving a supplier or a payment
   asks for a look a few seconds later.
 - **At 02:02** a full pass over everything since checks were turned on. It also closes a
   warning whose cause has gone, as *No longer applies*.
+- **The forecasts** are checked at 02:02 and after the settings are saved. Credit limits are
+  also checked every five minutes and when an invoice is issued.
 
 Both run in the background worker, so the worker and its scheduler must be running.
 
@@ -65,6 +86,7 @@ A button on a warning asks the AI assistant why it's worth a look and what to ch
 Nothing is sent until someone presses it.
 
 - **What's sent:** the check, dates, amounts, record numbers, expense categories, invoice
-  numbers and the supplier's name. Never bank details, people's names or receipts.
+  numbers, and the supplier's, item's or project's name. Never bank details, people's or
+  customers' names, or receipts.
 - **When it shows:** the assistant is on and *Business records* has been accepted
   (`docs/ASSISTANT.md`). It counts towards the person's monthly requests.

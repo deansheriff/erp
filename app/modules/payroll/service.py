@@ -22,7 +22,7 @@ from app.identity.models import User
 from app.identity.schemas import Actor
 from app.modules.attendance import service as attendance
 from app.modules.hr import service as people
-from app.modules.payroll import calc, ledger, loans, pdf, reliefs, setup, statutory
+from app.modules.payroll import calc, forecast_link, ledger, loans, pdf, reliefs, setup, statutory
 from app.modules.payroll.files import PAYSLIP
 from app.modules.payroll.models import (
     COUNTED,
@@ -35,6 +35,7 @@ from app.modules.payroll.models import (
 )
 from app.org import service as org
 
+forecasts = forecast_link  # what the cash forecast reads (ADR 0043)
 READ = "payroll.run.read"
 PREPARE = "payroll.run.prepare"
 REVIEW = "payroll.run.review"

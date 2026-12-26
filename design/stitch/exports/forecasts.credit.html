@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Customer credit – who pays late, and limits</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#ffffff",
+            "ink": "#16162A",
+            "secondary-fixed-dim": "#acd530",
+            "on-surface": "#1a1c1f",
+            "lime-ink": "#4D7A0A",
+            "surface-raised": "#FFFFFF",
+            "primary": "#412ec2",
+            "on-tertiary-fixed-variant": "#743400",
+            "warning-text": "#8A4B00",
+            "outline-variant": "#c8c4d7",
+            "on-primary": "#ffffff",
+            "line-strong": "#8B8BA6",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed-variant": "#3d28be",
+            "on-tertiary-fixed": "#321300",
+            "tertiary-fixed": "#ffdbc8",
+            "on-secondary-fixed": "#161f00",
+            "primary-fixed": "#e4dfff",
+            "surface-container-high": "#e8e8ec",
+            "on-error": "#ffffff",
+            "on-tertiary-container": "#ffd7c1",
+            "on-primary-container": "#e0dbff",
+            "danger-bg": "#FFE4E6",
+            "on-primary-fixed": "#140067",
+            "on-iris": "#FFFFFF",
+            "on-secondary-container": "#536b00",
+            "tertiary-fixed-dim": "#ffb68b",
+            "success-text": "#0F6B3E",
+            "iris": "#5A4BDB",
+            "surface-container": "#ededf1",
+            "success-bg": "#DDF7E8",
+            "surface-tint": "#5646d7",
+            "tertiary-container": "#9f4a00",
+            "tertiary": "#7a3700",
+            "secondary-fixed": "#c7f24c",
+            "info-text": "#1D55B8",
+            "inverse-surface": "#2e3034",
+            "iris-hover": "#4A3CC4",
+            "background": "#f9f9fd",
+            "on-background": "#1a1c1f",
+            "ink-3": "#626280",
+            "error": "#ba1a1a",
+            "surface-container-low": "#f3f3f7",
+            "error-container": "#ffdad6",
+            "primary-container": "#5a4bdb",
+            "info-bg": "#DFEBFF",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#f0f0f4",
+            "surface-sunken": "#EFEFF6",
+            "inverse-primary": "#c5c0ff",
+            "on-surface-variant": "#474554",
+            "canvas": "#F6F6FA",
+            "surface-container-highest": "#e2e2e6",
+            "destructive": "#C42836",
+            "surface-dim": "#d9dade",
+            "outline": "#787586",
+            "primary-fixed-dim": "#c5c0ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#f9f9fd",
+            "surface-variant": "#e2e2e6",
+            "secondary-container": "#c4ef49",
+            "secondary": "#4f6600",
+            "ink-2": "#4B4B66",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "danger-text": "#B4232F",
+            "iris-tint": "#EEECFD",
+            "line": "#E4E4EE",
+            "warning-bg": "#FFF1D6",
+            "lime": "#C5F04A",
+            "surface": "#FFFFFF"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-3xl": "4rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-2xl": "3rem",
+            "gutter": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "h3": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "stat": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "display": ["Plus Jakarta Sans"],
+            "h2": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "overline": ["Inter"]
+          },
+          "fontSize": {
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgb(22 22 42 / 0.04);
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body text-body antialiased min-h-screen">
+<main class="max-w-[1440px] mx-auto px-8 py-8">
+<!-- Page Header -->
+<header class="mb-6">
+<h1 class="font-h1 text-h1 text-ink">Customer credit</h1>
+<p class="font-body-sm text-body-sm text-ink-2 mt-1">
+        How each customer usually pays, and how much credit to give them. Going over a limit shows a warning and never blocks an invoice.
+      </p>
+</header>
+<!-- Filter Bar -->
+<div class="flex flex-wrap items-center justify-between gap-4 border-b border-line mb-6">
+<nav aria-label="Customer credit filters" class="flex items-center gap-6 -mb-px">
+<button class="pb-3 border-b-2 border-ink font-label text-label text-ink flex items-center gap-2" type="button">
+<span>All</span>
+<span class="font-body-sm text-body-sm text-ink-3 tabular-nums">24</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent font-label text-label text-ink-3 hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>Over the limit</span>
+<span class="font-body-sm text-body-sm text-ink-3 tabular-nums">1</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent font-label text-label text-ink-3 hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>Paying late</span>
+<span class="font-body-sm text-body-sm text-ink-3 tabular-nums">1</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent font-label text-label text-ink-3 hover:text-ink transition-colors flex items-center gap-2" type="button">
+<span>No limit set</span>
+<span class="font-body-sm text-body-sm text-ink-3 tabular-nums">9</span>
+</button>
+</nav>
+<div class="pb-2.5">
+<div class="relative w-72">
+<span class="material-symbols-outlined text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Search customers" class="w-full h-10 pl-9 pr-3 bg-surface border border-line-strong rounded-lg font-body-sm text-body-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" placeholder="Search customers" type="search"/>
+</div>
+</div>
+</div>
+<!-- Data Table Card -->
+<section class="bg-surface border border-line rounded-xl card-shadow overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-sunken border-b border-line">
+<th class="py-3 px-6 font-label text-label text-ink-2" scope="col">Customer</th>
+<th class="py-3 px-4 font-label text-label text-ink-2" scope="col">Usually pays</th>
+<th class="py-3 px-4 font-label text-label text-ink-2 text-right" scope="col">Owes now</th>
+<th class="py-3 px-4 font-label text-label text-ink-2 text-right" scope="col">Limit</th>
+<th class="py-3 px-4 font-label text-label text-ink-2 text-right" scope="col">Suggested</th>
+<th class="py-3 px-6 font-label text-label text-ink-2 text-right" scope="col"><span class="sr-only">Actions</span></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-line">
+<!-- Row 1: Bello Foods Ltd -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 align-middle">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="font-label text-label text-ink">Bello Foods Ltd</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-danger-bg text-danger-text font-overline text-overline tracking-normal">Over the limit</span>
+</div>
+</td>
+<td class="py-4 px-4 align-middle font-body-sm text-body-sm text-ink-2">
+                6 days late
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦1,340,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦1,000,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦1,200,000.00
+              </td>
+<td class="py-4 px-6 align-middle text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg border border-line-strong bg-surface hover:bg-surface-container-low font-label text-label text-ink transition-colors" type="button">
+                    Use suggestion
+                  </button>
+<button aria-label="Change limit" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-container-low transition-colors" title="Change limit" type="button">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Adeola Stores (Limit editing) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 align-middle">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="font-label text-label text-ink">Adeola Stores</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-bg text-warning-text font-overline text-overline tracking-normal">Later than usual</span>
+</div>
+<p class="font-body-sm text-body-sm text-ink-3 mt-0.5">
+                  INV-2026-000131 is 34 days late
+                </p>
+</td>
+<td class="py-4 px-4 align-middle font-body-sm text-body-sm text-ink-2">
+                22 days late
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦410,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right">
+<div class="inline-flex items-center justify-end gap-1.5">
+<div class="relative w-32">
+<span class="font-body-sm text-body-sm text-ink-3 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">₦</span>
+<input aria-label="Credit limit for Adeola Stores" class="w-full h-9 pl-6 pr-2.5 text-right bg-surface border border-line-strong rounded-lg font-body-sm text-body-sm text-ink tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" type="text" value="370,000"/>
+</div>
+<button class="h-9 px-3 rounded-lg bg-ink text-on-primary hover:bg-ink-2 font-label text-label transition-colors" type="button">
+                    Save
+                  </button>
+<button class="h-9 px-2.5 rounded-lg border border-line-strong bg-surface hover:bg-surface-container-low font-label text-label text-ink-2 hover:text-ink transition-colors" type="button">
+                    Cancel
+                  </button>
+</div>
+</td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦370,000.00
+              </td>
+<td class="py-4 px-6 align-middle text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg border border-line-strong bg-surface hover:bg-surface-container-low font-label text-label text-ink transition-colors" type="button">
+                    Use suggestion
+                  </button>
+<button aria-label="Change limit" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-container-low transition-colors" title="Change limit" type="button">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Garki Clinics -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 align-middle">
+<span class="font-label text-label text-ink">Garki Clinics</span>
+</td>
+<td class="py-4 px-4 align-middle font-body-sm text-body-sm text-ink-2">
+                On time
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦900,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦2,000,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦2,250,000.00
+              </td>
+<td class="py-4 px-6 align-middle text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg border border-line-strong bg-surface hover:bg-surface-container-low font-label text-label text-ink transition-colors" type="button">
+                    Use suggestion
+                  </button>
+<button aria-label="Change limit" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-container-low transition-colors" title="Change limit" type="button">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Palm Court Hotel -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6 align-middle">
+<span class="font-label text-label text-ink">Palm Court Hotel</span>
+</td>
+<td class="py-4 px-4 align-middle font-body-sm text-body-sm text-ink-3">
+                Not enough history
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink tabular-nums">
+                ₦150,000.00
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink-3">
+                Not set
+              </td>
+<td class="py-4 px-4 align-middle text-right font-body-sm text-body-sm text-ink-3 tabular-nums">
+                —
+              </td>
+<td class="py-4 px-6 align-middle text-right">
+<div class="inline-flex items-center justify-end">
+<button aria-label="Change limit" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-surface-container-low transition-colors" title="Change limit" type="button">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Footnote -->
+<p class="font-body-sm text-body-sm text-ink-3 mt-4">
+      A suggestion is a customer's average monthly invoicing, times their payment terms, times 1.5. It's halved for those usually more than 14 days late.
+    </p>
+</main>
+</body></html>

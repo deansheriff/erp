@@ -1544,6 +1544,37 @@
       };
     });
 
+    // The reorder page: each row's cost as its quantity is typed, and what's chosen (20b).
+    Alpine.data("reorderTotals", function () {
+      function naira(kobo) {
+        return "₦" + (kobo / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return {
+        init: function () { this.count(); },
+        chooseAll: function () {
+          var on = this.$refs.all.checked;
+          this.$root.querySelectorAll('input[name^="pick-"]').forEach(function (box) { box.checked = on; });
+          this.count();
+        },
+        count: function () {
+          var chosen = 0, total = 0, boxes = 0;
+          this.$root.querySelectorAll('input[name^="quantity-"]').forEach(function (el) {
+            var row = el.closest("tr");
+            var quantity = parseFloat(el.value.replace(/,/g, "")) || 0;
+            var cost = Math.round(quantity * parseFloat(el.getAttribute("data-price")) * 100);
+            var box = row.querySelector('input[name^="pick-"]');
+            row.querySelector("[data-cost]").textContent = naira(cost);
+            boxes += 1;
+            if (box.checked) { chosen += 1; total += cost; }
+          });
+          if (!this.$refs.summary) return;
+          this.$refs.all.checked = boxes > 0 && chosen === boxes;
+          this.$refs.all.indeterminate = chosen > 0 && chosen < boxes;
+          this.$refs.summary.textContent = chosen + (chosen === 1 ? " item" : " items") + " chosen" + (chosen ? ", about " + naira(total) : "");
+        },
+      };
+    });
+
     // Journal line editors: live debit and credit totals, and whether they balance.
     Alpine.data("journalTotals", function () {
       function kobo(root, name) {

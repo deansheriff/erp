@@ -2,62 +2,23 @@
 warnings in plain words. Fixed rules, so the same records always give the same result;
 no AI is involved."""
 
-import hashlib
-import json
-import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.formatting import format_money
-from app.modules.checks import common
+from app.modules.checks import common, outlook
+from app.modules.checks.found import Found, Record, day, people, signature
 from app.modules.checks.models import CheckSettings
 from app.modules.expenses import service as expenses
 from app.modules.finance import service as finance
 
 
-@dataclass(frozen=True, slots=True)
-class Record:
-    type: str
-    id: uuid.UUID
-    label: str
-
-
-@dataclass(frozen=True, slots=True)
-class Found:
-    check: str
-    key: str
-    signature: str
-    subject: str
-    reason: str
-    record_at: datetime
-    records: list[Record]
-    amount: Decimal | None = None
-    high: bool = False
-    facts: tuple[tuple[str, str], ...] = ()
-    brief: tuple[str, ...] = ()  # what Explain may send
-    involved: frozenset[uuid.UUID] = frozenset()
-
-
-def _signature(*parts: Any) -> str:
-    return hashlib.sha256(json.dumps(parts, default=str).encode()).hexdigest()
-
-
-def _people(*ids: uuid.UUID | None) -> frozenset[uuid.UUID]:
-    return frozenset(i for i in ids if i is not None)
-
-
 def _days(count: int) -> str:
     return "the same day" if count == 0 else f"{count} day{'s' if count != 1 else ''}"
-
-
-def _day(value: Any) -> str:
-    assert isinstance(value, date)  # noqa: S101
-    return f"{value.day} {value:%b %Y}"
 
 
 # ------------------------------------------------------------------ bills
@@ -65,7 +26,7 @@ def _day(value: Any) -> str:
 
 def _bill_fact(b: Any) -> str:
     invoice = f"invoice {b.reference}" if b.reference else "no invoice number"
-    return f"{format_money(b.total)}, dated {_day(b.bill_date)}, {invoice}"
+    return f"{format_money(b.total)}, dated {day(b.bill_date)}, {invoice}"
 
 
 def duplicate_bills(db: Session, s: CheckSettings, since: datetime) -> list[Found]:
@@ -92,7 +53,7 @@ def duplicate_bills(db: Session, s: CheckSettings, since: datetime) -> list[Foun
             Record(
                 "bill",
                 x.id,
-                f"{x.number or 'Draft bill'}, {format_money(x.total)}, {_day(x.bill_date)}",
+                f"{x.number or 'Draft bill'}, {format_money(x.total)}, {day(x.bill_date)}",
             )
             for x in bills
         ]
@@ -100,7 +61,7 @@ def duplicate_bills(db: Session, s: CheckSettings, since: datetime) -> list[Foun
             Found(
                 common.BILL,
                 f"bill:{b.id}",
-                _signature(
+                signature(
                     b.supplier_id,
                     str(b.total),
                     b.reference,
@@ -119,15 +80,15 @@ def duplicate_bills(db: Session, s: CheckSettings, since: datetime) -> list[Foun
                 ),
                 brief=(
                     f"Supplier: {b.supplier}.",
-                    f"This bill: {b.number or 'a draft'}, {amount}, dated {_day(b.bill_date)}, "
+                    f"This bill: {b.number or 'a draft'}, {amount}, dated {day(b.bill_date)}, "
                     f"supplier's invoice number {b.reference or 'not entered'}.",
                     *(
                         f"Earlier bill: {x.number or 'a draft'}, {format_money(x.total)}, dated "
-                        f"{_day(x.bill_date)}, invoice number {x.reference or 'not entered'}."
+                        f"{day(x.bill_date)}, invoice number {x.reference or 'not entered'}."
                         for x, _ in reversed(copy.earlier)
                     ),
                 ),
-                involved=_people(b.created_by),
+                involved=people(b.created_by),
             )
         )
     return out
@@ -166,7 +127,7 @@ def bank_changes(db: Session, s: CheckSettings, since: datetime) -> list[Found]:
             Found(
                 common.BANK,
                 f"bank:{c.id}",
-                _signature(c.before, c.now),
+                signature(c.before, c.now),
                 c.supplier,
                 f"{timing} The new account ends {c.now_ending}.",
                 c.at,
@@ -197,7 +158,7 @@ def bank_changes(db: Session, s: CheckSettings, since: datetime) -> list[Found]:
                         for p in payments
                     ),
                 ),
-                involved=_people(c.changed_by_id, *(p.created_by for p in payments)),
+                involved=people(c.changed_by_id, *(p.created_by for p in payments)),
             )
         )
     return out
@@ -218,21 +179,21 @@ def round_expenses(db: Session, s: CheckSettings, since: datetime) -> list[Found
             Found(
                 common.ROUND,
                 f"round:{claim.id}",
-                _signature([(x.id, str(x.amount)) for x in lines]),
+                signature([(x.id, str(x.amount)) for x in lines]),
                 claim.number,
                 reason,
                 claim.submitted_at,
                 [Record("claim", claim.id, f"{claim.number}, expense claim")],
                 amount=sum((x.amount for x in lines), Decimal("0.00")),
                 facts=tuple(
-                    (x.category, f"{format_money(x.amount)} on {_day(x.day)}") for x in lines
+                    (x.category, f"{format_money(x.amount)} on {day(x.day)}") for x in lines
                 ),
                 brief=tuple(
                     f"Claim {claim.number}: exactly {format_money(x.amount)} for {x.category} on "
-                    f"{_day(x.day)}, {'with' if x.receipt else 'without'} a receipt."
+                    f"{day(x.day)}, {'with' if x.receipt else 'without'} a receipt."
                     for x in lines
                 ),
-                involved=_people(claim.user_id),
+                involved=people(claim.user_id),
             )
         )
     return out
@@ -243,8 +204,8 @@ def _repeat_brief(claim: Any, r: Any) -> str:
     share = "the same receipt file" if r.same_receipt else "the amount and the day"
     return (
         f"{claim.number} has {format_money(r.line.amount)} for {r.line.category} on "
-        f"{_day(r.line.day)}. {r.claim.number} has {format_money(r.other.amount)} for "
-        f"{r.other.category} on {_day(r.other.day)}. They share {share}; {who} claimed them."
+        f"{day(r.line.day)}. {r.claim.number} has {format_money(r.other.amount)} for "
+        f"{r.other.category} on {day(r.other.day)}. They share {share}; {who} claimed them."
     )
 
 
@@ -258,12 +219,12 @@ def repeated_expenses(db: Session, s: CheckSettings, since: datetime) -> list[Fo
         elif best.claim.id == claim.id:
             reason = (
                 f"Two lines of {format_money(best.line.amount)} for the same day, "
-                f"{_day(best.line.day)}."
+                f"{day(best.line.day)}."
             )
         else:
             reason = (
                 f"{best.claim.number} already has {format_money(best.line.amount)} for the "
-                f"same day, {_day(best.line.day)}."
+                f"same day, {day(best.line.day)}."
             )
         others = {r.claim.id: r.claim for r in repeats if r.claim.id != claim.id}
         lines = {r.line.id: r.line for r in repeats}
@@ -271,7 +232,7 @@ def repeated_expenses(db: Session, s: CheckSettings, since: datetime) -> list[Fo
             Found(
                 common.REPEAT,
                 f"repeat:{claim.id}",
-                _signature(
+                signature(
                     sorted(
                         (str(r.line.id), str(r.other.id), str(r.line.amount), r.same_receipt)
                         for r in repeats
@@ -288,14 +249,14 @@ def repeated_expenses(db: Session, s: CheckSettings, since: datetime) -> list[Fo
                 facts=tuple(
                     (
                         "Same receipt" if r.same_receipt else "Same amount and day",
-                        f"{format_money(r.line.amount)}, {r.line.category}, {_day(r.line.day)}; "
+                        f"{format_money(r.line.amount)}, {r.line.category}, {day(r.line.day)}; "
                         f"also on {r.claim.number}: {format_money(r.other.amount)}, "
-                        f"{r.other.category}, {_day(r.other.day)}",
+                        f"{r.other.category}, {day(r.other.day)}",
                     )
                     for r in repeats[:10]
                 ),
                 brief=tuple(_repeat_brief(claim, r) for r in repeats[:10]),
-                involved=_people(claim.user_id, *(c.user_id for c in others.values())),
+                involved=people(claim.user_id, *(c.user_id for c in others.values())),
             )
         )
     return out
@@ -312,7 +273,7 @@ def odd_hours(db: Session, s: CheckSettings, since: datetime) -> list[Found]:
             Found(
                 common.HOURS,
                 f"hours:{j.id}",
-                _signature(j.posted_at),
+                signature(j.posted_at),
                 j.number,
                 f"Posted by hand at {at:%H:%M}.",
                 j.posted_at,
@@ -327,7 +288,7 @@ def odd_hours(db: Session, s: CheckSettings, since: datetime) -> list[Found]:
                     f"{common.day(j.posted_at)} at {at:%H:%M}.",
                     f"Hours counted as odd: {s.hours_from:%H:%M} to {s.hours_to:%H:%M}.",
                 ),
-                involved=_people(j.created_by, j.posted_by),
+                involved=people(j.created_by, j.posted_by),
             )
         )
     return out
@@ -343,9 +304,12 @@ RULES: dict[str, Rule] = {
 }
 
 
-def look(db: Session, s: CheckSettings, since: datetime, *, now: datetime) -> list[Found]:
-    """Everything the checks that are on find in records made since then. Bank changes
-    look back further on a quick run, so a payment prepared days later is noticed."""
+def look(
+    db: Session, s: CheckSettings, since: datetime, *, now: datetime, full: bool = False
+) -> list[Found]:
+    """Everything the checks that are on find: in records made since then, and in how things
+    stand now. Bank changes look back further on a quick run, so a payment prepared days
+    later is noticed."""
     on = common.switched_on(s)
     out: list[Found] = []
     for check, rule in RULES.items():
@@ -355,4 +319,4 @@ def look(db: Session, s: CheckSettings, since: datetime, *, now: datetime) -> li
         if check == common.BANK:
             start = min(since, now - timedelta(days=s.bank_days + 1))
         out.extend(rule(db, s, start))
-    return out
+    return [*out, *outlook.look(db, on, now=now, full=full)]

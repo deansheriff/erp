@@ -3,6 +3,7 @@ bank-detail changes at once, and send the morning message."""
 
 import logging
 import uuid
+from collections import Counter
 from datetime import timedelta
 
 from sqlalchemy import delete, func, select
@@ -10,8 +11,9 @@ from sqlalchemy.orm import Session
 
 from app.core import clock
 from app.modules.checks import common, rules
+from app.modules.checks.found import Found
 from app.modules.checks.models import CheckSettings, Warning, WarningRecord
-from app.modules.checks.rules import Found
+from app.modules.projects import service as projects
 from app.notifications import service as notifications
 
 log = logging.getLogger(__name__)
@@ -28,8 +30,8 @@ def _locked(db: Session) -> CheckSettings | None:
 
 def run(db: Session, *, full: bool = False) -> int:
     """Look for warnings; returns how many are new or returned. A quick run looks at the
-    last two days; a full one at everything since checks were turned on, and closes open
-    warnings whose cause has gone."""
+    last two days and at credit limits; a full one at everything since checks were turned
+    on and at the forecasts, and closes open warnings whose cause has gone."""
     s = _locked(db)
     if s is None or not s.enabled or s.since is None:
         return 0
@@ -38,7 +40,7 @@ def run(db: Session, *, full: bool = False) -> int:
     if full:
         oldest = db.scalar(select(func.min(Warning.record_at)).where(Warning.status == "open"))
         start = min(s.since, oldest) if oldest else s.since
-    found = {f.key: f for f in rules.look(db, s, start, now=now)}
+    found = {f.key: f for f in rules.look(db, s, start, now=now, full=full)}
     existing = {w.key: w for w in db.scalars(select(Warning).where(Warning.key.in_(found)))}
     fresh, urgent = 0, []
     for key, f in found.items():
@@ -84,6 +86,7 @@ def _fill(row: Warning, f: Found, *, reopened: bool) -> None:
     row.facts = [list(pair) for pair in f.facts]
     row.brief = list(f.brief)
     row.involved = sorted(str(i) for i in f.involved)
+    row.owner_id = f.owner
 
 
 def _keep_records(db: Session, row: Warning, f: Found) -> None:
@@ -159,14 +162,10 @@ def morning_message(db: Session) -> int:
         db.scalars(select(Warning).where(Warning.status == "open", Warning.told_at.is_(None)))
     )
     told = 0
-    for permission in sorted(set(common.REVIEWS.values())):
-        mine = [w for w in rows if common.REVIEWS[w.check] == permission]
-        if not mine:
-            continue
-        count = len(mine)
+    for person, count in sorted(_new_for(db, rows).items()):
         told += notifications.notify(
             db,
-            reviewers(db, permission),
+            [person],
             "reminder",
             f"{count} new warning{'s' if count != 1 else ''} to check",
             context="Things in your records that are worth a second look.",
@@ -178,12 +177,31 @@ def morning_message(db: Session) -> int:
     return told
 
 
-def request_look() -> None:
+def _new_for(db: Session, rows: list[Warning]) -> dict[uuid.UUID, int]:
+    """How many of these warnings each person reviews."""
+    counts: Counter[uuid.UUID] = Counter()
+    for permission in sorted(set(common.REVIEWS.values())):
+        mine = sum(1 for w in rows if common.REVIEWS.get(w.check) == permission)
+        if mine:
+            counts.update(dict.fromkeys(reviewers(db, permission), mine))
+    owned = Counter(w.owner_id for w in rows if w.check in common.PROJECTS and w.owner_id)
+    if owned:
+        managers = notifications.deciders(
+            db, lambda actor: projects.forecasts.may_review(db, actor)[0]
+        )
+        for person in managers:
+            if owned[person]:
+                counts[person] += owned[person]
+    return dict(counts)
+
+
+def request_look(*, full: bool = False) -> None:
     """Ask a worker to look in a few seconds, once the page's change is saved. Best
-    effort: the five-minute run finds it anyway."""
+    effort: the five-minute run (or the night's full one) finds it anyway."""
     try:
         from app.modules.checks import tasks  # noqa: PLC0415  (keep Celery out of requests)
 
-        tasks.quick_look.apply_async(countdown=5, retry=False)
+        task = tasks.full_look if full else tasks.quick_look
+        task.apply_async(countdown=5, retry=False)
     except Exception:  # noqa: BLE001
         log.info("checks.look_not_queued")

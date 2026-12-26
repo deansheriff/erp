@@ -200,6 +200,14 @@ ASSET_APPROVE = Permission(
     scopes=ORG_ONLY,
 )
 
+CREDIT_MANAGE = Permission(
+    "finance.credit.manage",
+    "Set credit limits",
+    "See how each customer usually pays, and set how much credit to give them. Going over a "
+    "limit shows a warning and never blocks an invoice.",
+    scopes=ORG_ONLY,
+)
+
 PERMISSIONS = (
     ACCOUNT_READ,
     ACCOUNT_MANAGE,
@@ -232,6 +240,7 @@ PERMISSIONS = (
     ASSET_READ,
     ASSET_MANAGE,
     ASSET_APPROVE,
+    CREDIT_MANAGE,
 )
 
 SOD_RULES = (

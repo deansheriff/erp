@@ -3,6 +3,8 @@
    Design: design/stitch/exports/finance.sales_document.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% import "components/forecast_cards.html" as forecast_cards with context %}
+{% from "components/check_notices.html" import check_notices with context %}
 
 {% block content %}
 {% set issue_labels = {"quote": "Mark as sent", "order": "Confirm order", "invoice": "Issue invoice", "credit_note": "Issue credit note"} %}
@@ -43,6 +45,8 @@
 {% endif %}
 {% if notice %}<div class="mt-5">{{ ui.alert("success", notice) }}</div>{% endif %}
 {% if errors.get("form") %}<div class="mt-5">{{ ui.alert("danger", errors["form"]) }}</div>{% endif %}
+{% if over_limit %}{{ forecast_cards.over_limit_notice(over_limit) }}{% endif %}
+{{ check_notices(warnings) }}
 {% if d and d.issue_blocked %}<div class="mt-5" id="issue-blocked">{{ ui.alert("info", d.issue_blocked) }}</div>{% endif %}
 {% if kind == "credit_note" and d and d.status == "draft" and not errors %}<div class="mt-3">{{ ui.alert("info", "Someone other than the person who last saved this draft issues it.") }}</div>{% endif %}
 

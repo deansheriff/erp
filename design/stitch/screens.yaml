@@ -1232,8 +1232,10 @@ screens:
     template: app/modules/finance/templates/finance/customer.html
     stitch_screens:
       desktop: 860a39e477f44e938a43ea62aa5367a2
+      credit_card: 4dbc287c5e6741e8a7c7866d64d2c87f  # components/forecast_cards.html (20b)
     exports:
       - design/stitch/exports/finance.customer.html
+      - design/stitch/exports/forecasts.cards.html
     permission: finance.customer.read
     actions:
       remind: finance.customer.manage
@@ -1267,8 +1269,10 @@ screens:
     template: app/modules/finance/templates/finance/sales_document.html
     stitch_screens:
       desktop: 04a0ccd65fcd4cb3806a14319907203a
+      over_limit: 4dbc287c5e6741e8a7c7866d64d2c87f  # components/forecast_cards.html (20b)
     exports:
       - design/stitch/exports/finance.sales_document.html
+      - design/stitch/exports/forecasts.cards.html
     permission: finance.sales.read
     actions:
       save_draft: finance.sales.create
@@ -1944,8 +1948,10 @@ screens:
     template: app/modules/projects/templates/projects/project.html
     stitch_screens:
       desktop: 98fc65ed243f4e9b8a96858ab38a740f
+      forecast: 4dbc287c5e6741e8a7c7866d64d2c87f  # components/forecast_cards.html (20b)
     exports:
       - design/stitch/exports/projects.project.html
+      - design/stitch/exports/forecasts.cards.html
     permission: projects.time.log
     actions:
       edit: projects.project.create
@@ -4210,6 +4216,7 @@ screens:
     title: Checks (the warnings by what was decided, with a check filter and search)
     route: GET /checks
     template: app/modules/checks/templates/checks/list.html
+    # 20b: also for people who review stock, and managers for the projects they manage.
     # Approved with fixes: record numbers in the normal font.
     stitch_screens:
       desktop: 507b355e715e4f7fba02653a0777addc
@@ -4247,15 +4254,70 @@ screens:
   - id: checks.settings
     phase: 20
     module: checks
-    title: Check settings (on or off, the five checks and their figures, the morning message)
+    title: Check settings (on or off and the morning message, then each area's checks and figures on its own tab)
     route: GET /checks/settings
     template: app/modules/checks/templates/checks/settings.html
     stitch_screens:
       desktop: b781843f33524f6190134c1ab24a5208
+      areas: 8aa0ae39a17c40a5b7324f67b07b057d  # 20b, with fixes: a tab shows only its own area
     exports:
       - design/stitch/exports/checks.settings.html
+      - design/stitch/exports/checks.settings_areas.html
     permission: checks.settings.manage
     actions:
       save: checks.settings.manage
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: forecasts.reorder
+    phase: 20
+    module: forecasts
+    title: Reorder (what will run out before more can arrive, how many to order, and a draft requisition)
+    route: GET /inventory/reorder
+    template: app/modules/forecasts/templates/forecasts/reorder.html
+    # Approved with fixes: what's already on order is shown.
+    stitch_screens:
+      desktop: e2ab4be62422431f80ccb200a83cd42f
+    exports:
+      - design/stitch/exports/forecasts.reorder.html
+    permission: forecasts.stock.read
+    actions:
+      start_requisition: procurement.requisition.create, for people on the staff list
+      transfer: inventory.stock.move
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: forecasts.cash
+    phase: 20
+    module: forecasts
+    title: Cash forecast (13 weeks as a line and a list; a week opens to show what's behind it)
+    route: GET /finance/cash-forecast
+    template: app/modules/forecasts/templates/forecasts/cash.html
+    # Approved with fixes: red when cash falls below zero, amber when only below the
+    # balance to keep.
+    stitch_screens:
+      desktop: 58a87eee15e84690a85f0d6db0d0a83a
+    exports:
+      - design/stitch/exports/forecasts.cash.html
+    permission: forecasts.cash.read
+    actions: {}
+    field_classes: []
+    approved_by: Dean Sheriff (2026-12-25)
+
+  - id: forecasts.credit
+    phase: 20
+    module: forecasts
+    title: Customer credit (how each customer pays, what they owe, their limit and a suggested one)
+    route: GET /finance/credit
+    template: app/modules/forecasts/templates/forecasts/credit.html
+    # Approved with fixes: "Use suggestion" on one line; a row being changed shows only Save
+    # and Cancel; the note says payment terms are counted in months.
+    stitch_screens:
+      desktop: d44f67c06d2c42f2b9648fbe2b139bd1
+    exports:
+      - design/stitch/exports/forecasts.credit.html
+    permission: finance.credit.manage
+    actions:
+      set_limit: finance.credit.manage
     field_classes: []
     approved_by: Dean Sheriff (2026-12-25)

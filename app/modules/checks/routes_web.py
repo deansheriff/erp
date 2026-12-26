@@ -9,11 +9,11 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from app.authz.declarations import requires, screen
+from app.authz.declarations import requires, requires_login, screen
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
-from app.modules.checks import common, explain, review, setup
+from app.modules.checks import common, explain, review, setup, sweep
 from app.web.access import require_actor
 from app.web.forms import all_fields
 from app.web.shell import build_shell
@@ -59,7 +59,7 @@ def _shell(db: Session, actor: Actor, section: str, *crumbs: str) -> Any:
 
 
 @router.get("/checks", response_class=HTMLResponse)
-@requires("checks.money.review")
+@requires_login  # reviewers, and managers for their own projects (review._seen)
 @screen("checks.list")
 def warnings_page(
     request: Request,
@@ -115,7 +115,7 @@ def _warning_context(
 
 
 @router.get("/checks/{warning_id:uuid}", response_class=HTMLResponse)
-@requires("checks.money.review")
+@requires_login
 @screen("checks.warning")
 def warning_page(
     request: Request, db: Db, actor: CurrentActor, warning_id: uuid.UUID, notice: str = ""
@@ -140,7 +140,7 @@ def _act(db: Session, actor: Actor, warning_id: uuid.UUID, action: str, f: dict[
 
 
 @router.post("/checks/{warning_id:uuid}/{action}", response_class=HTMLResponse)
-@requires("checks.money.review")
+@requires_login
 @screen("checks.warning")
 def warning_action(
     request: Request, db: Db, actor: CurrentActor, warning_id: uuid.UUID, action: str, f: Fields
@@ -161,13 +161,19 @@ def warning_action(
 # ------------------------------------------------------------------ settings
 
 
-def _settings_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]:
+def _tab(value: str) -> str:
+    return value if value in setup.TABS else "money"
+
+
+def _settings_context(db: Session, actor: Actor, tab: str, **extra: Any) -> dict[str, Any]:
     row = common.settings(db)
     return {
         "shell": _shell(db, actor, "Settings", "Settings"),
         "s": row,
         "since": common.day(row.since) if row.enabled and row.since else None,
-        "values": setup.as_form(row),
+        "tab": tab,
+        "tabs": setup.TABS,
+        "values": setup.as_form(db, row),
         "labels": common.LABELS,
         "errors": {},
         "notice": None,
@@ -179,8 +185,10 @@ def _settings_context(db: Session, actor: Actor, **extra: Any) -> dict[str, Any]
 @router.get("/checks/settings", response_class=HTMLResponse)
 @requires("checks.settings.manage")
 @screen("checks.settings")
-def settings_page(request: Request, db: Db, actor: CurrentActor, notice: str = "") -> HTMLResponse:
-    context = _settings_context(db, actor, notice=NOTICES.get(notice))
+def settings_page(
+    request: Request, db: Db, actor: CurrentActor, notice: str = "", tab: str = "money"
+) -> HTMLResponse:
+    context = _settings_context(db, actor, _tab(tab), notice=NOTICES.get(notice))
     return _render(request, "checks/settings.html", context)
 
 
@@ -188,10 +196,13 @@ def settings_page(request: Request, db: Db, actor: CurrentActor, notice: str = "
 @requires("checks.settings.manage")
 @screen("checks.settings")
 def save_settings(request: Request, db: Db, actor: CurrentActor, f: Fields) -> Response:
+    tab = _tab(f.get("tab", ""))
     try:
         with db.begin_nested():
-            notice = setup.save(db, actor, f)
+            notice = setup.save(db, actor, f, tab=tab)
     except (ValidationFailed, Conflict, PermissionDenied) as exc:
-        context = _settings_context(db, actor, values=f, errors=_errors(exc))
+        context = _settings_context(db, actor, tab, values=f, errors=_errors(exc))
         return _render(request, "checks/settings.html", context, 422)
-    return _see_other(f"/checks/settings?notice={notice}")
+    if f.get("enabled"):
+        sweep.request_look(full=True)
+    return _see_other(f"/checks/settings?tab={tab}&notice={notice}")

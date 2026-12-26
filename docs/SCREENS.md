@@ -356,4 +356,7 @@ Stitch project `2736752339961073788`, design system `assets/5eab0debd3b04eb5ac88
 |---|---|---|---|---|
 | **Checks (the warnings by what was decided, with a check filter and search)** (`checks.list`) | `GET /checks` | checks.money.review | — | Dean Sheriff (2026-12-25) |
 | **One warning (what was found, its records, Explain, the decision), and the notice shown on those records' own pages** (`checks.warning`) | `GET /checks/{warning_id}` | checks.money.review | — | Dean Sheriff (2026-12-25) |
-| **Check settings (on or off, the five checks and their figures, the morning message)** (`checks.settings`) | `GET /checks/settings` | checks.settings.manage | — | Dean Sheriff (2026-12-25) |
+| **Check settings (on or off and the morning message, then each area's checks and figures on its own tab)** (`checks.settings`) | `GET /checks/settings` | checks.settings.manage | — | Dean Sheriff (2026-12-25) |
+| **Reorder (what will run out before more can arrive, how many to order, and a draft requisition)** (`forecasts.reorder`) | `GET /inventory/reorder` | forecasts.stock.read | — | Dean Sheriff (2026-12-25) |
+| **Cash forecast (13 weeks as a line and a list; a week opens to show what's behind it)** (`forecasts.cash`) | `GET /finance/cash-forecast` | forecasts.cash.read | — | Dean Sheriff (2026-12-25) |
+| **Customer credit (how each customer pays, what they owe, their limit and a suggested one)** (`forecasts.credit`) | `GET /finance/credit` | finance.credit.manage | — | Dean Sheriff (2026-12-25) |

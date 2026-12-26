@@ -3,6 +3,7 @@
    Design: design/stitch/exports/finance.customer.html #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
+{% import "components/forecast_cards.html" as forecast_cards with context %}
 
 {% block content %}
 {% set c = customer %}
@@ -88,6 +89,7 @@
   </div>
 
   <div class="space-y-6">
+    {% if credit %}{{ forecast_cards.credit_card(credit, can_set_credit) }}{% endif %}
     <section class="kx-card p-5" aria-labelledby="credit-title">
       <h2 id="credit-title" class="font-h3 text-h3">Unallocated credit</h2>
       {% if credits %}

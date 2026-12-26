@@ -37,6 +37,7 @@ POLICY_MODULES = (
     "app.modules.recruitment.policies",
     "app.modules.agents.policies",
     "app.modules.checks.policies",
+    "app.modules.forecasts.policies",
 )
 
 

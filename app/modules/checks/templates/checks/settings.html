@@ -1,6 +1,8 @@
-{# Checks → Settings (ADR 0043, 20a): on or off, the five checks with their numbers, and
-   the morning message. Every number is to confirm.
-   Design: design/stitch/exports/checks.settings.html, approved 2026-12-25 #}
+{# Checks → Settings (ADR 0043): on or off and the morning message, then each area's checks
+   with their numbers on its own tab (20b). Every number is to confirm.
+   Designs: design/stitch/exports/checks.settings.html (20a) and checks.settings_areas.html
+   (20b), approved with fixes (2026-12-25): each tab shows its own area only, and the
+   morning message stays under the main switch. #}
 {% extends "layout/app.html" %}
 {% import "components/ui.html" as ui with context %}
 
@@ -21,6 +23,17 @@
 </div>
 {%- endmacro %}
 
+{# A figure with its label on the left and its unit after the box. #}
+{% macro figure(name, label, unit="days", width="w-24", mode="numeric", before="") -%}
+<div>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <label for="f-{{ name }}" class="text-body-sm text-ink-2">{{ label }}</label>
+    <div class="flex items-center gap-2.5 text-body-sm text-ink-3">{% if before %}<span>{{ before }}</span>{% endif %}<input id="f-{{ name }}" name="{{ name }}" inputmode="{{ mode }}" value="{{ values.get(name, '') }}" class="kx-input h-10 {{ width }} text-right tnum" {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}><span class="sm:w-32">{{ unit }}</span></div>
+  </div>
+  {{ ui.field_error(errors, name) }}
+</div>
+{%- endmacro %}
+
 {% block content %}
 <div class="mx-auto max-w-[760px]">
   <a href="/checks" class="inline-flex items-center gap-1.5 text-body-sm text-ink-3 hover:text-ink">{{ ui.icon("arrow-left", "sm") }} Checks</a>
@@ -30,14 +43,29 @@
 
   <form method="post" action="/checks/settings" class="mt-6 space-y-5" novalidate>
     {{ ui.csrf_field() }}
-    <section class="kx-card flex items-start gap-4 p-6">
-      {{ switch("enabled", "Checks") }}
-      <div>
-        <label id="enabled-l" for="enabled" class="font-semibold">Checks are {{ "on" if s.enabled else "off" }}</label>
-        <p class="mt-1 text-body-sm text-ink-3">{% if since %}Records made since {{ since }} are checked.{% else %}Turn this on and save. Only records made from that day are checked.{% endif %}</p>
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <section class="kx-card p-6">
+      <div class="flex items-start gap-4">
+        {{ switch("enabled", "Checks") }}
+        <div>
+          <label id="enabled-l" for="enabled" class="font-semibold">Checks are {{ "on" if s.enabled else "off" }}</label>
+          <p class="mt-1 text-body-sm text-ink-3">{% if since %}Records made since {{ since }} are checked. The forecasts look at how things stand now.{% else %}Turn this on and save. Only records made from that day are checked, and the forecasts look at how things stand now.{% endif %}</p>
+        </div>
+      </div>
+      <div class="mt-5 border-t border-line pt-5">
+        <div class="flex flex-wrap items-center gap-2 text-body-sm text-ink-2"><span>Send the morning message at</span>{{ number("message_at", "Morning message time", "w-40", type="time") }}</div>
+        {{ ui.field_error(errors, "message_at") }}
+        <p class="mt-2 text-body-sm text-ink-3">One message a day to people who review checks, only when there's something new.</p>
       </div>
     </section>
 
+    <nav class="kx-scroll-x flex gap-6 border-b border-line" aria-label="Checks by area">
+      {% for key, label in tabs.items() %}
+      <a href="/checks/settings?tab={{ key }}" class="-mb-px whitespace-nowrap border-b-2 pb-3 pt-2 text-body-sm {{ 'border-ink font-semibold text-ink' if tab == key else 'border-transparent text-ink-2 hover:text-ink' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if tab == "money" %}
     <section class="kx-card p-6" aria-labelledby="what-h">
       <h2 id="what-h" class="font-h2 text-h2">What to check</h2>
       <p class="mt-1 text-body-sm text-ink-3">These numbers are starting points. Confirm them with your accountant.</p>
@@ -61,13 +89,55 @@
         {% endcall %}
       </div>
     </section>
-
-    <section class="kx-card p-6" aria-labelledby="morning-h">
-      <h2 id="morning-h" class="font-h2 text-h2">Morning message</h2>
-      <div class="mt-3 flex flex-wrap items-center gap-2 text-body-sm text-ink-2"><span>Send at</span>{{ number("message_at", "Morning message time", "w-40", type="time") }}</div>
-      {{ ui.field_error(errors, "message_at") }}
-      <p class="mt-2 text-body-sm text-ink-3">One message a day to people who review checks, only when there's something new.</p>
+    {% elif tab == "stock" %}
+    <section class="kx-card p-6">
+      {% call row("stock_on", labels.stock, "Warns Inventory Managers when an item won't last until more can arrive.") %}{% endcall %}
+      <div class="mt-6 space-y-4">
+        {{ figure("use_days", "Work out daily use from the last") }}
+        {{ figure("lead_days", "If delivery time isn't known, use") }}
+        {{ figure("spare_days", "Spare days to allow") }}
+        {{ figure("cover_days", "Order enough for another") }}
+      </div>
     </section>
+    {% elif tab == "customers" %}
+    <section class="kx-card divide-y divide-line p-6">
+      <div class="pb-6">
+        {% call row("late_on", labels.late, "Compares each unpaid invoice with how late the customer usually pays.") %}{% endcall %}
+        <div class="mt-6">{{ figure("later_by", "Warn when later than their usual by") }}</div>
+      </div>
+      <div class="pt-6">{% call row("limit_on", labels.limit, "Only for customers with a limit.") %}{% endcall %}</div>
+    </section>
+    <section class="kx-card p-6" aria-labelledby="suggest-h">
+      <h2 id="suggest-h" class="font-h2 text-h2">Suggested limits</h2>
+      <p class="mt-1 text-body-sm text-ink-3">Average monthly invoicing, times their payment terms in months, times this number.</p>
+      <div class="mt-5 space-y-4">
+        {{ figure("limit_times", "Multiply by", "times", mode="decimal") }}
+        {{ figure("halve_after", "Halve it when usually late by more than") }}
+      </div>
+    </section>
+    {% elif tab == "projects" %}
+    <section class="kx-card divide-y divide-line p-6">
+      <div class="pb-6">
+        {% call row("over_on", labels.over, "Tells the project's own manager.") %}{% endcall %}
+        <div class="mt-6">{{ figure("over_by", "Warn when the forecast is over by", "%") }}</div>
+      </div>
+      <div class="pt-6">
+        {% call row("finish_on", labels.finish, "Also when a milestone is past its date.") %}{% endcall %}
+        <div class="mt-6">{{ figure("finish_by", "Warn when the forecast is late by") }}</div>
+      </div>
+    </section>
+    {% else %}
+    <section class="kx-card p-6">
+      {% call row("cash_on", labels.cash, "Warns people who review money when the next 13 weeks fall below the balance to keep.") %}{% endcall %}
+      <div class="mt-6 space-y-4">
+        {{ figure("floor", "Lowest balance to keep", "empty: below zero", "w-32 sm:w-40", "decimal", "₦") }}
+        {{ figure("till_weeks", "Average till sales over the last", "weeks") }}
+        {{ figure("skip_days", "Leave out invoices late by more than") }}
+        {{ figure("remit_day", "Pay deductions and contributions on day", "of the next month") }}
+      </div>
+    </section>
+    {% endif %}
+    {% if tab != "money" %}<p class="text-body-sm text-ink-3">These numbers are starting points. Confirm them before relying on the warnings.</p>{% endif %}
 
     <div class="flex justify-end"><button type="submit" class="kx-btn-primary">Save</button></div>
   </form>

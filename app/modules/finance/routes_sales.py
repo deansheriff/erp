@@ -17,7 +17,9 @@ from app.core import clock
 from app.core.db import get_db
 from app.core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from app.identity.schemas import Actor
+from app.modules.checks import service as checks
 from app.modules.finance import (
+    credit,
     customers,
     periods,
     project_link,
@@ -30,6 +32,7 @@ from app.modules.finance import (
 from app.modules.finance.customers import CustomerInput
 from app.modules.finance.models import VAT_CODES, Customer, SalesDocument
 from app.modules.finance.sales import DocumentInput, LineInput
+from app.modules.forecasts import service as forecasts
 from app.org import service as org
 from app.web.access import require_actor
 from app.web.forms import parse_day
@@ -215,6 +218,8 @@ def _customer_context(
         "can_manage": _can(db, actor, customers.MANAGE),
         "can_sell": _can(db, actor, sales.CREATE),
         "can_receive": _can(db, actor, receipts.CREATE),
+        "credit": forecasts.customers.one(db, customer.id),
+        "can_set_credit": credit.may_set(db, actor),
         "today": today,
         "values": {},
         "errors": {},
@@ -449,6 +454,14 @@ def _document_context(
         "tones": sales.STATUS_TONES,
         "kind_labels": sales.KIND_LABELS,
         "can_issue_credit": _can(db, actor, sales.ISSUE_CREDIT),
+        "over_limit": (
+            forecasts.customers.draft_over(db, view.customer_id, view.total)
+            if view and view.kind == "invoice" and view.status == "draft"
+            else None
+        ),
+        "warnings": checks.notices(db, actor, "invoice", view.id)
+        if view and view.kind == "invoice"
+        else [],
         "today": today,
         "values": {},
         "errors": {},
@@ -597,9 +610,12 @@ def issue_document(
     if doc is None:
         raise NotFound()
     notice = ISSUE_NOTICES.get(doc.kind, "issued")
-    return _document_action(
+    done = _document_action(
         request, db, actor, document_id, lambda: sales.issue(db, actor, document_id), notice
     )
+    if doc.kind == "invoice" and doc.status == "issued":
+        checks.request_look()  # it may have taken the customer over their limit
+    return done
 
 
 @router.post("/finance/sales/{document_id:uuid}/delete", response_class=HTMLResponse)

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+
+<html lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Check settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#c8c4d7",
+            "line-strong": "#8B8BA6",
+            "on-tertiary-container": "#ffd7c1",
+            "primary-fixed-dim": "#c5c0ff",
+            "lime-ink": "#4D7A0A",
+            "warning-text": "#8A4B00",
+            "inverse-on-surface": "#f0f0f4",
+            "background": "#f9f9fd",
+            "surface-raised": "#FFFFFF",
+            "secondary": "#4f6600",
+            "line": "#E4E4EE",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#5646d7",
+            "destructive": "#C42836",
+            "on-surface": "#1a1c1f",
+            "on-tertiary-fixed-variant": "#743400",
+            "error": "#ba1a1a",
+            "surface-sunken": "#EFEFF6",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e2e2e6",
+            "lime": "#C5F04A",
+            "ink-2": "#4B4B66",
+            "surface-container-highest": "#e2e2e6",
+            "on-secondary-container": "#536b00",
+            "tertiary-fixed": "#ffdbc8",
+            "tertiary-fixed-dim": "#ffb68b",
+            "surface-bright": "#f9f9fd",
+            "warning-bg": "#FFF1D6",
+            "primary-container": "#5a4bdb",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#e0dbff",
+            "inverse-primary": "#c5c0ff",
+            "error-container": "#ffdad6",
+            "surface-container": "#ededf1",
+            "ink-3": "#626280",
+            "primary": "#412ec2",
+            "on-surface-variant": "#474554",
+            "surface": "#FFFFFF",
+            "on-secondary-fixed-variant": "#3b4d00",
+            "secondary-fixed": "#c7f24c",
+            "success-text": "#0F6B3E",
+            "on-error": "#ffffff",
+            "on-iris": "#FFFFFF",
+            "tertiary": "#7a3700",
+            "info-bg": "#DFEBFF",
+            "danger-bg": "#FFE4E6",
+            "secondary-container": "#c4ef49",
+            "on-background": "#1a1c1f",
+            "tertiary-container": "#9f4a00",
+            "secondary-fixed-dim": "#acd530",
+            "canvas": "#F6F6FA",
+            "on-tertiary-fixed": "#321300",
+            "info-text": "#1D55B8",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#140067",
+            "iris-hover": "#4A3CC4",
+            "on-secondary-fixed": "#161f00",
+            "on-primary-fixed-variant": "#3d28be",
+            "surface-container-low": "#f3f3f7",
+            "iris": "#5A4BDB",
+            "surface-container-high": "#e8e8ec",
+            "iris-tint": "#EEECFD",
+            "danger-text": "#B4232F",
+            "ink": "#16162A",
+            "surface-container-lowest": "#ffffff",
+            "surface-dim": "#d9dade",
+            "primary-fixed": "#e4dfff",
+            "outline": "#787586",
+            "success-bg": "#DDF7E8",
+            "inverse-surface": "#2e3034"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-3xl": "4rem",
+            "space-2xl": "3rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "display": ["Plus Jakarta Sans"],
+            "body-sm": ["Inter"],
+            "h1": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "h2": ["Plus Jakarta Sans"],
+            "h3": ["Plus Jakarta Sans"],
+            "label": ["Inter"],
+            "stat": ["Plus Jakarta Sans"],
+            "overline": ["Inter"]
+          },
+          "fontSize": {
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "h1": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "h2": ["18px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "h3": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "stat": ["30px", { "lineHeight": "36px", "fontWeight": "700" }],
+            "overline": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased min-h-screen">
+<main class="max-w-[760px] mx-auto px-4 sm:px-6 py-8 sm:py-12">
+<header class="mb-6">
+<a class="inline-flex items-center gap-1.5 font-body-sm text-body-sm text-ink-2 hover:text-ink transition-colors" href="#">
+<span aria-hidden="true">←</span>
+<span>Checks</span>
+</a>
+<h1 class="font-h1 text-h1 text-ink mt-3">Check settings</h1>
+</header>
+<form class="space-y-6" id="check-settings-form" onsubmit="return false;">
+<!-- Global Checks Toggle Card -->
+<section class="bg-surface rounded-xl border border-line p-5 sm:p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<div class="flex items-start justify-between gap-4">
+<div>
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-checks-on">Checks are on</label>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1">They look at records from 25 Dec 2026 onwards.</p>
+</div>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-checks-on" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+</section>
+<!-- Tabs -->
+<nav aria-label="Check categories" class="border-b border-line">
+<div class="flex items-center gap-6 overflow-x-auto">
+<button class="pb-3 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors whitespace-nowrap" type="button">Money</button>
+<button aria-current="page" class="pb-3 font-label text-label font-semibold text-ink border-b-2 border-ink transition-colors whitespace-nowrap" type="button">Stock</button>
+<button class="pb-3 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors whitespace-nowrap" type="button">Customers</button>
+<button class="pb-3 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors whitespace-nowrap" type="button">Projects</button>
+<button class="pb-3 font-label text-label text-ink-2 hover:text-ink border-b-2 border-transparent transition-colors whitespace-nowrap" type="button">Cash</button>
+</div>
+</nav>
+<!-- Stock Card -->
+<section class="bg-surface rounded-xl border border-line p-5 sm:p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<div class="flex items-start justify-between gap-4">
+<div>
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-stock">Stock about to run out</label>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1">Warns Inventory Managers when an item won't last until more can arrive.</p>
+</div>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-stock" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-6 space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="stock-daily-use">Work out daily use from the last</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="stock-daily-use" type="number" value="90"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="stock-delivery-time">If delivery time isn't known, use</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="stock-delivery-time" type="number" value="14"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="stock-spare-days">Spare days to allow</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="stock-spare-days" type="number" value="7"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="stock-order-enough">Order enough for another</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="stock-order-enough" type="number" value="30"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Customers Section -->
+<div class="pt-2">
+<p class="font-label text-label text-ink-3 mb-2">Customers</p>
+<section class="bg-surface rounded-xl border border-line p-5 sm:p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<div class="flex items-start justify-between gap-4">
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-paying-late">Paying later than usual</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-paying-late" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="customers-warn-days">Warn when later than their usual by</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="customers-warn-days" type="number" value="7"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+<hr class="border-t border-line my-6"/>
+<div class="flex items-start justify-between gap-4">
+<div>
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-credit-limit">Over the credit limit</label>
+<p class="font-body-sm text-body-sm text-ink-3 mt-1">Only for customers with a limit.</p>
+</div>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-credit-limit" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-5">
+<p class="font-label text-label text-ink mb-3">Suggested limits</p>
+<div class="space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="customers-invoicing-times">Average monthly invoicing times</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="customers-invoicing-times" step="0.1" type="number" value="1.5"/>
+<span class="w-12"></span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="customers-halve-days">Halve it when usually late by more than</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="customers-halve-days" type="number" value="14"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Projects Section -->
+<div class="pt-2">
+<p class="font-label text-label text-ink-3 mb-2">Projects</p>
+<section class="bg-surface rounded-xl border border-line p-5 sm:p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<div class="flex items-start justify-between gap-4">
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-over-budget">Heading over budget</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-over-budget" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="projects-budget-percent">Warn when the forecast is over by</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="projects-budget-percent" type="number" value="10"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">%</span>
+</div>
+</div>
+<hr class="border-t border-line my-6"/>
+<div class="flex items-start justify-between gap-4">
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-heading-late">Heading late</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-heading-late" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="projects-late-days">Warn when the forecast is late by</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="projects-late-days" type="number" value="7"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-12">days</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Cash Section -->
+<div class="pt-2">
+<p class="font-label text-label text-ink-3 mb-2">Cash</p>
+<section class="bg-surface rounded-xl border border-line p-5 sm:p-6 shadow-[0_1px_2px_rgb(22_22_42/0.04)]">
+<div class="flex items-start justify-between gap-4">
+<label class="font-h3 text-h3 text-ink block cursor-pointer" for="toggle-cash-low">Cash running low</label>
+<button aria-checked="true" class="switch-btn relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-ink transition-colors duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="toggle-cash-low" role="switch" type="button">
+<span class="switch-knob pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow transition duration-150 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="mt-5 space-y-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="cash-lowest-balance">Lowest balance to keep</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<span class="font-body-sm text-body-sm text-ink-2">₦</span>
+<input class="w-32 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="cash-lowest-balance" inputmode="numeric" type="text" value="1,000,000"/>
+<span class="w-12 sm:w-28"></span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="cash-till-sales">Average till sales over the last</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="cash-till-sales" type="number" value="8"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-28">weeks</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="cash-late-invoices">Leave out invoices late by more than</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="cash-late-invoices" type="number" value="90"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-28">days</span>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+<label class="font-body-sm text-body-sm text-ink-2" for="cash-deductions-day">Pay deductions and contributions on day</label>
+<div class="flex items-center gap-2.5 shrink-0">
+<input class="w-24 h-10 px-3 rounded-lg bg-surface border border-line-strong font-body-sm text-body-sm text-ink text-right tabular-nums focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink" id="cash-deductions-day" type="number" value="10"/>
+<span class="font-body-sm text-body-sm text-ink-3 w-28">of the next month</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Save Action -->
+<div class="pt-4 flex items-center justify-end gap-4">
+<span class="font-body-sm text-body-sm text-ink-3 opacity-0 transition-opacity duration-200" id="save-status">Settings saved.</span>
+<button class="h-[44px] px-6 rounded-[10px] bg-ink text-on-primary font-label text-label hover:bg-ink-2 active:scale-[0.99] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2" id="save-button" type="submit">
+          Save
+        </button>
+</div>
+</form>
+</main>
+<script>
+    document.querySelectorAll('.switch-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var isChecked = btn.getAttribute('aria-checked') === 'true';
+        var nextState = !isChecked;
+        btn.setAttribute('aria-checked', String(nextState));
+        var knob = btn.querySelector('.switch-knob');
+        if (nextState) {
+          btn.classList.remove('bg-surface-variant');
+          btn.classList.add('bg-ink');
+          knob.classList.remove('translate-x-0');
+          knob.classList.add('translate-x-5');
+        } else {
+          btn.classList.remove('bg-ink');
+          btn.classList.add('bg-surface-variant');
+          knob.classList.remove('translate-x-5');
+          knob.classList.add('translate-x-0');
+        }
+      });
+    });
+
+    document.getElementById('save-button').addEventListener('click', function () {
+      var status = document.getElementById('save-status');
+      status.classList.remove('opacity-0');
+      status.classList.add('opacity-100');
+      setTimeout(function () {
+        status.classList.remove('opacity-100');
+        status.classList.add('opacity-0');
+      }, 2500);
+    });
+  </script>
+</body></html>

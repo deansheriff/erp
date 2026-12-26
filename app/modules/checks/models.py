@@ -53,6 +53,13 @@ class CheckSettings(Base):
     hours_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
     hours_from: Mapped[time] = mapped_column(Time, server_default="22:00")
     hours_to: Mapped[time] = mapped_column(Time, server_default="06:00")
+    # 20b: the forecasts' checks. Their figures are the forecasts module's own.
+    stock_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    cash_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    late_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    limit_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    over_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    finish_on: Mapped[bool] = mapped_column(Boolean, server_default="true")
     message_at: Mapped[time] = mapped_column(Time, server_default="08:00")
     message_on: Mapped[date | None]  # the last day the morning message was handled
 
@@ -81,6 +88,8 @@ class Warning(IdMixin, Base):
     brief: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
     # Whose entry it's about, as user ids: they can't decide it.
     involved: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")
+    # Whose to decide, for a project: its manager's account.
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     record_at: Mapped[datetime]  # when the record it's about was made
     found_at: Mapped[datetime] = mapped_column(server_default=func.now())
     told_at: Mapped[datetime | None]  # sent at once, or in a morning message

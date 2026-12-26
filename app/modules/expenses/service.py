@@ -764,6 +764,26 @@ def _check_payment(
     return paid_on
 
 
+def unpaid_total(db: Session) -> Decimal:
+    """What approved claims and advances waiting for payment will cost, after the advances
+    claims are set against (the cash forecast, ADR 0043). A total; nothing is checked."""
+    left: dict[uuid.UUID, Decimal] = {}
+    total = ZERO
+    for doc in db.scalars(
+        select(ExpenseDocument)
+        .where(ExpenseDocument.status == "approved")
+        .order_by(ExpenseDocument.id)
+    ):
+        applied = ZERO
+        if doc.advance_id is not None:
+            if doc.advance_id not in left:
+                left[doc.advance_id] = max(outstanding(db, _document(db, doc.advance_id)), ZERO)
+            applied = min(doc.total, left[doc.advance_id])
+            left[doc.advance_id] -= applied
+        total += doc.total - applied
+    return total
+
+
 def pay(
     db: Session,
     actor: Actor,
